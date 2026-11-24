@@ -293,8 +293,11 @@ function elementFor(card) {
 }
 
 // Clears the top layer (above the cards) before its flights are drawn again.
+// (Only if something was drawn there: clearing it every frame anyway had the
+// phone send a whole blank screen's picture to the screen each frame.)
 function clearTop() {
-  if (MG.frx) MG.frx.clearRect(0, 0, MG.w, MG.h);
+  if (MG.frx && MG.topDirty) MG.frx.clearRect(0, 0, MG.w, MG.h);
+  MG.topDirty = false;
 }
 
 // Where a card sits on screen: its centre and half its size.
@@ -365,7 +368,10 @@ function startMagic() {
     const now = calm ? performance.now() + 10000 : t;   // reduced motion: draw everything already settled
     drawMagic(now);
     clearTop();
-    if (MG.frx) drawFlightsTop(MG.frx, now);
+    if (MG.frx && (MG.flyers.length || MG.ghosts.length || MG.motes.length)) {
+      drawFlightsTop(MG.frx, now);
+      MG.topDirty = true;
+    }
     if (calm) { MG.running = false; return; }   // reduced motion: one still frame
     requestAnimationFrame(frame);
   });

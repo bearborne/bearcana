@@ -48,8 +48,11 @@ const PickFX = (() => {
   function size() {
     // Soft light needs no extra sharpness; a lighter canvas keeps it smooth.
     const r = Math.min(devicePixelRatio || 1, 1.5);
+    // (Only when the screen has changed: resizing the canvas throws away
+    // and remakes its whole picture, a stall at the start of every pick.)
+    if (ctx && W === innerWidth && H === innerHeight && cv.width === Math.round(W * r)) return;
     W = innerWidth; H = innerHeight;
-    cv.width = W * r; cv.height = H * r;
+    cv.width = Math.round(W * r); cv.height = Math.round(H * r);
     ctx = cv.getContext("2d");
     ctx.setTransform(r, 0, 0, r, 0, 0);
   }
@@ -115,16 +118,28 @@ const PickFX = (() => {
     ctx.stroke();
   }
   function glowOn() { ctx.globalCompositeOperation = "lighter"; }
+  // A burst of soft light, stamped from a picture drawn once per colour
+  // (a fresh gradient every frame, often two at once, made picks stutter).
+  const flashCache = {};
+  function flashSprite(col) {
+    if (flashCache[col]) return flashCache[col];
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const x = c.getContext("2d");
+    const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, "rgba(255, 255, 240, 1)");
+    g.addColorStop(0.3, `rgba(${col}, .6)`);
+    g.addColorStop(1, `rgba(${col}, 0)`);
+    x.fillStyle = g;
+    x.fillRect(0, 0, 128, 128);
+    return (flashCache[col] = c);
+  }
   function flash(x, y, r, a, col = GL) {
     if (a <= 0 || r <= 0) return;
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, `rgba(255, 255, 240, ${a})`);
-    g.addColorStop(0.3, `rgba(${col}, ${0.6 * a})`);
-    g.addColorStop(1, `rgba(${col}, 0)`);
-    ctx.fillStyle = g;
-    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    ctx.globalAlpha = Math.min(1, a);
+    ctx.drawImage(flashSprite(col), x - r, y - r, r * 2, r * 2);
     ctx.restore();
   }
   function ring(x, y, r, a, w = 2, col = GL) {
@@ -225,8 +240,9 @@ const PickFX = (() => {
     glowOn();
     ctx.globalAlpha = a;
     // Everything except the bite taken out of the moon's disc.
+    // (just round the moon: clipping the whole screen, every frame, was slow)
     ctx.beginPath();
-    ctx.rect(0, 0, W, H);
+    ctx.rect(x - r - 2, y - r - 2, r * 2 + 4, r * 2 + 4);
     ctx.arc(x + r * 0.48, y - r * 0.28, r * 0.86, 0, Math.PI * 2);
     ctx.clip("evenodd");
     ctx.beginPath();
@@ -395,8 +411,10 @@ const PickFX = (() => {
       { transform: m.end, clipPath: "inset(0 0 100% 0)", filter: "sepia(1) saturate(3) brightness(1.5)" },
       { transform: m.end, clipPath: "inset(0 0 0% 0)", filter: "sepia(.8) saturate(2.4) brightness(1.3)" },
     ], { duration: 200, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" }).finished;
-    // The card cools from ember-hot back to its own colours.
-    card.animate([
+    // The card cools from ember-hot back to its own colours. (On its back
+    // only, the side showing: a filter on the whole card flattens its 3D
+    // turn and has it redrawn every frame.)
+    (card.querySelector(".face.cback") || card).animate([
       { filter: "sepia(.8) saturate(2.4) brightness(1.3)" },
       { filter: "none" },
     ], { duration: 700, easing: "ease-out" });
