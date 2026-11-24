@@ -121,8 +121,35 @@ function sigilRing(ctx, x, y, R, drawn, alpha, width = 1.2) {
   ctx.stroke();
 }
 
+// Soft round glows, drawn once into small pictures and stamped with an
+// alpha: making a fresh gradient for every spark, every frame, was a
+// hundred-odd gradients a frame while a card flew, and stuttered on phones.
+const glowSprites = new Map();
+function glowSprite(key, stops) {
+  let c = glowSprites.get(key);
+  if (c) return c;
+  c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const x = c.getContext("2d");
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  stops.forEach(([o, col]) => g.addColorStop(o, col));
+  x.fillStyle = g;
+  x.fillRect(0, 0, 64, 64);
+  glowSprites.set(key, c);
+  return c;
+}
+const sparkSprite = () => glowSprite("spark",
+  [[0, "rgba(255, 240, 205, .75)"], [0.4, "rgba(255, 190, 110, .35)"], [1, "rgba(200, 150, 255, 0)"]]);
+const moteSprite = (col) => glowSprite("mote" + col, [[0, `rgba(${col}, .95)`], [1, `rgba(${col}, 0)`]]);
+function stamp(ctx, img, x, y, R, a) {
+  ctx.globalAlpha = a;
+  ctx.drawImage(img, x - R, y - R, R * 2, R * 2);
+}
+
 // The sparks streaming behind a flying card: a bright core with a warm halo.
 function drawSparks(ctx, t, trail, alpha) {
+  const img = sparkSprite();
+  const was = ctx.globalAlpha;
   for (let k = 0; k < trail.length - 1; k++) {
     const q1 = trail[k], q2 = trail[k + 1];
     const steps = Math.max(1, Math.min(7, Math.round(Math.hypot(q2.x - q1.x, q2.y - q1.y) / 5)));
@@ -132,15 +159,10 @@ function drawSparks(ctx, t, trail, alpha) {
       if (a <= 0.01) continue;
       const x = q1.x + (q2.x - q1.x) * u + Math.sin(t / 90 + kk * 2) * 5 * (1 - fall);
       const y = q1.y + (q2.y - q1.y) * u + Math.cos(t / 110 + kk * 2) * 5 * (1 - fall);
-      const R = 7 * fall + 2;
-      const halo = ctx.createRadialGradient(x, y, 0, x, y, R);
-      halo.addColorStop(0, `rgba(255, 240, 205, ${0.75 * a})`);
-      halo.addColorStop(0.4, `rgba(255, 190, 110, ${0.35 * a})`);
-      halo.addColorStop(1, "rgba(200, 150, 255, 0)");
-      ctx.fillStyle = halo;
-      ctx.fillRect(x - R, y - R, R * 2, R * 2);
+      stamp(ctx, img, x, y, 7 * fall + 2, a);
     }
   }
+  ctx.globalAlpha = was;
 }
 
 // The magic around a card in flight, drawn above the cards (the card itself
@@ -203,12 +225,7 @@ function drawFlightsTop(ctx, t) {
     const p = age / m.life;
     const x = m.x + m.vx * age, y = m.y + m.vy * age - p * p * 8;
     const a = (1 - p) * (p < 0.1 ? p / 0.1 : 1);
-    const R = m.r * 3;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, R);
-    g.addColorStop(0, `rgba(${m.col}, ${0.95 * a})`);
-    g.addColorStop(1, `rgba(${m.col}, 0)`);
-    ctx.fillStyle = g;
-    ctx.fillRect(x - R, y - R, R * 2, R * 2);
+    stamp(ctx, moteSprite(m.col), x, y, m.r * 3, a);
     return true;
   });
   ctx.restore();
@@ -234,8 +251,9 @@ function drawFlights(ctx, t) {
     flash.addColorStop(1, "rgba(200, 150, 255, 0)");
     ctx.fillStyle = flash;
     ctx.fillRect(g.x - R * 1.1, g.y - R * 1.1, R * 2.2, R * 2.2);
-    ctx.shadowColor = `rgba(255, 210, 130, ${a})`;
-    ctx.shadowBlur = 10;
+    // (Its glow is a wide faint stroke under the line: a canvas shadow
+    // every frame is too slow on a phone.)
+    sigilRing(ctx, g.x, g.y, R, drawn, 0.22 * a, 6);
     sigilRing(ctx, g.x, g.y, R, drawn, 0.85 * a, 1.4);
     sigilRing(ctx, g.x, g.y, R * 0.9, drawn, 0.5 * a, 0.9);
     if (!f.small) {
@@ -353,18 +371,40 @@ function startMagic() {
   });
 }
 
+// Each rune glows softly, like light cut into the air. The glow is a
+// canvas shadow, which is far too slow to draw every frame on a phone (the
+// fan's picks stuttered), so each rune is drawn with its glow once, into a
+// small picture kept for it, and that picture is stamped where it's needed.
+const runeSprites = new Map();
+function runeSprite(path, size) {
+  const r = Math.min(devicePixelRatio || 1, 2);
+  const key = `${RUNES.indexOf(path)}/${size}/${r}`;
+  let s = runeSprites.get(key);
+  if (s) return s;
+  const box = size + 20;   // (room round it for the glow)
+  const c = document.createElement("canvas");
+  c.width = c.height = Math.ceil(box * r);
+  const x = c.getContext("2d");
+  x.setTransform(r, 0, 0, r, c.width / 2, c.height / 2);
+  x.scale(size / 16, size / 16);
+  x.translate(-6, -8);
+  x.shadowColor = "rgba(255, 210, 130, 1)";
+  x.shadowBlur = 7 * r;
+  x.strokeStyle = "rgba(255, 228, 175, 1)";
+  x.lineWidth = 19 / size;   // a little over 1px on screen
+  x.stroke(path);
+  s = { c, box };
+  runeSprites.set(key, s);
+  return s;
+}
 function rune(ctx, path, x, y, size, angle, alpha) {
+  if (alpha <= 0.005) return;
+  const s = runeSprite(path, size);
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
-  ctx.scale(size / 16, size / 16);
-  ctx.translate(-6, -8);
-  // Each rune glows softly, like light cut into the air.
-  ctx.shadowColor = `rgba(255, 210, 130, ${Math.min(1, alpha * 1.2)})`;
-  ctx.shadowBlur = 7;
-  ctx.strokeStyle = `rgba(255, 228, 175, ${alpha})`;
-  ctx.lineWidth = 19 / size;   // a little over 1px on screen
-  ctx.stroke(path);
+  ctx.globalAlpha *= Math.min(1, alpha);
+  ctx.drawImage(s.c, -s.box / 2, -s.box / 2, s.box, s.box);
   ctx.restore();
 }
 
