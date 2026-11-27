@@ -2169,8 +2169,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
    IM Fell names and diamond ornaments. */
 .pill.sky-link {
   text-shadow: 0 0 8px rgba(255, 214, 130, .45);
-  border-color: rgba(230, 196, 120, .8);
-  box-shadow: 0 0 10px rgba(255, 214, 130, .18), inset 0 0 8px rgba(255, 214, 130, .08);
 }
 #skySheet { --glowtxt: 0 0 3px rgba(12, 11, 17, .95), 0 0 10px rgba(255, 214, 130, .35); }
 #skySheet > :not(.sky) { position: relative; }
