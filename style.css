@@ -2203,6 +2203,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (min-width: 720px) { .sky-row { padding: 11px 2px; } }
 .sky-glyph { text-align: center; color: var(--gold); font-size: 1.05rem;
   font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", "Noto Sans Symbols 2", sans-serif; }
+/* Sky now is tapped fast (the time arrows, the planets): no double-tap zoom,
+   and quick taps don't select the text around them. Pinch zoom still works. */
+#skySheet { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .sky-name { font-family: var(--read); font-size: 1rem; color: #ece0c6; white-space: nowrap; }
 .sky-name i { color: var(--muted); }
 .sky-deg { font-size: .8rem; color: var(--muted); letter-spacing: .04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -2226,6 +2229,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sky-row.changed .sky-name, .sky-row.changed .sky-deg, .sky-moon.changed { animation: sky-changed 1.2s ease-out; }
 @keyframes sky-changed { from { color: #ffe6a8; text-shadow: 0 0 8px rgba(255, 214, 130, .6); } }
 
+/* A clicked planet: when it came into its sign and when it changes next. */
+.sky-changes { grid-column: 2 / -1; display: grid; gap: 7px; padding: 4px 0 4px; animation: sky-tile-in .3s ease-out both; }
+.sky-change { display: grid; gap: 1px; cursor: pointer; }
+.sky-change.on .sky-change-head { color: #ffe6a8; }
+.sky-change-head { font-family: var(--read); font-size: .92rem; color: #ece0c6; }
+.sky-change-when { font-size: .76rem; color: var(--muted); letter-spacing: .03em; font-variant-numeric: tabular-nums; }
 /* The chart: hairlines in the magic circle's gold */
 .sky-wheel { display: block; width: 100%; max-width: 330px; margin: 0 auto 22px; overflow: visible; }
 .sky-wheel text { text-anchor: middle; dominant-baseline: central;

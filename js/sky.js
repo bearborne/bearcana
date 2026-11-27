@@ -74,6 +74,92 @@ function skyAt(date) {
   return { bodies, moon };
 }
 
+// ── Sign changes: when a planet came into its sign, and when it leaves ──
+// Stepped along in small jumps (smaller for the fast movers), then narrowed
+// down to the minute wherever the sign is different.
+const SIGN_STEP = { Moon: 0.25, Sun: 1, Mercury: 1, Venus: 1, Mars: 2, Jupiter: 4,
+  Saturn: 5, Uranus: 5, Neptune: 5, Pluto: 5, Chiron: 5 };
+// The longest any of them stays in one sign, in days (Pluto: over 30 years).
+const SIGN_STAY = { Moon: 4, Sun: 33, Mercury: 150, Venus: 160, Mars: 240, Jupiter: 450,
+  Saturn: 1200, Uranus: 3200, Neptune: 5600, Pluto: 12000, Chiron: 3300 };
+const DAY = 864e5;
+
+function signAt(body, t) { return Math.floor(eclipticLon(body, new Date(t)) / 30) % 12; }
+
+// The first time from t (going forward, dir 1, or back, dir -1) that the sign
+// is different, within limit days: { t, from, to, back } in time order.
+function nextCrossing(body, t, dir, limit) {
+  const step = SIGN_STEP[body] * DAY, s = signAt(body, t);
+  for (let k = 1; k * SIGN_STEP[body] <= limit; k++) {
+    let a = t + dir * (k - 1) * step, b = t + dir * k * step;
+    const s2 = signAt(body, b);
+    if (s2 === s) continue;
+    while (Math.abs(b - a) > 3e4) {   // to within half a minute
+      const m = (a + b) / 2;
+      if (signAt(body, m) === s) a = m; else b = m;
+    }
+    const from = dir > 0 ? s : s2, to = dir > 0 ? s2 : s;
+    return { t: dir > 0 ? b : a, from, to, back: to === (from + 11) % 12 };
+  }
+  return null;
+}
+
+// When it came into the sign it's in, and the sign changes ahead: the next
+// one, plus any back-and-forth a retrograde brings (up to five).
+const SIGN_MEMO = {};
+function signChanges(body, t) {
+  const memo = SIGN_MEMO[body];
+  if (memo && memo.since && t > memo.since.t && t < memo.ahead[0]?.t) return memo;
+  const since = nextCrossing(body, t, -1, SIGN_STAY[body]);
+  const ahead = [];
+  let c = nextCrossing(body, t, 1, SIGN_STAY[body]);
+  while (c && ahead.length < 5) {
+    ahead.push(c);
+    // After a step forward, it only goes on if a retrograde takes it back within the year.
+    const n = nextCrossing(body, c.t + 6e4, 1, c.back ? SIGN_STAY[body] : 400);
+    if (!c.back && !n?.back) break;
+    c = n;
+  }
+  return (SIGN_MEMO[body] = { since, ahead });
+}
+
+// "6d 4h", "2y 3mo", "45m": the two biggest units.
+function spanText(ms) {
+  let m = Math.max(1, Math.round(Math.abs(ms) / 6e4));
+  const units = [["y", 525960], ["mo", 43830], ["d", 1440], ["h", 60], ["m", 1]];
+  const i = units.findIndex(([, n]) => m >= n);
+  const [u1, n1] = units[i], a = Math.floor(m / n1);
+  const next = units[i + 1], b = next ? Math.floor((m - a * n1) / next[1]) : 0;
+  return `${a}${u1}${b ? ` ${b}${next[0]}` : ""}`;
+}
+
+const whenText = (t) => `${new Date(t).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · ${timeText(t)}`;
+
+// The panel that opens under a planet's row.
+function skyChanges(body, date) {
+  const t = date.getTime(), { since, ahead } = signChanges(body, t);
+  const box = el("div", "sky-changes");
+  const line = (title, c, rel) => {
+    const item = el("div", "sky-change");
+    const head = el("span", "sky-change-head", title);
+    if (c.back) head.append(el("span", "sky-rx", "℞"));
+    item.append(head, el("span", "sky-change-when", `${whenText(c.t)} · ${rel}`));
+    // Tapping a line lights that sign on the chart; tapping it again goes back to the planet's own.
+    item.dataset.sign = c.to;
+    item.addEventListener("click", (e) => {
+      e.stopPropagation();
+      WHEEL.hotSign = WHEEL.hotSign === c.to && item.classList.contains("on") ? null : c.to;
+      box.querySelectorAll(".sky-change").forEach((n) => n.classList.toggle("on", n === item && WHEEL.hotSign != null));
+      skyHot(body);
+    });
+    box.append(item);
+  };
+  if (since) line(`In ${SIGNS[since.to]} since`, since, `${spanText(t - since.t)} ago`);
+  ahead.forEach((c) => line(`${c.back ? "Back into" : "Into"} ${SIGNS[c.to]} ${asText(SIGN_GLYPHS[c.to])}`, c, `in ${spanText(c.t - t)}`));
+  if (!ahead.length) box.append(el("span", "sky-change-when", "No sign change found ahead."));
+  return box;
+}
+
 // The chart: the zodiac inside the app's magic circle, drawn in fine gold
 // hairlines. A band of runes turns slowly round the outside, a faint
 // hexagram sits inside, and the Moon as it looks tonight is in the middle.
@@ -189,7 +275,7 @@ function skyHot(body) {
   WHEEL.hot = body;
   WHEEL.svg?.classList.toggle("focus", !!body);
   Object.entries(WHEEL.planets).forEach(([b, p]) => p.orbit.classList.toggle("hot", b === body));
-  const sign = body ? WHEEL.planets[body].sign : -1;
+  const sign = !body ? -1 : WHEEL.hotSign ?? WHEEL.planets[body].sign;
   WHEEL.signs.forEach((t, i) => t.classList.toggle("hot", i === sign));
   document.querySelectorAll("#skySheet .sky-row").forEach((r) => r.classList.toggle("hot", r.dataset.body === body));
 }
@@ -290,9 +376,20 @@ function renderSky(opening = false) {
     row.dataset.body = p.body;
     row.classList.toggle("hot", WHEEL.hot === p.body);
     row.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") skyHot(p.body); });
-    row.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") skyHot(null); });
-    row.addEventListener("click", (e) => { if (e.pointerType !== "mouse") skyHot(WHEEL.hot === p.body ? null : p.body); });
+    row.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") skyHot(SKY.open); });
+    // A click opens when it came into its sign and when it changes next; a second click closes it.
+    row.addEventListener("click", (e) => {
+      SKY.open = SKY.open === p.body ? null : p.body;
+      document.querySelectorAll("#skySheet .sky-row").forEach((r) => {
+        r.classList.toggle("open", r.dataset.body === SKY.open);
+        r.querySelector(".sky-changes")?.remove();
+      });
+      if (SKY.open) row.append(skyChanges(p.body, date));
+      WHEEL.hotSign = null;
+      skyHot(SKY.open);   // an open planet stays lit on the chart
+    });
     flashIfChanged(row, p.body, row.textContent, opening);
+    if (SKY.open === p.body) { row.classList.add("open"); row.append(skyChanges(p.body, date)); }
     list.append(row);
   });
 
@@ -318,6 +415,7 @@ function renderSky(opening = false) {
   WHEEL.cols.before(when, steps);
   WHEEL.svg.classList.toggle("drawing", opening && !calm);
   if (opening) WHEEL.hot = null;
+  WHEEL.hotSign = null;   // the panel was redrawn, so no line is picked
   updateWheel(bodies, Astronomy.MoonPhase(date), opening);
   skyHot(WHEEL.hot);   // the sign may have changed with the time
 }
@@ -331,6 +429,7 @@ function flashIfChanged(node, key, value, opening) {
 $("skyBtn").addEventListener("click", () => {
   SKY.at = null;
   SKY.shown = {};
+  SKY.open = null;
   renderSky(true);
   bloomFromButton($("skySheet"), $("skyBtn"));
   skyField.size();
