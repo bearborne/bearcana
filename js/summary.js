@@ -1796,12 +1796,13 @@ function openSummary(entries, title, magic = false, named = null) {
     };
     // Picking a way of reading closes the theme menu.
     const pick = (l) => () => { lens = l; menuOpen = false; topic = null; render(); };
-    // One line: the plain reading, and a button that opens the themes
-    // (named after the chosen theme, when there is one).
+    // One button: it names how the reading is read now (the plain way or the
+    // chosen theme) and opens the menu, where the plain way is the first choice.
     const row = el("div", "lens-row");
-    row.append(laidOut ? btn("As laid out", lens === laidOut, pick(laidOut)) : btn("No theme", !lens, pick(null)));
+    const plainName = laidOut ? "As laid out" : "No theme";
+    const plainOn = laidOut ? lens === laidOut : !lens;
     const chosen = lens && lens.theme;
-    const toggle = btn(`${chosen ? chosen.name : "Select a theme"} ${menuOpen ? "▴" : "▾"}`, !!chosen,
+    const toggle = btn(`${chosen ? chosen.name : plainName} ${menuOpen ? "▴" : "▾"}`, !!chosen,
       () => { menuOpen = !menuOpen; topic = null; drawLensBox(); }, "lens-btn lens-open");
     toggle.setAttribute("aria-expanded", menuOpen ? "true" : "false");
     row.append(toggle);
@@ -1810,6 +1811,7 @@ function openSummary(entries, title, magic = false, named = null) {
     if (!topic) {
       // The topics, as small tiles; the one holding the chosen theme is marked.
       const grid = el("div", "lens-topics");
+      grid.append(btn(plainName, plainOn, pick(laidOut || null), "lens-btn lens-topic"));
       Object.keys(THEME_TOPICS).filter((t) => THEMES_LIST.some((th) => th.topic === t)).forEach((t) => {
         const b = btn(t, lens && lens.theme ? lens.theme.topic === t : false, () => { topic = t; drawLensBox(); }, "lens-btn lens-topic");
         grid.append(b);
