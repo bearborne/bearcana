@@ -208,6 +208,21 @@ function pictureGuide(card) {
   return box;
 }
 
+// The card's Symbols and Gaze sections, built as in a reading's summary.
+// Nothing here lights up other cards, so the tiles and lines only keep
+// their tips (hover, tap or focus).
+function cardLore(card, reversed) {
+  const e = { card, reversed };
+  return [oneCardSymbols(e), gazePart([e], () => "")].filter((p) => p && p.items.length).map((p) => {
+    const sec = partSection(p, 1);
+    sec.querySelectorAll("[data-cards]").forEach((x) => {
+      ["data-cards", "data-head", "role", "aria-pressed", "tabindex"].forEach((k) => x.removeAttribute(k));
+    });
+    sec.querySelectorAll("[data-tip]").forEach((x) => (x.tabIndex = 0));
+    return sec;
+  });
+}
+
 // ── Related cards ───────────────────────────────────────
 
 const PLANETS = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"];
@@ -457,6 +472,10 @@ function detailsBody({ card, reversed, label, question, reading }) {
   // The meaning for the way the card is shown, upright or reversed.
   const meanings = el("div", "meanings");
   main.append(meanings);
+  // Its symbols and gaze, as a reading's summary shows them (js/summary.js);
+  // they follow the way the card is shown.
+  const lore = el("div", "card-lore");
+  main.append(lore);
   const btns = sw ? [false, true].map((r) => {
     const b = el("button", "side-btn", r ? "Reversed" : "Upright");
     b.addEventListener("click", () => { if (r !== shown) show(r, true); });
@@ -471,6 +490,7 @@ function detailsBody({ card, reversed, label, question, reading }) {
     fillKeywords(keywords, keywordsFor(card, r));
     // Only the side being shown; the switch brings up the other.
     meanings.replaceChildren(meaning(card, r && hasRev, r && hasRev));
+    lore.replaceChildren(...cardLore(card, r));
     if (animate && !calm) {
       face.animate([{ transform: `rotate(${r ? 0 : 180}deg)` }, { transform: `rotate(${r ? 180 : 360}deg)` }],
         { duration: 450, easing: "ease-in-out" });

@@ -411,20 +411,45 @@ function oneCardParts(e) {
       main: THEME_TEXT[t][0], note: THEME_TEXT[t][1], cards: [0],
     })), { tiles: true }));
   }
-  const pics = ((PICTURES[e.card.name] || {}).symbols || []).filter((x) => SYMBOLS[x]).slice(0, 5)
-    .map((x) => ({ main: cap(SYMBOLS[x].name), note: SYMBOLS[x].meaning, cards: [0] }));
-  const sym = [];
-  const k = numberOf(e.card);
-  if (isMajorCard(e.card)) sym.push({ main: "Major", note: "a life lesson", cards: [0] });
-  else if (e.card.court) sym.push({ main: rankOf(e.card), note: RANK_TEXT[rankOf(e.card)], cards: [0] });
-  else if (k >= 1 && k <= 10) sym.push({ main: ONE_WORDS[k], note: NUMBER_TEXT[k], cards: [0] });
+  const symbols = oneCardSymbols(e);
+  if (symbols) parts.push(symbols);
   const elem = elementFor(e.card);
-  if (elem) sym.push({ main: elem, note: ELEMENT_TEXT[elem].split(",")[0], cards: [0] });
-  starsOf(e.card).slice(0, 2).forEach((s) => sym.push({ main: s, note: "astrology", cards: [0] }));
-  if (e.reversed) sym.push({ main: "Reversed", note: "still forming", cards: [0] });
-  const symbols = [...sym, ...pics].slice(0, 9);
-  if (symbols.length) parts.push(part("Symbols", symbols, { tiles: true }));
   return { parts, themes, topEl: elem, els: elem ? { [elem]: 1 } : {}, majors: isMajorCard(e.card) ? 1 : 0, revs: e.reversed ? 1 : 0 };
+}
+
+// One card's Symbols: its symbolism (Major, number or rank, element, stars,
+// reversed) and what's in its picture, each tile with its meaning as a tip
+// and, below the tiles, in full. Used by a one-card summary and card pages.
+function oneCardSymbols(e) {
+  const c = e.card, the = isMajorCard(c) ? c.name : `the ${c.name}`;
+  const sym = [];
+  const k = numberOf(c);
+  if (isMajorCard(c)) sym.push({ main: "Major", note: "a life lesson", cards: [0],
+    tip: `The Major Arcana are the big lessons of a life: ${the} marks a chapter for you, not a passing day.` });
+  else if (c.court) {
+    const r = rankOf(c);
+    sym.push({ main: r, note: RANK_TEXT[r], cards: [0], tip: `${RANK_LESSONS[r] || `The ${r}`}, here as ${the}.` });
+  } else if (k >= 1 && k <= 10) {
+    const how = (NUMBER_LESSONS[k] || [])[2]?.[suitName(c)];
+    sym.push({ main: ONE_WORDS[k], note: NUMBER_TEXT[k], cards: [0],
+      tip: `${cap(NUMBER_WORDS[k])} are ${NUMBER_TEXT[k]}${how ? `: in ${the}, ${how}` : ""}.` });
+  }
+  const elem = elementFor(c);
+  if (elem) sym.push({ main: elem, note: ELEMENT_TEXT[elem].split(",")[0], cards: [0],
+    tip: `${elem} is ${ELEMENT_TEXT[elem].replace(", ", " and ")}: the part of you ${the} speaks to.` });
+  starsOf(c).slice(0, 2).forEach((s) => {
+    const what = STAR_TEXT[s];
+    sym.push({ main: s, note: "astrology", cards: [0], tip: `${s}${what ? ` stands for ${what}` : ""}.` });
+  });
+  if (e.reversed) sym.push({ main: "Reversed", note: "still forming", cards: [0],
+    tip: "Reversed, this card is energy still forming, or turned inward: much of it is still taking shape in you." });
+  const pics = ((PICTURES[c.name] || {}).symbols || []).filter((x) => SYMBOLS[x]).slice(0, 5)
+    .map((x) => ({ main: cap(SYMBOLS[x].name), note: SYMBOLS[x].meaning, cards: [0],
+      tip: (typeof SYMBOL_TIPS !== "undefined" && SYMBOL_TIPS[x]) || "" }));
+  const symbols = [...sym, ...pics].slice(0, 9);
+  if (!symbols.length) return null;
+  const list = symbols.filter((t) => t.tip).map((t) => ({ place: "", head: t.main, tag: t.note, text: t.tip, cards: t.cards }));
+  return part("Symbols", symbols, { tiles: true, list, fold: 3 });
 }
 
 function patternParts(entries) {
@@ -593,7 +618,7 @@ function gazePart(entries, nameOf) {
   const f = entries.map(facingOf);
   const seen = entries.map(eyesOf);
   const eyes = seen.map((y) => y[0]);
-  if (n < 2 || !f.some(Boolean) && !eyes.some(Boolean)) return null;
+  if (!n || !f.some(Boolean) && !eyes.some(Boolean)) return null;
   const tiles = f.map((d, i) => {
     const [y, yWhy] = seen[i], mark = EYE_MARK[y];
     const arrow = { left: "←", right: "→", back: "↑" }[d];
