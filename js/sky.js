@@ -337,5 +337,16 @@ $("skyBtn").addEventListener("click", () => {
   skyField.start();
 });
 $("skyBack").addEventListener("click", () => closeSheetInto($("skySheet"), $("skyBtn")));
+
+// A link ending in #sky (or the app icon's long-press "Sky now"
+// shortcut) opens straight onto Sky now. The #sky is then tidied away,
+// so Back lands on the home screen and a refresh starts there.
+function openSkyFromLink() {
+  if (location.hash !== "#sky") return;
+  history.replaceState(null, "", location.pathname + location.search);
+  if (!skySheetShown()) $("skyBtn").click();
+}
+addEventListener("load", openSkyFromLink);
+addEventListener("hashchange", openSkyFromLink);
 addEventListener("resize", () => { if (skySheetShown()) { skyField.size(); if (calm) skyField.draw(0); } });
 document.addEventListener("visibilitychange", () => skyField.start());

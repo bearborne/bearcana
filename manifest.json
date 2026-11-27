@@ -8,5 +8,14 @@
   "icons": [
     { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Sky now",
+      "short_name": "Sky now",
+      "description": "Where the planets are right now",
+      "url": "./#sky",
+      "icons": [{ "src": "icon-180.png", "sizes": "180x180", "type": "image/png" }]
+    }
   ]
 }
