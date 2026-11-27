@@ -2245,7 +2245,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sky-wheel .w-rune { fill: none; stroke: rgba(214, 182, 122, .6); stroke-width: .8; vector-effect: non-scaling-stroke;
   stroke-linecap: round; stroke-linejoin: round; }
 .sky-wheel .w-node { fill: none; stroke: rgba(214, 182, 122, .6); stroke-width: .7; }
-.sky-wheel .w-runes { transform-box: view-box; transform-origin: 0 0; animation: sky-turn 240s linear infinite; }
+/* The rune ring: small runes, faint, one turn every 75 s (tuned in labs/sky-ring-lab.html). */
+.sky-wheel .w-runes { transform-box: view-box; transform-origin: 0 0; animation: sky-turn 75s linear infinite; opacity: .15; }
+.sky-wheel .w-runering { opacity: .15; }
 .sky-wheel .w-sign { font-size: 11px; fill: var(--gold); transition: fill .25s, font-size .25s; }
 .sky-wheel .w-sign.hot { fill: #ffe6a8; font-size: 14px; }
 .sky-wheel .w-orbit, .sky-wheel .w-arm, .sky-wheel .w-planet { transform-box: view-box; transform-origin: 0 0; }
@@ -2260,7 +2262,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sky-wheel .w-moon .lit { fill: rgba(243, 223, 174, .85); }
 /* Opening: the circles draw themselves in and the runes fade up. */
 .sky-wheel.drawing .w-line, .sky-wheel.drawing .w-faint { stroke-dasharray: 1000; animation: sky-draw 1.2s ease-out both; }
-.sky-wheel.drawing .w-runes { animation: sky-fade 1.6s ease-out both, sky-turn 240s linear infinite; }
+.sky-wheel.drawing .w-runes { animation: sky-fade 1.6s ease-out both, sky-turn 75s linear infinite; }
 .sky-wheel.drawing .w-sign, .sky-wheel.drawing .w-hex, .sky-wheel.drawing .w-moon { animation: sky-fade 1s .5s ease-out both; }
 @keyframes sky-turn { to { transform: rotate(360deg); } }
 @keyframes sky-draw { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }

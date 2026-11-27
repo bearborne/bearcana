@@ -155,7 +155,7 @@ function skyChanges(body, date) {
     box.append(item);
   };
   if (since) line(`In ${SIGNS[since.to]} since`, since, `${spanText(t - since.t)} ago`);
-  ahead.forEach((c) => line(`${c.back ? "Back into" : "Into"} ${SIGNS[c.to]} ${asText(SIGN_GLYPHS[c.to])}`, c, `in ${spanText(c.t - t)}`));
+  ahead.forEach((c) => line(`${c.back ? "Back into" : "Into"} ${SIGNS[c.to]}`, c, `in ${spanText(c.t - t)}`));
   if (!ahead.length) box.append(el("span", "sky-change-when", "No sign change found ahead."));
   return box;
 }
@@ -191,11 +191,11 @@ function buildWheel() {
   for (let i = 0; i < n; i++) {
     const deg = i * 360 / n, a = deg * Math.PI / 180;
     const x = mid * Math.cos(a), y = mid * Math.sin(a);
-    if (i % 8 === 0) { svgEl(band, "circle", { cx: x, cy: y, r: 2.6, class: "w-node" }); continue; }
+    if (i % 8 === 0) { svgEl(band, "circle", { cx: x, cy: y, r: 1.3, class: "w-node" }); continue; }
     svgEl(band, "path", { d: RUNE_D[(i * 7) % RUNE_D.length], class: "w-rune",
-      transform: `translate(${x} ${y}) rotate(${deg + 90}) scale(.5) translate(-6 -8)` });
+      transform: `translate(${x} ${y}) rotate(${deg + 90}) scale(.25) translate(-6 -8)` });
   }
-  ring(WR.runesOut); ring(WR.runesIn, "w-faint");
+  ring(WR.runesOut, "w-line w-runering"); ring(WR.runesIn, "w-faint w-runering");
 
   // The zodiac band: a line where each sign begins, a small tick every 10°.
   ring(WR.zOut); ring(WR.zIn);
@@ -234,13 +234,42 @@ function moonLitPath(angle, r) {
   return `M0 ${-r} A${r} ${r} 0 0 1 0 ${r} A${rx} ${r} 0 0 ${gibbous ? 1 : 0} 0 ${-r} Z`;
 }
 
+// Where each planet's glyph sits so none are closer than `gap` degrees: planets that crowd
+// together fan out side by side along the ring, centred on where they really are.
+function spreadLons(lons, gap) {
+  const n = lons.length;
+  if (n < 2) return lons.slice();
+  const order = lons.map((_, i) => i).sort((a, b) => lons[a] - lons[b]);
+  // Start just after the widest empty stretch, so no group straddles 0°.
+  let start = 0, widest = -1;
+  order.forEach((i, k) => {
+    const g = (lons[order[(k + 1) % n]] - lons[i] + 360) % 360;
+    if (g > widest) { widest = g; start = (k + 1) % n; }
+  });
+  const seq = order.slice(start).concat(order.slice(0, start));
+  const base = lons[seq[0]];
+  const pos = seq.map((i) => (lons[i] - base + 360) % 360);
+  const first = (g) => g.c - (g.to - g.from) * gap / 2;
+  const last = (g) => g.c + (g.to - g.from) * gap / 2;
+  const groups = pos.map((c, k) => ({ from: k, to: k, c }));
+  for (let k = 0; k < groups.length - 1;) {
+    const a = groups[k], b = groups[k + 1];
+    if (first(b) - last(a) < gap) {
+      const run = pos.slice(a.from, b.to + 1);
+      groups.splice(k, 2, { from: a.from, to: b.to, c: run.reduce((s, v) => s + v, 0) / run.length });
+      k = Math.max(0, k - 1);
+    } else k++;
+  }
+  const out = [];
+  groups.forEach((g) => { for (let k = g.from; k <= g.to; k++) out[seq[k]] = base + first(g) + (k - g.from) * gap; });
+  return out;
+}
+
 function updateWheel(bodies, phase, opening) {
-  // Planets near each other step inwards so their glyphs don't overlap.
-  const placed = [];
-  [...bodies].sort((a, b) => a.lon - b.lon).forEach((b) => {
-    let r = WR.planet;
-    while (placed.some((q) => q.r === r && Math.abs(((q.lon - b.lon + 540) % 360) - 180) < 9)) r -= 17;
-    placed.push({ lon: b.lon, r });
+  // Planets near each other sit side by side; the tick on the ring still marks the true spot.
+  const shown = spreadLons(bodies.map((b) => b.lon), 10);
+  bodies.forEach((b, i) => {
+    const r = WR.planet, shift = ((shown[i] - b.lon) % 360 + 540) % 360 - 180;
     const p = WHEEL.planets[b.body];
     p.sign = b.sign;
     p.glyph.classList.toggle("retro", b.retro);
@@ -250,14 +279,14 @@ function updateWheel(bodies, phase, opening) {
     const set = () => {
       p.turn = turn;
       p.orbit.style.transform = `rotate(${turn}deg)`;
-      p.arm.style.transform = `translateX(${-r}px)`;
-      p.glyph.style.transform = `rotate(${-turn}deg)`;
+      p.arm.style.transform = `rotate(${shift}deg) translateX(${-r}px)`;
+      p.glyph.style.transform = `rotate(${-turn - shift}deg)`;
     };
     if (opening && !calm) {
       // Opening: each planet sweeps in from further round, near the centre.
       p.orbit.style.transition = p.arm.style.transition = p.glyph.style.transition = "none";
       p.orbit.style.transform = `rotate(${turn + 120}deg)`;
-      p.arm.style.transform = "translateX(-10px)";
+      p.arm.style.transform = "rotate(0deg) translateX(-10px)";
       p.glyph.style.transform = `rotate(${-turn - 120}deg)`;
       p.orbit.style.opacity = 0;
       p.orbit.getBoundingClientRect();
@@ -416,8 +445,7 @@ function renderSky(opening = false) {
   WHEEL.svg.classList.toggle("drawing", opening && !calm);
   if (opening) WHEEL.hot = null;
   WHEEL.hotSign = null;   // the panel was redrawn, so no line is picked
-  updateWheel(bodies, Astronomy.MoonPhase(date), opening);
-  skyHot(WHEEL.hot);   // the sign may have changed with the time
+  updateWheel(bodies, Astronomy.MoonPhase(date), opening);  skyHot(WHEEL.hot);   // the sign may have changed with the time
 }
 
 // A soft gold glow on whatever changed since the last step.

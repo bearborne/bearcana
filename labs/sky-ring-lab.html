@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Ring Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap">
+<style>
+  /* The Sky now chart's turning rune ring, live. The sliders change speed, turn,
+     rune size and brightness; Copy settings gives the values to put into the app
+     (js/sky.js and style.css). The runes are read from js/table-magic.js. */
+  :root { --bg: #15131c; --ink: #e9e2d3; --muted: #9a917f; --gold: #c9a96e; --line: rgba(201, 169, 110, .28); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Literata, Georgia, serif; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; max-width: 1100px; margin: 0 auto; padding: 18px 16px 40px; }
+  @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; } }
+  h1 { grid-column: 1 / -1; margin: 0; font: 400 1.5rem "IM Fell English SC", serif; color: var(--gold); letter-spacing: .05em; }
+  .stage { display: grid; place-items: center; align-self: start; position: sticky; top: 12px; }
+  svg { width: min(100%, 460px); overflow: visible; }
+  .tools { display: grid; gap: 14px; align-content: start; }
+  fieldset { margin: 0; padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: 10px; }
+  legend { padding: 0 6px; font: 400 1rem "IM Fell English SC", serif; color: var(--gold); letter-spacing: .04em; }
+  label { display: grid; grid-template-columns: 96px 1fr 52px; align-items: center; gap: 8px; font-size: .8rem; color: var(--muted); margin: 5px 0; }
+  label output { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--gold); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { background: none; border: 1px solid rgba(201, 169, 110, .5); color: var(--gold); border-radius: 8px; padding: 6px 12px; font: inherit; font-size: .85rem; cursor: pointer; }
+  button:hover { background: rgba(201, 169, 110, .1); }
+  pre { margin: 0; white-space: pre-wrap; font-size: .75rem; color: var(--muted); }
+  /* The chart's own look (style.css), so the ring sits among the rest as in the app. */
+  .w-line { fill: none; stroke: rgba(201, 169, 110, .55); stroke-width: .8; }
+  .w-faint { fill: none; stroke: rgba(201, 169, 110, .25); stroke-width: .7; }
+  .w-hex { fill: none; stroke: rgba(201, 169, 110, .13); stroke-width: .7; }
+  .w-rune { fill: none; stroke: rgba(214, 182, 122, var(--rune-a)); stroke-width: .8; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+  .w-node { fill: none; stroke: rgba(214, 182, 122, var(--rune-a)); stroke-width: .7; }
+  .w-sign { font-size: 11px; fill: var(--gold); text-anchor: middle; dominant-baseline: central;
+    font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", "Noto Sans Symbols 2", sans-serif; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Sky Ring Lab</h1>
+  <div class="stage"><svg id="wheel" viewBox="-150 -150 300 300"></svg></div>
+  <div class="tools">
+    <fieldset><legend>Rune ring</legend><div id="sliders"></div></fieldset>
+    <div class="buttons">
+      <button id="copy">Copy settings</button>
+      <button id="reset">Reset</button>
+    </div>
+    <fieldset><legend>Settings</legend><pre id="out"></pre></fieldset>
+  </div>
+</div>
+<script>
+const NS = "http://www.w3.org/2000/svg";
+// The chart's radii, as in js/sky.js (WR).
+const WR = { runesOut: 147, runesIn: 133, zOut: 128, zIn: 108 };
+const SIGN_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"];
+// The sliders measure against the first look (1×: one turn in 240 s, runes at scale .5,
+// nodes r 2.6, full opacity). The app now uses the values below, so Reset goes back to them.
+const DEFAULT = { speed: 3.2, turn: 0, size: 0.5, glow: 0.15 };
+const P = { ...DEFAULT };
+const SLIDERS = [
+  { key: "speed", label: "Speed", min: 0, max: 10, step: 0.1, show: (v) => v ? `${v.toFixed(1)}×` : "Still" },
+  { key: "turn", label: "Turn", min: 0, max: 359, step: 1, show: (v) => `${v}°` },
+  { key: "size", label: "Rune size", min: 0.5, max: 1.6, step: 0.05, show: (v) => `${Math.round(v * 100)}%` },
+  { key: "glow", label: "Brightness", min: 0, max: 1.6, step: 0.05, show: (v) => `${Math.round(v * 100)}%` },
+];
+
+const svg = document.getElementById("wheel");
+const add = (parent, tag, attrs = {}, txt) => {
+  const e = document.createElementNS(NS, tag);
+  Object.entries(attrs).forEach(([a, v]) => e.setAttribute(a, v));
+  if (txt != null) e.textContent = txt;
+  parent.append(e);
+  return e;
+};
+const xy = (lon, r) => { const a = Math.PI - lon * Math.PI / 180; return [r * Math.cos(a), -r * Math.sin(a)]; };
+
+let ringSet, band, runes = [];
+function build(RUNE_D) {
+  ringSet = add(svg, "g");
+  band = add(ringSet, "g");
+  const mid = (WR.runesOut + WR.runesIn) / 2, n = 48;
+  for (let i = 0; i < n; i++) {
+    const deg = i * 360 / n, a = deg * Math.PI / 180;
+    const x = mid * Math.cos(a), y = mid * Math.sin(a);
+    if (i % 8 === 0) runes.push({ node: add(band, "circle", { cx: x, cy: y, class: "w-node" }) });
+    else runes.push({ path: add(band, "path", { d: RUNE_D[(i * 7) % RUNE_D.length], class: "w-rune" }), x, y, deg });
+  }
+  add(ringSet, "circle", { r: WR.runesOut, class: "w-line" });
+  add(ringSet, "circle", { r: WR.runesIn, class: "w-faint" });
+  // The rest of the chart, for context.
+  add(svg, "circle", { r: WR.zOut, class: "w-line" });
+  add(svg, "circle", { r: WR.zIn, class: "w-line" });
+  for (let d = 0; d < 360; d += 30) {
+    const [x1, y1] = xy(d, WR.zIn), [x2, y2] = xy(d, WR.zOut);
+    add(svg, "line", { x1, y1, x2, y2, class: "w-line" });
+  }
+  SIGN_GLYPHS.forEach((g, i) => { const [x, y] = xy(i * 30 + 15, (WR.zOut + WR.zIn) / 2); add(svg, "text", { x, y, class: "w-sign" }, g + "︎"); });
+  [0, 1].forEach((t) => add(svg, "polygon", { class: "w-hex",
+    points: [0, 1, 2].map((k) => xy(90 + t * 60 + k * 120, WR.zIn).join(",")).join(" ") }));
+  add(svg, "circle", { r: 34, class: "w-faint" });
+  look();
+  requestAnimationFrame(tick);
+}
+
+function look() {
+  runes.forEach((r) => {
+    if (r.node) r.node.setAttribute("r", +(2.6 * P.size).toFixed(2));
+    else r.path.setAttribute("transform", `translate(${r.x} ${r.y}) rotate(${r.deg + 90}) scale(${0.5 * P.size}) translate(-6 -8)`);
+  });
+  ringSet.style.opacity = Math.min(1, P.glow);
+  svg.style.setProperty("--rune-a", Math.min(1, 0.6 * Math.max(1, P.glow)));
+  document.getElementById("out").textContent = settingsText();
+}
+
+let spin = 0, last = null;
+function tick(t) {
+  if (last != null) spin = (spin + P.speed * 1.5 * Math.min(100, t - last) / 1000) % 360;
+  last = t;
+  band.setAttribute("transform", `rotate(${spin + P.turn})`);
+  requestAnimationFrame(tick);
+}
+
+function settingsText() {
+  const secs = P.speed ? Math.round(240 / P.speed) : null;
+  return [
+    `Sky ring settings`,
+    `speed: ${P.speed}× → ${secs ? `one turn in ${secs}s (style.css: sky-turn ${secs}s)` : "still (no sky-turn animation)"}`,
+    `turn: ${P.turn}° (start angle of the ring)`,
+    `rune size: ${P.size} → rune scale(${+(0.5 * P.size).toFixed(3)}), node r ${+(2.6 * P.size).toFixed(2)} (js/sky.js buildWheel)`,
+    `brightness: ${P.glow} → ring opacity ${Math.min(1, P.glow)}, rune stroke alpha ${+Math.min(1, 0.6 * Math.max(1, P.glow)).toFixed(2)} (style.css .w-rune / .w-node)`,
+  ].join("\n");
+}
+
+const box = document.getElementById("sliders");
+const inputs = SLIDERS.map((d) => {
+  const row = document.createElement("label");
+  row.innerHTML = `<span>${d.label}</span><input type="range" min="${d.min}" max="${d.max}" step="${d.step}"><output></output>`;
+  const input = row.querySelector("input"), out = row.querySelector("output");
+  const sync = () => { out.textContent = d.show(P[d.key]); input.value = P[d.key]; };
+  input.addEventListener("input", () => { P[d.key] = +input.value; sync(); look(); });
+  sync();
+  box.append(row);
+  return sync;
+});
+document.getElementById("reset").addEventListener("click", () => { Object.assign(P, DEFAULT); inputs.forEach((s) => s()); look(); });
+document.getElementById("copy").addEventListener("click", async (e) => {
+  await navigator.clipboard.writeText(settingsText());
+  e.target.textContent = "Copied";
+  setTimeout(() => { e.target.textContent = "Copy settings"; }, 1200);
+});
+
+// The runes come straight from the app, so the lab always matches it.
+fetch("../js/table-magic.js").then((r) => r.text()).then((src) => {
+  const part = src.slice(src.indexOf("const dot ="), src.indexOf("const RUNES ="));
+  build(new Function(`${part}; return RUNE_D;`)());
+});
+</script>
+</body>
+</html>
