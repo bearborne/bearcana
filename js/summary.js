@@ -1215,16 +1215,15 @@ function drawThread(box, targets, lit, animate) {
   if (lit.length < 2) return;
   const r = box.getBoundingClientRect();
   if (!r.width) return;
-  const pts = lit.map((i) => {
+  // Each star sits a little above or below its card's centre, so the line
+  // zig-zags like a real constellation instead of running flat.
+  const SWAY = [-0.2, 0.14, -0.08, 0.22, -0.16, 0.06, -0.22, 0.16];
+  const pts = lit.map((i, k) => {
     const b = targets[i].getBoundingClientRect();
-    return [b.left - r.left + b.width / 2, b.top - r.top + b.height / 2];
+    return [b.left - r.left + b.width / 2, b.top - r.top + b.height * (0.5 + SWAY[k % SWAY.length])];
   });
-  let d = `M${pts[0][0]},${pts[0][1]}`;
-  for (let k = 1; k < pts.length; k++) {
-    const [x0, y0] = pts[k - 1], [x1, y1] = pts[k];
-    const lift = Math.max(8, Math.hypot(x1 - x0, y1 - y0) * 0.22);
-    d += ` Q${(x0 + x1) / 2},${(y0 + y1) / 2 - lift} ${x1},${y1}`;
-  }
+  // A constellation: straight hairlines from star to star, as on a sky chart.
+  const d = pts.map(([x, y], k) => `${k ? "L" : "M"}${x},${y}`).join(" ");
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("class", "thread-svg");
   svg.setAttribute("viewBox", `0 0 ${r.width} ${r.height}`);
@@ -1232,12 +1231,36 @@ function drawThread(box, targets, lit, animate) {
   const path = document.createElementNS(SVG_NS, "path");
   path.setAttribute("d", d);
   svg.append(path);
+  const node = (tag, attrs, cls) => {
+    const n = document.createElementNS(SVG_NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (cls) n.setAttribute("class", cls);
+    return n;
+  };
+  // Stardust: a few faint specks scattered near each line.
+  for (let k = 1; k < pts.length; k++) {
+    const [x0, y0] = pts[k - 1], [x1, y1] = pts[k];
+    for (let j = 0; j < 4; j++) {
+      const t = 0.15 + Math.random() * 0.7;
+      const dust = node("circle", {
+        cx: x0 + (x1 - x0) * t + (Math.random() - 0.5) * 14,
+        cy: y0 + (y1 - y0) * t + (Math.random() - 0.5) * 14,
+        r: 0.6 + Math.random() * 0.8,
+      }, "dust");
+      dust.style.animationDelay = `${(-Math.random() * 3).toFixed(2)}s`;
+      svg.append(dust);
+    }
+  }
+  // A four-pointed star at each card, twinkling at its own pace.
+  const S = 9, s = 1.8;
+  const ray = `M0,${-S} L${s},${-s} L${S},0 L${s},${s} L0,${S} L${-s},${s} L${-S},0 L${-s},${-s} Z`;
   pts.forEach(([x, y]) => {
-    const c = document.createElementNS(SVG_NS, "circle");
-    c.setAttribute("cx", x);
-    c.setAttribute("cy", y);
-    c.setAttribute("r", 3.5);
-    svg.append(c);
+    const g = node("g", { transform: `translate(${x},${y})` });
+    const inner = node("g", {}, "star");
+    inner.style.animationDelay = `${(-Math.random() * 3).toFixed(2)}s`;
+    inner.append(node("path", { d: ray }), node("circle", { r: 2.4 }));
+    g.append(inner);
+    svg.append(g);
   });
   box.append(svg);
   if (animate && !calm) {
@@ -1245,8 +1268,8 @@ function drawThread(box, targets, lit, animate) {
     path.style.strokeDasharray = len;
     path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
       { duration: 500 + 140 * pts.length, easing: "cubic-bezier(.4,0,.2,1)" });
-    [...svg.querySelectorAll("circle")].forEach((c, k) => c.animate(
-      [{ opacity: 0, transform: "scale(0)" }, { opacity: 1, transform: "scale(1)" }],
+    [...svg.querySelectorAll(":scope > g")].forEach((g, k) => g.animate(
+      [{ opacity: 0 }, { opacity: 1 }],
       { duration: 300, delay: k * 140, fill: "backwards", easing: "ease-out" }));
   }
 }

@@ -1991,18 +1991,37 @@ button { font: inherit; color: inherit; cursor: pointer; }
   pointer-events: none;
   z-index: 2;
 }
-.thread-svg path {
+/* A constellation: fine straight lines between twinkling four-point stars,
+   with faint stardust around them. */
+.thread-svg > path {
   fill: none;
-  stroke: #e8c882;
-  stroke-width: 2;
+  stroke: #f6e4b4;
+  stroke-opacity: .95;
+  stroke-width: 1.5;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 3px rgba(232, 200, 130, .9));
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, .9)) drop-shadow(0 0 4px rgba(232, 200, 130, .9));
 }
-.thread-svg circle {
+.thread-svg .star {
+  fill: #fbf0d2;
+  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, .9)) drop-shadow(0 0 4px rgba(246, 228, 180, .95)) drop-shadow(0 0 9px rgba(232, 200, 130, .7));
+  animation: star-twinkle 2.8s ease-in-out infinite;
+}
+.thread-svg .dust {
   fill: #f6e4b4;
-  transform-box: fill-box;
-  transform-origin: center;
-  filter: drop-shadow(0 0 4px rgba(232, 200, 130, .9));
+  animation: dust-twinkle 3s ease-in-out infinite;
+}
+@keyframes star-twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  50% { transform: scale(.72) rotate(12deg); opacity: .75; }
+}
+@keyframes dust-twinkle {
+  0%, 100% { opacity: .15; }
+  50% { opacity: .8; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thread-svg .star, .thread-svg .dust { animation: none; }
+  .thread-svg .dust { opacity: .45; }
 }
 
 /* The strip at the bottom, while the row of cards is out of view. */
@@ -2184,9 +2203,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
   color: var(--gold); font-style: italic; font-size: .95rem; }
 .link.sky-present { padding: 0; font-size: .85rem; font-style: normal; letter-spacing: .04em; }
 
-.sky-steps { display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 18px; }
-.sky-arrow { flex: none; width: 32px; height: 32px; padding: 0; border: 0; background: none;
-  color: var(--gold); font-size: 1.3rem; line-height: 1; }
+/* Sky now is tapped fast (the time arrows, the planets): no double-tap zoom,
+   and quick taps don't select the text around them. Pinch zoom still works. */
+#skySheet { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.sky-steps { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 18px; }
+/* The time arrows: big gold-hairline circles, easy to see and hit with a thumb. */
+.sky-arrow { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0 0 3px;
+  border: 1px solid rgba(201, 169, 110, .6); border-radius: 50%; background: rgba(201, 169, 110, .07);
+  color: #ffe6a8; font-size: 1.75rem; line-height: 1; transition: background-color .15s, transform .1s; }
+.sky-arrow:hover { background: rgba(201, 169, 110, .16); }
+.sky-arrow:active { background: rgba(201, 169, 110, .26); transform: scale(.93); }
 .sky-units { display: flex; gap: 2px; }
 .sky-unit { padding: 4px 8px; border: 0; border-bottom: 1px solid transparent; background: none;
   font: inherit; font-size: .8rem; color: var(--muted); letter-spacing: .03em; }
@@ -2203,13 +2229,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (min-width: 720px) { .sky-row { padding: 11px 2px; } }
 .sky-glyph { text-align: center; color: var(--gold); font-size: 1.05rem;
   font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", "Noto Sans Symbols 2", sans-serif; }
-/* Sky now is tapped fast (the time arrows, the planets): no double-tap zoom,
-   and quick taps don't select the text around them. Pinch zoom still works. */
-#skySheet { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .sky-name { font-family: var(--read); font-size: 1rem; color: #ece0c6; white-space: nowrap; }
 .sky-name i { color: var(--muted); }
 .sky-deg { font-size: .8rem; color: var(--muted); letter-spacing: .04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sky-rx { margin-left: 6px; color: #e3a08c; }
+/* A clicked planet: when it came into its sign and when it changes next. */
+.sky-changes { grid-column: 2 / -1; display: grid; gap: 7px; padding: 4px 0 4px; animation: sky-tile-in .3s ease-out both; }
+.sky-change { display: grid; gap: 1px; cursor: pointer; }
+.sky-change.on .sky-change-head { color: #ffe6a8; }
+.sky-change-head { font-family: var(--read); font-size: .92rem; color: #ece0c6; }
+.sky-change-when { font-size: .76rem; color: var(--muted); letter-spacing: .03em; font-variant-numeric: tabular-nums; }
 
 /* Moon phase */
 .sky-moon { display: flex; align-items: center; gap: 18px; margin-top: 10px; padding: 16px 18px;
@@ -2229,12 +2258,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sky-row.changed .sky-name, .sky-row.changed .sky-deg, .sky-moon.changed { animation: sky-changed 1.2s ease-out; }
 @keyframes sky-changed { from { color: #ffe6a8; text-shadow: 0 0 8px rgba(255, 214, 130, .6); } }
 
-/* A clicked planet: when it came into its sign and when it changes next. */
-.sky-changes { grid-column: 2 / -1; display: grid; gap: 7px; padding: 4px 0 4px; animation: sky-tile-in .3s ease-out both; }
-.sky-change { display: grid; gap: 1px; cursor: pointer; }
-.sky-change.on .sky-change-head { color: #ffe6a8; }
-.sky-change-head { font-family: var(--read); font-size: .92rem; color: #ece0c6; }
-.sky-change-when { font-size: .76rem; color: var(--muted); letter-spacing: .03em; font-variant-numeric: tabular-nums; }
 /* The chart: hairlines in the magic circle's gold */
 .sky-wheel { display: block; width: 100%; max-width: 330px; margin: 0 auto 22px; overflow: visible; }
 .sky-wheel text { text-anchor: middle; dominant-baseline: central;
@@ -3186,3 +3209,49 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .compass-pull { font-family: var(--read); font-style: italic; font-size: .72rem; color: var(--muted); }
 .compass-line { margin: 0 auto; max-width: 34ch; font-family: var(--read); font-size: .85rem; line-height: 1.45; color: var(--ink); }
 @media (min-width: 900px) { .compass-name { font-size: 1.2rem; } .compass-line { font-size: .95rem; } }
+
+/* ── Choosing a card by hand (choose-card.js) ─ */
+/* An empty place in the spread: tap it to choose its card. */
+.slot-card.open-slot { cursor: pointer; transition: border-color .3s, box-shadow .3s; }
+.slot-card.open-slot:is(:hover, :focus-visible) {
+  outline: none;
+  border-color: rgba(201, 169, 110, .7);
+  box-shadow: 0 0 12px rgba(255, 200, 110, .18);
+}
+.choose-box {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  background: var(--panel);
+  border: 1px solid rgba(201, 169, 110, .3);
+  border-radius: 18px;
+  height: min(720px, 100%);
+  overflow: hidden;
+  padding: 18px 16px 8px;
+  text-align: center;
+}
+.choose-title { margin: 0; color: var(--gold); font-size: 1.4rem; font-family: "IM Fell English SC", var(--read); }
+.choose-place { margin: 2px 0 10px; color: var(--muted); font-size: .9rem; font-style: italic; }
+.choose-place:empty { display: none; }
+.choose-suits { justify-content: center; padding: 8px 0 4px; }
+.choose-suits .chip, .choose-rev { font-size: .82rem; padding: 5px 11px; }
+.choose-rev { align-self: center; margin-bottom: 8px; }
+.choose-grid {
+  flex: 1;
+  overflow: auto;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 12px 8px;
+  padding: 4px 2px 8px;
+  border-top: 1px solid rgba(201, 169, 110, .18);
+  padding-top: 12px;
+}
+.choose-grid .grid-name { font-size: .74rem; }
+.choose-close { margin-top: 6px; }
+@media (max-width: 480px) {
+  .choose-box { padding: 16px 10px 6px; }
+  .choose-suits { gap: 4px; }
+  .choose-suits .chip { font-size: .72rem; padding: 4px 7px; }
+  .choose-grid { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 10px 6px; }
+  .choose-grid .grid-name { font-size: .68rem; }
+}

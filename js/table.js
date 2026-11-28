@@ -42,7 +42,16 @@ function startReading(spread, from) {
     box.append(placeEl);
     s.append(box, nameEl, kwEl);
     slots.append(s);
-    S.slots.push({ box, nameEl, kwEl, placeEl, card: null, reversed: false, tcard: null, flipped: false, i });
+    const slot = { box, nameEl, kwEl, placeEl, card: null, reversed: false, tcard: null, flipped: false, i };
+    S.slots.push(slot);
+    // An empty place can be tapped to choose its card by hand (choose-card.js).
+    box.classList.add("open-slot");
+    box.setAttribute("role", "button");
+    box.tabIndex = 0;
+    box.setAttribute("aria-label", `Choose the card for ${pos.label}`);
+    const ask = () => { if (!slot.card) openChooser(slot); };
+    box.addEventListener("click", ask);
+    box.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ask(); } });
   });
   applyTheme(null);
 
@@ -259,7 +268,8 @@ async function spreadDeck() {
   S.phase = "busy";
   prepareMagic();   // (if it isn't ready yet: better now, before anything moves, than mid-pick)
   S.order = shuffledOrder(S.deck.length);
-  setHint(S.n === 1 ? "Pick a card" : `Pick ${S.n} cards`);
+  const left = S.n - S.picked;   // (some may have been chosen by hand already)
+  setHint(S.n === 1 ? "Pick a card" : left < S.n ? (left === 1 ? "Pick 1 more" : `Pick ${left} more`) : `Pick ${S.n} cards`);
   // The cards are in the fan as soon as fanOut starts, so they can be
   // picked straight away, while they are still sweeping out.
   fanOut();
@@ -369,15 +379,42 @@ function tipSpark(geo, a) {
 async function pick(fanCard) {
   if (!S || S.phase !== "pick" || fanCard.dataset.taken) return;
   fanCard.dataset.taken = "1";
-  const reading = S;
+  const slot = S.slots.find((s) => !s.card);   // the first place still empty
+  if (!slot) return;
+  const t = layCard(slot, S.deck[+fanCard.dataset.card], SET.reversals && rand(2) === 1);
+  await flyToSlot(slot, t, fanCard);
+}
 
-  const slot = S.slots[S.picked++];
-  slot.card = S.deck[+fanCard.dataset.card];
-  slot.reversed = SET.reversals && rand(2) === 1;
+// A card chosen by hand for one place (see choose-card.js): it appears there
+// face up, at once, with no flight from the fan.
+async function chooseFor(slot, card, reversed) {
+  if (!S || slot.card || !["shuffle", "pick"].includes(S.phase)) return;
+  // If it's among the fan's cards, it leaves the fan.
+  const k = S.deck.indexOf(card);
+  const inFan = [...$("fan").children].find((c) => +c.dataset.card === k && !c.dataset.taken);
+  if (inFan) { inFan.dataset.taken = "1"; inFan.style.visibility = "hidden"; }
+  const reading = S;
+  const t = layCard(slot, card, reversed);
+  t.style.visibility = "";
+  if (!calm) await t.animate([{ opacity: 0, transform: "scale(.9)" }, { opacity: 1, transform: "none" }],
+    { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" }).finished;
+  await landed(slot, reading, "classic");
+  if (S === reading && !slot.flipped) turn(slot);
+}
+
+// Puts a card in a place, face down and hidden until it arrives; saves the
+// reading once every place has one.
+function layCard(slot, card, reversed) {
+  S.picked++;
+  slot.card = card;
+  slot.reversed = reversed;
+  slot.box.classList.remove("open-slot");
+  slot.box.removeAttribute("role");
+  slot.box.removeAttribute("tabindex");
   preload(slot.card);   // start loading the picture now, so it's ready to turn
-  const allPicked = S.picked === S.n;
-  if (allPicked) {
+  if (S.picked === S.n) {
     S.phase = "busy";
+    $("deck").hidden = true;   // (if every card was chosen by hand before the deck opened)
     S.title = nameReading(S.slots.map((s) => ({ card: s.card, reversed: s.reversed }))) || S.spread.name;
     // The reading is saved now, so its theme is settled.
     $("themeBtn").disabled = true;
@@ -385,7 +422,7 @@ async function pick(fanCard) {
       ({ name: s.card.name, rev: s.reversed, label: S.spread.positions[s.i].label,
          ...(S.spread.positions[s.i].question ? { question: S.spread.positions[s.i].question } : {}) })), S.title);
   }
-  else {
+  else if (S.phase === "pick") {
     const left = S.n - S.picked;
     setHint(left === 1 ? "Pick 1 more" : `Pick ${left} more`);
   }
@@ -403,7 +440,11 @@ async function pick(fanCard) {
   t.addEventListener("click", () => turn(slot));
   slot.box.append(t);
   slot.tcard = t;
+  return t;
+}
 
+async function flyToSlot(slot, t, fanCard) {
+  const reading = S;
   // Fly a copy from the fan to its place in the spread.
   const r = fanCard.getBoundingClientRect();
   const w = fanCard.offsetWidth, h = fanCard.offsetHeight;
@@ -448,12 +489,18 @@ async function pick(fanCard) {
   }
   t.style.visibility = "";
   flyer.remove();
+  await landed(slot, reading, fx);
+}
+
+// A card has come to rest in its place.
+async function landed(slot, reading, fx) {
   slot.placed = true;   // it can be turned over now, even before the rest are picked
   if (S !== reading) return;
   if (fx === "classic" && !calm) magicLand(slot.i);
   magicStep();   // each card laid down adds the next element of the circle, faintly
 
-  if (allPicked) {
+  if (S.picked === S.n && !S.gathering) {
+    S.gathering = true;
     await wait(150);
     await gatherFan();
     if (S !== reading) return;
