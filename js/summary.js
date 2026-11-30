@@ -387,6 +387,14 @@ const normalAsk = (q) => TALK.reduce((s, [re, to]) => s.replace(re, to), q.toLow
   .replace(/^\s*((so|and|but|ok|okay|hey|well|tarot|cards?)[,\s]+)+/, "").trim();
 
 const OPENERS = [
+  // Asked of the card itself: other people's minds, what is coming, its message.
+  ["message",   /(message|trying to tell me|want me to know|wants me to know|need to know|should i know|what is the (vibe|energy)|what is my energy)/],
+  ["others",    /^(what (does|do|did|will|would|is|are) (he|she|they|him|her|them|my \w+|others|people|everyone|(?!i\b)\w+) (think|see|want|do|hiding|plan|intend|really)|how do (others|people|they) see|what are (his|her|their) intentions)/],
+  ["lesson",    /^(what (can|should|do|must) i learn|what (is the |is my )?lesson|what is my (weakness|shadow|wound)|what lesson)/],
+  ["purpose",   /^(what is my (purpose|calling|path|soul purpose|role|mission|gift)|what do i (really |truly )?want\b|what is my (spirit|power|totem) animal|what do i deserve|what makes me (happy|whole|me)|what gives me (meaning|purpose))/],
+  ["future",    /^(what is (coming|ahead|next|the outcome|in store)|what will (happen|come)|what does the future|what lies ahead|where is (this|it|my \w+) (going|heading)|how will (it|this|things|today|tomorrow|the \w+) (go|turn out|end))/],
+  ["where",     /^(where should i|which (path|way|one|road|choice|option|direction)|what (path|way|direction) should)/],
+  ["feeling",   /^(everything|things|life|it all|all) (is|are|feels?|has been|seems?)\b/],
   ["feeling",   /^(how do i (really |truly )?feel|how am i (really )?feeling|what am i (really )?feeling|why do i feel|what do i feel)/],
   ["advice",    /^(should i|what should|do i need|what do i need|is it (wise|right|time|worth|okay|ok)|what would help|what is best|how can i trust)/],
   ["action",    /^(how (do|can|should|could|will) i|what can i do|what do i do|where do i (start|begin)|what is (my|the) (next|first)|what step)/],
@@ -399,7 +407,20 @@ const OPENERS = [
   ["you",       /^(i (want|wish|long|hope|dream)\b)/],
 ];
 // A choice between two things: "stay or go?", "him or her?"
-const EITHER = /\b\w+,? or (\w+)\b/;
+const EITHER = /\b(?!yes\b)\w+,? or (?!no\b|not\b)(\w+)\b/;
+// A hello or a thank-you: met kindly, not logged as a missed question.
+const GREETING = /^(hi|hello|hey|thanks?|thank you|thank u|ty|good (morning|night|evening)|bye)\b[\s!.,]*(\w+[\s!.,]*){0,3}$/;
+// The ways of asking above that the card answers from one of its sides,
+// with their own opening words.
+const ASK_SIDES = { others: "you", lesson: "challenge", purpose: "you", future: "advice", message: "advice", where: "advice" };
+const ASK_LEADS = {
+  others:  (x) => `What is yours to know here is your own side: ${x}.`,
+  lesson:  (x) => `The lesson here: ${x}.`,
+  purpose: (x) => `It points you to ${x}.`,
+  future:  (x) => `What comes next grows from this: ${x}.`,
+  message: (x) => `Its message for you: ${x}.`,
+  where:   (x) => `Whichever way you go, go as the card advises: ${x}.`,
+};
 // Hard feelings named outright: met as the card's challenge.
 const HARD_WORDS = /\b(scared|afraid|anxious|nervous|worried|worry|stress(ed)?|dread|panic|stuck|lost|hurt|jealous|angry|ashamed|guilty|lonely|overwhelmed)\b/;
 const YES_NO = /^(will|is|are|does|do|did|can|could|would|am|was|were|when|has|have)\b/;
@@ -408,13 +429,13 @@ const TOPIC_WORDS = {
   craft:     /\b(jobs?|work(ing)?|career|boss|co-?workers?|office|business|projects?|school|college|uni(versity)?|exams?|study(ing)?|degree|interview|promotion)\b/,
   abundance: /\b(money|rent|debts?|bills?|salary|pay|raise|savings?|afford|buy(ing)?|financ\w*|income)\b/,
   heart:     /\b(partner|relationship|boyfriend|girlfriend|husband|wife|ex|crush|dating|date|love|marriage|married|him|her|soulmate)\b/,
-  together:  /\b(mum|mom|dad|mother|father|parents?|family|sister|brother|siblings?|friends?|friendship|kids?|children|son|daughter)\b/,
+  together:  /\b(baby|babies|pregnan\w*|mum|mom|dad|mother|father|parents?|family|sister|brother|siblings?|friends?|friendship|kids?|children|son|daughter)\b/,
   change:    /\b(move|moving|quit(ting)?|leave|leaving|break ?up|divorce|relocat\w*|new (city|place|home|job|start))\b/,
   stillness: /\b(sleep|tired|exhausted|rest|health|ill|sick|burn(ed|t)? ?out)\b/,
   renewal:   /\b(heal(ing)?|recover(y|ing)?|get over|moving on)\b/,
   self:      /\b(confidence|confident|self-esteem|worth|enough|myself)\b/,
 };
-const topicsOf = (q) => [...new Set([...themesOf(q), ...Object.keys(TOPIC_WORDS).filter((t) => TOPIC_WORDS[t].test(q))])];
+const topicsOf = (q) => [...new Set([...themesOf(q.replace(/\b(will|would)\b/g, "")), ...Object.keys(TOPIC_WORDS).filter((t) => TOPIC_WORDS[t].test(q))])];
 
 // Questions that fell through to the general answer, kept on this device
 // (newest first) so you can see which words to teach it next (history: Patterns).
@@ -445,26 +466,29 @@ function askedReading(item, question) {
     advice: a,
     you: rev ? r.reversedYou : r.you,
   };
+  for (const [kind, s] of Object.entries(ASK_SIDES)) side[kind] = side[s];
   const has = (k) => (side[k] || "").trim();
   const pick = (list) => (list.find(([k, re]) => re.test(q) && has(k)) || [])[0];
   const askThemes = topicsOf(q);
-  const either = EITHER.test(q) && !/^(what|who|why|how|where)/.test(q) && EITHER.exec(q)[1] !== "something";
+  const either = EITHER.test(q) && !/^(what|who|why|how|where)\b(?!.*\b(better|choose|pick|prefer)\b)/.test(q) && EITHER.exec(q)[1] !== "something";
   let k = either ? null : pick(OPENERS) || (HARD_WORDS.test(q) && has("challenge") ? "challenge" : null) || pick(ASKS_FOR);
-  const whether = !k && !either && YES_NO.test(q);
-  if (!k && !whether && !either) k = (THEME_SIDES.find(([t, s]) => askThemes.includes(t) && has(s)) || [])[1];
+  const whether = !k && !either && (YES_NO.test(q) || /\byes or no\b/.test(q));
+  const hello = !k && !either && GREETING.test(q);
+  if (!k && !whether && !either && !hello) k = (THEME_SIDES.find(([t, s]) => askThemes.includes(t) && has(s)) || [])[1];
 
   const name = /^the\b/i.test(item.card.name) ? `the ${item.card.name.slice(4)}` : `the ${item.card.name}`;
   const out = [];
   if (either) out.push(`Both roads are yours. For either one, ${name} advises: ${a}.`, `It sees the choice as ${g}.`);
-  else if (k) out.push(ANSWER[k](has(k)), `${cap(name)} sees it as ${g}.`);
+  else if (k) out.push((ASK_LEADS[k] || ANSWER[k])(has(k)), `${cap(name)} sees it as ${g}.`);
   else if (whether) out.push(`Rather than whether, ${name} asks what you need: ${a}.`, `It sees it as ${g}.`);
+  else if (hello) out.push(`${cap(name)} is here with you, bringing ${g}.`);
   else { out.push(`For your question, ${name} brings ${g}.`); noteMissed(typed); }
   // Where the question's topic meets the card's own themes, or doesn't.
   const cardThemes = [...themeSets([item])[0]];
   const shared = askThemes.find((t) => cardThemes.includes(t));
   if (shared) out.push(`Your question touches ${THEME_TEXT[shared][0].toLowerCase()}; so does this card.`);
   else if (askThemes.length && cardThemes.length) out.push(`The card answers from somewhere else: ${THEME_TEXT[cardThemes[0]][0].toLowerCase()}.`);
-  if (k !== "advice" && !whether && !either) out.push(`Let it guide you: ${a}.`);
+  if (k !== "advice" && ASK_SIDES[k] !== "advice" && !whether && !either) out.push(`Let it guide you: ${a}.`);
   return { title: cap(typed), text: out.join(" ") };
 }
 
