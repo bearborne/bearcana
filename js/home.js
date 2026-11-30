@@ -460,7 +460,9 @@ function showCotdLabel(pick, appear = false) {
   const sub = el("span", "cotd-sub", pick.reversed ? "Card of the day · Reversed" : "Card of the day");
   const line = el("span", "cotd-line");
   line.append(el("i"), el("b"), el("i"));
-  label.replaceChildren(name, sub, line);
+  // …and, under the ornament, the card's line to carry with you, floating.
+  const say = (pick.card.line || "").trim() ? el("span", "cotd-say", pick.card.line.trim()) : null;
+  label.replaceChildren(name, sub, line, ...(say ? [say] : []));
   label.classList.add("named");
   label.setAttribute("aria-label", `Card of the day: ${cotdName(pick)}`);
   $("floatDeck").setAttribute("aria-label", `Card of the day: ${cotdName(pick)}`);
@@ -473,6 +475,8 @@ function showCotdLabel(pick, appear = false) {
     { duration: 600, delay: 200 + letters.length * 28, easing: "ease-out", fill: "both" });
   line.animate([{ transform: "scaleX(0)", opacity: 0 }, { transform: "scaleX(1)", opacity: 1 }],
     { duration: 600, delay: 300 + letters.length * 28, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" });
+  say?.animate([{ opacity: 0, filter: "blur(4px)", translate: "0 8px" }, { opacity: 1, filter: "blur(0)", translate: "0 0" }],
+    { duration: 1100, delay: 700 + letters.length * 28, easing: "ease-out", fill: "backwards" });
 }
 
 function buildFloatDeck() {
