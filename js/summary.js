@@ -369,6 +369,105 @@ function themedReading(item, title) {
   return { title: title || "The reading", text: out.join(" ") };
 }
 
+// ── A question you type for a one-card reading ──────────
+// Read in layers, first match wins: how the question opens ("should I…",
+// "why do I…"), then its words (ASKS_FOR), then a yes/no or "will it"
+// question gets turned back to what you need, then its topic (THEMES).
+// Kept apart from ASKS_FOR so theme spreads read as before.
+
+const TALK = [
+  [/\bwhat's\b/g, "what is"], [/\bwho's\b/g, "who is"], [/\bhow's\b/g, "how is"], [/\bwhere's\b/g, "where is"],
+  [/\bi'm\b/g, "i am"], [/\bi've\b/g, "i have"], [/\bi'll\b/g, "i will"], [/\bcan't\b/g, "cannot"],
+  [/\bwon't\b/g, "will not"], [/\bdon't\b/g, "do not"], [/\bdoesn't\b/g, "does not"], [/\bisn't\b/g, "is not"],
+  // typed without the apostrophe, as on a phone
+  [/\bwhats\b/g, "what is"], [/\bim\b/g, "i am"], [/\bive\b/g, "i have"], [/\bcant\b/g, "cannot"],
+  [/\bwont\b/g, "will not"], [/\bdont\b/g, "do not"], [/\bdoesnt\b/g, "does not"], [/\bisnt\b/g, "is not"],
+];
+const normalAsk = (q) => TALK.reduce((s, [re, to]) => s.replace(re, to), q.toLowerCase().replace(/[’‘]/g, "'"))
+  .replace(/^\s*((so|and|but|ok|okay|hey|well|tarot|cards?)[,\s]+)+/, "").trim();
+
+const OPENERS = [
+  ["feeling",   /^(how do i (really |truly )?feel|how am i (really )?feeling|what am i (really )?feeling|why do i feel|what do i feel)/],
+  ["advice",    /^(should i|what should|do i need|what do i need|is it (wise|right|time|worth|okay|ok)|what would help|what is best|how can i trust)/],
+  ["action",    /^(how (do|can|should|could|will) i|what can i do|what do i do|where do i (start|begin)|what is (my|the) (next|first)|what step)/],
+  ["challenge", /^(why (do|am|did|can|cannot|does|is|was|will not|does not|do not)|what is (stopping|blocking|holding|in the way)|what am i (missing|avoiding|afraid|not seeing)|what keeps)/],
+  ["you",       /^(who am i|what am i\b|who is (the real )?me|what (part|side) of me|what do i (bring|offer|have))/],
+  // Statements, not questions: "I feel…", "I keep…", "I want…", "I need…"
+  ["feeling",   /^(i (feel|am feeling|have been feeling)\b)/],
+  ["challenge", /^(i (keep|always|never|cannot (stop|seem|let go|move on)|am stuck|am afraid|am scared)\b)/],
+  ["advice",    /^(i (need|do not know|am not sure|cannot decide|cannot choose|have to decide)\b|help me\b)/],
+  ["you",       /^(i (want|wish|long|hope|dream)\b)/],
+];
+// A choice between two things: "stay or go?", "him or her?"
+const EITHER = /\b\w+,? or (\w+)\b/;
+// Hard feelings named outright: met as the card's challenge.
+const HARD_WORDS = /\b(scared|afraid|anxious|nervous|worried|worry|stress(ed)?|dread|panic|stuck|lost|hurt|jealous|angry|ashamed|guilty|lonely|overwhelmed)\b/;
+const YES_NO = /^(will|is|are|does|do|did|can|could|would|am|was|were|when|has|have)\b/;
+// Everyday words for a question's topic, adding to what THEMES finds.
+const TOPIC_WORDS = {
+  craft:     /\b(jobs?|work(ing)?|career|boss|co-?workers?|office|business|projects?|school|college|uni(versity)?|exams?|study(ing)?|degree|interview|promotion)\b/,
+  abundance: /\b(money|rent|debts?|bills?|salary|pay|raise|savings?|afford|buy(ing)?|financ\w*|income)\b/,
+  heart:     /\b(partner|relationship|boyfriend|girlfriend|husband|wife|ex|crush|dating|date|love|marriage|married|him|her|soulmate)\b/,
+  together:  /\b(mum|mom|dad|mother|father|parents?|family|sister|brother|siblings?|friends?|friendship|kids?|children|son|daughter)\b/,
+  change:    /\b(move|moving|quit(ting)?|leave|leaving|break ?up|divorce|relocat\w*|new (city|place|home|job|start))\b/,
+  stillness: /\b(sleep|tired|exhausted|rest|health|ill|sick|burn(ed|t)? ?out)\b/,
+  renewal:   /\b(heal(ing)?|recover(y|ing)?|get over|moving on)\b/,
+  self:      /\b(confidence|confident|self-esteem|worth|enough|myself)\b/,
+};
+const topicsOf = (q) => [...new Set([...themesOf(q), ...Object.keys(TOPIC_WORDS).filter((t) => TOPIC_WORDS[t].test(q))])];
+
+// Questions that fell through to the general answer, kept on this device
+// (newest first) so you can see which words to teach it next (history: Patterns).
+const MISSED_KEY = "tarot-missed-asks";
+const missedAsks = () => readJSON(MISSED_KEY, []);
+function noteMissed(typed) {
+  const list = missedAsks().filter((x) => x.toLowerCase() !== typed.toLowerCase());
+  writeJSON(MISSED_KEY, [typed, ...list].slice(0, 40));
+}
+
+const THEME_SIDES = [   // a topic's theme → the side of the card that answers it
+  ["shadow", "challenge"], ["heart", "feeling"], ["joy", "feeling"], ["self", "you"],
+  ["will", "action"], ["craft", "action"], ["beginnings", "action"],
+  ["choice", "advice"], ["truth", "advice"], ["balance", "advice"],
+  ["change", "action"], ["freedom", "action"], ["together", "feeling"], ["stillness", "advice"], ["abundance", "advice"], ["renewal", "feeling"],
+];
+
+function askedReading(item, question) {
+  const typed = (question || "").trim();
+  const q = normalAsk(typed);
+  if (!q) return null;
+  const r = item.card.inReading || {}, rev = item.reversed;
+  const { g, a } = phrases(item.card, rev);
+  const side = {
+    feeling: rev ? r.reversedFeeling : r.feeling,
+    challenge: r.challenge,
+    action: rev ? r.reversedAction : r.action,
+    advice: a,
+    you: rev ? r.reversedYou : r.you,
+  };
+  const has = (k) => (side[k] || "").trim();
+  const pick = (list) => (list.find(([k, re]) => re.test(q) && has(k)) || [])[0];
+  const askThemes = topicsOf(q);
+  const either = EITHER.test(q) && !/^(what|who|why|how|where)/.test(q) && EITHER.exec(q)[1] !== "something";
+  let k = either ? null : pick(OPENERS) || (HARD_WORDS.test(q) && has("challenge") ? "challenge" : null) || pick(ASKS_FOR);
+  const whether = !k && !either && YES_NO.test(q);
+  if (!k && !whether && !either) k = (THEME_SIDES.find(([t, s]) => askThemes.includes(t) && has(s)) || [])[1];
+
+  const name = /^the\b/i.test(item.card.name) ? `the ${item.card.name.slice(4)}` : `the ${item.card.name}`;
+  const out = [];
+  if (either) out.push(`Both roads are yours. For either one, ${name} advises: ${a}.`, `It sees the choice as ${g}.`);
+  else if (k) out.push(ANSWER[k](has(k)), `${cap(name)} sees it as ${g}.`);
+  else if (whether) out.push(`Rather than whether, ${name} asks what you need: ${a}.`, `It sees it as ${g}.`);
+  else { out.push(`For your question, ${name} brings ${g}.`); noteMissed(typed); }
+  // Where the question's topic meets the card's own themes, or doesn't.
+  const cardThemes = [...themeSets([item])[0]];
+  const shared = askThemes.find((t) => cardThemes.includes(t));
+  if (shared) out.push(`Your question touches ${THEME_TEXT[shared][0].toLowerCase()}; so does this card.`);
+  else if (askThemes.length && cardThemes.length) out.push(`The card answers from somewhere else: ${THEME_TEXT[cardThemes[0]][0].toLowerCase()}.`);
+  if (k !== "advice" && !whether && !either) out.push(`Let it guide you: ${a}.`);
+  return { title: cap(typed), text: out.join(" ") };
+}
+
 const placeName = (lens, i, entry) => (lens.own ? (lens.labels ? lens.labels[i] : entry.label) : PLACES[lens.places[i]][0]);
 
 const numberOf = (card) => (card.court ? null : +((card.correspondences || {}).number || NaN));

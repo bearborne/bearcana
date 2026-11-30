@@ -17,7 +17,7 @@ function startReading(spread, from) {
   // questions laid over it once one is chosen (see applyTheme).
   // quick: after the first reading since the app opened, the motes and the
   // fan opening play much faster (see castSpread, moteToDeck and fanOut).
-  S = { spread, base: spread, theme: null, n, deck, slots: [], picked: 0, revealed: 0, phase: "shuffle", quick: readingsCast++ > 0 };
+  S = { spread, base: spread, theme: null, question: "", n, deck, slots: [], picked: 0, revealed: 0, phase: "shuffle", quick: readingsCast++ > 0 };
   resetMagic();
 
   // The spread's cards leap out of the button you tapped and fly to their
@@ -54,6 +54,10 @@ function startReading(spread, from) {
     box.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ask(); } });
   });
   applyTheme(null);
+  // A one-card reading takes a question of your own (see askedReading).
+  const askBox = $("askInput");
+  askBox.value = "";
+  askBox.hidden = n !== 1;
 
   const pile = $("deck");
   pile.innerHTML = "";
@@ -421,6 +425,7 @@ function layCard(slot, card, reversed) {
     S.readingId = addReading(S.spread.name, S.slots.map((s) =>
       ({ name: s.card.name, rev: s.reversed, label: S.spread.positions[s.i].label,
          ...(S.spread.positions[s.i].question ? { question: S.spread.positions[s.i].question } : {}) })), S.title);
+    saveAsk();
   }
   else if (S.phase === "pick") {
     const left = S.n - S.picked;
@@ -613,3 +618,11 @@ async function turn(slot) {
   cardTap(slot.box, slot.tcard.querySelector(".cface"));
   openReadingCard(slot.i);
 }
+
+// The question is kept with the reading in history, also when typed after the card is turned.
+function saveAsk() {
+  if (S && S.readingId) updateReading(S.readingId, { ask: S.question.trim() || undefined });
+}
+$("askInput").addEventListener("input", (e) => { if (S) S.question = e.target.value; });
+$("askInput").addEventListener("change", saveAsk);
+$("askInput").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });

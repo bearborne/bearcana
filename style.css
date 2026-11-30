@@ -660,6 +660,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .hint.dim { opacity: 0; }
 
+/* a one-card reading: the question you bring to it */
+.ask-input {
+  display: block;
+  width: min(22rem, 86%);
+  margin: 14px auto 0;
+  padding: 6px 4px;
+  border: 0;
+  border-bottom: 1px solid rgba(201, 169, 110, .35);
+  background: none;
+  color: var(--ink);
+  font: italic 1rem var(--serif);
+  text-align: center;
+  outline: none;
+}
+.ask-input::placeholder { color: var(--muted); opacity: .8; }
+.ask-input:focus { border-bottom-color: rgba(201, 169, 110, .8); }
+.ask-input[hidden] { display: none; }
+
 .deck-area {
   --fw: 60px;
   --fh: 105px;
@@ -1606,6 +1624,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rename-mark { flex: none; font-size: .8em; opacity: .55; }
 .reading-who { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
 .reading-meta { color: var(--muted); font-size: .85rem; }
+.missed-asks ul { margin: 6px 0 8px; padding-left: 1.2em; color: var(--muted); font-style: italic; }
+.missed-asks li { margin: 2px 0; }
+.reading-ask { color: var(--gold); font-style: italic; font-size: .85rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .reading-head { align-items: flex-start; gap: 12px; }
 .reading-actions { flex: none; }
 /* The name itself is centred; the pencil hangs just outside it on the

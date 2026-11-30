@@ -14,6 +14,21 @@ const monthName = (t, long) => new Date(t).toLocaleDateString("en-GB",
   { month: long ? "long" : "short", year: long || new Date(t).getFullYear() !== new Date().getFullYear() ? "numeric" : undefined });
 const dayName = (t) => new Date(t).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 
+// Questions the one-card reader didn't follow (summary.js noteMissed),
+// so you can see which words to teach it next.
+function missedSection(box) {
+  const list = missedAsks();
+  if (!list.length) return;
+  const sec = el("section", "summary-part missed-asks");
+  sec.append(el("p", "asks-title", "Questions the cards didn't follow"));
+  const ul = el("ul");
+  list.forEach((q) => ul.append(el("li", "", q)));
+  const clear = el("button", "link small", "Clear");
+  clear.addEventListener("click", () => { writeJSON(MISSED_KEY, []); sec.remove(); });
+  sec.append(ul, clear);
+  box.append(sec);
+}
+
 function renderHistory() {
   const box = $("historyList");
   box.innerHTML = "";
@@ -26,6 +41,7 @@ function renderHistory() {
     tabs();
     $("histSearchWrap").hidden = true;
     renderPatterns(box);
+    missedSection(box);
     return;
   }
   document.querySelectorAll("#histTabs .chip").forEach((c) => {
@@ -313,6 +329,7 @@ function readingItem(r) {
     showName();
   }, nameIdeas(readingCards(r))));
   who.append(name, el("span", "reading-meta", `${timeText(r.t)} · ${r.spread}`));
+  if (r.ask) who.append(el("span", "reading-ask", r.ask));
   head.append(who);
   const remove = el("button", "link small", "Remove");
   remove.addEventListener("click", () => {
@@ -332,9 +349,10 @@ function readingItem(r) {
     // (A themed reading keeps its own questions.)
     const positions = (SPREADS.find((sp) => sp.name === r.spread) || {}).positions || [];
     sum.addEventListener("click", () => {
-      if (one) {   // one card: its page, with the theme's reading if it had one
+      if (one) {   // one card: its page, with your question's or the theme's reading
         const it = { ...items[0], question: known[0].c.question || "" };
-        summonSummary((magic) => openDetails([{ ...it, reading: themedReading(it, r.spread) }], 0, magic), r.id);
+        const reading = askedReading(it, r.ask) || themedReading(it, r.spread);
+        summonSummary((magic) => openDetails([{ ...it, reading }], 0, magic), r.id);
         return;
       }
       const entries = items.map((it, i) => ({ card: it.card, reversed: it.reversed, label: it.label,

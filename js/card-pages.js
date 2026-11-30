@@ -70,8 +70,9 @@ function openReadingCard(i, magic = false) {
     const label = el("p"), question = el("p");
     showPosition(s.i, label, question);
     const item = detailsItem(s.card, s.reversed, label.textContent, question.textContent);
-    // A one-card reading has no summary: its page carries the theme's reading.
-    if (S.n === 1 && S.theme) item.reading = themedReading(item, S.theme.name);
+    // A one-card reading has no summary: its page carries your question's or the theme's reading.
+    // A question you typed comes first; else the theme's place.
+    if (S.n === 1) item.reading = askedReading(item, S.question) || (S.theme && themedReading(item, S.theme.name));
     return item;
   });
   return openDetails(items, i, magic);
