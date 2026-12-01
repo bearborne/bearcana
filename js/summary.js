@@ -388,25 +388,47 @@ const normalAsk = (q) => TALK.reduce((s, [re, to]) => s.replace(re, to), q.toLow
 
 const OPENERS = [
   // Asked of the card itself: other people's minds, what is coming, its message.
-  ["message",   /(message|trying to tell me|want me to know|wants me to know|need to know|should i know|what is the (vibe|energy)|what is my energy)/],
+  ["message",   /(message|trying to tell me|want me to know|wants me to know|need to know|should i know|what is the (vibe|energy)|what is my energy|cards? want me to|what am i (being shown|meant to (understand|see))|what should i take from)/],
   // What pulls you toward someone or something: answered from your own side.
-  ["drawn",     /(\b(drew|draws|drawing|drawn|pulled|pulls|attracts?|attracted|attraction|magnet\w*|chemistry|connection) (me|us)?\s*(to|toward|towards|in)\b|\bwhy (am|was|do|did) i (so )?(drawn|attracted|pulled|hooked)|\bwhat (is|was) (the |this |that )?(pull|attraction|magnetism|chemistry|connection|spark)\b)/],
-  ["others",    /^(what (does|do|did|will|would|is|are) (he|she|they|him|her|them|my \w+|others|people|everyone|(?!i\b)\w+) (think|see|want|do|hiding|plan|intend|really)|how do (others|people|they) see|what are (his|her|their) intentions)/],
-  ["lesson",    /^(what (can|should|do|must) i learn|what (is the |is my )?lesson|what is my (weakness|shadow|wound)|what lesson)/],
-  ["purpose",   /^(what is my (purpose|calling|path|soul purpose|role|mission|gift)|what do i (really |truly )?want\b|what is my (spirit|power|totem) animal|what do i deserve|what makes me (happy|whole|me)|what gives me (meaning|purpose))/],
-  ["future",    /^(what is (coming|ahead|next|the outcome|in store)|what will (happen|come)|what does the future|what lies ahead|where is (this|it|my \w+) (going|heading)|how will (it|this|things|today|tomorrow|the \w+) (go|turn out|end))/],
-  ["where",     /^(where should i|which (path|way|one|road|choice|option|direction)|what (path|way|direction) should)/],
+  ["drawn",     /(\b(drew|draws|drawing|drawn|pulled|pulls|attracts?|attracted|attraction|magnet\w*|chemistry|connection) (me|us)?\s*(to|toward|towards|in)\b|\bwhy (am|was|do|did) i (so )?(drawn|attracted|pulled|hooked)|\bwhat (is|was) (the |this |that )?(source of the )?(pull|attraction|magnetism|chemistry|connection|spark)\b)/],
+  ["others",    /^(what (does|do|did|will|would|is|are) (he|she|they|him|her|them|my (?!soul|heart|inner|deeper|higher|authentic|intuition|subconscious|gut)\w+|others|people|everyone|(?!i\b|this\b|that\b|it\b|the\b|my\b)\w+) (think|see|want|do|hiding|plan|intend|really)\b|how do (others|people|they|he|she) (see|perceive|view|feel)|what are (his|her|their) intentions|(what|how) (are|is|do|does|did|will|would) (they|he|she|their|his|her)\b)/],
+  ["lesson",    /^(what (can|should|do|must|am) i (meant to )?learn|what (is the |is my )?lesson|what is my (weakness|shadow|wound|(spiritual |emotional )?blind spot)|what lesson|what is my (greatest )?area of growth|what do i need to unlearn|what belief)|\blesson\b|\bteach(ing)? me\b/],
+  ["purpose",   /^(what is my (purpose|calling|path|soul purpose|role|mission|gift|deeper purpose)|what do i (really |truly )?want\b|what is my (spirit|power|totem) animal|what do i deserve|what makes me (happy|whole|me)|what gives me (meaning|purpose)|what am i (being called|meant to embody|growing into|becoming)|what version of myself)|\b(suits? me|aligns? with my|life'?s purpose|spiritual path|talent|hobby|what (new )?experience would|complement me|make me happ\w*|look like for me|mean to me|makes me (different|unique|special)|my (greatest )?(untapped )?potential)\b/],
+  // About someone else ("this person", "my former partner", "my family"):
+  // answered from your own side.
+  ["others",    /^(what|how|who|why|is|does|do|did|has|was|would|will|can)\b( [\w']+){0,3}? (this person|this friend|my (former partner|ex|family|mother|mom|mum|father|dad|parents?|manager|boss|colleagues?|co-?workers?|partner|friends?))('s)?\b|\b(to|in) this person|\b(impression|reputation|perceive(s)? me|each other|role do i play)\b/],
+  // "What is my relationship with money / rest / control?"
+  ["bond",      /^what is (my|the) relationship (with|between)|\bmy relationship with (home|myself)\b/],
+  // What is stirring inside you: answered from the part of you the card is.
+  ["within",    /(within me|\bin me\b|internally|inner (self|world|wisdom|voice|child|critic)|\b(shadow|adult|wounded) (self|child)|identity|chang(ed|ing) me\b|growing toward|replenish|(deeper|authentic|higher|true) self|my soul|my intuition|subconscious|awaken|emerging from|ready to be (transformed|integrated|healed)|needs to be (healed|integrated)|asking to be (acknowledged|integrated)|asking for compassion|(deeper|inner) truth)/],
+  // What lies under a feeling is still a feeling.
+  ["feeling",   /(beneath|underneath|under|root of)\b.*\b(emotion|feeling|mood)/],
+  // What lies under the question: also answered from the part of you it is.
+  ["hidden",    /(beneath|underneath|underlying|really (going on|happening|about)|\bhidden\b|unseen|conceal|unspoken|left unsaid|behind the scenes|overlook|not seeing|cannot (yet )?see|blind spot|influencing|bigger picture|root of|what am i sensing|remains|still unclear|happening externally|being ignored|being avoided|reveal|\binfluenc(e my|es my|e on))/],
+  // What stands in the way: met as the card's challenge (not "should I…"
+  // or "what would help…", which still ask for advice).
+  ["challenge", /^(?!should i|what would (help|remove)|how (can|do|should) i).*(standing (in my way|between)|block|prevent|delay|complicat|resist|working against|\brisk|go wrong|caution|undermin|weak(est|ness)|instabilit|confus|distort|tension|distance|pull(ing)? (this|us|it|me) apart|hesitat|unresolved|difficult|dilemma|\bcost\b|\bpattern\b|repeating|feeding|reinforc|contradiction|inconvenient|vulnerable|disappoint|out of reach|taking longer|struggl|obstacle|holding (me|this|things) back|might i lose|most challenging|worst|in the way|keeping (me|things)|harder than|too much power|underestimat|overestimat|misunderstand|failing to|unwilling|not recogni|suppress|discomfort|weighing on|draining|real challenge|needs? to be confronted|ready to confront|survival|relying on|abandon|approval|missing|disrupt|mistake|breakdown|caused|bothers|reservation|insecur|uncomfortable|helpless|undeserving|shame|conflict|challenge\b)/],
+  ["future",    /^(what is (coming|ahead|next|the outcome|in store)|what will (happen|come)|what does the future|what lies ahead|where (is|could|will|might) (this|it|my \w+) (going|heading|lead)|how (will|might|could|would) (it|this|things|today|tomorrow|the \w+|this \w+) (go|turn out|end|unfold|develop|play out|affect)|what (happens|will happen|would happen|could happen) (next|if|when)|what (can|should) i (expect|anticipate|prepare for)|what (could|might|will|would) (come|change|develop|emerge|happen|surprise|become)|what might i (gain|discover|find)|what am i (approaching|likely|attracting|waiting for|about to|moving (away|toward))|what is this leading|what is (not )?ready|what is (likely|about|approaching|beginning|accelerating|developing|entering|preparing|taking shape|still (possible|unfolding)|unfolding|waiting|gaining|becoming|fading|losing|leaving|reaching|ready to|changing|the next|on the other side)|what is the (likely|potential|probable|most (likely|probable|promising)|best possible|natural|eventual|long-term|short-term|future|timing|trajectory|outlook|direction of|likelihood|significance of this timing)|what are my chances|what (unexpected )?possibilit|what phase|what is (my )?(current )?(cycle|transition)|when (will|might|does|do|is|should|can)\b|what is (within|available)|what is the universe|what is aligning|what is working in my favou?r|what opportunit|what is (still )?possible|what is the next (cycle|chapter))/],
+  // Ahead, anywhere in the question.
+  ["future",    /(lie ahead|coming my way|might occur|might i experience|about to|fortunate|surprise|attracting|moving toward|run (its|their) course|my next \w+|future partner|will i fall in love|transition|will i (meet|recognize)|where am i likely|unexpected|how might)/],
+  ["where",     /^(where (should|would|could) i|which (path|way|one|road|choice|option|direction)|what (path|way|direction) should|what is the (more meaningful )?path|where would)/],
   ["feeling",   /^(everything|things|life|it all|all) (is|are|feels?|has been|seems?)\b/],
   ["feeling",   /^(how do i (really |truly )?feel|how am i (really )?feeling|what am i (really )?feeling|why do i feel|what do i feel)/],
   ["advice",    /^(should i|what should|do i need|what do i need|is it (wise|right|time|worth|okay|ok)|what would help|what is best|how can i trust)/],
   ["action",    /^(how (do|can|should|could|will) i|what can i do|what do i do|where do i (start|begin)|what is (my|the) (next|first)|what step)/],
-  ["challenge", /^(why (do|am|did|can|cannot|does|is|was|will not|does not|do not)|what is (stopping|blocking|holding|in the way)|what am i (missing|avoiding|afraid|not seeing)|what keeps)/],
+  ["challenge", /^(why (do|am|did|can|cannot|does|is|was|has|have|will not|does not|do not)|what is (stopping|blocking|holding|in the way)|what am i (missing|avoiding|afraid|not seeing)|what keeps)/],
   ["you",       /^(who am i|what am i\b|who is (the real )?me|what (part|side) of me|what do i (bring|offer|have))/],
   // Statements, not questions: "I feel…", "I keep…", "I want…", "I need…"
   ["feeling",   /^(i (feel|am feeling|have been feeling)\b)/],
   ["challenge", /^(i (keep|always|never|cannot (stop|seem|let go|move on)|am stuck|am afraid|am scared)\b)/],
   ["advice",    /^(i (need|do not know|am not sure|cannot decide|cannot choose|have to decide)\b|help me\b)/],
   ["you",       /^(i (want|wish|long|hope|dream)\b)/],
+  // What matters most now, or the best way to meet it: met as its advice.
+  ["focus",     /^what (is|are) (important|the (best|right|most|healthiest|deciding|current state|central|bigger|significance)|being asked|my best)|asking of me|deserves?|significan|central theme|\bshould i (recogni[sz]e|reconsider|explore|develop|change|pursue|emphasi[sz]e)\b|achievement|greatest opportunity|would (improve|benefit)|what needs (more|to)|worth (exploring|knowing|pursuing|hoping)|approach|attitude|response|adjustment|use of my time|initiative|patience|quality|cultivate|insight|second thought|what is the current|what is my best move|what is the most/],
+  // Between you and someone: answered from your own side.
+  ["others",    /\b(between us|our (connection|relationship|bond)|this (dynamic|connection|relationship|encounter)|bringing us|the (current )?dynamic)\b/],
+  // What you need: met as its advice.
+  ["need",      /\b(needs?|require|requires)\b/],
 ];
 // A choice between two things: "stay or go?", "him or her?"
 const EITHER = /\b(?!yes\b)\w+,? or (?!no\b|not\b)(\w+)\b/;
@@ -414,7 +436,8 @@ const EITHER = /\b(?!yes\b)\w+,? or (?!no\b|not\b)(\w+)\b/;
 const GREETING = /^(hi|hello|hey|thanks?|thank you|thank u|ty|good (morning|night|evening)|bye)\b[\s!.,]*(\w+[\s!.,]*){0,3}$/;
 // The ways of asking above that the card answers from one of its sides,
 // with their own opening words.
-const ASK_SIDES = { drawn: "you", others: "you", lesson: "challenge", purpose: "you", future: "advice", message: "advice", where: "advice" };
+const ASK_SIDES = { drawn: "you", others: "you", lesson: "challenge", purpose: "you", future: "advice", message: "advice", where: "advice",
+  within: "you", hidden: "you", focus: "advice", bond: "you", need: "advice" };
 const ASK_LEADS = {
   drawn:   (x) => `What pulls you is something of your own, reflected back: ${x}.`,
   others:  (x) => `What is yours to know here is your own side: ${x}.`,
@@ -423,6 +446,11 @@ const ASK_LEADS = {
   future:  (x) => `What comes next grows from this: ${x}.`,
   message: (x) => `Its message for you: ${x}.`,
   where:   (x) => `Whichever way you go, go as the card advises: ${x}.`,
+  within:  (x) => `Stirring within you: ${x}.`,
+  hidden:  (x) => `Beneath the surface: ${x}.`,
+  focus:   (x) => `What matters most now: ${x}.`,
+  bond:    (x) => `In this relationship, look to ${x}.`,
+  need:    (x) => `What you need here: ${x}.`,
 };
 // Hard feelings named outright: met as the card's challenge.
 const HARD_WORDS = /\b(scared|afraid|anxious|nervous|worried|worry|stress(ed)?|dread|panic|stuck|lost|hurt|jealous|angry|ashamed|guilty|lonely|overwhelmed)\b/;
