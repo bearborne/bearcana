@@ -626,3 +626,36 @@ function saveAsk() {
 $("askInput").addEventListener("input", (e) => { if (S) S.question = e.target.value; });
 $("askInput").addEventListener("change", saveAsk);
 $("askInput").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
+
+// ── New reading ─────────────────────────────────────────
+// The drawn cards fly back down into the deck, and the same spread (with
+// its theme, if one was chosen) begins again on the same table.
+async function readingAgain() {
+  if (!S || swapping || S.again) return;
+  const reading = S, base = S.base, theme = S.theme;
+  S.again = true;
+  if (!calm) {
+    const area = $("deck").closest(".deck-area") || $("deck");
+    const d = area.getBoundingClientRect();
+    const to = d.width ? { x: d.left + d.width / 2, y: d.top + d.height / 2 } : { x: innerWidth / 2, y: innerHeight * 0.85 };
+    const fade = (n) => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: "ease-out", fill: "forwards" });
+    [$("endActions"), $("hint"), ...S.slots.flatMap((s) => [s.nameEl, s.kwEl])].forEach((n) => n && fade(n));
+    const flights = S.slots.filter((s) => s.tcard).map((s, i) => {
+      const b = s.tcard.getBoundingClientRect();
+      const dx = to.x - (b.left + b.width / 2), dy = to.y - (b.top + b.height / 2);
+      return s.tcard.animate([
+        { transform: "none", opacity: 1 },
+        { transform: `translate(${dx}px, ${dy}px) rotate(${wobble(10)}deg) scale(.45)`, opacity: 0 },
+      ], { duration: 560, delay: i * 70, easing: "cubic-bezier(.5, 0, .75, 0)", fill: "forwards" }).finished;
+    });
+    await Promise.race([Promise.all(flights), wait(1400)]);
+  }
+  if (S !== reading) return;
+  $("endActions").getAnimations().forEach((a) => a.cancel());
+  $("hint").getAnimations().forEach((a) => a.cancel());
+  startReading(base, null);
+  if (theme) applyTheme(theme);
+  // The table is already up: the deck opens soon, not after a cast that never comes.
+  const fresh = S;
+  setTimeout(() => { if (S === fresh) wakeDeck(); }, calm ? 0 : 350);
+}

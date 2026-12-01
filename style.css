@@ -3294,3 +3294,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .choose-grid { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 10px 6px; }
   .choose-grid .grid-name { font-size: .68rem; }
 }
+
+/* Back to the table: the lines between the summary's columns fade into the
+   hole along with the pieces that burn away (see vanishWithMagic). */
+.sheet.unmaking .sum-col, .sheet.unmaking .col-main, .sheet.unmaking .summary-part.reflection {
+  border-color: transparent;
+  column-rule-color: transparent;
+  transition: border-color var(--unmake, .6s) ease-in, column-rule-color var(--unmake, .6s) ease-in;
+}

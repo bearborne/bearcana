@@ -389,6 +389,8 @@ const normalAsk = (q) => TALK.reduce((s, [re, to]) => s.replace(re, to), q.toLow
 const OPENERS = [
   // Asked of the card itself: other people's minds, what is coming, its message.
   ["message",   /(message|trying to tell me|want me to know|wants me to know|need to know|should i know|what is the (vibe|energy)|what is my energy)/],
+  // What pulls you toward someone or something: answered from your own side.
+  ["drawn",     /(\b(drew|draws|drawing|drawn|pulled|pulls|attracts?|attracted|attraction|magnet\w*|chemistry|connection) (me|us)?\s*(to|toward|towards|in)\b|\bwhy (am|was|do|did) i (so )?(drawn|attracted|pulled|hooked)|\bwhat (is|was) (the |this |that )?(pull|attraction|magnetism|chemistry|connection|spark)\b)/],
   ["others",    /^(what (does|do|did|will|would|is|are) (he|she|they|him|her|them|my \w+|others|people|everyone|(?!i\b)\w+) (think|see|want|do|hiding|plan|intend|really)|how do (others|people|they) see|what are (his|her|their) intentions)/],
   ["lesson",    /^(what (can|should|do|must) i learn|what (is the |is my )?lesson|what is my (weakness|shadow|wound)|what lesson)/],
   ["purpose",   /^(what is my (purpose|calling|path|soul purpose|role|mission|gift)|what do i (really |truly )?want\b|what is my (spirit|power|totem) animal|what do i deserve|what makes me (happy|whole|me)|what gives me (meaning|purpose))/],
@@ -412,8 +414,9 @@ const EITHER = /\b(?!yes\b)\w+,? or (?!no\b|not\b)(\w+)\b/;
 const GREETING = /^(hi|hello|hey|thanks?|thank you|thank u|ty|good (morning|night|evening)|bye)\b[\s!.,]*(\w+[\s!.,]*){0,3}$/;
 // The ways of asking above that the card answers from one of its sides,
 // with their own opening words.
-const ASK_SIDES = { others: "you", lesson: "challenge", purpose: "you", future: "advice", message: "advice", where: "advice" };
+const ASK_SIDES = { drawn: "you", others: "you", lesson: "challenge", purpose: "you", future: "advice", message: "advice", where: "advice" };
 const ASK_LEADS = {
+  drawn:   (x) => `What pulls you is something of your own, reflected back: ${x}.`,
   others:  (x) => `What is yours to know here is your own side: ${x}.`,
   lesson:  (x) => `The lesson here: ${x}.`,
   purpose: (x) => `It points you to ${x}.`,
@@ -2125,6 +2128,9 @@ function vanishWithMagic(sheet) {
   MG.cover = null;   // (the table's circle shows again as the page burns away)
   const C = circleMiddle();
   sheet.style.pointerEvents = "none";
+  // The lines between the columns aren't pieces of their own: they fade as the pieces burn.
+  sheet.style.setProperty("--unmake", `${Math.round((BACK_FX.fly + BACK_FX.burn) / k)}ms`);
+  sheet.classList.add("unmaking");
   // (each card goes whole, picture and labels, as one piece)
   const pieces = [...summaryParts(sheet).filter((p) => !p.closest(".related-card")), ...sheet.querySelectorAll(".related-card, .details-card")];
   const { end } = burnFronts(pieces, C, { mode: "burn", fly: BACK_FX.fly / k, build: BACK_FX.burn / k, z: ++Z });
