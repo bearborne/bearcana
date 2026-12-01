@@ -461,7 +461,8 @@ function showCotdLabel(pick, appear = false) {
   const line = el("span", "cotd-line");
   line.append(el("i"), el("b"), el("i"));
   // …and, under the ornament, the card's line to carry with you, floating.
-  const say = (pick.card.line || "").trim() ? el("span", "cotd-say", pick.card.line.trim()) : null;
+  const said = lineFor(pick.card, pick.reversed);
+  const say = said ? el("span", "cotd-say", said) : null;
   label.replaceChildren(name, sub, line, ...(say ? [say] : []));
   label.classList.add("named");
   label.setAttribute("aria-label", `Card of the day: ${cotdName(pick)}`);

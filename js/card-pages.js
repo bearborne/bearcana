@@ -426,6 +426,11 @@ function noteBox({ get, set, placeholder, add = "Add a note", has: hasWord = "Yo
 // A page shows one card from a list (a reading, the card list, related
 // cards…); swipe, or use the arrows, to move through the list.
 
+// The card's line to carry with you: the reversed one when the card is reversed.
+function lineFor(card, reversed) {
+  return ((reversed && card.reversedLine) || card.line || "").trim();
+}
+
 function detailsItem(card, reversed = false, label = "", question = "") {
   return { card, reversed, label, question };
 }
@@ -460,7 +465,9 @@ function detailsBody({ card, reversed, label, question, reading }) {
   // the other side's go with its meaning, if they differ.
   const keywords = el("p", "keywords");
   side.append(keywords);
-  if ((card.line || "").trim()) side.append(el("p", "carry-line", card.line.trim()));
+  // The line to carry with you follows the way the card is shown.
+  const carry = (card.line || "").trim() ? el("p", "carry-line") : null;
+  if (carry) side.append(carry);
   side.append(correspondences(card));
 
   // A one-card reading with a theme: the card read in its place, first.
@@ -489,13 +496,14 @@ function detailsBody({ card, reversed, label, question, reading }) {
     btns.forEach((b, i) => b.setAttribute("aria-pressed", String(!!i === r)));
     keywords.textContent = "";
     fillKeywords(keywords, keywordsFor(card, r));
+    if (carry) carry.textContent = lineFor(card, r);
     // Only the side being shown; the switch brings up the other.
     meanings.replaceChildren(meaning(card, r && hasRev, r && hasRev));
     lore.replaceChildren(...cardLore(card, r));
     if (animate && !calm) {
       face.animate([{ transform: `rotate(${r ? 0 : 180}deg)` }, { transform: `rotate(${r ? 180 : 360}deg)` }],
         { duration: 450, easing: "ease-in-out" });
-      [keywords, meanings].forEach((x) => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }));
+      [keywords, meanings, ...(carry ? [carry] : [])].forEach((x) => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }));
     }
   }
   show(shown, false);

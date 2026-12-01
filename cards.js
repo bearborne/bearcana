@@ -62,6 +62,7 @@ const CARDS = [
       `What are you ready to begin?`,
     ],
     line: `I can begin before I know the whole way.`,
+    reversedLine: `I can find my footing, then leap with joy.`,
     story: {
       from: `Nothing comes before the Fool: the journey starts here, with everything packed and nothing yet unpacked.`,
       scene: `The traveller carries all he owns in one small pack, eyes on the sky, full of visions. He doesn't see the cliff ahead, but the little dog at his heel does, and barks.`,
@@ -131,6 +132,7 @@ const CARDS = [
       `What idea is ready to become real?`,
     ],
     line: `I already hold what I need to begin.`,
+    reversedLine: `My gifts are waiting for me to choose one.`,
     story: {
       from: `The Fool's pack, handed over and unfolded on the table.`,
       scene: `With a word, the Magician lays out four tools: wand, cup, sword and coin. Did he make them, or were they in the pack from the start? He smiles and won't say.`,
@@ -196,6 +198,7 @@ const CARDS = [
       `Where can you allow some things to stay unknown for now?`,
     ],
     line: `In stillness, I can hear what I already know.`,
+    reversedLine: `When I make room for quiet, my inner voice returns.`,
     story: {
       from: `The Magician's tools, and no idea yet which to use.`,
       scene: `Quiet where he was bold, she sits between two pillars by moonlight. The Fool lays the tools before her; she says nothing and hands him a scroll. A voice inside asks what his instincts say, and he finds he knows.`,
@@ -260,6 +263,7 @@ const CARDS = [
       `What are you creating, and what does it need to grow?`,
     ],
     line: `I let myself grow at the pace of nature.`,
+    reversedLine: `The care I give others can flow back to me.`,
     story: {
       from: `A choice made in the High Priestess's quiet.`,
       scene: `Impatient to see his idea fully grown, the Fool kneels in the Empress's garden. She tells him new things are fragile: they grow with patience, warmth and attention, not hurry.`,
@@ -331,6 +335,7 @@ const CARDS = [
       `In what area are you ready to take the lead?`,
     ],
     line: `I can create the structure that lets me feel safe.`,
+    reversedLine: `I can loosen my grip and still be safe.`,
     story: {
       from: `Something growing, cared for by the Empress.`,
       scene: `On a throne of stone, the Emperor runs his realm with a clear will and firm foundations. The Fool learns that what you build needs structure to last.`,
@@ -403,6 +408,7 @@ const CARDS = [
       `What would you still have, even if you lost what you fear losing?`,
     ],
     line: `I honour what I have learned, and keep learning.`,
+    reversedLine: `I can trust what rings true in my own experience.`,
     story: {
       from: `Something solid, built with the Emperor, and the fear of losing it.`,
       scene: `In the temple the Hierophant offers two ways through fear: let go of what you're afraid to lose, or notice what you'd still have if you lost it. Shared values, he says, outlast any parting.`,
@@ -464,6 +470,7 @@ const CARDS = [
       `Where do your values and your actions meet?`,
     ],
     line: `I choose what is true to my heart.`,
+    reversedLine: `I listen to my own heart before I speak from it.`,
     story: {
       from: `The Hierophant's shared values, and a plan to follow.`,
       scene: `At a crossroads, someone by the fruit tree on the other path stops the Fool in his tracks. It feels like recognition, like meeting a missing half. He leaves his plan and chooses the new road.`,
@@ -530,6 +537,7 @@ const CARDS = [
       `What keeps you moving when the road is long?`,
     ],
     line: `My direction comes from within.`,
+    reversedLine: `I can slow down until my direction is clear.`,
     story: {
       from: `A path chosen in the Lovers, and many forces tugging at it.`,
       scene: `Nearly there but stuck, the Fool asks a charioteer for help. Set one clear goal, he's told, and keep your dark and light horses pulling together. And remember: winning is a beginning.`,
@@ -596,6 +604,7 @@ const CARDS = [
       `What gives you quiet courage?`,
     ],
     line: `Gentleness is a strength I can trust.`,
+    reversedLine: `I can rest, and my strength will return.`,
     story: {
       from: `The Chariot's victory, and passions running hot.`,
       scene: `The Fool sees a woman calmly close a lion's jaws; it obeys because she asked. Wild energy, she says, can be banked like a hearth fire: guided, not chained, and still enjoyed.`,
@@ -665,6 +674,7 @@ const CARDS = [
       `Whose path could your own light help illuminate?`,
     ],
     line: `My own light is enough for the next step.`,
+    reversedLine: `I have found my light; I can let warmth back in.`,
     story: {
       from: `Strength's calm, and a full life asking for quiet.`,
       scene: `He withdraws to a small house in the woods. Each dusk he walks out with only a staff and a lantern, and its light shows him night creatures and flowers he never noticed before. Lighting the world, he lights his own mind.`,
@@ -727,6 +737,7 @@ const CARDS = [
       `What opportunity might this moment be offering?`,
     ],
     line: `I move with the turning of my life.`,
+    reversedLine: `Even a slow turn is still a turn.`,
     story: {
       from: `The Hermit's long quiet, and a light found within.`,
       scene: `As he comes out of hiding, the wheel lifts him. Gifts arrive one after another, as if every good thing he'd done were coming back to him. It's time for change.`,
@@ -787,6 +798,7 @@ const CARDS = [
       `Where is balance needed?`,
     ],
     line: `I meet the truth with honesty and grace.`,
+    reversedLine: `I can look kindly at what is out of balance in me.`,
     story: {
       from: `The Wheel's turn of fortune, and a life spent on outer goals.`,
       scene: `The Fool watches a wise woman divide an inheritance fairly between two brothers. Neither is happy, yet both are better off. He sees he has fed his ambitions and starved his spirit, and sets out to rebalance.`,
@@ -853,6 +865,7 @@ const CARDS = [
       `What are you ready to release so something new can come in?`,
     ],
     line: `When I pause, I see things anew.`,
+    reversedLine: `I can let this pause finish in its own time.`,
     story: {
       from: `Justice's call to rebalance, toward the inner life.`,
       scene: `He keeps still beneath a tree, then hangs from a branch, upside down. For a moment he lets go of everything, and the coins falling from his pockets look like plain metal. The world looks different now.`,
@@ -916,6 +929,7 @@ const CARDS = [
       `Who are you becoming through this change?`,
     ],
     line: `I let what is complete come to an end.`,
+    reversedLine: `I can let go at my own pace.`,
     story: {
       from: `The Hanged Man's new view, and an old self left behind.`,
       scene: `Crossing a bare winter field, the Fool feels he's lost something. Death rides up at sunrise and says yes, the old self is gone. Mourning is natural, Death tells him: old leaves fall so new ones can grow.`,
@@ -979,6 +993,7 @@ const CARDS = [
       `How can you bring different parts of yourself together?`,
     ],
     line: `I find my balance, one gentle adjustment at a time.`,
+    reversedLine: `Small steps bring me back to my middle.`,
     story: {
       from: `Death's bare ground, and a heart still healing.`,
       scene: `An angel stands with one foot in water and one on land, pouring between two cups until they blend into something new. Opposites can mix, the angel says, with the right amounts and patience. The Fool sees he has kept his own worlds apart.`,
@@ -1042,6 +1057,7 @@ const CARDS = [
       `What would freedom feel like here?`,
     ],
     line: `Seeing clearly is the first step to freedom.`,
+    reversedLine: `Each choice for freedom loosens the chain.`,
     story: {
       from: `Temperance's balance, now tested by desire.`,
       scene: `On a dark mountain, the Fool feels his own wants rise. The horned figure says it only shows what's already there, nothing to be ashamed of. The collars on the chained people are loose: they stay by choice. Others use the same fire to climb to the peak.`,
@@ -1107,6 +1123,7 @@ const CARDS = [
       `What could you build on firmer ground?`,
     ],
     line: `What is true in me cannot fall.`,
+    reversedLine: `I can trust the change happening inside me.`,
     story: {
       from: `The Devil's honesty about what holds him.`,
       scene: `He finds the tower he once built to prove he was better than others, and sees that old self is still in him. Lightning strikes and it falls. Through the fear comes a strange clarity: the false parts are gone, and the true foundation still stands.`,
@@ -1175,6 +1192,7 @@ const CARDS = [
       `What do you want enough to go the distance for?`,
     ],
     line: `I am always being renewed.`,
+    reversedLine: `My light still shines behind the cloud.`,
     story: {
       from: `The Tower's fall, and a heart in need of hope.`,
       scene: `A woman with two jars refills a pool and waters the dry earth. The Fool drinks, eats, and his heart begins to heal. She fades, and her light rises into the sky: follow your star.`,
@@ -1240,6 +1258,7 @@ const CARDS = [
       `What would you see if you looked a little closer?`,
     ],
     line: `I can trust my way through the night.`,
+    reversedLine: `The fog is lifting, and I can meet what I feel.`,
     story: {
       from: `The Star's hope, carried into the dark.`,
       scene: `By moonlight he passes between two pillars, behind the veil the High Priestess kept closed. Strange creatures howl. A boat waits with no oar: he can wander, or trust the river. He trusts it, and dreams and visions come.`,
@@ -1307,6 +1326,7 @@ const CARDS = [
       `What would you celebrate today?`,
     ],
     line: `I let myself be seen as I am.`,
+    reversedLine: `I do not need to perform to shine.`,
     story: {
       from: `The Moon's long night, and the river that carried him.`,
       scene: `He wakes in a walled garden. A laughing child on a white pony shows him seeds, insects and light on the water, and asks simple, deep questions. The child, he realises, is his own new self.`,
@@ -1376,6 +1396,7 @@ const CARDS = [
       `Who are you ready to become?`,
     ],
     line: `I answer the call of who I am becoming.`,
+    reversedLine: `I can answer my inner critic with kindness.`,
     story: {
       from: `The Sun's joy, and one step left to take.`,
       scene: `An angel tells him he must make peace with his past first. He blows the trumpet and his past selves rise, even the ones he tried to forget. He forgives them, they forgive him, and they drift away as memories with no hold on him.`,
@@ -1445,6 +1466,7 @@ const CARDS = [
       `What new cycle is waiting to begin?`,
     ],
     line: `I am whole, and ready for what comes next.`,
+    reversedLine: `I can take the last step and celebrate.`,
     story: {
       from: `Judgement's peace with the past, and the last step.`,
       scene: `His last step brings him back to the very cliff the Fool nearly walked off, and now he sees it truly. He steps off smiling and dances in a ring of stars, at one with everything.`,
@@ -1522,6 +1544,7 @@ const CARDS = [
       `What would you start if you trusted your enthusiasm?`,
     ],
     line: `I welcome the spark that wants to grow in me.`,
+    reversedLine: `My spark is resting, and play can wake it.`,
     story: {
       from: `The Magician's table, where he laid out a wand for the Fool. The journey of Wands begins by learning what it can do.`,
       scene: `A hand reaches out of a cloud holding a living branch. Leaves are already springing from it, and the castle on the hill shows what it might one day build. All it asks is to be picked up.`,
@@ -1594,6 +1617,7 @@ const CARDS = [
       `What first step would turn this plan into motion?`,
     ],
     line: `My world is wider than where I stand.`,
+    reversedLine: `I only need to see the next step.`,
     story: {
       from: `The Ace's spark, newly in hand.`,
       scene: `On a castle wall, he holds a globe and one wand; the other is fixed to the stone. Two good roads lie ahead, and passion can't follow both. Part of him already leans one way.`,
@@ -1666,6 +1690,7 @@ const CARDS = [
       `What new territory are you ready to explore?`,
     ],
     line: `I trust what I have set in motion.`,
+    reversedLine: `An unexpected turn is still a place I can steer from.`,
     story: {
       from: `A choice made on the Two's castle wall.`,
       scene: `From a cliff, a figure watches ships cross a golden sea. The work is launched, and the first signs say the dream is real. Pride is fine; patience is wiser until every ship is home.`,
@@ -1736,6 +1761,7 @@ const CARDS = [
       `Who would you like to share your joy with?`,
     ],
     line: `I am allowed to rest in what I have built.`,
+    reversedLine: `I can make a home in myself while things shift.`,
     story: {
       from: `The Three's ships, coming home.`,
       scene: `Four wands hold up a garland, and people dance beneath it with flowers raised. A first stage is finished and worth celebrating. It's a foundation, not yet the whole house.`,
@@ -1804,6 +1830,7 @@ const CARDS = [
       `What could come from these ideas working together?`,
     ],
     line: `Friction can show me what I care about.`,
+    reversedLine: `I can step out of the noise and find my calm.`,
     story: {
       from: `The Four's foundation, and the wish to build higher.`,
       scene: `Five young people swing their staffs, more sparring than fighting. A bigger stage brings bigger rivals, and the clash sharpens everyone's skill. The way through is to be bold.`,
@@ -1869,6 +1896,7 @@ const CARDS = [
       `What victory, big or small, can you acknowledge?`,
     ],
     line: `I can receive recognition with an open heart.`,
+    reversedLine: `My quiet wins still count.`,
     story: {
       from: `The Five's contest, won.`,
       scene: `A rider crowned with laurel comes home through a cheering crowd. The applause lifts the rider, and the rider lifts the crowd. Enjoy it, without coming to need it.`,
@@ -1940,6 +1968,7 @@ const CARDS = [
       `What would courage look like here?`,
     ],
     line: `I can stand for what I value.`,
+    reversedLine: `I can set down the battles that do not matter.`,
     story: {
       from: `The Six's success, which others now want to test.`,
       scene: `On high ground, one figure holds a staff against six rising from below. The energy that created something now protects it. Steady footing matters more than winning every blow.`,
@@ -2005,6 +2034,7 @@ const CARDS = [
       `What message are you waiting for or ready to send?`,
     ],
     line: `I can let things move when the time is right.`,
+    reversedLine: `Slowing down lets me choose my direction.`,
     story: {
       from: `The Seven's hill, held.`,
       scene: `Eight wands fly through open sky, about to land. Things move quickly now. Energy well spent, speeding up and slowing down at the right times, leaves some to spare.`,
@@ -2073,6 +2103,7 @@ const CARDS = [
       `What support would help you complete this?`,
     ],
     line: `My strength has carried me this far.`,
+    reversedLine: `I can lower my guard where it is safe.`,
     story: {
       from: `The Eight's rush, nearly landed.`,
       scene: `A bandaged figure leans on a staff, eight more standing behind like a fence. Tired and wary, they're closer to the end than it feels. There is one more reserve of strength.`,
@@ -2134,6 +2165,7 @@ const CARDS = [
       `Why did you start?`,
     ],
     line: `I can choose what is mine to carry.`,
+    reversedLine: `I can set down what was never mine to carry.`,
     story: {
       from: `The Nine's last push, completed.`,
       scene: `Someone carries ten heavy wands toward a town, bent under the load. Success has grown into a burden. Which wands could be set down, and why did they start carrying them at all?`,
@@ -2202,6 +2234,7 @@ const CARDS = [
       `How could you follow your enthusiasm?`,
     ],
     line: `I let curiosity lead me somewhere new.`,
+    reversedLine: `I can give my restlessness a playful place to go.`,
     story: {
       from: `The Ten's burden, set down.`,
       scene: `A young figure in the desert holds a sprouting wand and looks at it with wonder. Everything is new again: something to learn, discover, start. Excitement comes before expertise.`,
@@ -2275,6 +2308,7 @@ const CARDS = [
       `Where would a bold move serve you?`,
     ],
     line: `My passion moves best with a purpose.`,
+    reversedLine: `I can refuel before I take aim.`,
     story: {
       from: `The Page's curiosity, ready to move.`,
       scene: `A knight on a rearing horse charges across the desert, his tunic patterned with salamanders. Fast, bold and loyal to his passion. Change comes quickly and wildly.`,
@@ -2346,6 +2380,7 @@ const CARDS = [
       `How can your warmth fill your own life first?`,
     ],
     line: `I can shine without asking permission.`,
+    reversedLine: `I tend my own fire first.`,
     story: {
       from: `The Knight's wild charge, now settled.`,
       scene: `A queen sits with a sunflower in one hand and a black cat at her feet. Her warmth fills the room and gets things done. She knows her own light and lets others share it.`,
@@ -2419,6 +2454,7 @@ const CARDS = [
       `What bold idea deserves your full commitment?`,
     ],
     line: `I hold my vision steadily and share it generously.`,
+    reversedLine: `I lead best when I listen.`,
     story: {
       from: `The Queen's warmth, turned to leading.`,
       scene: `A king leans forward on a throne carved with lions and salamanders, wand in hand. He sees the grand idea and inspires others toward it, by conviction rather than force.`,
@@ -2493,6 +2529,7 @@ const CARDS = [
       `Where could you share your love more freely?`,
     ],
     line: `My heart is open to give and to receive.`,
+    reversedLine: `I can give myself the love I seek.`,
     story: {
       from: `The Magician's table, where he laid out a cup for the Fool. The journey of Cups begins by learning what it can do.`,
       scene: `A hand from the cloud offers an overflowing cup; five streams pour into a pond of lilies as a dove descends. Feeling wells up before it has a name. The cup is lifted, ready to be drunk.`,
@@ -2555,6 +2592,7 @@ const CARDS = [
       `Where could you meet yourself halfway?`,
     ],
     line: `I meet myself, and others, as an equal.`,
+    reversedLine: `I can ask for what I need as well as give.`,
     story: {
       from: `The Ace's overflowing feeling.`,
       scene: `Two people raise their cups to each other beneath a winged lion's head. A spark of recognition, like meeting a part of yourself. Whether it grows is up to you.`,
@@ -2622,6 +2660,7 @@ const CARDS = [
       `Where do you feel a sense of belonging?`,
     ],
     line: `Joy grows when it is shared.`,
+    reversedLine: `I can seek out the people who truly lift me.`,
     story: {
       from: `The Two's bond, widening.`,
       scene: `Three friends raise their cups among ripe fruit and flowers. A harvest celebration: joy to carry through leaner days, with friends who feel like family.`,
@@ -2689,6 +2728,7 @@ const CARDS = [
       `What have you stopped noticing that once delighted you?`,
     ],
     line: `Turning inward helps me know what I want.`,
+    reversedLine: `I can look up and notice what is offered.`,
     story: {
       from: `The Three's party, over.`,
       scene: `Under a tree, someone sits with arms crossed before three cups, while a fourth is offered from a cloud, unseen. What once delighted now feels ordinary. The gift waits for them to look up.`,
@@ -2750,6 +2790,7 @@ const CARDS = [
       `What would help you cross the bridge toward healing?`,
     ],
     line: `I can grieve and still find what remains.`,
+    reversedLine: `I can take the first step across the bridge.`,
     story: {
       from: `The Four's sulk, and the cups it overlooked.`,
       scene: `A cloaked figure mourns three spilled cups. Behind them two still stand, and a bridge leads home. The grief is real, and so is what's left.`,
@@ -2819,6 +2860,7 @@ const CARDS = [
       `What reliably brings you joy?`,
     ],
     line: `I carry the gifts of my past with tenderness.`,
+    reversedLine: `I keep the sweetness of the past and live in the present.`,
     story: {
       from: `The Five's grief, and the two cups still standing.`,
       scene: `In a sunny courtyard, one child hands another a cup full of flowers. Known joys: the people and comforts that always bring you back to yourself.`,
@@ -2885,6 +2927,7 @@ const CARDS = [
       `What do you truly desire beneath it all?`,
     ],
     line: `I can tell my true dreams from passing wishes.`,
+    reversedLine: `I can choose what is real to me.`,
     story: {
       from: `The Six's comfort, and new dreams stirring.`,
       scene: `Seven cups float in the clouds, each holding a different vision: a castle, jewels, a wreath, a dragon. Dreams pull every way at once. Choosing soberly makes one of them real.`,
@@ -2948,6 +2991,7 @@ const CARDS = [
       `Where is your heart asking to go?`,
     ],
     line: `I can walk toward what truly nourishes me.`,
+    reversedLine: `If I stay, I stay by choice, not fear.`,
     story: {
       from: `The Seven's choice, made.`,
       scene: `Under a waning moon, a figure walks away from eight stacked cups toward the mountains. Leaving the familiar takes courage when a dream has been calling for a long time.`,
@@ -3017,6 +3061,7 @@ const CARDS = [
       `How can you allow yourself to enjoy what you have?`,
     ],
     line: `I let myself enjoy what I have.`,
+    reversedLine: `I do not need to prove that I am content.`,
     story: {
       from: `The Eight's long walk, ended.`,
       scene: `A contented figure sits before nine cups set out on a curved shelf. The wish card: emotional fulfilment, not a windfall. Love given comes back multiplied.`,
@@ -3088,6 +3133,7 @@ const CARDS = [
       `How could you nurture harmony within?`,
     ],
     line: `Love feels like home when I can be myself.`,
+    reversedLine: `One honest, kind conversation can bring me home.`,
     story: {
       from: `The Nine's fulfilment, shared.`,
       scene: `A couple raise their arms to a rainbow of ten cups while their children dance. Mature, steady love that begins with feeling at home in yourself.`,
@@ -3155,6 +3201,7 @@ const CARDS = [
       `What is your intuition whispering?`,
     ],
     line: `I stay open to what my heart surprises me with.`,
+    reversedLine: `I can comfort the child in me.`,
     story: {
       from: `The Ten's full home, and a heart ready to begin again.`,
       scene: `By the sea, a young figure looks in wonder at a fish peeking out of their cup. A gentle, imaginative heart, surprised by its own feelings.`,
@@ -3226,6 +3273,7 @@ const CARDS = [
       `What ideal are you moving toward?`,
     ],
     line: `I follow what moves me, with grace.`,
+    reversedLine: `I can let my actions catch up with my feelings.`,
     story: {
       from: `The Page's tender feeling, ready to be offered.`,
       scene: `A knight on a calm white horse holds out a cup like a gift. Wholehearted, romantic and loyal: love carried slowly and with care.`,
@@ -3293,6 +3341,7 @@ const CARDS = [
       `Who could use your compassion right now?`,
     ],
     line: `I hold my own feelings as gently as I hold others'.`,
+    reversedLine: `It is my turn to receive the care I give.`,
     story: {
       from: `The Knight's offered heart, deepened.`,
       scene: `At the water's edge, a queen gazes into an ornate, closed cup. She hears her own feelings before they have words, and so can hold others' with care.`,
@@ -3359,6 +3408,7 @@ const CARDS = [
       `How can you lead with both heart and head?`,
     ],
     line: `I can feel deeply and stay steady.`,
+    reversedLine: `I can give my strong feelings room before I act.`,
     story: {
       from: `The Queen's empathy, steadied.`,
       scene: `A king sits on a throne floating on a rough sea, calm and upright, cup in hand. He feels everything fully, and isn't swept away.`,
@@ -3430,6 +3480,7 @@ const CARDS = [
       `Which idea deserves your full focus?`,
     ],
     line: `Clarity comes when I am honest.`,
+    reversedLine: `I can let my mind settle until clarity forms.`,
     story: {
       from: `The Magician's table, where he laid out a sword for the Fool. The journey of Swords begins by learning what it can do.`,
       scene: `A hand from the cloud raises a crowned sword above the mountains. The mind wakes, clear and sharp, like a fledgling testing its wings. A truth wants to be spoken.`,
@@ -3497,6 +3548,7 @@ const CARDS = [
       `What does your inner sense say?`,
     ],
     line: `Inner stillness helps me choose.`,
+    reversedLine: `I can take off the blindfold and look within.`,
     story: {
       from: `The Ace's clarity, now facing a choice.`,
       scene: `Blindfolded by the sea, a figure holds two crossed swords against their chest. Holding both sides apart keeps the peace for a while. A truce is a pause, not a decision.`,
@@ -3564,6 +3616,7 @@ const CARDS = [
       `What would help your heart heal?`,
     ],
     line: `My heart can hold this, and heal.`,
+    reversedLine: `My heart is healing as the storm clears.`,
     story: {
       from: `The Two's truce, ended.`,
       scene: `Three swords pierce a heart under storm clouds. It hurts, and words often made the wound. But once the truth is out the not-knowing ends, and healing can begin.`,
@@ -3625,6 +3678,7 @@ const CARDS = [
       `What could become clearer after a pause?`,
     ],
     line: `Rest is part of my strength.`,
+    reversedLine: `I can rise from rest and reach out.`,
     story: {
       from: `The Three's wound.`,
       scene: `A knight lies still in a chapel, hands folded, swords put away. Rest, so that wounds made by words can heal, and a way back to yourself.`,
@@ -3689,6 +3743,7 @@ const CARDS = [
       `Which battle could you walk away from?`,
     ],
     line: `I choose my battles with care.`,
+    reversedLine: `I can make peace and move on without regret.`,
     story: {
       from: `The Four's rest, ended.`,
       scene: `Under jagged clouds, one figure gathers swords while two others walk away. Some battles cost more than they win. Knowing your limits, and when to walk away, is a strength.`,
@@ -3752,6 +3807,7 @@ const CARDS = [
       `Who or what is helping you along the way?`,
     ],
     line: `I am moving toward calmer waters.`,
+    reversedLine: `I can cross when I am ready, carrying only what I need.`,
     story: {
       from: `The Five's quarrel, left behind.`,
       scene: `A ferryman poles a boat carrying a cloaked figure and a child toward calmer water. Help arrives: a book, a friend, a listener. The mind starts to work again.`,
@@ -3816,6 +3872,7 @@ const CARDS = [
       `What are your true motives?`,
     ],
     line: `I can be clever and honest at the same time.`,
+    reversedLine: `Honesty with myself is a relief.`,
     story: {
       from: `The Six's crossing, complete.`,
       scene: `Someone tiptoes away from a camp with five swords, glancing back. Quiet cleverness, and ideas kept safe. Not everyone needs to know everything.`,
@@ -3874,6 +3931,7 @@ const CARDS = [
       `What would one small step toward freedom look like?`,
     ],
     line: `I can step out of the story that holds me.`,
+    reversedLine: `I can speak to myself as to a dear friend.`,
     story: {
       from: `The Seven's caution, turned inward.`,
       scene: `Bound and blindfolded, a figure stands in shallow water among eight swords. The ropes are loose and the way behind is open. Fear holds them more than the swords do.`,
@@ -3932,6 +3990,7 @@ const CARDS = [
       `What comforts you when your mind is busy?`,
     ],
     line: `My fears grow smaller in the light.`,
+    reversedLine: `I am safer than my fears say.`,
     story: {
       from: `The Eight's unspoken fears.`,
       scene: `Someone sits up in bed at night, face in hands, nine swords on the dark wall. Worries grow in the dark; morning shows most are smaller than they seemed.`,
@@ -3995,6 +4054,7 @@ const CARDS = [
       `What can only rise once this is over?`,
     ],
     line: `Every ending carries the light of a new day.`,
+    reversedLine: `I can let myself be helped to stand.`,
     story: {
       from: `The Nine's long night.`,
       scene: `A figure lies beneath ten swords as dawn breaks gold on the horizon. The worst is over. An old story can end, and the day begins.`,
@@ -4065,6 +4125,7 @@ const CARDS = [
       `How could you express your ideas clearly?`,
     ],
     line: `My curiosity can be gentle and clear.`,
+    reversedLine: `I can listen more than I speak.`,
     story: {
       from: `The Ten's dawn.`,
       scene: `On a windy hill, a young figure holds up a sword and looks around, alert. A quick, curious mind, eager to learn, that checks its words before passing them on.`,
@@ -4138,6 +4199,7 @@ const CARDS = [
       `Where would decisive action help?`,
     ],
     line: `I let clarity guide my speed.`,
+    reversedLine: `I can slow down so my thinking keeps up.`,
     story: {
       from: `The Page's curiosity, sharpened.`,
       scene: `A knight charges into the wind, sword raised, horse at full gallop. Ideas come fast, and so do solutions: brave for the truth, with a pause now and then to think.`,
@@ -4200,6 +4262,7 @@ const CARDS = [
       `What boundaries protect your clarity?`,
     ],
     line: `I can speak the truth with kindness.`,
+    reversedLine: `I can let my honesty come with warmth.`,
     story: {
       from: `The Knight's rush, slowed by experience.`,
       scene: `A queen sits high above the clouds, sword upright, one hand held open. Clear-sighted and honest, she gives what she knows freely, and her open hand welcomes the truth.`,
@@ -4273,6 +4336,7 @@ const CARDS = [
       `How can your reasoning serve you?`,
     ],
     line: `My mind serves best when my heart is listening.`,
+    reversedLine: `My logic can listen to my heart.`,
     story: {
       from: `The Queen's clear sight, turned to judgement.`,
       scene: `A king sits facing forward, sword upright, butterflies carved on his throne. Fair, clear judgement that sees both sides and many moves ahead.`,
@@ -4344,6 +4408,7 @@ const CARDS = [
       `What would a solid foundation look like for you?`,
     ],
     line: `I can plant something real today.`,
+    reversedLine: `I can prepare the soil before I plant.`,
     story: {
       from: `The Magician's table, where he laid out a coin for the Fool. The journey of Pentacles begins by learning what it can do.`,
       scene: `A hand from the cloud offers a golden coin above a garden, where a path leads through an arch of roses toward the mountains. A seed putting down roots: the wish to make, build and touch something real.`,
@@ -4410,6 +4475,7 @@ const CARDS = [
       `What matters most among your priorities?`,
     ],
     line: `I can stay light while life keeps moving.`,
+    reversedLine: `I can set one thing down, and the rest gets lighter.`,
     story: {
       from: `The Ace's seed, planted among other things to tend.`,
       scene: `A figure dances while juggling two coins in a looping ribbon; ships ride high waves behind. Keeping things in balance, lightly. It needn't last forever, only until things settle.`,
@@ -4480,6 +4546,7 @@ const CARDS = [
       `How could you share your expertise?`,
     ],
     line: `Together, we can build something that matters.`,
+    reversedLine: `I can share my ideas clearly and kindly.`,
     story: {
       from: `The Two's balance, freeing time for the craft.`,
       scene: `In a cathedral, a craftsman on a bench shows his work to two people holding plans. Work done so well that it draws support: skill shared, and valued.`,
@@ -4546,6 +4613,7 @@ const CARDS = [
       `Where could a little more openness bring you something new?`,
     ],
     line: `Security can grow from trust as well as holding.`,
+    reversedLine: `I can open my hand and still feel secure.`,
     story: {
       from: `The Three's rewards.`,
       scene: `A figure hugs one coin to their chest, with one on their crown and two beneath their feet, a city behind. Holding on for fear of losing. Enjoying what you have is how the grip loosens.`,
@@ -4610,6 +4678,7 @@ const CARDS = [
       `What has helped you through difficult times before?`,
     ],
     line: `Help is closer than it seems.`,
+    reversedLine: `I can let the help that is coming reach me.`,
     story: {
       from: `The Four's tight grip, lost.`,
       scene: `Two figures make their way through the snow past a lit church window. Hard times, and help closer than it looks. You find out what you can lean on.`,
@@ -4670,6 +4739,7 @@ const CARDS = [
       `Is the flow of giving balanced in your life?`,
     ],
     line: `Giving and receiving flow through me.`,
+    reversedLine: `My own needs count too.`,
     story: {
       from: `The Five's cold night.`,
       scene: `A merchant weighs coins on a scale and gives to two kneeling people. Giving to yourself without guilt; receiving without shame.`,
@@ -4736,6 +4806,7 @@ const CARDS = [
       `Is your path still the right one for you?`,
     ],
     line: `What I tend with patience grows.`,
+    reversedLine: `Slow growth is still growth.`,
     story: {
       from: `The Six's help, received.`,
       scene: `A farmer leans on his hoe, looking at seven coins growing on a bush. Patience before harvest: ripe fruit is worth waiting for.`,
@@ -4807,6 +4878,7 @@ const CARDS = [
       `Where could attention to detail make a difference?`,
     ],
     line: `Each honest effort shapes my mastery.`,
+    reversedLine: `I can practise for joy, not perfection.`,
     story: {
       from: `The Seven's waiting, put to good use.`,
       scene: `At a workbench, an apprentice carves a coin, seven finished ones hanging beside him. Working for himself this time, with pride in the work itself.`,
@@ -4876,6 +4948,7 @@ const CARDS = [
       `What makes you feel independent and at ease?`,
     ],
     line: `I enjoy the life I have cultivated.`,
+    reversedLine: `My worth lives beyond what I show.`,
     story: {
       from: `The Eight's work, paid off.`,
       scene: `In a vineyard, an elegant figure stands among nine coins, a falcon resting on her gloved hand. A small paradise of her own, earned and enjoyed.`,
@@ -4942,6 +5015,7 @@ const CARDS = [
       `What gives you lasting security?`,
     ],
     line: `I am held by roots, and I plant them for others.`,
+    reversedLine: `I tend my own roots first.`,
     story: {
       from: `The Nine's garden, shared.`,
       scene: `Under an archway, an old man sits with two dogs while a family gathers around. Legacy: what you inherit, and what you pass on.`,
@@ -5016,6 +5090,7 @@ const CARDS = [
       `What first step could you take?`,
     ],
     line: `I learn by staying with it, step by step.`,
+    reversedLine: `I can start small and let confidence grow.`,
     story: {
       from: `The Ten's legacy, handed on.`,
       scene: `In a green field, a young figure holds a coin up in both hands and studies it closely. Steady, careful learning, competing only with their own best.`,
@@ -5089,6 +5164,7 @@ const CARDS = [
       `How can you be someone you can rely on?`,
     ],
     line: `Steady steps carry me far.`,
+    reversedLine: `I can change one thing and keep going.`,
     story: {
       from: `The Page's study, put to work.`,
       scene: `A knight sits still on a heavy black horse, looking at a coin above ploughed fields. Slow, reliable progress: change happening even when it doesn't look like it.`,
@@ -5155,6 +5231,7 @@ const CARDS = [
       `What helps you feel grounded at home?`,
     ],
     line: `I find the sacred in ordinary care.`,
+    reversedLine: `I can nurture myself as I nurture others.`,
     story: {
       from: `The Knight's patient work, grown into care.`,
       scene: `A queen sits in a flowering garden, a coin in her lap and a rabbit at her feet. Practical nurture: patience and good sense that make dreams real.`,
@@ -5221,6 +5298,7 @@ const CARDS = [
       `What does lasting success look like to you?`,
     ],
     line: `I hold what I have with care and generosity.`,
+    reversedLine: `I can let my success rest on my values.`,
     story: {
       from: `The Queen's care, grown into abundance.`,
       scene: `A king sits among vines heavy with grapes, a castle behind him and a coin on his knee. Self-reliant and generous: steady growth, and help given freely.`,
