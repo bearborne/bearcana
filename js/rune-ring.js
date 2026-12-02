@@ -302,7 +302,7 @@ function holeArt(hr, sharp = 3) {
 // `state(ms)` returns { h, grow } (null: it's over, and it goes).
 // (How sharp a small hole is drawn: half again the screen's sharpness, for
 // its thin rims, but no more than twice, as it's redrawn every frame.)
-const miniSharp = () => (LITE ? PX() : Math.min(PX() * 1.5, 2));
+const miniSharp = () => (LITE ? 1 : Math.min(PX() * 1.5, 2));   // (a phone: one pixel to a point, as it's redrawn whole every frame)
 function miniHole(C, hr, state) {
   const k = miniSharp(), art = holeArt(hr, k);
   const cv = document.createElement("canvas");

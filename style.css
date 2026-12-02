@@ -3222,6 +3222,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
     backdrop-filter: none;
   }
   .hole-wave::before, .hole-wave::after { filter: none; }
+  /* The black hole's round edge grows or shrinks every frame, so it's
+     painted again every frame: on a phone, no soft glow round it (a blurred
+     shadow the size of the screen) and no fading mask, just its lines. */
+  .hole-wave { -webkit-mask: none; mask: none; }
+  .rune-edge.hole-edge {
+    border: 1.5px solid rgba(238, 222, 255, .95);
+    box-shadow: none;
+    outline: 3px solid rgba(165, 105, 255, .22);
+  }
   .thread-strip { background: rgba(21, 19, 28, .97); }
   .overlay { background: rgba(10, 8, 15, .86); }
   .themed-pop { filter: none; }

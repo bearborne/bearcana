@@ -229,6 +229,7 @@ const GLINT = starSprite((g) => {
 });
 
 function makeStarfield(canvas, shown) {
+  const inSheet = !!canvas.closest(".sheet");   // (a page's own stars never rest for a page)
   const f = { stars: [], beacons: [], dust: [], running: false, next: 0, shoot: null };
   f.size = () => {
     const r = LITE ? 1 : PX(2);   // (stars are dots: a phone needs no more)
@@ -324,6 +325,7 @@ function makeStarfield(canvas, shown) {
     f.running = true;
     requestAnimationFrame(function frame(t) {
       if (!shown()) { f.running = false; return; }   // rests while away
+      if (!inSheet && sheetCovers()) { requestAnimationFrame(frame); return; }   // (and while a page covers it)
       f.draw(t);
       requestAnimationFrame(frame);
     });
@@ -566,6 +568,20 @@ function dayAmount(t, C, W, H, h, x, y) {
 // One moment of the light round the card, `t` ms in, for a card `h` tall,
 // centred on 0, 0: back(ctx) draws what's behind the cards, front(ctx) what's
 // in front. `motes` is the embers, made once (see dawnMotes).
+// One ember's soft glow, drawn once (see dawnFrame).
+let emberPic = null;
+function emberSprite() {
+  if (emberPic) return emberPic;
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, "rgba(255, 244, 215, 1)");
+  g.addColorStop(0.35, "rgba(255, 196, 110, .5)");
+  g.addColorStop(1, "rgba(250, 150, 70, 0)");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 64, 64);
+  return (emberPic = c);
+}
 function dawnFrame(t, h, motes) {
   const TAU = Math.PI * 2;
   const clamp = (v) => Math.min(1, Math.max(0, v));
@@ -639,14 +655,13 @@ function dawnFrame(t, h, motes) {
         const y = m.y + m.vy * k * m.drag / 1000 - age * m.lift / 1000;
         const a = Math.sin(Math.PI * Math.min(1, u * 1.2)) * (0.6 + 0.4 * Math.sin(age / 90 + m.ph)) * m.a * (m.big ? 0.45 : 1);
         if (a <= 0.02) return;
-        const r = m.r * (m.big ? 4 : 1.6 + 0.6 * a);
-        const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2.4);
-        g.addColorStop(0, `rgba(255, 244, 215, ${a})`);
-        g.addColorStop(0.35, `rgba(255, 196, 110, ${a * 0.5})`);
-        g.addColorStop(1, "rgba(250, 150, 70, 0)");
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(x, y, r * 2.4, 0, TAU); ctx.fill();
+        const r = m.r * (m.big ? 4 : 1.6 + 0.6 * a) * 2.4;
+        // (stamped from one picture of the glow: a fresh gradient for every
+        // ember, every frame, made the reveal stutter on a phone)
+        ctx.globalAlpha = Math.min(1, a);
+        ctx.drawImage(emberSprite(), x - r, y - r, r * 2, r * 2);
       });
+      ctx.globalAlpha = 1;
       ctx.restore();
     },
   };
@@ -785,8 +800,16 @@ function haloLight(ctx, t, W, H, C, h, keep) {
   };
   ctx.lineJoin = "round";
   ctx.save();
-  ctx.shadowColor = `rgba(255, 140, 50, ${0.6 * a})`;
-  ctx.shadowBlur = 22;
+  if (LITE) {
+    // (a phone: the glow is a wide faint stroke under it; a canvas shadow
+    // round the whole screen, every frame, is far too slow there)
+    ctx.strokeStyle = tone("255, 140, 50", 0.12 * a);
+    ctx.lineWidth = 34;
+    ctx.stroke(edge);
+  } else {
+    ctx.shadowColor = `rgba(255, 140, 50, ${0.6 * a})`;
+    ctx.shadowBlur = 22;
+  }
   ctx.strokeStyle = tone("255, 150, 60", 0.32 * a);
   ctx.lineWidth = 14;
   ctx.stroke(edge);
@@ -906,13 +929,28 @@ function dawnReveal(mid) {
   // reaches them (and back as the night comes), so they stay readable on the
   // bright sky: each gets --day, how much day is behind it (see style.css).
   const ui = "#home .home-head, #cotd, #home .home-sub, .spread-btn, #home .home-links .pill, .option, .fd-word";
-  const shadeForDay = (t) => document.querySelectorAll(ui).forEach((el) => {
-    const r = el.getBoundingClientRect();
-    if (!r.width) return;
-    const v = dayAmount(t, C, W, Hs, h, r.left + r.width / 2, r.top + r.height / 2);
-    if (v > 0.002) el.style.setProperty("--day", v.toFixed(3));
-    else el.style.removeProperty("--day");
-  });
+  // (Where each sits is measured all at once, now and then, not between
+  // the changes every frame: that made the phone lay out the whole page
+  // again for every word, every frame. Each is only changed when its shade
+  // has visibly moved.)
+  let spots = [], spotsAt = -1e9;
+  const shadeForDay = (t) => {
+    if (t - spotsAt > 400) {
+      spotsAt = t;
+      spots = [...document.querySelectorAll(ui)].map((el) => {
+        const r = el.getBoundingClientRect(), old = spots.find((p) => p.el === el);
+        return { el, x: r.left + r.width / 2, y: r.top + r.height / 2, on: !!r.width, v: old ? old.v : -1 };
+      });
+    }
+    spots.forEach((p) => {
+      if (!p.on) return;
+      const v = dayAmount(t, C, W, Hs, h, p.x, p.y), q = v > 0.002 ? Math.round(v * 200) / 200 : 0;
+      if (q === p.v) return;
+      p.v = q;
+      if (q) p.el.style.setProperty("--day", q.toFixed(3));
+      else p.el.style.removeProperty("--day");
+    });
+  };
   const all = [back, front, sky, halo, lens];
   const done = () => {
     all.forEach((n) => n.remove());

@@ -23,6 +23,18 @@ document.documentElement.classList.toggle("lite", LITE);
 // sharpness up to `cap`, and no more than 1.5 on a phone.
 const PX = (cap = 2) => Math.min(devicePixelRatio || 1, cap, LITE ? 1.5 : cap);
 const heavyFilter = /blur|drop-shadow/;
+// Whether a page (a .sheet) is open over everything and standing still:
+// what's under it can't be seen, so the drawing that runs behind it (the
+// table's magic, the home screen's stars) can rest, and leave the phone's
+// time to the page. (Not while it's opening or closing, or moving at all.)
+function sheetCovers() {
+  for (const s of document.querySelectorAll(".sheet:not([hidden])")) {
+    if (s.classList.contains("hole-moving") || s.classList.contains("closing")) continue;
+    if (s.style.clipPath || s.style.maskImage || s.style.transform || s.getAnimations().length) continue;
+    return true;
+  }
+  return false;
+}
 {
   const plain = Element.prototype.animate;
   const still = matchMedia("(prefers-reduced-motion: reduce)");

@@ -45,7 +45,7 @@ const CARD_RING = { runes: 1.616, dots: 0.436 };
 
 function sizeMagic() {
   const c = $("magic");
-  const r = Math.min(devicePixelRatio || 1, 2);
+  const r = PX(2);   // (two canvases over the whole screen, redrawn every frame: no sharper than 1.5 on a phone)
   MG.w = innerWidth; MG.h = innerHeight;
   c.width = MG.w * r;
   c.height = MG.h * r;
@@ -354,6 +354,15 @@ function magicReveal(i) {
   startMagic();
 }
 
+// Nothing new under way on the table: no card in flight, no sparks, no
+// flare or energy travelling, the circle not still coming together.
+function magicIdle(t) {
+  if (MG.flyers.length || MG.ghosts.length || MG.motes.length || MG.flares.length || MG.travels.length) return false;
+  if (MG.finale && t < MG.finale + 5000) return false;
+  const lastStep = MG.steps.length ? Math.max(...MG.steps.filter((v) => v != null)) : -Infinity;
+  return t > lastStep + 4000;
+}
+
 function startMagic() {
   if (MG.running) return;
   MG.running = true;
@@ -365,7 +374,14 @@ function startMagic() {
       if (MG.cover.isConnected && !MG.cover.hidden) { requestAnimationFrame(frame); return; }
       MG.cover = null;
     }
+    // (Nor while a page stands open over it: a card's page, the deck.)
+    if (sheetCovers()) { requestAnimationFrame(frame); return; }
     const now = calm ? performance.now() + 10000 : t;   // reduced motion: draw everything already settled
+    // (On a phone, while nothing new is happening, only the slow turning of
+    // what's there, it's drawn every other frame: that leaves the phone free
+    // for whatever else is moving, a page opening out of a card, say.)
+    if (LITE && !calm && magicIdle(t) && t - (MG.drawnAt || 0) < 28) { requestAnimationFrame(frame); return; }
+    MG.drawnAt = t;
     drawMagic(now);
     clearTop();
     if (MG.frx && (MG.flyers.length || MG.ghosts.length || MG.motes.length)) {
@@ -541,7 +557,7 @@ function drawTwinStars(ctx, t, l, A, B, ctrl, seed, show, grow) {
     // The lines: a glowing gold thread, and over it light flowing from word to word.
     ctx.setLineDash([]);
     ctx.shadowColor = `rgba(255, 200, 110, ${0.8 * show})`;
-    ctx.shadowBlur = 6;
+    ctx.shadowBlur = LITE ? 0 : 6;   // (a canvas shadow every frame is too slow on a phone)
     ctx.strokeStyle = `rgba(232, 200, 140, ${0.55 * show})`;
     ctx.lineWidth = 1.1;
     line(grow);
@@ -559,13 +575,13 @@ function drawTwinStars(ctx, t, l, A, B, ctrl, seed, show, grow) {
       const tw = 0.75 + 0.25 * Math.sin(t / 700 + k * 2.1 + l.ph * 6 + seed);
       const r = (end ? 2.4 : 1.8) * tw;
       ctx.shadowColor = `rgba(255, 210, 130, ${show})`;
-      ctx.shadowBlur = end ? 14 : 10;
+      ctx.shadowBlur = LITE ? 0 : end ? 14 : 10;
       ctx.fillStyle = `rgba(255, 246, 225, ${show * tw})`;
       ctx.beginPath();
       ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
       ctx.fill();
       // a cross of light on each star
-      ctx.shadowBlur = 4;
+      ctx.shadowBlur = LITE ? 0 : 4;
       ctx.strokeStyle = `rgba(255, 240, 210, ${0.75 * show * tw})`;
       ctx.lineWidth = 0.7;
       const c = r * 3.2;
