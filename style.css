@@ -661,22 +661,64 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hint.dim { opacity: 0; }
 
 /* a one-card reading: the question you bring to it */
+/* One card: your question on the card's left, its answer on the right.
+   The card shrinks a little on a phone to leave room for both sides. */
+.slots[data-count="1"] {
+  --side: min(13rem, calc((100vw - 2.5rem) * .28));
+  --max-w: min(180px, calc(100vw - 2 * var(--side) - 3rem));
+}
+.slots[data-count="1"] .slot { position: relative; }
+.ask-side {
+  position: absolute;
+  top: 0;
+  height: calc(100cqw * 7 / 4);
+  width: var(--side);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.ask-left { right: calc(100% + .75rem); align-items: flex-end; text-align: right; }
+.ask-right { left: calc(100% + .75rem); align-items: flex-start; text-align: left; }
 .ask-input {
-  display: block;
-  width: min(22rem, 86%);
-  margin: 14px auto 0;
-  padding: 6px 4px;
+  width: 100%;
+  padding: 4px 2px;
   border: 0;
   border-bottom: 1px solid rgba(201, 169, 110, .35);
   background: none;
   color: var(--ink);
-  font: italic 1rem var(--serif);
-  text-align: center;
+  font: italic .95rem/1.3 var(--serif);
+  text-align: right;
+  resize: none;
   outline: none;
+  field-sizing: content;
+  min-height: 1.6em;
 }
 .ask-input::placeholder { color: var(--muted); opacity: .8; }
 .ask-input:focus { border-bottom-color: rgba(201, 169, 110, .8); }
-.ask-input[hidden] { display: none; }
+.ask-input[hidden], .ask-said[hidden] { display: none; }
+/* Once asked, the question hovers on the left; tap it to ask again. */
+.ask-said {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: italic .95rem/1.3 var(--serif);
+  text-align: right;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: color-mix(in srgb, var(--ink) 80%, var(--gold));
+  text-shadow: 0 0 8px rgba(255, 214, 130, .25);
+  animation: cotd-float 5s ease-in-out infinite;
+}
+.ask-answer {
+  margin: 0;
+  font: italic .92rem/1.35 var(--serif);
+  text-wrap: pretty;
+  color: #f3dfae;
+  text-shadow: 0 0 8px rgba(255, 214, 130, .35), 0 1px 2px rgba(0, 0, 0, .85);
+  animation: cotd-float 5s ease-in-out 2.5s infinite;
+}
+.ask-mote { width: 8px; height: 8px; }
+@media (prefers-reduced-motion: reduce) { .ask-said, .ask-answer { animation: none; } }
 
 .deck-area {
   --fw: 60px;

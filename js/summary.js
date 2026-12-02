@@ -342,7 +342,6 @@ const ANSWER = {
   you:       (x) => `It speaks to ${x}.`,
 };
 
-const lower1 = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
 // One card read in its themed place, for a one-card reading's page: the
 // place's question answered by the card, then what the card brings, then
@@ -361,11 +360,11 @@ function themedReading(item, title) {
   const ask = `${item.label} ${item.question || ""}`;
   const hit = ASKS_FOR.find(([k, re]) => re.test(ask) && (side[k] || "").trim());
   const out = [];
-  // (No matching side: the card read as the place itself, "As the worry, …")
-  const place = /^(the|a|an|its|my|your)\b/i.test(item.label) ? lower1(item.label) : item.label;
-  if (hit) out.push(ANSWER[hit[0]](side[hit[0]].trim()), `The ${item.card.name} sees it as ${g}.`);
-  else out.push(`As ${place}, the ${item.card.name} brings ${g}.`);
-  if (!hit || hit[0] !== "advice") out.push(`Let it guide you: ${a}.`);
+  // Said directly: no "the card sees…" or "let it guide you". With no
+  // matching side, the card is read as the place itself ("The worry: …").
+  if (hit) out.push(ANSWER[hit[0]](side[hit[0]].trim()), `${cap(g)}.`);
+  else out.push(`${cap(item.label)}: ${g}.`);
+  if (!hit || hit[0] !== "advice") out.push(`${cap(a)}.`);
   return { title: title || "The reading", text: out.join(" ") };
 }
 
@@ -507,19 +506,13 @@ function askedReading(item, question) {
   const hello = !k && !either && GREETING.test(q);
   if (!k && !whether && !either && !hello) k = (THEME_SIDES.find(([t, s]) => askThemes.includes(t) && has(s)) || [])[1];
 
-  const name = /^the\b/i.test(item.card.name) ? `the ${item.card.name.slice(4)}` : `the ${item.card.name}`;
   const out = [];
-  if (either) out.push(`Both roads are yours. For either one, ${name} advises: ${a}.`, `It sees the choice as ${g}.`);
-  else if (k) out.push((ASK_LEADS[k] || ANSWER[k])(has(k)), `${cap(name)} sees it as ${g}.`);
-  else if (whether) out.push(`Rather than whether, ${name} asks what you need: ${a}.`, `It sees it as ${g}.`);
-  else if (hello) out.push(`${cap(name)} is here with you, bringing ${g}.`);
-  else { out.push(`For your question, ${name} brings ${g}.`); noteMissed(typed); }
-  // Where the question's topic meets the card's own themes, or doesn't.
-  const cardThemes = [...themeSets([item])[0]];
-  const shared = askThemes.find((t) => cardThemes.includes(t));
-  if (shared) out.push(`Your question touches ${THEME_TEXT[shared][0].toLowerCase()}; so does this card.`);
-  else if (askThemes.length && cardThemes.length) out.push(`The card answers from somewhere else: ${THEME_TEXT[cardThemes[0]][0].toLowerCase()}.`);
-  if (k !== "advice" && ASK_SIDES[k] !== "advice" && !whether && !either) out.push(`Let it guide you: ${a}.`);
+  // Said directly: the answer, the card's meaning, then its advice, with
+  // no "the card sees…", "let it guide you" or notes about the card.
+  if (either) out.push("Both roads are yours.", `${cap(g)}.`, `${cap(a)}.`);
+  else if (k) out.push((ASK_LEADS[k] || ANSWER[k])(has(k)), `${cap(g)}.`);
+  else { out.push(`${cap(g)}.`); if (!whether && !hello) noteMissed(typed); }
+  if (!either && (whether || (k !== "advice" && ASK_SIDES[k] !== "advice"))) out.push(`${cap(a)}.`);
   return { title: cap(typed), text: out.join(" ") };
 }
 

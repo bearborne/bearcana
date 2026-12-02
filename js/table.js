@@ -54,10 +54,8 @@ function startReading(spread, from) {
     box.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ask(); } });
   });
   applyTheme(null);
-  // A one-card reading takes a question of your own (see askedReading).
-  const askBox = $("askInput");
-  askBox.value = "";
-  askBox.hidden = n !== 1;
+  // A one-card reading takes a question of your own, beside the card (see buildAsk).
+  if (n === 1) buildAsk(slots.firstElementChild);
 
   const pile = $("deck");
   pile.innerHTML = "";
@@ -608,6 +606,11 @@ async function turn(slot) {
       $("endActions").hidden = false;
       $("endActions").animate([{ opacity: 0 }, { opacity: 1 }], 400);
     }
+    // A question typed but not yet sent goes in now; one already in is answered.
+    if (S.n === 1 && S.ask) {
+      if (!S.ask.box.hidden && S.ask.box.value.trim()) sendAsk();
+      else showAnswer();
+    }
     return;   // turning a card only shows it; tap it again to read it
   }
   // A turned card answers the tap, and collapses into a black hole as its
@@ -623,9 +626,105 @@ async function turn(slot) {
 function saveAsk() {
   if (S && S.readingId) updateReading(S.readingId, { ask: S.question.trim() || undefined });
 }
-$("askInput").addEventListener("input", (e) => { if (S) S.question = e.target.value; });
-$("askInput").addEventListener("change", saveAsk);
-$("askInput").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
+
+// ── One card: your question ─────────────────────────────
+// You type it on the card's left. On Enter the words fade into a mote of
+// light that flies into the middle of the card; the question then hovers
+// on the left, and the card's answer comes out on its right (once the
+// card is turned). Tap the hovering question to ask again.
+function buildAsk(slotEl) {
+  const left = el("div", "ask-side ask-left");
+  const box = el("textarea", "ask-input");
+  Object.assign(box, { rows: 3, maxLength: 140, placeholder: "Your question", autocomplete: "off", enterKeyHint: "send" });
+  box.setAttribute("aria-label", "Your question (optional) — Enter to ask the card");
+  const said = el("button", "ask-said");
+  said.type = "button";
+  said.hidden = true;
+  left.append(box, said);
+  const right = el("div", "ask-side ask-right");
+  right.setAttribute("aria-live", "polite");
+  slotEl.append(left, right);
+  S.ask = { box, said, right };
+  box.addEventListener("input", () => { if (S) S.question = box.value; });
+  box.addEventListener("change", saveAsk);
+  box.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendAsk(); } });
+  said.addEventListener("click", editAsk);
+}
+
+function sendAsk() {
+  const a = S?.ask;
+  if (!a || a.sending) return;
+  const q = a.box.value.trim().replace(/\s+/g, " ");
+  if (!q) return;
+  a.box.blur();
+  S.question = q;
+  saveAsk();
+  a.sending = true;
+  const reading = S, card = S.slots[0].box;
+  const from = a.box.getBoundingClientRect(), to = card.getBoundingClientRect();
+  const sx = from.left + from.width / 2, sy = from.top + from.height / 2;
+  const dx = to.left + to.width / 2 - sx, dy = to.top + to.height / 2 - sy;
+  const ms = calm ? 0 : 650;
+  // The words blur away as the mote gathers out of them…
+  a.box.animate([{ opacity: 1, filter: "blur(0)" }, { opacity: 0, filter: "blur(6px)", transform: "scale(.9)" }],
+    { duration: ms * 0.5, easing: "ease-in", fill: "forwards" });
+  // …and it flies in an arc into the middle of the card.
+  const m = el("span", "deck-mote ask-mote");
+  Object.assign(m.style, { left: `${sx}px`, top: `${sy}px`, zIndex: 9600 });
+  document.body.append(m);
+  m.animate([
+    { transform: "translate(-50%, -50%) scale(.3)", opacity: 0 },
+    { transform: "translate(-50%, -50%) scale(1.4)", opacity: 1, offset: 0.2 },
+    { transform: `translate(calc(-50% + ${dx * 0.55}px), calc(-50% + ${dy * 0.5 - 40}px)) scale(1.1)`, opacity: 1, offset: 0.6 },
+    { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.4)`, opacity: 0.3 },
+  ], { duration: ms * 1.4, easing: "cubic-bezier(.5, 0, .4, 1)", fill: "forwards" });
+  setTimeout(() => {
+    m.remove();
+    a.sending = false;
+    if (S !== reading) return;
+    card.animate([
+      { boxShadow: "0 0 0 rgba(255, 210, 130, 0)" },
+      { boxShadow: "0 0 22px 6px rgba(255, 210, 130, .55)", offset: 0.3 },
+      { boxShadow: "0 0 0 rgba(255, 210, 130, 0)" },
+    ], { duration: 900, easing: "ease-out" });
+    // The question now hovers on the left.
+    a.box.getAnimations().forEach((x) => x.cancel());
+    a.box.hidden = true;
+    a.said.textContent = q;
+    a.said.setAttribute("aria-label", `Your question: ${q}. Tap to ask again`);
+    a.said.hidden = false;
+    a.said.animate([{ opacity: 0, filter: "blur(4px)" }, { opacity: 1, filter: "blur(0)" }], { duration: calm ? 0 : 700, easing: "ease-out" });
+    showAnswer();
+  }, ms * 1.4);
+}
+
+// The card's answer comes out of it on the right, once it is turned.
+function showAnswer() {
+  const a = S?.ask, slot = S?.slots[0];
+  if (!a || !a.said.textContent || !a.box.hidden || !slot?.flipped) return;
+  const ans = askedReading(detailsItem(slot.card, slot.reversed), S.question);
+  if (!ans) return;
+  // Its first sentence speaks to the question; the card's page has the rest.
+  const first = ans.text.match(/^.*?[.!?](?=\s|$)/)?.[0] || ans.text;
+  const p = el("p", "ask-answer", first);
+  a.right.replaceChildren(p);
+  p.animate([
+    { opacity: 0, filter: "blur(5px)", transform: "translateX(-24px) scale(.95)" },
+    { opacity: 1, filter: "blur(0)", transform: "none" },
+  ], { duration: calm ? 0 : 1000, delay: calm ? 0 : 150, easing: "cubic-bezier(.2, .8, .2, 1)", fill: "backwards" });
+}
+
+function editAsk() {
+  const a = S?.ask;
+  if (!a) return;
+  a.said.hidden = true;
+  a.said.textContent = "";
+  a.right.replaceChildren();
+  a.box.hidden = false;
+  a.box.value = S.question;
+  a.box.focus();
+  a.box.select();
+}
 
 // ── New reading ─────────────────────────────────────────
 // The drawn cards fly back down into the deck, and the same spread (with
