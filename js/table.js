@@ -632,6 +632,32 @@ function saveAsk() {
 // light that flies into the middle of the card; the question then hovers
 // on the left, and the card's answer comes out on its right (once the
 // card is turned). Tap the hovering question to ask again.
+// On a phone, tapping a button while the keyboard is up first closes the
+// keyboard: the screen grows, the buttons move down, and the tap lands where
+// the button was, on nothing. So with a question being typed, the buttons
+// under it answer the finger's lift, while they're still under it, and act
+// once the keyboard has gone.
+document.querySelectorAll("#endActions button").forEach((btn) => {
+  btn.addEventListener("touchend", (e) => {
+    const field = document.activeElement;
+    if (!field?.matches?.("textarea, input")) return;
+    const t = e.changedTouches[0], b = btn.getBoundingClientRect();
+    if (!t || t.clientX < b.left || t.clientX > b.right || t.clientY < b.top || t.clientY > b.bottom) return;
+    e.preventDefault();   // (no click after: it would land where the button was)
+    field.blur();
+    const vv = window.visualViewport || window;
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      vv.removeEventListener("resize", go);
+      requestAnimationFrame(() => btn.click());   // (after the table is laid out again)
+    };
+    vv.addEventListener("resize", go);
+    setTimeout(go, 400);   // (a keyboard that floats over the page changes nothing)
+  });
+});
+
 function buildAsk(slotEl) {
   const left = el("div", "ask-side ask-left");
   const box = el("textarea", "ask-input");
