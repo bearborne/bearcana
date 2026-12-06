@@ -2192,15 +2192,23 @@ function summonSummary(open, key = null) {
     : [...document.querySelectorAll("body > .sheet:not([hidden]), body > .overlay:not([hidden])")].pop() || null;
   // The page is built now, kept out of sight until the hole has eaten
   // everything; its card pictures start decoding now too, so they're ready.
-  const sheet = open("later");
+  let sheet;
+  try { sheet = open("later"); } catch (err) {
+    console.warn("The summary couldn't be built.", err);
+    summoning = swallowing = false;
+    return;
+  }
   sheet.readingKey = key;   // (for the way back: see vanishWithMagic)
   sheet.style.visibility = "hidden";
   sheet.querySelectorAll("img").forEach((img) => img.decode?.().catch(() => {}));
   // (the table's circle, under the hole, needn't be drawn meanwhile: see startMagic)
   if (onTable) MG.cover = $("table");
   const done = () => { summoning = false; };
-  swallowPage(from, {
+  let landed = false;
+  const way = {
     land: () => {
+      if (landed) return;
+      landed = true;
       sheet.hidden = false;
       sheet.style.visibility = "";
       sheet.style.zIndex = ++Z;
@@ -2209,6 +2217,8 @@ function summonSummary(open, key = null) {
       done();
     },
     build: (C, o) => burnFronts(summaryParts(sheet), C, { ...o, host: sheet, z: 50 }),
-  });
-  setTimeout(done, 6000);   // (whatever happens)
+  };
+  swallowPage(from, way).catch((err) => { console.warn(err); skipHole(way); });
+  // Whatever happens, the summary is there in the end, and the button answers again.
+  setTimeout(() => { if (!landed) skipHole(way); done(); }, 6000);
 }

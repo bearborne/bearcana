@@ -120,7 +120,25 @@ async function swallowPage(page, way) {
     }
   }
   if (snap && !(snap.width && snap.height)) snap = null;
-  playGreatHole(snap, dpr, colours, snap ? cardsOn(sheet) : [], way);
+  try {
+    playGreatHole(snap, dpr, colours, snap ? cardsOn(sheet) : [], way);
+  } catch (err) {
+    // (A phone short of memory for drawing can fail here: rather than leave
+    // the app stuck, the hole is skipped and its way is simply there.)
+    console.warn("The hole couldn't be drawn, so its way opens at once.", err);
+    skipHole(way);
+  }
+}
+// Everything the hole had started undone, and its way landed on directly.
+function skipHole(way) {
+  document.querySelectorAll("canvas.great-hole").forEach((c) => { c.width = c.height = 0; c.remove(); });
+  document.querySelectorAll(".closing.swallowed").forEach((node) => {
+    node.classList.remove("closing", "swallowed");
+    node.style.transform = node.style.transformOrigin = node.style.clipPath = node.style.pointerEvents = "";
+  });
+  document.documentElement.style.overflow = "";
+  swallowing = false;
+  try { way.land(); } catch (err) { console.warn(err); }
 }
 
 // The cards showing on a page (their pictures), where they are on the screen:
@@ -553,10 +571,12 @@ function playGreatHole(snap, dpr, colours = null, cardRects = [], way = HOME_WAY
       node.classList.remove("closing", "swallowed");
       node.style.transform = node.style.transformOrigin = node.style.clipPath = node.style.pointerEvents = "";
     });
-    way.land();
     root.style.overflow = overflow;
     swallowing = false;
-    release(holeR(SWALLOWED), swirlClock);
+    // The page's picture and the cards' are done with: their room given back.
+    [snap, page, ...cards.map((c) => c.pic)].forEach((c) => { if (c && c.getContext) c.width = c.height = 0; });
+    try { way.land(); } catch (err) { console.warn(err); }
+    try { release(holeR(SWALLOWED), swirlClock); } catch (err) { console.warn(err); cv.remove(); cv.width = cv.height = 0; }
   };
 
   // The release: the hole closes to a point in a flash, and home's menu is
@@ -572,7 +592,8 @@ function playGreatHole(snap, dpr, colours = null, cardRects = [], way = HOME_WAY
     const { end } = way.build(C, { mode: "build", at: COL + 90, fly: F.fly, build: F.build, z: 9501, flash: { at: COL * 0.4, ms: COL * 0.6 + 260 } });
     const t1 = performance.now();
     let gone = false;
-    const done = () => { if (!gone) { gone = true; cv.remove(); } };
+    // (Its drawing room given back at once: phones have little, and run out after a few.)
+    const done = () => { if (!gone) { gone = true; cv.remove(); cv.width = cv.height = 0; } };
     // The hole closing to a point, spinning faster as it goes.
     const step = (now) => {
       if (gone) return;
