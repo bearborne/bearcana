@@ -9,25 +9,25 @@
 // links at all, the card's first (most central) keyword is used.
 
 const THEMES = {
-  beginnings: ["begin", "a new start", "spark", "seed", "potential", "opportunit", "venture", "dawn", "readiness", "preparation", "groundwork", "inspiration"],
-  intuition:  ["intuition", "inner knowing", "dream", "subconscious", "mystery", "unknown", "imagination", "insight", "perception", "recepti", "sensitiv", "listening", "inner guidance", "inner teacher", "night mind", "beneath the surface"],
-  heart:      ["love", "feelings, bonds", "feeling", "emotion", "compassion", "empathy", "romance", "connection", "union", "partnership", "attraction", "care", "kindness", "nurtur", "tender"],
-  together:   ["community", "support", "family", "together", "belonging", "team", "collaborat", "cooperat", "sharing", "shared", "lineage", "heritage", "legacy", "group", "support", "partnership", "mutual"],
-  stillness:  ["rest", "rest, patience", "pause", "patience", "calm", "serenity", "peace", "retreat", "recovery", "restoration", "waiting", "letting be", "solitude", "replenish", "pacing", "delays"],
-  reflection: ["reflection", "looking inward", "contemplation", "review", "re-evaluation", "assessment", "awareness", "discernment", "perspective", "wisdom", "questioning", "inner", "lessons"],
-  change:     ["change", "transition", "transition", "ending", "closure", "release", "moving on", "rebirth", "turning", "cycles", "sudden", "breakthrough", "revelation", "clearing", "letting go", "surrender", "liberation", "unfinished", "last step"],
-  renewal:    ["renewal", "healing, hope", "hope", "recovery", "rekindled", "restoration", "rebirth", "new dawn", "replenish", "faith", "serenity"],
-  truth:      ["truth", "clarity", "honest", "clear", "fairness", "accountab", "reason", "principles", "integrity", "insight", "revelation", "unspoken", "mental fog"],
-  will:       ["will", "courage", "determination", "ambition", "action", "courage", "boldness", "conviction", "focus", "momentum", "energy", "passion", "fire", "speed", "standing firm", "persever", "persist", "resilience", "endurance", "strength"],
-  structure:  ["structure", "stability", "security", "foundation", "discipline", "authority", "leadership", "control", "rigid", "routine", "responsibility", "boundaries", "tradition", "stewardship", "reliability", "steadiness", "conservation", "saving"],
-  abundance:  ["abundance", "giving, receiving", "wealth", "generosity", "giving", "receiving", "reward", "fulfilment", "contentment", "satisfaction", "gratitude", "enough", "pleasure", "comfort"],
-  craft:      ["skill", "steady work", "mastery", "practice", "dedication", "diligence", "study", "learning", "effort", "work", "manifestation", "resourceful", "practical", "cultivation", "follow-through", "consistency"],
-  joy:        ["joy", "celebration", "play", "pleasure", "happiness", "warmth", "vitality", "milestone", "enthusiasm", "innocence"],
-  freedom:    ["freedom", "curiosity", "independence", "free spirit", "spontaneity", "adventure", "exploration", "journey", "discovery", "expansion", "unconventional", "seeking", "curiosity"],
-  shadow:     ["attachment", "tender places", "desire", "doubt", "worry", "fear", "self-limiting", "defensive", "conflict", "grief", "heartache", "exhaustion", "weariness", "isolation", "restless", "impatience", "perfectionism", "rigid", "urgency", "friction", "hesitation"],
-  balance:    ["balance", "harmony", "moderation", "alignment", "adaptability", "flexibility", "priorities", "juggling", "integration", "wholeness", "heart and mind", "realignment"],
-  choice:     ["choice", "direction", "decision", "options", "weighing", "direction", "planning", "vision", "foresight", "intention", "discernment", "crossroad"],
-  self:       ["self-", "self-value", "confidence", "authenticity", "recognition", "visibility", "personal truth", "embodiment", "inner child", "validation"],
+  beginnings: ["begin", "a new start", "spark", "seed", "potential", "opportunit", "venture", "dawn", "readiness", "preparation", "groundwork", "inspiration", "awakening", "calling", "first steps", "new ideas", "new offers", "noticing offers", "new story", "entrepreneur", "re-entry", "re-engagement"],
+  intuition:  ["intuition", "inner knowing", "dream", "subconscious", "mystery", "unknown", "imagination", "insight", "perception", "recepti", "sensitiv", "listening", "inner guidance", "inner teacher", "night mind", "beneath the surface", "trust", "hidden knowing", "deeper meaning", "looking deeper", "messages", "memory", "memories", "spiritual", "hidden light", " flow ", "guidance"],
+  heart:      ["love", "feelings, bonds", "feeling", "emotion", "compassion", "empathy", "romance", "connection", "union", "partnership", "attraction", "care", "kindness", "nurtur", "tender", "heart", "gentle", "forgiv", "room to feel", "nostalgia", "reconcil", "making amends", "relationships", "charm", "soften"],
+  together:   ["community", "support", "family", "together", "belonging", "team", "collaborat", "cooperat", "sharing", "shared", "lineage", "heritage", "legacy", "group", "support", "partnership", "mutual", "friendship", "communication", "diplomacy", "reaching out", "asking for help", "accepting help", "debate", "diverse views", "delegation", "relationships", "respect", "roles"],
+  stillness:  ["rest", "rest, patience", "pause", "patience", "calm", "serenity", "peace", "retreat", "recovery", "restoration", "waiting", "letting be", "solitude", "replenish", "pacing", "delays", "stillness", "pausing", "slower pace", "slow ", "the present moment", "tiredness", "relief", "timing", "setting down", "simplifying", "packing light", "making space", "slowly", "things down", "before leaping"],
+  reflection: ["reflection", "looking inward", "contemplation", "review", "re-evaluation", "assessment", "awareness", "discernment", "perspective", "wisdom", "questioning", "inner", "lessons", "introspection", "looking within", "looking deeper", "memory", "memories", "nostalgia", "realism", "acknowledgement", "humility", "owning your part", "inherited beliefs", "values", "true search", "shadow as teacher", "what you carry", "what to carry", "what remains"],
+  change:     ["change", "transition", "transition", "ending", "closure", "release", "moving on", "rebirth", "turning", "cycles", "sudden", "breakthrough", "revelation", "clearing", "letting go", "surrender", "liberation", "unfinished", "last step", "transformation", "releasing the past", "loosening", "completion", "resolution", "moving forward", "continuing on", "movement", "progress", "slow turns", "slow crossing", "adjusting", "adjustments", "truer shape", "what isn't yours"],
+  renewal:    ["renewal", "healing, hope", "hope", "recovery", "rekindled", "restoration", "rebirth", "new dawn", "replenish", "faith", "serenity", "healing", "repair", "rebuilding", "easing", "wellbeing", "renewed", "the heart's spring", "growth", "acceptance", "relief"],
+  truth:      ["truth", "clarity", "honest", "clear", "fairness", "accountab", "reason", "principles", "integrity", "insight", "revelation", "unspoken", "mental fog", "communication", "finding your voice", "lost words", "lifting fog", "clarifying", "seeing through", "new information", "news", "discretion", "debate", "quick thinking", "alertness", "realism"],
+  will:       ["will", "courage", "determination", "ambition", "action", "courage", "boldness", "conviction", "focus", "momentum", "energy", "passion", "fire", "speed", "standing firm", "persever", "persist", "resilience", "endurance", "strength", "drive", "commitment", "resistance", "protection", "growth through challenge", "choosing battles", "moving forward", "movement", "progress"],
+  structure:  ["structure", "stability", "security", "foundation", "discipline", "authority", "leadership", "control", "rigid", "routine", "responsibility", "boundaries", "tradition", "stewardship", "reliability", "steadiness", "conservation", "saving", "habits", "investment", "long-term", "protection", "safe footing", "grounded", "spiritual shelter", "times of need", "steady progress", "roles"],
+  abundance:  ["abundance", "giving, receiving", "wealth", "generosity", "giving", "receiving", "reward", "fulfilment", "contentment", "satisfaction", "gratitude", "enough", "pleasure", "comfort", "investment", "worth beyond possessions", "hard to receive", "offers", "growth"],
+  craft:      ["skill", "steady work", "mastery", "practice", "dedication", "diligence", "study", "learning", "effort", "work", "manifestation", "resourceful", "practical", "cultivation", "follow-through", "consistency", "craftsmanship", "creativity", "refinement", "strategy", "delegation", "steady progress", "slow growth", "unseen progress", "clarifying the goal"],
+  joy:        ["joy", "celebration", "play", "pleasure", "happiness", "warmth", "vitality", "milestone", "enthusiasm", "innocence", "lightness", "creativity", "charm", "the heart's spring"],
+  freedom:    ["freedom", "curiosity", "independence", "free spirit", "spontaneity", "adventure", "exploration", "journey", "discovery", "expansion", "unconventional", "seeking", "curiosity", "openness", "idealism", "ideals", "future", "true search", "seeing through limits", "loosening chains", "packing light"],
+  shadow:     ["attachment", "tender places", "desire", "doubt", "worry", "fear", "self-limiting", "defensive", "conflict", "grief", "heartache", "exhaustion", "weariness", "isolation", "restless", "impatience", "perfectionism", "rigid", "urgency", "friction", "hesitation", "overwhelm", "tiredness", "holding on", "old pain", "unresolved baggage", "familiar loops", "neglected needs", "expectations", "hard to receive", "resistance", "lowering defences", "gentle facing", "shadow as teacher", "out of step", "too much or too little"],
+  balance:    ["balance", "harmony", "moderation", "alignment", "adaptability", "flexibility", "priorities", "juggling", "integration", "wholeness", "heart and mind", "realignment", "rebalancing", "middle way", "too much or too little", "adjusting", "adjustments", " flow ", "out of step"],
+  choice:     ["choice", "direction", "decision", "options", "weighing", "direction", "planning", "vision", "foresight", "intention", "discernment", "crossroad", "choosing", "strategy", "future", "timing", "clarifying the goal", "purpose", "before leaping"],
+  self:       ["self-", "self-value", "confidence", "authenticity", "recognition", "visibility", "personal truth", "embodiment", "inner child", "validation", "your needs", "your own needs", "needs count", "charisma", "charm", "values", "worth", "finding your voice", "owning your part", "growing up", "gentleness with yourself"],
 };
 
 function themesOf(keyword) {
@@ -313,8 +313,25 @@ function phrases(card, reversed) {
   return { g, a, c };
 }
 
-// One card read in one place of the lens.
-function placeLine(entry, place, i, label) {
+// A theme place's own question answered by its card, the way a typed
+// one-card question is: the side of the card it asks for, then what the
+// card brings. null when the question doesn't say what it wants.
+function placeAnswer(entry, question) {
+  const q = normalAsk((question || "").trim());
+  if (!q) return null;
+  const { g, a, has, k, either } = readAsk(entry, q);
+  if (!k || either) return null;
+  const out = [(ASK_LEADS[k] || ANSWER[k])(has(k)), `${cap(g)}.`];
+  // A reversed card also carries its advice, so it always points somewhere.
+  if (entry.reversed && k !== "advice" && ASK_SIDES[k] !== "advice") out.push(`${cap(a)}.`);
+  return out.join(" ");
+}
+
+// One card read in one place of the lens; with the place's question,
+// answered from the card's matching side when the question is clear.
+function placeLine(entry, place, i, label, question = "") {
+  const asked = placeAnswer(entry, question);
+  if (asked) return `${label || entry.label}: ${asked}`;
   const { g, a, c } = phrases(entry.card, entry.reversed);
   // A reversed card also carries its advice, so it always points somewhere.
   const withAdvice = (line) => (entry.reversed ? `${line.slice(0, -1)}; ${a}.` : line);
@@ -357,6 +374,14 @@ function themedReading(item, title) {
     advice: a,
     you: rev ? r.reversedYou : r.you,
   };
+  // The place's question read the way a typed question is, first.
+  const q = normalAsk((item.question || "").trim());
+  const read = q ? readAsk(item, q) : null;
+  if (read && read.k && !read.either) {
+    const k = read.k, out = [(ASK_LEADS[k] || ANSWER[k])(read.has(k)), `${cap(g)}.`];
+    if (k !== "advice" && ASK_SIDES[k] !== "advice") out.push(`${cap(a)}.`);
+    return { title: title || "The reading", text: out.join(" ") };
+  }
   const ask = `${item.label} ${item.question || ""}`;
   const hit = ASKS_FOR.find(([k, re]) => re.test(ask) && (side[k] || "").trim());
   const out = [];
@@ -390,7 +415,7 @@ const OPENERS = [
   ["message",   /(message|trying to tell me|want me to know|wants me to know|need to know|should i know|what is the (vibe|energy)|what is my energy|cards? want me to|what am i (being shown|meant to (understand|see))|what should i take from)/],
   // What pulls you toward someone or something: answered from your own side.
   ["drawn",     /(\b(drew|draws|drawing|drawn|pulled|pulls|attracts?|attracted|attraction|magnet\w*|chemistry|connection) (me|us)?\s*(to|toward|towards|in)\b|\bwhy (am|was|do|did) i (so )?(drawn|attracted|pulled|hooked)|\bwhat (is|was) (the |this |that )?(source of the )?(pull|attraction|magnetism|chemistry|connection|spark)\b)/],
-  ["others",    /^(what (does|do|did|will|would|is|are) (he|she|they|him|her|them|my (?!soul|heart|inner|deeper|higher|authentic|intuition|subconscious|gut)\w+|others|people|everyone|(?!i\b|this\b|that\b|it\b|the\b|my\b)\w+) (think|see|want|do|hiding|plan|intend|really)\b|how do (others|people|they|he|she) (see|perceive|view|feel)|what are (his|her|their) intentions|(what|how) (are|is|do|does|did|will|would) (they|he|she|their|his|her)\b)/],
+  ["others",    /^(what (does|do|did|will|would|is|are) (he|she|they|him|her|them|my (?!soul|heart|inner|deeper|higher|authentic|intuition|subconscious|gut|anger|fear|grief|sadness|jealousy|worry|anxiety|shame|guilt|feeling|mind|body|dream|need|pain)\w+|others|people|everyone|(?!i\b|this\b|that\b|it\b|the\b|my\b)\w+) (think|see|want|do|hiding|plan|intend|really)\b|how do (others|people|they|he|she) (see|perceive|view|feel)|what are (his|her|their) intentions|(what|how) (are|is|do|does|did|will|would) (they|he|she|their|his|her)\b)/],
   ["lesson",    /^(what (can|should|do|must|am) i (meant to )?learn|what (is the |is my )?lesson|what is my (weakness|shadow|wound|(spiritual |emotional )?blind spot)|what lesson|what is my (greatest )?area of growth|what do i need to unlearn|what belief)|\blesson\b|\bteach(ing)? me\b/],
   ["purpose",   /^(what is my (purpose|calling|path|soul purpose|role|mission|gift|deeper purpose)|what do i (really |truly )?want\b|what is my (spirit|power|totem) animal|what do i deserve|what makes me (happy|whole|me)|what gives me (meaning|purpose)|what am i (being called|meant to embody|growing into|becoming)|what version of myself)|\b(suits? me|aligns? with my|life'?s purpose|spiritual path|talent|hobby|what (new )?experience would|complement me|make me happ\w*|look like for me|mean to me|makes me (different|unique|special)|my (greatest )?(untapped )?potential)\b/],
   // About someone else ("this person", "my former partner", "my family"):
@@ -407,10 +432,10 @@ const OPENERS = [
   // What stands in the way: met as the card's challenge (not "should I…"
   // or "what would help…", which still ask for advice).
   ["challenge", /^(?!should i|what would (help|remove)|how (can|do|should) i).*(standing (in my way|between)|block|prevent|delay|complicat|resist|working against|\brisk|go wrong|caution|undermin|weak(est|ness)|instabilit|confus|distort|tension|distance|pull(ing)? (this|us|it|me) apart|hesitat|unresolved|difficult|dilemma|\bcost\b|\bpattern\b|repeating|feeding|reinforc|contradiction|inconvenient|vulnerable|disappoint|out of reach|taking longer|struggl|obstacle|holding (me|this|things) back|might i lose|most challenging|worst|in the way|keeping (me|things)|harder than|too much power|underestimat|overestimat|misunderstand|failing to|unwilling|not recogni|suppress|discomfort|weighing on|draining|real challenge|needs? to be confronted|ready to confront|survival|relying on|abandon|approval|missing|disrupt|mistake|breakdown|caused|bothers|reservation|insecur|uncomfortable|helpless|undeserving|shame|conflict|challenge\b)/],
-  ["future",    /^(what is (coming|ahead|next|the outcome|in store)|what will (happen|come)|what does the future|what lies ahead|where (is|could|will|might) (this|it|my \w+) (going|heading|lead)|how (will|might|could|would) (it|this|things|today|tomorrow|the \w+|this \w+) (go|turn out|end|unfold|develop|play out|affect)|what (happens|will happen|would happen|could happen) (next|if|when)|what (can|should) i (expect|anticipate|prepare for)|what (could|might|will|would) (come|change|develop|emerge|happen|surprise|become)|what might i (gain|discover|find)|what am i (approaching|likely|attracting|waiting for|about to|moving (away|toward))|what is this leading|what is (not )?ready|what is (likely|about|approaching|beginning|accelerating|developing|entering|preparing|taking shape|still (possible|unfolding)|unfolding|waiting|gaining|becoming|fading|losing|leaving|reaching|ready to|changing|the next|on the other side)|what is the (likely|potential|probable|most (likely|probable|promising)|best possible|natural|eventual|long-term|short-term|future|timing|trajectory|outlook|direction of|likelihood|significance of this timing)|what are my chances|what (unexpected )?possibilit|what phase|what is (my )?(current )?(cycle|transition)|when (will|might|does|do|is|should|can)\b|what is (within|available)|what is the universe|what is aligning|what is working in my favou?r|what opportunit|what is (still )?possible|what is the next (cycle|chapter))/],
+  ["future",    /^(what is (coming|ahead|next|the outcome|in store)|what will (happen|come)|what does the future|what lies ahead|where (is|could|will|might) (this|it|my \w+) (going|heading|lead)|how (will|might|could|would) (it|this|things|today|tomorrow|the \w+|this \w+) (go|turn out|end|unfold|develop|play out|affect)|what (happens|will happen|would happen|could happen) (next|if|when)|what (can|should) i (expect|anticipate|prepare for)|what (could|might|will|would) (come|change|develop|emerge|happen|surprise|become)|what might i (gain|discover|find)|what am i (approaching|likely|attracting|waiting for|about to|moving (away|toward))|what is this leading|what is (not )?ready|what is (likely|about|approaching|beginning|accelerating|developing|entering|preparing|taking shape|still (possible|unfolding)|unfolding|waiting|gaining|becoming|fading|losing|leaving|reaching|ready to|changing|the next|on the other side)|what is the (likely|potential|probable|most (likely|probable|promising)|best possible|natural|eventual|long-term|short-term|future|timing|trajectory|outlook|direction of|likelihood|significance of this timing)|what are my chances|what (unexpected )?possibilit|what phase|what is (my )?(current )?(cycle|transition)|when (will|might|does|do(?! i\b)|is|should|can)\b|what is (within|available)|what is the universe|what is aligning|what is working in my favou?r|what opportunit|what is (still )?possible|what is the next (cycle|chapter))/],
   // Ahead, anywhere in the question.
-  ["future",    /(lie ahead|coming my way|might occur|might i experience|about to|fortunate|surprise|attracting|moving toward|run (its|their) course|my next \w+|future partner|will i fall in love|transition|will i (meet|recognize)|where am i likely|unexpected|how might)/],
-  ["where",     /^(where (should|would|could) i|which (path|way|one|road|choice|option|direction)|what (path|way|direction) should|what is the (more meaningful )?path|where would)/],
+  ["future",    /(lie ahead|coming my way|might occur|might i experience|about to|fortunate|surprise|attracting|moving toward|run (its|their) course|my next (?!step)\w+|future partner|will i fall in love|transition|will i (meet|recognize)|where am i likely|unexpected|how might)/],
+  ["where",     /^(where (should|would) i|which (path|way|road|choice|option|direction)|which one (should|do i|would|is (best|right|better))|what (path|way|direction) should|what is the (more meaningful )?path|where would)/],
   ["feeling",   /^(everything|things|life|it all|all) (is|are|feels?|has been|seems?)\b/],
   ["feeling",   /^(how do i (really |truly )?feel|how am i (really )?feeling|what am i (really )?feeling|why do i feel|what do i feel)/],
   ["advice",    /^(should i|what should|do i need|what do i need|is it (wise|right|time|worth|okay|ok)|what would help|what is best|how can i trust)/],
@@ -483,10 +508,9 @@ const THEME_SIDES = [   // a topic's theme → the side of the card that answers
   ["change", "action"], ["freedom", "action"], ["together", "feeling"], ["stillness", "advice"], ["abundance", "advice"], ["renewal", "feeling"],
 ];
 
-function askedReading(item, question) {
-  const typed = (question || "").trim();
-  const q = normalAsk(typed);
-  if (!q) return null;
+// How a question is asked, and the side of the card that answers it.
+// Shared by typed one-card questions and the questions of a theme's places.
+function readAsk(item, q) {
   const r = item.card.inReading || {}, rev = item.reversed;
   const { g, a } = phrases(item.card, rev);
   const side = {
@@ -505,7 +529,14 @@ function askedReading(item, question) {
   const whether = !k && !either && (YES_NO.test(q) || /\byes or no\b/.test(q));
   const hello = !k && !either && GREETING.test(q);
   if (!k && !whether && !either && !hello) k = (THEME_SIDES.find(([t, s]) => askThemes.includes(t) && has(s)) || [])[1];
+  return { g, a, has, k, either, whether, hello };
+}
 
+function askedReading(item, question) {
+  const typed = (question || "").trim();
+  const q = normalAsk(typed);
+  if (!q) return null;
+  const { g, a, has, k, either, whether, hello } = readAsk(item, q);
   const out = [];
   // Said directly: the answer, the card's meaning, then its advice, with
   // no "the card sees…", "let it guide you" or notes about the card.
@@ -1923,7 +1954,7 @@ function openSummary(entries, title, magic = false, named = null) {
       const sec = listSection("The reading", entries.map((e, i) => ({
         head: placeName(lens, i, e),
         // The place is already the heading, so drop the line's own "Ahead: " lead-in.
-        text: (() => { const t = placeLine(e, lens.places[i], i, placeName(lens, i, e)).replace(/^[^:]+:\s*/, ""); return t.charAt(0).toUpperCase() + t.slice(1); })(),
+        text: (() => { const t = placeLine(e, lens.places[i], i, placeName(lens, i, e), lens.own ? lens.questions[i] : "").replace(/^[^:]+:\s*/, ""); return t.charAt(0).toUpperCase() + t.slice(1); })(),
         ideas: linked[i],
         sub: lens.own ? lens.questions[i] || "" : "",
         cards: [i],
