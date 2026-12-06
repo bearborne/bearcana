@@ -128,6 +128,9 @@ function applyTheme(theme, animate = false) {
   if (animate && !calm) restartClass(btn, "glint");
   S.slots.forEach((s) => {
     const text = theme ? S.spread.positions[s.i].label : "";
+    // A theme can frame a place in a colour (the Rpg theme's borders).
+    const aura = theme && S.spread.positions[s.i].border;
+    if (aura) s.box.dataset.aura = aura; else delete s.box.dataset.aura;
     const place = s.placeEl;
     place.getAnimations().forEach((a) => a.cancel());
     clearTimeout(s.inscribe);

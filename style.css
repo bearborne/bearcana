@@ -3353,3 +3353,32 @@ button { font: inherit; color: inherit; cursor: pointer; }
   column-rule-color: transparent;
   transition: border-color var(--unmake, .6s) ease-in, column-rule-color var(--unmake, .6s) ease-in;
 }
+
+/* ── Rpg theme: each place framed in its effect's colour ──
+   After World of Warcraft: curse purple, undispellable (no dispel type)
+   red, a buff in bright silver, a defensive in the gold "ready" glow,
+   and a talent you can learn in green. Drawn round the outside of the
+   place so it stays visible once a card lies in it. */
+.slot-card[data-aura]::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9px;
+  border: 3px solid var(--aura);
+  box-shadow: 0 0 10px var(--aura-glow, transparent);
+  pointer-events: none;
+  z-index: 6;
+}
+.slot-card[data-aura="curse"]     { --aura: #9900ff; }
+.slot-card[data-aura="physical"]  { --aura: #cc0000; }
+.slot-card[data-aura="buff"]      { --aura: #e8ecf2; --aura-glow: rgba(235, 240, 255, .55); }
+.slot-card[data-aura="defensive"] { --aura: #e8b923; --aura-glow: rgba(255, 210, 80, .75); }
+.slot-card[data-aura="talent"]    { --aura: #1eff00; }
+.slot-card[data-aura="defensive"]::after { animation: aura-ready 1.6s ease-in-out infinite alternate; }
+@keyframes aura-ready {
+  from { box-shadow: 0 0 6px rgba(255, 210, 80, .45); }
+  to   { box-shadow: 0 0 16px rgba(255, 210, 80, .9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slot-card[data-aura="defensive"]::after { animation: none; }
+}

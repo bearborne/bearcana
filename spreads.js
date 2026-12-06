@@ -655,6 +655,21 @@ const THEMES_LIST = [
       { label: "What opens", rank: 5, question: "What opens up when I move?" },
     ],
   },
+  // Rpg – each place also has a border, its card's frame on the table
+  // (see .slot-card[data-aura] in style.css), after World of Warcraft's
+  // colours: curse purple, undispellable red, and so on.
+  {
+    name: "Rpg", topic: "Rpg",
+    about: "Read your life like a raid frame: what you can cleanse, what you must outlast, and what you'll learn.",
+    brief: "Curses, buffs and a new spell",
+    positions: [
+      { label: "Dispellable curse", rank: 2, border: "curse",     question: "What weighs on me that I can clear?" },
+      { label: "Undispellable",     rank: 4, border: "physical",  question: "What must I wait out, not fight?" },
+      { label: "Buff",              rank: 3, border: "buff",      question: "What is strengthening me right now?" },
+      { label: "Defensive",         rank: 5, border: "defensive", question: "What protects me best here?" },
+      { label: "New spell",         rank: 1, border: "talent",    question: "What will I learn through this?" },
+    ],
+  },
 ];
 
 // The groups of themes, in order, each with a short note.
@@ -671,6 +686,7 @@ const THEME_TOPICS = {
   Flashbacks: "Emotional flashbacks: old feelings flooding the present, often with no memory attached (Pete Walker). Go gently, and reach out for support if you need it.",
   Self:       "Authenticity, boundaries and creativity.",
   Journey:    "Crossroads, hard times, endings and new chapters.",
+  Rpg:        "Game-style readings: buffs, debuffs and the spells you learn.",
 };
 
 // A theme's places for a spread of n cards: its n most important,
@@ -681,5 +697,5 @@ function themePlaces(theme, n) {
     .sort((a, b) => a.rank - b.rank)
     .slice(0, n)
     .sort((a, b) => a.k - b.k)
-    .map(({ label, question }) => ({ label, question }));
+    .map(({ label, question, border }) => ({ label, question, ...(border ? { border } : {}) }));
 }
