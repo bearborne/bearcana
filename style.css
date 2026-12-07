@@ -1362,6 +1362,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transition: opacity .2s;
 }
 .ir-card.on .ir-face { transform: translateY(-5px); border-color: var(--gold); color: var(--gold); }
+/* None picked yet: the cards beckon, each lifting a little and brightening
+   in turn, as if offering itself, until the first tap. */
+.ir-waiting .ir-face { animation: ir-beckon 3s ease-in-out infinite; animation-delay: calc(var(--i, 0) * .3s); }
+@keyframes ir-beckon {
+  0%, 30%, 100% { transform: none; border-color: rgba(201, 169, 110, .35); color: rgba(201, 169, 110, .7); }
+  15% { transform: translateY(-4px); border-color: rgba(232, 201, 135, .85); color: #e8c987; }
+}
+@media (prefers-reduced-motion: reduce) { .ir-waiting .ir-face { animation: none; } }
 .ir-card.on .ir-name { opacity: 1; }
 .ir-card:focus-visible { outline: none; }
 .ir-card:focus-visible .ir-face { border-color: var(--gold); }

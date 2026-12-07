@@ -320,8 +320,12 @@ function meaning(card, rev, fell) {
     // the line below fades out and the new one rises in.
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let swap = 0;
+    // None is picked at first: the cards ask to be tapped (ir-waiting)
+    // until the first pick.
+    row.classList.add("ir-waiting");
     const pick = (b, x, icon, quiet) => {
       if (b.classList.contains("on")) return;
+      row.classList.remove("ir-waiting");
       row.querySelectorAll(".ir-card").forEach((o) => { o.classList.remove("on"); o.setAttribute("aria-selected", "false"); });
       b.classList.add("on");
       b.setAttribute("aria-selected", "true");
@@ -356,9 +360,9 @@ function meaning(card, rev, fell) {
       face.append(el("span", "ir-clip"), sym);
       face.append(el("span", "ir-name", name));
       b.append(face);
+      b.style.setProperty("--i", i);   // its turn in the beckoning wave
       b.addEventListener("click", () => pick(b, x, icon));
       row.append(b);
-      if (!i) pick(b, x, icon, true);
     });
     // The line's room is as tall as the longest of these lines (hidden
     // copies stacked under it), so switching never jumps and a short set
