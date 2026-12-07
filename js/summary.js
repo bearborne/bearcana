@@ -2184,7 +2184,10 @@ function vanishWithMagic(sheet) {
   sheet.style.setProperty("--unmake", `${Math.round((BACK_FX.fly + BACK_FX.burn) / k)}ms`);
   sheet.classList.add("unmaking");
   // (each card goes whole, picture and labels, as one piece)
-  const pieces = [...summaryParts(sheet).filter((p) => !p.closest(".related-card")), ...sheet.querySelectorAll(".related-card, .details-card")];
+  // (and a golden thread drawn between the cards, and the strip at the
+  // bottom that shows it, burn as pieces too: else they hang on till the end)
+  const pieces = [...summaryParts(sheet).filter((p) => !p.closest(".related-card")),
+    ...sheet.querySelectorAll(".related-card, .details-card, .thread-svg, .thread-strip:not([hidden])")];
   const { end } = burnFronts(pieces, C, { mode: "burn", fly: BACK_FX.fly / k, build: BACK_FX.burn / k, z: ++Z });
   const onTable = S && !$("table").hidden;
   return new Promise((done) => setTimeout(() => {
