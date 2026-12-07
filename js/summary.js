@@ -230,6 +230,19 @@ const STAR_TEXT = {
   Capricorn: "ambition and discipline", Aquarius: "ideas and independence", Pisces: "dreams and compassion",
 };
 
+// The small glyph on each Symbols tile, by what kind of symbol it is.
+// (Picture symbols carry their own, in symbols.js.)
+const SYM_GLYPH = {
+  major: "❖", reversed: "⇅",
+  numbers: ["", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ", "Ⅸ", "Ⅹ"],
+  ranks: { Page: "♙", Knight: "♘", Queen: "♕", King: "♔" },
+  elements: { Fire: "🜂", Water: "🜄", Air: "🜁", Earth: "🜃" },
+  stars: { Sun: "☉", Moon: "☽", Mercury: "☿", Venus: "♀", Mars: "♂", Jupiter: "♃", Saturn: "♄",
+    Uranus: "♅", Neptune: "♆", Pluto: "♇", Aries: "♈", Taurus: "♉", Gemini: "♊", Cancer: "♋",
+    Leo: "♌", Virgo: "♍", Libra: "♎", Scorpio: "♏", Sagittarius: "♐", Capricorn: "♑",
+    Aquarius: "♒", Pisces: "♓" },
+};
+
 const isMajorCard = (card) => CARDS.indexOf(card) < 22;
 
 function elementOf(card) {
@@ -602,32 +615,33 @@ function oneCardSymbols(e) {
   const c = e.card, the = isMajorCard(c) ? c.name : `the ${c.name}`;
   const sym = [];
   const k = numberOf(c);
-  if (isMajorCard(c)) sym.push({ main: "Major", note: "a life lesson", cards: [0],
+  if (isMajorCard(c)) sym.push({ glyph: SYM_GLYPH.major, main: "Major", note: "a life lesson", cards: [0],
     tip: `The Major Arcana are the big lessons of a life: ${the} marks a chapter for you, not a passing day.` });
   else if (c.court) {
     const r = rankOf(c);
-    sym.push({ main: r, note: RANK_TEXT[r], cards: [0], tip: `${RANK_LESSONS[r] || `The ${r}`}, here as ${the}.` });
+    sym.push({ glyph: SYM_GLYPH.ranks[r], main: r, note: RANK_TEXT[r], cards: [0], tip: `${RANK_LESSONS[r] || `The ${r}`}, here as ${the}.` });
   } else if (k >= 1 && k <= 10) {
     const how = (NUMBER_LESSONS[k] || [])[2]?.[suitName(c)];
-    sym.push({ main: ONE_WORDS[k], note: NUMBER_TEXT[k], cards: [0],
+    sym.push({ glyph: SYM_GLYPH.numbers[k], main: ONE_WORDS[k], note: NUMBER_TEXT[k], cards: [0],
       tip: `${cap(NUMBER_WORDS[k])} are ${NUMBER_TEXT[k]}${how ? `: in ${the}, ${how}` : ""}.` });
   }
   const elem = elementFor(c);
-  if (elem) sym.push({ main: elem, note: ELEMENT_TEXT[elem].split(",")[0], cards: [0],
+  if (elem) sym.push({ glyph: SYM_GLYPH.elements[elem], main: elem, note: ELEMENT_TEXT[elem].split(",")[0], cards: [0],
     tip: `${elem} is ${ELEMENT_TEXT[elem].replace(", ", " and ")}: the part of you ${the} speaks to.` });
-  starsOf(c).slice(0, 2).forEach((s) => {
+  starsOf(c).forEach((s) => {
     const what = STAR_TEXT[s];
-    sym.push({ main: s, note: "astrology", cards: [0], tip: `${s}${what ? ` stands for ${what}` : ""}.` });
+    sym.push({ glyph: SYM_GLYPH.stars[s], main: s, note: "astrology", cards: [0], tip: `${s}${what ? ` stands for ${what}` : ""}.` });
   });
-  if (e.reversed) sym.push({ main: "Reversed", note: "still forming", cards: [0],
+  if (e.reversed) sym.push({ glyph: SYM_GLYPH.reversed, main: "Reversed", note: "still forming", cards: [0],
     tip: "Reversed, this card is energy still forming, or turned inward: much of it is still taking shape in you." });
-  const pics = ((PICTURES[c.name] || {}).symbols || []).filter((x) => SYMBOLS[x]).slice(0, 5)
-    .map((x) => ({ main: cap(SYMBOLS[x].name), note: SYMBOLS[x].meaning, cards: [0],
+  const pics = ((PICTURES[c.name] || {}).symbols || []).filter((x) => SYMBOLS[x])
+    .map((x) => ({ glyph: SYMBOLS[x].glyph, main: cap(SYMBOLS[x].name), note: SYMBOLS[x].meaning, cards: [0],
       tip: (typeof SYMBOL_TIPS !== "undefined" && SYMBOL_TIPS[x]) || "" }));
-  const symbols = [...sym, ...pics].slice(0, 9);
+  // Every one: 6 shown (two calm rows), the rest behind "All 9 symbols".
+  const symbols = [...sym, ...pics];
   if (!symbols.length) return null;
   const list = symbols.filter((t) => t.tip).map((t) => ({ place: "", head: t.main, tag: t.note, text: t.tip, cards: t.cards }));
-  return part("Symbols", symbols, { tiles: true, list, fold: 3 });
+  return part("Symbols", symbols, { tiles: true, show: 6, list, fold: 3 });
 }
 
 function patternParts(entries) {
@@ -676,7 +690,7 @@ function patternParts(entries) {
   // What's in the pictures (symbols.js).
   const pics = entries.map((e) => new Set((PICTURES[e.card.name] || {}).symbols || []));
   const symCount = tally(pics);
-  const syms = top(symCount, 6).filter((x) => SYMBOLS[x]);
+  const syms = top(symCount, Infinity).filter((x) => SYMBOLS[x]);
   // (Shown together with the symbolism below, as "Symbols".)
   // The cards a tile is found in, by name: "Death, the Two of Cups and The Sun".
   const namesOf = (idx) => {
@@ -686,7 +700,7 @@ function patternParts(entries) {
   const picTiles = syms.map((x) => {
     const cards = whichCards(entries, (e, i) => pics[i].has(x));
     return {
-      n: symCount[x], main: SYMBOLS[x].name, note: SYMBOLS[x].meaning, cards,
+      n: symCount[x], glyph: SYMBOLS[x].glyph, main: SYMBOLS[x].name, note: SYMBOLS[x].meaning, cards,
       tip: [(typeof SYMBOL_TIPS !== "undefined" && SYMBOL_TIPS[x]) || "", `In ${namesOf(cards)}.`].filter(Boolean).join(" "),
     };
   });
@@ -713,12 +727,12 @@ function patternParts(entries) {
   const majorCards = whichCards(entries, (e) => isMajorCard(e.card));
   const majors = majorCards.length;
   // Each with a tip: what it means, and where it shows in these cards.
-  if (majors >= 2 && majors >= Math.ceil(n / 2)) sym.push({ n: majors, main: "Major", note: "life lessons", cards: majorCards,
+  if (majors >= 2 && majors >= Math.ceil(n / 2)) sym.push({ n: majors, glyph: SYM_GLYPH.major, main: "Major", note: "life lessons", cards: majorCards,
     tip: `The Major Arcana are the big lessons of a life. With ${namesOf(majorCards)} here, this is a chapter for you, not a passing day.` });
-  else if (!majors && n >= 3) sym.push({ n: 0, main: "Major", note: "everyday matters", tone: "quiet",
+  else if (!majors && n >= 3) sym.push({ n: 0, glyph: SYM_GLYPH.major, main: "Major", note: "everyday matters", tone: "quiet",
     tip: "No Major Arcana: this is about your day-to-day, and much of it is in your hands." });
   const nums = tally(entries.map((e) => { const x = numberOf(e.card); return x >= 1 && x <= 10 ? [x] : []; }));
-  top(nums, 3).forEach((k) => {
+  top(nums, Infinity).forEach((k) => {
     const cards = whichCards(entries, (e) => numberOf(e.card) === +k);
     // How each suit shows the number's lesson (NUMBER_LESSONS, js/card-pages.js).
     const how = cards.map((i) => {
@@ -726,32 +740,33 @@ function patternParts(entries) {
       return s ? `in the ${c.name}, ${s}` : "";
     }).filter(Boolean);
     const lead = `${cap(NUMBER_WORDS[k])} are ${NUMBER_TEXT[k]}`;
-    sym.push({ n: nums[k], main: NUMBER_WORDS[k], note: NUMBER_TEXT[k], cards,
+    sym.push({ n: nums[k], glyph: SYM_GLYPH.numbers[k], main: NUMBER_WORDS[k], note: NUMBER_TEXT[k], cards,
       tip: how.length ? `${lead}: ${how.join("; ")}.` : `${lead}. In ${namesOf(cards)}.` });
   });
   const ranks = tally(entries.map((e) => (e.card.court ? [rankOf(e.card)] : [])));
-  top(ranks, 4).forEach((r) => {
+  top(ranks, Infinity).forEach((r) => {
     const cards = whichCards(entries, (e) => e.card.court && rankOf(e.card) === r);
-    sym.push({ n: ranks[r], main: `${r}s`, note: RANK_TEXT[r], cards,
+    sym.push({ n: ranks[r], glyph: SYM_GLYPH.ranks[r], main: `${r}s`, note: RANK_TEXT[r], cards,
       tip: `${RANK_LESSONS[r] || `The ${r}`}, here as ${namesOf(cards)}.` });
   });
   const stars = tally(entries.map((e) => starsOf(e.card)));
-  top(stars, 3).forEach((s) => {
+  top(stars, Infinity).forEach((s) => {
     const cards = whichCards(entries, (e) => starsOf(e.card).includes(s));
     const what = STAR_TEXT[s];
-    sym.push({ n: stars[s], main: s, note: "astrology", cards,
+    sym.push({ n: stars[s], glyph: SYM_GLYPH.stars[s], main: s, note: "astrology", cards,
       tip: `${s}${what ? ` stands for ${what}` : ""}. It touches ${namesOf(cards)}.` });
   });
   const revCards = whichCards(entries, (e) => e.reversed);
   const revs = revCards.length;
-  if (revs && revs >= Math.ceil(n / 2)) sym.push({ n: revs, main: "reversed", note: "still forming", cards: revCards,
+  if (revs && revs >= Math.ceil(n / 2)) sym.push({ n: revs, glyph: SYM_GLYPH.reversed, main: "reversed", note: "still forming", cards: revCards,
     tip: `Reversed cards are energy still forming, or turned inward. With ${namesOf(revCards)} reversed, much of this is still taking shape.` });
   // Symbols: what's in the pictures and the cards' symbolism, as one set of
-  // tiles, the most shared first (the sort keeps ties in order), at most 3 rows.
-  const symbols = [...picTiles, ...sym].sort((a, b) => b.n - a.n).slice(0, 9);
+  // tiles, the most shared first (the sort keeps ties in order): every one
+  // shared by two or more cards, 6 shown (two rows), the rest behind "All".
+  const symbols = [...picTiles, ...sym].sort((a, b) => b.n - a.n);
   // Below the tiles, each one's meaning in full (the same words as its tip).
   const symList = symbols.filter((t) => t.tip).map((t) => ({ place: "", head: t.main, tag: t.note, text: t.tip, cards: t.cards }));
-  if (symbols.length) parts.push(part("Symbols", symbols, { tiles: true, list: symList, fold: 3 }));
+  if (symbols.length) parts.push(part("Symbols", symbols, { tiles: true, show: 6, list: symList, fold: 3 }));
   return { parts, themes, topEl, els, majors, revs };
 }
 
@@ -1188,13 +1203,32 @@ function partSection(p, cardCols) {
   // 5 → 3 + 2); a fixed count (the four elements) sets its own columns.
   // wrap: a tile's lines may wrap (for longer pairs like card names).
   const grid = el("div", `tiles${p.perCard ? " per-card" : p.cols ? " wide" : ""}${p.wrap ? " wrap" : ""}`);
-  const k = p.items.length;
   if (p.perCard) grid.style.setProperty("--cols", cardCols);
-  else grid.style.setProperty("--per", p.cols || (k <= 3 ? k : Math.ceil(k / Math.ceil(k / 3))));
+  const tiles = [];
+  // Lays out the first k tiles (the rest hidden). A short last row
+  // (5 → 3 + 2) stretches to the full width: the grid gets per × left
+  // columns, each tile spans `left` of them, the last row's `per`.
+  const layout = (k) => {
+    tiles.forEach((tile, i) => (tile.hidden = i >= k));
+    if (p.perCard) return;
+    const per = p.cols || (k <= 3 ? k : Math.ceil(k / Math.ceil(k / 3)));
+    const left = k % per;
+    grid.style.setProperty("--per", per);
+    grid.style.gridTemplateColumns = left ? `repeat(${per * left}, minmax(0, 1fr))` : "";
+    tiles.forEach((tile, i) => (tile.style.gridColumn = left ? `span ${i >= k - left ? per : left}` : ""));
+  };
   p.items.forEach((t) => {
     const tile = el("div", `tile${t.tone ? ` ${t.tone}` : ""}`);
+    tiles.push(tile);
     if (t.top) tile.append(el("span", "tile-top", t.top));
-    tile.append(el("span", "tile-main", t.n != null ? cap(String(t.main)) : t.main));
+    const main = el("span", "tile-main", t.n != null ? cap(String(t.main)) : t.main);
+    // Its glyph, above the word: a symbol, never a coloured emoji (︎).
+    if (t.glyph) {
+      const g = el("span", "tile-glyph", t.glyph + "︎");
+      g.setAttribute("aria-hidden", "true");
+      main.prepend(g);
+    }
+    tile.append(main);
     // The count as pips, one for each card it is found in (a ring for none).
     if (t.n != null) {
       const pips = el("span", "tile-pips", t.n ? Array(t.n).fill("●").join("\u200b") : "○");
@@ -1207,6 +1241,20 @@ function partSection(p, cardCols) {
     grid.append(tile);
   });
   sec.append(grid);
+  // show: only the first few tiles, the rest behind "All 9 symbols".
+  const show = p.show && p.items.length > p.show ? p.show : p.items.length;
+  layout(show);
+  if (show < p.items.length) {
+    const more = el("button", "link small gold list-more tiles-more");
+    const set = (open) => {
+      layout(open ? p.items.length : show);
+      more.textContent = open ? "Fewer ▴" : `All ${p.items.length} ${p.title.toLowerCase()} ▾`;
+      more.setAttribute("aria-expanded", open);
+    };
+    more.addEventListener("click", () => { set(more.getAttribute("aria-expanded") !== "true"); placeAsksSoon(); });
+    set(false);
+    sec.append(more);
+  }
   if (p.legend) sec.append(el("p", "tile-legend", p.legend));
   if (p.list && p.list.length) {
     const ul = listItems(p.list);

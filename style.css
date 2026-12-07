@@ -932,6 +932,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .summary-part li.stack-entry { text-align: left; margin-bottom: 1em; }
 /* "See all 9 ▾" under a folded list, at its left edge like the lines */
 .summary-part .list-more { display: block; margin: 2px 0 0; padding: 4px 10px; text-align: left; }
+/* "All 9 symbols": under the tiles, centred like them */
+.summary-part .tiles-more { margin: 6px auto 0; text-align: center; }
 .stack-head {
   display: flex;
   flex-wrap: wrap;
@@ -1424,8 +1426,33 @@ button { font: inherit; color: inherit; cursor: pointer; }
     grid-template-columns: 14px auto;
     justify-content: center;
   }
+  /* Between the columns: one gold hairline, drawn beside each left-hand
+     idea so it runs unbroken down the rows, fading in at the top and out
+     at the bottom (never across an odd one out spanning both columns). */
+  .key-ideas ul > li:nth-child(odd):not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: -15px;
+    width: 1px;
+    background: rgba(201, 169, 110, .4);
+    pointer-events: none;
+  }
+  .key-ideas ul > li:first-child:nth-child(odd)::after {
+    background: linear-gradient(rgba(201, 169, 110, 0), rgba(201, 169, 110, .4) 70%);
+  }
+  .key-ideas ul > li:nth-child(odd):nth-last-child(2)::after,
+  .key-ideas ul > li:nth-child(odd):nth-last-child(3)::after {
+    background: linear-gradient(rgba(201, 169, 110, .4) 30%, rgba(201, 169, 110, 0));
+  }
+  .key-ideas ul > li:first-child:nth-last-child(2)::after,
+  .key-ideas ul > li:first-child:nth-last-child(3)::after {
+    background: linear-gradient(rgba(201, 169, 110, 0), rgba(201, 169, 110, .4), rgba(201, 169, 110, 0));
+  }
 }
 .key-ideas li {
+  position: relative;
   display: grid;
   grid-template-columns: 14px minmax(0, 1fr);
   column-gap: 8px;
@@ -2250,7 +2277,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: grid;
   grid-template-columns: repeat(var(--per), minmax(0, 1fr));
   grid-auto-rows: 1fr;
-  gap: 6px;
+  gap: 8px;
 }
 .tiles.per-card { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
 .tile {
@@ -2260,15 +2287,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
   align-items: center;
   justify-content: center;
   gap: 1px;
-  padding: 6px 4px;
-  border: 1px solid rgba(201, 169, 110, .2);
+  padding: 8px 4px 7px;
+  border: 1px solid rgba(201, 169, 110, .1);
   border-radius: 8px;
-  background: rgba(201, 169, 110, .035);
+  background: rgba(233, 226, 211, .035);
   text-align: center;
   line-height: 1.2;
   transition: background-color .2s, border-color .2s, opacity .2s;
   -webkit-tap-highlight-color: transparent;
 }
+.tile[hidden] { display: none; }
 .tile[data-cards] { cursor: pointer; }
 /* Mirrors & tensions: pairs of card names may run to two lines */
 .tiles.wrap .tile-main, .tiles.wrap .tile-note, .tiles.wrap .tile-top { white-space: normal; line-height: 1.25; }
@@ -2280,8 +2308,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .tile-top { font-size: .58rem; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); }
 .tile-main { font-size: .92rem; color: var(--ink); }
+/* A tile with a glyph: the glyph sits above the word, every glyph in the
+   same square so the big ones (♋ ♛) and the small ones (✶ ≈) match. */
+.tile-main:has(.tile-glyph) { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.tile-glyph {
+  width: 1.6em; height: 1.6em;
+  display: grid; place-items: center;
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols", "Noto Sans Symbols 2", "Apple Symbols", serif;
+  font-size: 1.25em; line-height: 1;
+  color: var(--gold);
+}
 .tile-n { font-weight: normal; font-size: 1.15em; color: var(--gold); }
-.tile-note { font-family: var(--read); font-size: .7rem; color: var(--muted); }
+.tile-note { font-family: var(--read); font-size: .78rem; color: #c3bba9; }
 .per-card .tile { padding-inline: 2px; }
 /* A tile's meaning, above it on hover (or a tap on the phone) */
 .tile-tip {
