@@ -23,7 +23,7 @@ const SYMBOLS = {
   water:       { name: "waters", meaning: "the unconscious" },
   sea:         { name: "seas", meaning: "deep feeling" },
   moon:        { name: "moons", meaning: "intuition" },
-  sun:         { name: "suns", meaning: "clarity" },
+  sun:         { name: "sunlight", meaning: "clarity" },
   stars:       { name: "stars", meaning: "hope" },
   mountains:   { name: "mountains", meaning: "challenge" },
   cliff:       { name: "edges", meaning: "a leap" },

@@ -1291,40 +1291,101 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* What's in the picture */
 /* On the card page, under each side's meaning: how a summary reads it,
    then its key ideas. */
-/* In a reading, Advice, Challenge: a row of tiles */
-.ir-wrap { container-type: inline-size; }
-.in-reading {
+/* Reading, Feeling, Advice…: a row of small cards, a gold symbol on
+   each with its name under it, inside the card. The one picked lifts; its line shows below. */
+.ir-wrap { display: flex; justify-content: center; container-type: inline-size; }
+.in-reading { width: 100%; max-width: 440px; margin: 6px 0 18px; text-align: center; }
+.ir-row {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin: 6px 0 18px;
-  text-align: center;
-  font-family: var(--read);
-  line-height: 1.4;
+  grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr));
+  gap: 7px;
+  padding-top: 6px;
 }
-.ir-tile {
+/* Too narrow for five in a row (a name would spill): two rows. */
+@container (max-width: 400px) {
+  .ir-row.ir-many { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
+}
+.ir-card {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
-  border: 1px solid rgba(201, 169, 110, .3);
-  border-radius: 8px;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.in-reading dt, .sub-title {
+.ir-face {
+  width: 100%;
+  max-width: 64px;
+  aspect-ratio: 2 / 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(201, 169, 110, .35);
+  border-radius: 5px;
+  outline: 1px solid rgba(201, 169, 110, .15);
+  outline-offset: -4px;
+  color: rgba(201, 169, 110, .7);
+  transition: transform .2s, border-color .2s, color .2s;
+}
+.ir-face { position: relative; }
+.ir-face svg { width: 24px; height: 24px; }
+.ir-sym { position: relative; display: flex; }
+/* The pick's magic (js/card-pages.js): light across the card, small marks
+   round the symbol, the line's words as spans. */
+.ir-fx { position: absolute; pointer-events: none; color: var(--gold); display: block; }
+.ir-clip { position: absolute; inset: 0; overflow: hidden; border-radius: 4px; pointer-events: none; }
+.ir-shine {
+  position: absolute;
+  top: -20%;
+  left: 35%;
+  width: 30%;
+  height: 140%;
+  background: rgba(255, 230, 170, .2);
+  transform: translateX(-200%);
+}
+.ir-shine.ir-across { top: 35%; left: -20%; width: 140%; height: 30%; transform: translateY(200%); }
+.ir-shine.ir-flash { inset: 0; width: auto; height: auto; transform: none; opacity: 0; }
+.ir-line span { display: inline-block; }
+.ir-name {
+  color: var(--gold);
+  font-family: var(--serif);
+  font-size: .56rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  opacity: .6;
+  transition: opacity .2s;
+}
+.ir-card.on .ir-face { transform: translateY(-5px); border-color: var(--gold); color: var(--gold); }
+.ir-card.on .ir-name { opacity: 1; }
+.ir-card:focus-visible { outline: none; }
+.ir-card:focus-visible .ir-face { border-color: var(--gold); }
+.ir-lines {
+  display: grid;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(201, 169, 110, .2);
+}
+.ir-lines > .ir-line { grid-area: 1 / 1; margin: 0; }
+.ir-ghost { visibility: hidden; }
+.ir-line {
+  margin: 0;
+  font-family: var(--read);
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+.sub-title {
   color: var(--gold);
   font-family: var(--serif);
   font-size: .72rem;
   letter-spacing: .14em;
   text-transform: uppercase;
   opacity: .85;
-}
-.in-reading dd { margin: 0; }
-/* Two columns, three where there's room; the last tile spans what its row
-   leaves empty (--span2/--span3, set in js/card-pages.js), so no row has a gap. */
-.in-reading .ir-tile:last-child { grid-column: span var(--span2, 1); }
-@container (min-width: 470px) {
-  .in-reading { grid-template-columns: repeat(3, 1fr); }
-  .in-reading .ir-tile:last-child { grid-column: span var(--span3, 1); }
 }
 /* Key ideas: a list in one or two columns (below) */
 .key-ideas {

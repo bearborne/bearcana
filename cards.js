@@ -207,7 +207,7 @@ const CARDS = [
       `Divine feminine; spirituality`,
       `Holding a decision until your inner voice speaks`,
       `Mystery; things not yet revealed`,
-      `Holding opposites (light/dark, masculine/feminine) and accepting both`,
+      `Holding opposites and accepting both`,
       `Virgo: careful, precise, inward`,
     ],
     reversedIdeas: [

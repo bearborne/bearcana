@@ -161,7 +161,19 @@ const IDEA_STRONG = /^(for|toward|towards|through|with|without|to|from|into|whil
 const IDEA_DET = /^(not|too|no|a|an|the|your|my|more|less|being|one|this|that)$/i;
 const NOT_ING = /^(everything|nothing|something|anything|thing|things|king|ring|spring|morning|evening|wing|wings|sting|string)$/i;
 const isIng = (x) => /ing$/i.test(x) && x.length > 4 && !NOT_ING.test(x);
+// The gold lead never takes the whole idea: some white always follows,
+// even one word (a one-word idea is all white). A short idea splits at its comma or semicolon, or else
+// keeps its last word white.
 function ideaLead(t) {
+  const [lead, rest] = ideaLeadRaw(t);
+  if (rest) return [lead, rest];
+  const w = t.split(/\s+/);
+  if (w.length < 2) return ["", t];   // a single word stays white
+  const p = w.slice(0, -1).findIndex((x) => /[,;:]$/.test(x));
+  const n = p >= 0 ? p + 1 : w.length - 1;
+  return [w.slice(0, n).join(" "), w.slice(n).join(" ")];
+}
+function ideaLeadRaw(t) {
   const quoted = t.match(/^(["“][^"”]+["”])\s*(.*)$/);
   if (quoted) return [quoted[1], quoted[2]];
   const w = t.split(/\s+/);
@@ -185,6 +197,92 @@ function ideaLead(t) {
   return w.length <= 5 ? [t, ""] : cut(3);
 }
 
+// Each symbol's motion when its card is picked, from what it stands for:
+// you step forward, the heart beats twice, you climb the mountain, the
+// bulb flickers on, the arrow darts ahead and comes back round.
+const IR_MOTION = {
+  you: [[{ transform: "none" }, { transform: "translateY(-2px) scale(1.18)", offset: .45 }, { transform: "none" }], 520],
+  heart: [[{ transform: "none" }, { transform: "scale(1.25)", offset: .15 }, { transform: "none", offset: .3 }, { transform: "scale(1.15)", offset: .45 }, { transform: "none", offset: .7 }, { transform: "none" }], 820],
+  mountain: [[{ transform: "none" }, { transform: "translateY(3px)", offset: .25 }, { transform: "translateY(-4px)", offset: .65 }, { transform: "none" }], 620],
+  bulb: [[{ opacity: 1 }, { opacity: .25, offset: .15 }, { opacity: 1, offset: .3 }, { opacity: .4, offset: .45 }, { opacity: 1, offset: .65 }, { opacity: 1 }], 640],
+  arrow: [[{ transform: "none", opacity: 1 }, { transform: "translateX(9px)", opacity: 0, offset: .4 }, { transform: "translateX(-9px)", opacity: 0, offset: .41 }, { transform: "none", opacity: 1 }], 560],
+};
+
+// The magic around a pick, different for each symbol (only motion and
+// fade, so it stays smooth on phones):
+//  · a shimmer of light across the card, moving its own way;
+//  · a small touch around the symbol (a halo, heartbeat ripples, a star at
+//    the peak, rays round the bulb, a trail behind the arrow);
+//  · the line below arriving word by word, in its own manner.
+const irFx = (parent, css, frames, opt, html = "") => {
+  const s = el("span", "ir-fx");
+  s.setAttribute("aria-hidden", "true");
+  s.innerHTML = html;
+  Object.assign(s.style, css);
+  parent.append(s);
+  s.animate(frames, { easing: "ease-out", ...opt }).finished.then(() => s.remove(), () => s.remove());
+};
+const irRing = (sym, delay) => irFx(sym, { left: "50%", top: "50%", width: "30px", height: "30px", margin: "-15px 0 0 -15px", border: "1px solid var(--gold)", borderRadius: "50%" },
+  [{ transform: "scale(.5)", opacity: .9 }, { transform: "scale(1.7)", opacity: 0 }], { duration: 700, delay });
+// Shimmer: a soft band of light; [start, end, angle, duration] or a flash.
+const IR_SHIMMER = {
+  you: ["translateY(240%)", "translateY(-240%)", 0, 700],      // rises, as you stand up
+  heart: ["translateX(-240%)", "translateX(240%)", 20, 1000],  // a slow, warm pass
+  mountain: ["translate(-240%, 30%)", "translate(240%, -30%)", 40, 750], // climbs up the slope
+  bulb: null,                                                   // a flash: the light comes on
+  arrow: ["translateX(-240%)", "translateX(240%)", 20, 420],   // a quick dash ahead
+};
+function irShimmer(face, icon) {
+  const clip = face.querySelector(".ir-clip");
+  const b = el("span", "ir-shine");
+  const m = IR_SHIMMER[icon];
+  if (!m) {
+    b.classList.add("ir-flash");
+    clip.append(b);
+    b.animate([{ opacity: 0 }, { opacity: .35, offset: .2 }, { opacity: 0 }], { duration: 550, delay: 200, easing: "ease-out" }).finished.then(() => b.remove(), () => b.remove());
+    return;
+  }
+  const [from, to, deg, ms] = m;
+  if (icon === "you") b.classList.add("ir-across");
+  clip.append(b);
+  b.animate([{ transform: `${from} rotate(${deg}deg)` }, { transform: `${to} rotate(${deg}deg)` }], { duration: ms, easing: "ease-in-out" })
+    .finished.then(() => b.remove(), () => b.remove());
+}
+const IR_TOUCH = {
+  // Two faint copies of the figure slide in from each side and become one:
+  // you meeting yourself.
+  you: (sym) => { [-1, 1].forEach((d) => irFx(sym, { left: "0", top: "0" },
+    [{ transform: `translateX(${d * 14}px)`, opacity: 0 }, { transform: `translateX(${d * 9}px)`, opacity: .55, offset: .35 }, { transform: "none", opacity: 0 }],
+    { duration: 650, easing: "ease-in-out" }, IR_ICONS.you)); },
+  heart: (sym) => { irRing(sym, 0); irRing(sym, 200); },
+  mountain: (sym) => irFx(sym, { left: "50%", top: "-9px", marginLeft: "-4px", fontSize: "9px", lineHeight: "1" },
+    [{ transform: "scale(0) rotate(0)", opacity: 0 }, { transform: "scale(1.3) rotate(90deg)", opacity: 1, offset: .5 }, { transform: "scale(0) rotate(180deg)", opacity: 0 }],
+    { duration: 800, delay: 350 }, "✦"),
+  bulb: (sym) => { for (let a = 0; a < 360; a += 60) irFx(sym, { left: "50%", top: "45%", width: "1px", height: "5px", background: "var(--gold)", transformOrigin: "0 0" },
+    [{ transform: `rotate(${a}deg) translateY(10px) scaleY(0)`, opacity: 0 }, { transform: `rotate(${a}deg) translateY(15px) scaleY(1)`, opacity: 1, offset: .5 }, { transform: `rotate(${a}deg) translateY(20px) scaleY(.3)`, opacity: 0 }],
+    { duration: 600, delay: 300 }); },
+  arrow: (sym) => { for (let i = 1; i <= 3; i++) irFx(sym, { left: "0", top: "0" },
+    [{ transform: "none", opacity: 0 }, { transform: `translateX(${4 * i}px)`, opacity: .5 / i, offset: .3 }, { transform: `translateX(${12 + 4 * i}px)`, opacity: 0 }],
+    { duration: 450, delay: i * 40 }, IR_ICONS.arrow); },
+};
+// How each word of the line arrives: [frames, duration, gap between words].
+const IR_WORDS = {
+  you: [[{ opacity: 0, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], 320, 70],   // steps up
+  heart: [[{ opacity: 0 }, { opacity: 1 }], 480, 90],                                                  // a slow, soft breath
+  mountain: [[{ opacity: 0, transform: "translateY(9px)" }, { opacity: 1, transform: "none" }], 380, 60], // climbs from below
+  bulb: [[{ opacity: 0 }, { opacity: .8, offset: .3 }, { opacity: .2, offset: .5 }, { opacity: 1 }], 420, 55], // flickers on
+  arrow: [[{ opacity: 0, transform: "translateX(-8px)" }, { opacity: 1, transform: "none" }], 280, 45],  // moves ahead
+};
+
+// Symbols for the "how a summary reads it" lines (see meaning).
+const IR_ICONS = Object.fromEntries(Object.entries({
+  you: "M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2",
+  heart: "M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6a5 5 0 1 1 7.5 6.6",
+  mountain: "M3 20h18L14.1 5.4a2.3 2.3 0 0 0-4.2 0zM7.5 11l2 2.5 2.5-2.5 2 3 2.5-2",
+  bulb: "M3 12h1m8-9v1m8 8h1M5.6 5.6l.7.7m12.1-.7-.7.7M9 16a5 5 0 1 1 6 0 3.5 3.5 0 0 0-1 3 2 2 0 0 1-4 0 3.5 3.5 0 0 0-1-3M9.7 17h4.6",
+  arrow: "M5 12h14M13 18l6-6M13 6l6 6",
+}).map(([k, d]) => [k, `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`]));
+
 // One side of the card, "Upright" or "Reversed": its meaning, how a
 // summary reads it, its key ideas, plus its own keywords (for the side the
 // card didn't fall on, when the two sides have different ones).
@@ -201,26 +299,74 @@ function meaning(card, rev, fell) {
   box.append(t);
   // How the summary reads this side, in short.
   const r = card.inReading || {};
+  // Small cards, each a gold symbol with its name under it, inside the card. Tapping
+  // one lifts it and shows its full line below (the first one to start).
   const said = [
-    ["In a reading", rev ? r.reversed : r.upright],
-    ["Advice", rev ? r.reversedAdvice || r.advice : r.advice],
-    ["Action", rev ? r.reversedAction : r.action],
-    ["Feeling", rev ? r.reversedFeeling : r.feeling],
-    ["As you", rev ? r.reversedYou : r.you],
-    ["Challenge", rev ? "" : r.challenge],
-  ].filter(([, x]) => (x || "").trim());
+    ["you", "You", rev ? r.reversedYou : r.you],
+    ["heart", "Feeling", rev ? r.reversedFeeling : r.feeling],
+    ["mountain", "Challenge", rev ? "" : r.challenge],
+    ["bulb", "Advice", rev ? r.reversedAdvice || r.advice : r.advice],
+    ["arrow", "Action", rev ? r.reversedAction : r.action],
+  ].filter(([, , x]) => (x || "").trim());
   if (said.length) {
-    const dl = el("dl", "in-reading");
-    said.forEach(([k, x]) => {
-      const tile = el("div", "ir-tile");
-      tile.append(el("dt", "", k), el("dd", "", cap(x.trim())));
-      dl.append(tile);
+    const dl = el("div", "in-reading");
+    const row = el("div", "ir-row");
+    row.setAttribute("role", "tablist");
+    row.style.setProperty("--n", said.length);
+    row.classList.toggle("ir-many", said.length > 4);
+    const line = el("p", "ir-line");
+    line.setAttribute("aria-live", "polite");
+    // Picking a card plays its symbol's own small motion (IR_MOTION);
+    // the line below fades out and the new one rises in.
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let swap = 0;
+    const pick = (b, x, icon, quiet) => {
+      if (b.classList.contains("on")) return;
+      row.querySelectorAll(".ir-card").forEach((o) => { o.classList.remove("on"); o.setAttribute("aria-selected", "false"); });
+      b.classList.add("on");
+      b.setAttribute("aria-selected", "true");
+      const text = cap(x.trim());
+      if (quiet || still) { line.textContent = text; return; }
+      const [frames, ms] = IR_MOTION[icon];
+      b.querySelector(".ir-sym svg").animate(frames, { duration: ms, easing: "ease-in-out" });
+      irShimmer(b.querySelector(".ir-face"), icon);
+      IR_TOUCH[icon](b.querySelector(".ir-sym"));
+      const n = ++swap;
+      line.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-4px)" }], { duration: 140, easing: "ease-in", fill: "forwards" })
+        .finished.then(() => {
+          if (n !== swap) return;
+          line.getAnimations().forEach((x) => x.cancel());
+          line.textContent = "";
+          const [wf, wms, gap] = IR_WORDS[icon];
+          text.split(" ").forEach((w, k) => {
+            if (k) line.append(" ");
+            const s = el("span", "", w);
+            line.append(s);
+            s.animate(wf, { duration: wms, delay: k * gap, easing: "ease-out", fill: "backwards" });
+          });
+        });
+    };
+    said.forEach(([icon, name, x], i) => {
+      const b = el("button", "ir-card");
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      const face = el("span", "ir-face");
+      const sym = el("span", "ir-sym");
+      sym.innerHTML = IR_ICONS[icon];
+      face.append(el("span", "ir-clip"), sym);
+      face.append(el("span", "ir-name", name));
+      b.append(face);
+      b.addEventListener("click", () => pick(b, x, icon));
+      row.append(b);
+      if (!i) pick(b, x, icon, true);
     });
-    // The last tile stretches over whatever its row leaves empty, in three
-    // columns or in two (see .in-reading in style.css).
-    const n = said.length;
-    dl.lastChild.style.setProperty("--span3", 3 - ((n - 1) % 3));
-    dl.lastChild.style.setProperty("--span2", 2 - ((n - 1) % 2));
+    // The line's room is as tall as the longest of these lines (hidden
+    // copies stacked under it), so switching never jumps and a short set
+    // leaves no empty space.
+    const lines = el("div", "ir-lines");
+    said.forEach(([, , x]) => { const g = el("p", "ir-line ir-ghost", cap(x.trim())); g.setAttribute("aria-hidden", "true"); lines.append(g); });
+    lines.append(line);
+    dl.append(row, lines);
     const wrap = el("div", "ir-wrap");
     wrap.append(dl);
     box.append(wrap);
@@ -236,8 +382,8 @@ function meaning(card, rev, fell) {
       const li = el("li");
       const [lead, rest] = ideaLead(x);
       const text = el("span", "ki-text");
-      text.append(el("span", "ki-lead", lead));
-      if (rest) text.append(" " + rest);
+      if (lead) text.append(el("span", "ki-lead", lead), " ");
+      text.append(rest);
       li.append(el("span", "ki-mark", "◆"), text);
       ul.append(li);
     });
