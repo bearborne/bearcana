@@ -20,18 +20,36 @@ function fillKeywords(box, words) {
   box.hidden = !box.textContent;
 }
 
-// The questions the card asks you.
+// The one question the card asks you: a single line, a small gold seal
+// with a question mark beside it (the card's first question).
 function fillQuestions(box, questions) {
   box.innerHTML = "";
-  const qs = filled(questions);
-  if (qs.length) {
-    box.append(el("p", "asks-title", "The card asks"));
-    const list = el("ul");
-    qs.forEach((q) => list.append(el("li", "", q)));
-    box.append(list);
+  const q = filled(questions)[0];
+  box.classList.add("ask-one");
+  if (q) {
+    const seal = el("span", "ask-seal", "?");
+    seal.setAttribute("aria-hidden", "true");
+    const line = el("p", "ask-line", q);
+    line.setAttribute("aria-label", `The card asks: ${q}`);
+    box.append(seal, line);
+    askFit.observe(box);
   }
-  box.hidden = !qs.length;
+  box.hidden = !q;
 }
+// Keeps the question on one line: its text shrinks (to 85% at most) if
+// that makes it fit; a question too long even then wraps at full size.
+const askFit = new ResizeObserver((items) => items.forEach(({ target }) => {
+  const line = target.querySelector(".ask-line");
+  if (!line || !target.offsetWidth) return;
+  line.style.fontSize = "";
+  line.classList.add("ask-fitting");
+  const full = parseFloat(getComputedStyle(line).fontSize);
+  let size = full;
+  while (line.scrollWidth > line.clientWidth + 1 && size > full * 0.85) line.style.fontSize = `${(size -= 0.5)}px`;
+  // Still too long: full size, on two lines, reads better than small type.
+  if (line.scrollWidth > line.clientWidth + 1) line.style.fontSize = "";
+  line.classList.remove("ask-fitting");
+}));
 
 function openQuick(i) {
   openIndex = i;
@@ -118,13 +136,45 @@ function correspondences(card) {
   return box;
 }
 
-// A side's key ideas: the warm ones, and the nuances (neutral, or
-// depending on how they're framed).
+// A side's key ideas.
 function ideasFor(card, rev) {
-  return {
-    ideas: filled(rev ? card.reversedIdeas : card.ideas),
-    nuances: filled(rev ? card.reversedNuances : card.nuances),
-  };
+  return { ideas: filled(rev ? card.reversedIdeas : card.ideas) };
+}
+
+// An idea's first words, to show in gold, and the rest:
+// "Hard work toward solid foundations" → "Hard work" + "toward solid
+// foundations". It splits at the first comma, semicolon or colon, or before a
+// linking word ("for", "toward", "while"…) or an -ing word, within the first
+// five words. "A", "Not", "Your"… never stand alone, nor does an -ing word
+// before its object ("Making an intuitive choice"). Short ideas, and ones with
+// no clear break, are gold throughout; long ones with none, their first three words.
+const IDEA_LINK = /^(for|toward|towards|through|while|with|without|in|into|to|as|by|from|on|over|under|when|where|that|so|rather|instead|before|after|until|beyond|against|within|at|about|and|or|but|is|are|was|were|will|can|becomes?|feels?|matters|shows|—|–|-)$/i;
+const IDEA_STRONG = /^(for|toward|towards|through|with|without|to|from|into|while|as|by|in|on|within|over|before|after|until|rather|instead|—|–|-)$/i;
+const IDEA_DET = /^(not|too|no|a|an|the|your|my|more|less|being|one|this|that)$/i;
+const NOT_ING = /^(everything|nothing|something|anything|thing|things|king|ring|spring|morning|evening|wing|wings|sting|string)$/i;
+const isIng = (x) => /ing$/i.test(x) && x.length > 4 && !NOT_ING.test(x);
+function ideaLead(t) {
+  const quoted = t.match(/^(["“][^"”]+["”])\s*(.*)$/);
+  if (quoted) return [quoted[1], quoted[2]];
+  const w = t.split(/\s+/);
+  if (w.length <= 3) return [t, ""];
+  const cut = (n) => [w.slice(0, n).join(" "), w.slice(n).join(" ")];
+  const ing0 = isIng(w[0]);
+  // "Working with others while…": an -ing word keeps its short phrase.
+  let soft = 0;
+  for (let i = 0; i < Math.min(w.length - 1, 5); i++) {
+    const n = i + 1, next = w[n];
+    if (/[,;:]$/.test(w[i]) && !(n === 2 && IDEA_DET.test(w[0]))) return cut(n);
+    if (n === 1 && (IDEA_DET.test(w[0]) || (ing0 && !IDEA_STRONG.test(next)))) continue;
+    if (w[i + 2] && w[i + 2].toLowerCase() === w[i].toLowerCase()) continue;   // "step by step"
+    if (IDEA_LINK.test(next) || (/^of$/i.test(next) && n >= 3) || (isIng(next) && !ing0)) {
+      if (n === 1 && ing0) { soft = 1; continue; }
+      if (soft && n > 4) break;
+      return cut(n);
+    }
+  }
+  if (soft) return cut(1);
+  return w.length <= 5 ? [t, ""] : cut(3);
 }
 
 // One side of the card, "Upright" or "Reversed": its meaning, how a
@@ -167,20 +217,23 @@ function meaning(card, rev, fell) {
     wrap.append(dl);
     box.append(wrap);
   }
-  const { ideas, nuances } = ideasFor(card, rev);
-  if (ideas.length || nuances.length) {
+  const { ideas } = ideasFor(card, rev);
+  if (ideas.length) {
     const sec = el("div", "key-ideas");
-    // The warm ideas, then the nuances as their own group.
-    [["Key ideas", ideas, ""], ["Nuances", nuances, "nuance"]].forEach(([title, list, cls]) => {
-      if (!list.length) return;
-      sec.append(el("p", "sub-title", title));
-      const ul = el("ul");
-      list.forEach((x) => ul.append(el("li", cls, x)));
-      // The last tile fills its row (see .key-ideas in style.css).
-      ul.lastChild.style.setProperty("--span3", 3 - ((list.length - 1) % 3));
-      ul.lastChild.style.setProperty("--span2", 2 - ((list.length - 1) % 2));
-      sec.append(ul);
+    sec.append(el("p", "sub-title", "Key ideas"));
+    // A list in two columns: a small diamond, then the idea with its
+    // first words in gold, so the column can be skimmed by those alone.
+    const ul = el("ul");
+    ideas.forEach((x) => {
+      const li = el("li");
+      const [lead, rest] = ideaLead(x);
+      const text = el("span", "ki-text");
+      text.append(el("span", "ki-lead", lead));
+      if (rest) text.append(" " + rest);
+      li.append(el("span", "ki-mark", "◆"), text);
+      ul.append(li);
     });
+    sec.append(ul);
     box.append(sec);
   }
   if (hasRevQuestions(card)) {

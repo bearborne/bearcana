@@ -947,8 +947,8 @@ function summaryQuestions(entries, lens) {
     const word = (e) => (filled(keywordsFor(e.card, e.reversed)).find((k) => linkTagsOf(k).includes(tag)) || "").toLowerCase();
     const [w1, w2] = [word(entries[i]), word(entries[j])];
     const idx = whichCards(entries, (e) => {
-      const { ideas, nuances } = ideasFor(e.card, e.reversed);
-      return [...filled(keywordsFor(e.card, e.reversed)), ...ideas, ...nuances].some((x) => linkTagsOf(x).includes(tag));
+      const { ideas } = ideasFor(e.card, e.reversed);
+      return [...filled(keywordsFor(e.card, e.reversed)), ...ideas].some((x) => linkTagsOf(x).includes(tag));
     });
     const q = w1 && w2 && w1 !== w2
       ? `${cap(w1)} and ${w2}: ${lower(LINK_TEXT[tag][1])}`
@@ -1014,22 +1014,22 @@ function summaryQuestions(entries, lens) {
   // plus one for this card's own connecting ideas. A question that touches
   // no other card scores low and rarely makes the cut.
   const rich = entries.map((e) => {
-    const { ideas, nuances } = ideasFor(e.card, e.reversed);
+    const { ideas } = ideasFor(e.card, e.reversed);
     const { g, a, c } = phrases(e.card, e.reversed);
-    return new Set([...filled(keywordsFor(e.card, e.reversed)), ...ideas, ...nuances, g, a, c].flatMap(themesOf));
+    return new Set([...filled(keywordsFor(e.card, e.reversed)), ...ideas, g, a, c].flatMap(themesOf));
   });
   entries.forEach((e, i) => {
     const mine = new Set(linked[i].flatMap(themesOf));
-    filled(questionsFor(e.card, e.reversed)).forEach((q) => {
+    filled(questionsFor(e.card, e.reversed)).slice(0, 1).forEach((q) => {   // each card asks one question
       const ts = themesOf(q);
       const others = rich.map((r, j) => j).filter((j) => j !== i && ts.some((t) => rich[j].has(t)));
       whole.push({ q, score: others.length * 2 + (ts.some((t) => mine.has(t)) ? 1 : 0), card: i, idx: [i, ...others] });
     });
   });
 
-  // The strongest few, one list: a question whose themes were already
+  // The strongest two, one list: a question whose themes were already
   // asked about drops back, and each card gives at most one of its own.
-  const count = Math.min(Math.max(3, n + 1), 5);
+  const count = 2;
   const pool = whole.map((w, k) => ({ ...w, k, ts: themesOf(w.q) }));
   const picked = [], seen = new Set(), cardsUsed = new Set(), covered = new Set();
   while (picked.length < count) {
@@ -1048,14 +1048,18 @@ function summaryQuestions(entries, lens) {
   // The most relevant on top: the question that runs through the most
   // cards first (its pips), the stronger score breaking a tie.
   picked.sort((x, y) => y.idx.length - x.idx.length || y.score - x.score);
-  return picked.map((w) => ({ q: w.q, idx: w.idx, n }));
+  // Each question says what it asks straight away, without first naming
+  // its theme ("Healing: what in you…?" reads "What in you…?").
+  const plain = (q) => cap(q.replace(/^[^:?]{1,48}:\s+/, ""));
+  return picked.map((w) => ({ q: plain(w.q), idx: w.idx, n }));
 }
-// The questions, in one box: for one card, its own; for a spread, the
-// strongest of the reading's and the cards' questions together.
+// The questions, in one box: for one card, its single one; for a spread,
+// the two most related of the reading's and the cards' questions together.
 function fillSummaryAsks(box, entries, lens) {
-  const one = entries.length === 1;
-  const e = entries[0];
-  const qs = one ? filled(questionsFor(e.card, e.reversed)).slice(0, 3) : summaryQuestions(entries, lens);
+  // One card: its single question, on one line, as on its page.
+  if (entries.length === 1) return fillQuestions(box, questionsFor(entries[0].card, entries[0].reversed));
+  box.classList.remove("ask-one");
+  const qs = summaryQuestions(entries, lens);
   box.innerHTML = "";
   box.hidden = !qs.length;
   const ul = el("ul");
@@ -1071,7 +1075,7 @@ function fillSummaryAsks(box, entries, lens) {
     li.append(pips, q.q);
     ul.append(li);
   });
-  box.append(el("p", "asks-title", one ? "The card asks" : "The reading asks"), ul);
+  box.append(el("p", "asks-title", "The reading asks"), ul);
 }
 
 // Buttons that belong together stay one line each, all at the same size:
@@ -1544,8 +1548,8 @@ function linkWeight(t) {
     let sides = 0;
     CARDS.forEach((c) => [false, true].forEach((rev) => {
       sides++;
-      const { ideas, nuances } = ideasFor(c, rev);
-      new Set([...filled(keywordsFor(c, rev)), ...ideas, ...nuances].flatMap(linkTagsOf)).forEach((x) => { seen[x] = (seen[x] || 0) + 1; });
+      const { ideas } = ideasFor(c, rev);
+      new Set([...filled(keywordsFor(c, rev)), ...ideas].flatMap(linkTagsOf)).forEach((x) => { seen[x] = (seen[x] || 0) + 1; });
     }));
     linkWeights = Object.fromEntries(Object.keys(LINK_TAGS).map((x) => [x, Math.log2(sides / (seen[x] || 1))]));
   }
@@ -1630,8 +1634,7 @@ const MIN_LINK = 2;
 // For each card, the key ideas (of the side it fell on) that speak most to
 // the other cards: an idea scores for each tag it shares with another card's
 // keywords and ideas (rare tags far more than common ones), and more when it
-// names one of that card's keywords outright. The warm ideas win ties over
-// the nuances. One card alone simply shows its first few ideas.
+// names one of that card's keywords outright. One card alone simply shows its first few ideas.
 // withLinks: each idea as { x, with, tag, score }, `with` the place of the
 // card it speaks to most and `tag` what they share (null when only a
 // keyword joins them); ideas that link to no card strongly enough are left out.
@@ -1650,11 +1653,11 @@ const lacksOn = (x, tag) => {
 };
 
 function connectedIdeas(entries, per = 2, withLinks = false) {
-  const linesOf = (e) => { const { ideas, nuances } = ideasFor(e.card, e.reversed); return { ideas, nuances }; };
+  const linesOf = (e) => ideasFor(e.card, e.reversed);
   const profile = entries.map((e) => {
     const words = filled(keywordsFor(e.card, e.reversed)).map((w) => w.toLowerCase());
-    const { ideas, nuances } = linesOf(e);
-    const all = [...words, ...ideas, ...nuances];
+    const { ideas } = linesOf(e);
+    const all = [...words, ...ideas];
     return { words, tags: new Set(all.flatMap(linkTagsOf)), lines: all };
   });
   // Whether idea x meets card j on `tag` from the opposite side: every line
@@ -1666,9 +1669,9 @@ function connectedIdeas(entries, per = 2, withLinks = false) {
     return on.length > 0 && on.every((l) => lacksOn(l, tag) !== mine);
   };
   return entries.map((e, i) => {
-    const { ideas, nuances } = linesOf(e);
+    const { ideas } = linesOf(e);
     if (entries.length === 1) return ideas.slice(0, 3).map((x) => (withLinks ? { x, with: null } : x));
-    const scored = [...ideas.map((x) => [x, 0.5]), ...nuances.map((x) => [x, 0])].map(([x, bonus], k) => {
+    const scored = ideas.map((x, k) => {
       const low = x.toLowerCase(), mine = linkTagsOf(x);
       // How much this idea speaks to each other card; the strongest is its link.
       // tag: the rarest tag the two share, which names what joins them.
@@ -1680,7 +1683,7 @@ function connectedIdeas(entries, per = 2, withLinks = false) {
                 + o.words.filter((w) => w.length > 3 && low.includes(w)).length * 3;
         if (s > bestScore) { bestScore = s; best = j; tag = shared[0] || null; }
       });
-      return { x, raw: bestScore, score: bestScore + (bestScore ? bonus : 0), k, with: best, tag };
+      return { x, raw: bestScore, score: bestScore, k, with: best, tag };
     });
     const linked = scored.filter((s) => s.raw >= MIN_LINK).sort((a, b) => b.score - a.score || a.k - b.k);
     // tension: the two cards meet on the tag from opposite sides (one has it, one lacks it);
@@ -1699,8 +1702,8 @@ function connectedIdeas(entries, per = 2, withLinks = false) {
 function strongestPair(entries) {
   if (typeof PAIR_LINES === "undefined" || entries.length < 2) return null;
   const tags = entries.map((e) => {
-    const { ideas, nuances } = ideasFor(e.card, e.reversed);
-    return new Set([...filled(keywordsFor(e.card, e.reversed)), ...ideas, ...nuances].flatMap(linkTagsOf));
+    const { ideas } = ideasFor(e.card, e.reversed);
+    return new Set([...filled(keywordsFor(e.card, e.reversed)), ...ideas].flatMap(linkTagsOf));
   });
   let best = null;
   entries.forEach((a, i) => entries.forEach((b, j) => {
@@ -1739,7 +1742,7 @@ function readingOverview(entries, pair) {
     : `It begins with ${g(entries[0])} and leads toward ${g(entries[n - 1]).replace(/,$/, "")}.`);
   if (pair) out.push(`${pair.text.replace(/\s*$/, "")}`.replace(/([^.!?])$/, "$1."));
   if (majors >= Math.ceil(n / 2) && majors >= 2) out.push("With so many Major cards, this is a lesson for you, not a passing moment.");
-  else if (revs >= Math.ceil(n / 2) && revs >= 2) out.push("Several cards are reversed: much of this is still forming in you.");
+  // (Reversed cards: the symbolism already says they are still forming.)
   else if (topEl && els[topEl] >= 2 && els[topEl] > n / 2) out.push(`${topEl} leads, so look first to ${lower(ELEMENT_TEXT[topEl].replace(", ", " and "))}.`);
   return out.join(" ");
 }
