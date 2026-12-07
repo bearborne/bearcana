@@ -20,35 +20,43 @@ function fillKeywords(box, words) {
   box.hidden = !box.textContent;
 }
 
-// The one question the card asks you: a single line, a small gold seal
-// with a question mark beside it (the card's first question).
+// The one question the card asks you, on a single line (the card's first question).
 function fillQuestions(box, questions) {
   box.innerHTML = "";
   const q = filled(questions)[0];
   box.classList.add("ask-one");
   if (q) {
-    const seal = el("span", "ask-seal", "?");
-    seal.setAttribute("aria-hidden", "true");
     const line = el("p", "ask-line", q);
     line.setAttribute("aria-label", `The card asks: ${q}`);
-    box.append(seal, line);
+    box.append(line);
     askFit.observe(box);
   }
   box.hidden = !q;
 }
 // Keeps the question on one line: its text shrinks (to 85% at most) if
-// that makes it fit; a question too long even then wraps at full size.
+// that makes it fit; a question too long even then wraps at full size,
+// in balanced rows, with the box closing in on the longest one.
 const askFit = new ResizeObserver((items) => items.forEach(({ target }) => {
   const line = target.querySelector(".ask-line");
   if (!line || !target.offsetWidth) return;
   line.style.fontSize = "";
+  line.style.width = "";
   line.classList.add("ask-fitting");
   const full = parseFloat(getComputedStyle(line).fontSize);
   let size = full;
   while (line.scrollWidth > line.clientWidth + 1 && size > full * 0.85) line.style.fontSize = `${(size -= 0.5)}px`;
   // Still too long: full size, on two lines, reads better than small type.
-  if (line.scrollWidth > line.clientWidth + 1) line.style.fontSize = "";
+  const wraps = line.scrollWidth > line.clientWidth + 1;
+  if (wraps) line.style.fontSize = "";
   line.classList.remove("ask-fitting");
+  // Wrapped: the line is only as wide as its longest row, so the box
+  // closes in on the text instead of leaving space at the right.
+  if (wraps) {
+    const range = document.createRange();
+    range.selectNodeContents(line);
+    const widest = Math.max(...[...range.getClientRects()].map((r) => r.width));
+    if (widest > 0) line.style.width = `${Math.ceil(widest) + 1}px`;
+  }
 }));
 
 function openQuick(i) {
@@ -179,7 +187,7 @@ function ideaLead(t) {
 
 // One side of the card, "Upright" or "Reversed": its meaning, how a
 // summary reads it, its key ideas, plus its own keywords (for the side the
-// card didn't fall on, when the two sides have different ones) and questions.
+// card didn't fall on, when the two sides have different ones).
 function meaning(card, rev, fell) {
   const box = el("div", "details-text meaning");
   box.append(el("p", "asks-title", rev ? "Reversed" : "Upright"));
@@ -235,11 +243,6 @@ function meaning(card, rev, fell) {
     });
     sec.append(ul);
     box.append(sec);
-  }
-  if (hasRevQuestions(card)) {
-    const asks = el("div", "asks");
-    fillQuestions(asks, questionsFor(card, rev));
-    box.append(asks);
   }
   return box;
 }
@@ -523,6 +526,10 @@ function detailsBody({ card, reversed, label, question, reading }) {
   if (carry) side.append(carry);
   side.append(correspondences(card));
 
+  // The card's question, for the way the card is shown (see show() below):
+  // one line across the whole page, after what's in the picture.
+  const asks = el("div", "asks card-ask");
+
   // A one-card reading with a theme: the card read in its place, first.
   if (reading) {
     const box = el("div", "details-text theme-reading");
@@ -553,6 +560,7 @@ function detailsBody({ card, reversed, label, question, reading }) {
     // Only the side being shown; the switch brings up the other.
     meanings.replaceChildren(meaning(card, r && hasRev, r && hasRev));
     lore.replaceChildren(...cardLore(card, r));
+    fillQuestions(asks, questionsFor(card, r && hasRev));
     if (animate && !calm) {
       face.animate([{ transform: `rotate(${r ? 0 : 180}deg)` }, { transform: `rotate(${r ? 180 : 360}deg)` }],
         { duration: 450, easing: "ease-in-out" });
@@ -561,17 +569,12 @@ function detailsBody({ card, reversed, label, question, reading }) {
   }
   show(shown, false);
 
-  if (!hasRevQuestions(card)) {
-    const asks = el("div", "asks");
-    fillQuestions(asks, card.questions);
-    main.append(asks);
-  }
   if ((card.details || "").trim()) {
     const text = el("div", "details-text");
     fillText(text, card.details, "");
     main.append(text);
   }
-  [pictureGuide(card), journeyBox(card), cardHistory(card), relatedCards(card), notesBox(card)]
+  [pictureGuide(card), asks, journeyBox(card), cardHistory(card), relatedCards(card), notesBox(card)]
     .forEach((part) => part && main.append(part));
   return body;
 }
