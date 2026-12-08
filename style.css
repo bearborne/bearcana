@@ -2324,6 +2324,25 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tile-main:has(.tile-glyph) .tile-glyph { font-size: 1.45em; }
 .glyph-canvas { display: block; width: 100%; height: 100%; }
 .tiles .tile:has(.tile-glyph) .tile-note { font-size: .92rem; }
+/* The word under a symbol's name (hope, mastery…): gold with a soft,
+   still glow that breathes with its symbol. Only opacity moves; the glow
+   itself is painted once, so the phone stays smooth. */
+.tiles .tile:has(.tile-glyph) .tile-note {
+  color: #ecae4e;
+  /* a thin warm rim hugging each letter, like an outline, no haze */
+  text-shadow: 0 0 1px rgba(255, 140, 30, .9), 0 0 1px rgba(255, 140, 30, .7);
+  animation: note-glow 4.2s ease-in-out infinite;
+  will-change: opacity;
+}
+.tile:nth-child(6n+2) .tile-note { animation-delay: -.7s; }
+.tile:nth-child(6n+3) .tile-note { animation-delay: -1.4s; }
+.tile:nth-child(6n+4) .tile-note { animation-delay: -2.1s; }
+.tile:nth-child(6n+5) .tile-note { animation-delay: -2.8s; }
+.tile:nth-child(6n+6) .tile-note { animation-delay: -3.5s; }
+@keyframes note-glow { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .tiles .tile:has(.tile-glyph) .tile-note { animation: none; }
+}
 /* Each symbol floats and breathes, a beat after its neighbour.
    Only transform and opacity move, so the phone stays smooth. */
 .tile-main:has(.tile-glyph) .tile-glyph {
@@ -2374,6 +2393,35 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .tile-main:has(.tile-glyph) .tile-glyph { animation: none; }
 }
+/* Symbol tiles arrive once, when scrolled to: each tile rises in a beat
+   after its neighbour, then its gold hairline draws out from the centre
+   and the meaning fades up under it. Only transform and opacity move,
+   and only once, so the phone stays smooth. Tiles opened by "All 9"
+   rise in the same way (shown again = animation starts again). */
+@media (prefers-reduced-motion: no-preference) {
+  .tiles-wait .tile:has(.tile-glyph) { opacity: 0; }
+  .tiles-seen .tile:has(.tile-glyph) {
+    animation: tile-rise .55s cubic-bezier(.2, .7, .3, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+  .tiles-wait .tile:has(.tile-glyph) .tile-full { position: relative; border-top-color: transparent; }
+  .tiles-wait .tile:has(.tile-glyph) .tile-full::before {
+    content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 1px;
+    background: rgba(201, 169, 110, .3);
+    transform: scaleX(0);
+  }
+  .tiles-seen .tile:has(.tile-glyph) .tile-full {
+    animation: tile-words .6s ease-out both;
+    animation-delay: calc(var(--i, 0) * 90ms + 280ms);
+  }
+  .tiles-seen .tile:has(.tile-glyph) .tile-full::before {
+    animation: tile-line .7s cubic-bezier(.2, .7, .3, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 220ms);
+  }
+}
+@keyframes tile-rise { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes tile-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes tile-words { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 .tile-n { font-weight: normal; font-size: 1.15em; color: var(--gold); }
 .tile-note { font-family: var(--read); font-size: .78rem; color: #c3bba9; }
 .per-card .tile { padding-inline: 2px; }

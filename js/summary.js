@@ -1343,6 +1343,17 @@ function partSection(p, cardCols) {
     grid.append(tile);
   });
   sec.append(grid);
+  // The tiles wait, then rise in one by one when the grid scrolls into view.
+  tiles.forEach((tile, i) => tile.style.setProperty("--i", i % 6));
+  grid.classList.add("tiles-wait");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((seen) => {
+      if (!seen.some((e) => e.isIntersecting)) return;
+      grid.classList.add("tiles-seen");
+      io.disconnect();
+    }, { threshold: 0.15 });
+    io.observe(grid);
+  } else grid.classList.add("tiles-seen");
   // show: only the first few tiles, the rest behind "All 9 symbols".
   const show = p.show && p.items.length > p.show ? p.show : p.items.length;
   layout(show);
