@@ -38,7 +38,7 @@ const SYMBOLS = {
   wreaths:     { name: "wreaths", meaning: "victory", glyph: "❂" },
   lions:       { name: "lions", meaning: "courage", glyph: "♌" },
   horses:      { name: "horses", meaning: "drive", glyph: "♞" },
-  dogs:        { name: "dogs", meaning: "loyalty", glyph: "⁘" },
+  dogs:        { name: "dogs", meaning: "loyalty", glyph: "∷" },
   birds:       { name: "birds", meaning: "messages", glyph: "⋎" },
   fish:        { name: "fish", meaning: "imagination", glyph: "∝" },
   serpents:    { name: "serpents", meaning: "wisdom", glyph: "∾" },

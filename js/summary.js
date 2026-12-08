@@ -640,8 +640,8 @@ function oneCardSymbols(e) {
   // Every one: 6 shown (two calm rows), the rest behind "All 9 symbols".
   const symbols = [...sym, ...pics];
   if (!symbols.length) return null;
-  const list = symbols.filter((t) => t.tip).map((t) => ({ place: "", head: t.main, tag: t.note, text: t.tip, cards: t.cards }));
-  return part("Symbols", symbols, { tiles: true, show: 6, list, fold: 3 });
+  // Two tiles across, each with its meaning in full inside.
+  return part("Symbols", symbols, { tiles: true, show: 6, cols: 2, inside: true });
 }
 
 function patternParts(entries) {
@@ -764,9 +764,8 @@ function patternParts(entries) {
   // tiles, the most shared first (the sort keeps ties in order): every one
   // shared by two or more cards, 6 shown (two rows), the rest behind "All".
   const symbols = [...picTiles, ...sym].sort((a, b) => b.n - a.n);
-  // Below the tiles, each one's meaning in full (the same words as its tip).
-  const symList = symbols.filter((t) => t.tip).map((t) => ({ place: "", head: t.main, tag: t.note, text: t.tip, cards: t.cards }));
-  if (symbols.length) parts.push(part("Symbols", symbols, { tiles: true, show: 6, list: symList, fold: 3 }));
+  // Two tiles across, each with its meaning in full inside.
+  if (symbols.length) parts.push(part("Symbols", symbols, { tiles: true, show: 6, cols: 2, inside: true }));
   return { parts, themes, topEl, els, majors, revs };
 }
 
@@ -806,6 +805,70 @@ const WAY_WHY = {
   away:   "It is turned away from you: you're looking out over your own world, or leaving something behind.",
 };
 
+// One card's gaze as a little picture: the card, the figure's eye, and a
+// moving dotted sightline to where it looks: out to the past or future,
+// away, toward you (a ring rippling out), or down to what it holds.
+// A blindfold, closed eyes or a hidden face show on the eye itself.
+const SIGHT_GOLD = "#c9a96e", SIGHT_DIM = "#a59c88";
+function sightSvg({ d, y }) {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 240 104");
+  svg.setAttribute("class", "gaze-sight");
+  svg.setAttribute("aria-hidden", "true");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const add = (tag, at, parent = svg) => {
+    const n = document.createElementNS(NS, tag);
+    Object.entries(at).forEach(([k, v]) => n.setAttribute(k, v));
+    parent.append(n);
+    return n;
+  };
+  const anim = (node, at) => { if (!still) add("animate", { repeatCount: "indefinite", ...at }, node); };
+  const label = (x, yy, text, anchor = "middle") => {
+    add("text", { x, y: yy, "text-anchor": anchor, class: "gaze-sight-label" }).textContent = text;
+  };
+  const line = (x1, y1, x2, y2) => {
+    const l = add("line", { x1, y1, x2, y2, stroke: SIGHT_GOLD, "stroke-width": 1.2, "stroke-dasharray": "3 4", "stroke-linecap": "round" });
+    anim(l, { attributeName: "stroke-dashoffset", from: 14, to: 0, dur: "1.2s" });
+  };
+  const star = (x, yy) => add("text", { x, y: yy + 4, "text-anchor": "middle", fill: SIGHT_GOLD, "font-size": 13 }).textContent = "✧";
+  const ex = 120, ey = 34;   // the eye
+  add("rect", { x: 104, y: 14, width: 32, height: 52, rx: 3, fill: "none", stroke: SIGHT_GOLD, "stroke-opacity": .8 });
+  const thing = y && !EYE_MARK[y];
+  // Where the figure faces.
+  if (d === "left" || d === "right") {
+    const s = d === "left" ? -1 : 1;
+    line(ex + s * 10, ey, ex + s * 78, ey);
+    star(ex + s * 88, ey);
+    label(ex + s * 88, ey + 22, d === "left" ? "the past" : "the future");
+  } else if (d === "back") {
+    line(ex + 6, ey - 6, 196, 6);
+    label(204, 24, "away", "end");
+  }
+  // What the eyes rest on.
+  if (y === "you") {
+    const r = add("circle", { cx: ex, cy: ey, r: 7, fill: "none", stroke: SIGHT_GOLD });
+    anim(r, { attributeName: "r", values: "6;26", dur: "2.2s" });
+    anim(r, { attributeName: "opacity", values: "1;0", dur: "2.2s" });
+    label(ex, 88, "you");
+  } else if (thing) {
+    const s = d === "right" ? -1 : 1;   // down the side the figure doesn't face
+    line(ex + s * 6, ey + 6, ex + s * 40, 70);
+    star(ex + s * 46, 76);
+    label(ex + s * 46, 98, y);
+  } else if (y) {
+    label(ex, 88, EYE_MARK[y][1]);
+  }
+  // The eye: a blindfold, closed lid or hidden face, or an open eye.
+  let eye;
+  if (y === "blind") eye = add("line", { x1: ex - 9, y1: ey, x2: ex + 9, y2: ey, stroke: SIGHT_GOLD, "stroke-width": 3, "stroke-linecap": "round" });
+  else if (y === "closed") eye = add("path", { d: `M${ex - 6} ${ey - 1}q6 6 12 0`, fill: "none", stroke: SIGHT_GOLD, "stroke-width": 1.6, "stroke-linecap": "round" });
+  else if (y === "hidden") eye = add("circle", { cx: ex, cy: ey, r: 5, fill: "none", stroke: SIGHT_GOLD, "stroke-dasharray": "2 2" });
+  else eye = add("circle", { cx: ex, cy: ey, r: 3.5, fill: SIGHT_GOLD });
+  if (y === "blind" || y === "closed" || y === "hidden") anim(eye, { attributeName: "opacity", values: "1;.4;1", dur: "3s" });
+  return svg;
+}
+
 function gazePart(entries, nameOf) {
   const n = entries.length;
   const f = entries.map(facingOf);
@@ -825,6 +888,7 @@ function gazePart(entries, nameOf) {
       main: arrow || (mark ? mark[0] : y ? "↓" : "·"),
       note: mark ? mark[1] : y || way,
       tip: [mark ? mark[2] : yWhy, WAY_WHY[w]].filter(Boolean).join(" "),
+      sight: { d, y },
       tone: d || y ? "" : "quiet",
       cards: d === "left" && i ? [i - 1, i] : d === "right" && i < n - 1 ? [i, i + 1] : [i],
     };
@@ -847,6 +911,9 @@ function gazePart(entries, nameOf) {
     if (f[i] === "right" && f[i + 1] === "left") list.push({ place, head: "Face to face", tag: "→ ←", text: `${both} look at each other: read them together.`, cards: [i, i + 1] });
     if (f[i] === "left" && f[i + 1] === "right") list.push({ place, head: "Back to back", tag: "← →", text: `${both} look away from each other: not yet speaking.`, cards: [i, i + 1] });
   }
+  // One card: its tile shows its meaning in full (no list). More cards
+  // keep the list, for the lines about pairs and the whole row.
+  if (n === 1) return part("Gaze", tiles, { tiles: true, perCard: true, inside: true, cls: "gaze-one" });
   return part("Gaze", tiles, { tiles: true, perCard: true, list });
 }
 
@@ -1191,12 +1258,43 @@ function listSection(title, items) {
   return sec;
 }
 
+// A symbol, drawn on a small canvas so every one comes out the same size
+// and in the very middle, whatever font it comes from: it is measured by
+// its ink (not the font's box), scaled so its longer side fills the same
+// share of the square, and centred on that ink. The Noto symbol fonts
+// (index.html) give the phone and the computer the same shapes.
+const GLYPH_FONT = '"Noto Sans Symbols", "Noto Sans Symbols 2", "Noto Sans Math", "Segoe UI Symbol", "Apple Symbols", serif';
+const GLYPH_PX = 120;    // the canvas's own pixels (sharp at 3× on a phone)
+const GLYPH_FILL = .5;   // the ink's longer side, as a share of the square
+function glyphCanvas(ch) {
+  const c = el("canvas", "glyph-canvas");
+  c.width = c.height = GLYPH_PX;
+  const draw = () => {
+    const x = c.getContext("2d");
+    x.font = `100px ${GLYPH_FONT}`;
+    const m = x.measureText(ch);
+    const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+    const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    if (!w || !h) return;
+    const s = Math.min(GLYPH_FILL * GLYPH_PX / Math.max(w, h), 3);
+    const mid = GLYPH_PX / 2;
+    x.clearRect(0, 0, GLYPH_PX, GLYPH_PX);
+    x.fillStyle = "#c9a96e";
+    x.setTransform(s, 0, 0, s,
+      mid - s * (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2,
+      mid + s * (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+    x.fillText(ch, 0, 0);
+  };
+  document.fonts.load(`100px ${GLYPH_FONT}`, ch).then(draw, draw);
+  return c;
+}
+
 // A section from part(): small tiles in a grid (one per card, lined up
 // like the row of cards, when perCard), or plain list lines.
 function partSection(p, cardCols) {
   if (p.compass) return compassSection(p);
   if (!p.tiles) return listSection(p.title, p.items);
-  const sec = el("section", "summary-part tile-part");
+  const sec = el("section", `summary-part tile-part${p.cls ? ` ${p.cls}` : ""}`);
   sec.append(el("p", "asks-title", p.title));
   // Per card: one column per card, like the row of cards. Otherwise tiles
   // share the full width in balanced rows (1, 2, 3 across; 4 → 2 + 2,
@@ -1224,7 +1322,8 @@ function partSection(p, cardCols) {
     const main = el("span", "tile-main", t.n != null ? cap(String(t.main)) : t.main);
     // Its glyph, above the word: a symbol, never a coloured emoji (︎).
     if (t.glyph) {
-      const g = el("span", "tile-glyph", t.glyph + "︎");
+      const g = el("span", "tile-glyph");
+      g.append(glyphCanvas(t.glyph));
       g.setAttribute("aria-hidden", "true");
       main.prepend(g);
     }
@@ -1236,7 +1335,10 @@ function partSection(p, cardCols) {
       tile.append(pips);
     }
     if (t.note) tile.append(el("span", "tile-note", t.note));
-    if (t.tip) { tile.dataset.tip = t.tip; tile.setAttribute("aria-description", t.tip); }
+    // inside: the tip shows in full inside the tile, not in a bubble.
+    if (t.sight && p.inside) tile.prepend(sightSvg(t.sight));
+    if (t.tip && p.inside) tile.append(el("span", "tile-full", t.tip));
+    else if (t.tip) { tile.dataset.tip = t.tip; tile.setAttribute("aria-description", t.tip); }
     threadable(tile, t.cards, [t.top, t.n, t.main].filter((x) => x != null && x !== "").join(" "));
     grid.append(tile);
   });

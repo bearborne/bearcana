@@ -2318,6 +2318,62 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-size: 1.25em; line-height: 1;
   color: var(--gold);
 }
+/* Symbol tiles: everything a size up so it fills the box */
+.tile:has(.tile-glyph) { gap: 3px; padding: 12px 4px 11px; }
+.tiles .tile-main:has(.tile-glyph) { font-size: 1.12rem; gap: 5px; }
+.tile-main:has(.tile-glyph) .tile-glyph { font-size: 1.45em; }
+.glyph-canvas { display: block; width: 100%; height: 100%; }
+.tiles .tile:has(.tile-glyph) .tile-note { font-size: .92rem; }
+/* Each symbol floats and breathes, a beat after its neighbour.
+   Only transform and opacity move, so the phone stays smooth. */
+.tile-main:has(.tile-glyph) .tile-glyph {
+  animation: glyph-float 4.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.tile:nth-child(6n+2) .tile-glyph { animation-delay: -.7s; }
+.tile:nth-child(6n+3) .tile-glyph { animation-delay: -1.4s; }
+.tile:nth-child(6n+4) .tile-glyph { animation-delay: -2.1s; }
+.tile:nth-child(6n+5) .tile-glyph { animation-delay: -2.8s; }
+.tile:nth-child(6n+6) .tile-glyph { animation-delay: -3.5s; }
+@keyframes glyph-float {
+  0%, 100% { transform: translateY(0) scale(1); opacity: .8; }
+  50% { transform: translateY(-3px) scale(1.1); opacity: 1; }
+}
+/* A tile's meaning, shown in full inside it, under a gold hairline */
+.tile-full {
+  margin-top: 6px;
+  padding: 6px 2px 0;
+  border-top: 1px solid rgba(201, 169, 110, .3);
+  font-family: var(--read);
+  font-size: .86rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+/* One card's Gaze, in a gold hairline frame: a little picture of where
+   the figure looks (sightSvg), and under it what that means, in italics.
+   The picture says it, so no mark or label. */
+.gaze-one .tiles .tile:has(.tile-full) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px 14px;
+  border: 1px solid rgba(201, 169, 110, .35);
+  border-radius: 10px;
+  background: rgba(201, 169, 110, .04);
+}
+.gaze-one .tile-main, .gaze-one .tile-note { display: none; }
+.gaze-sight { display: block; width: 100%; max-width: 280px; height: auto; overflow: visible; }
+.gaze-sight-label { font-family: var(--read); font-size: 11px; fill: #a59c88; }
+.gaze-one .tile-full { margin: 0; padding: 0; border: 0; font-size: 1.08rem; line-height: 1.4; font-style: italic; }
+/* Tiles with their meaning inside: each row only as tall as it needs,
+   the words starting at the top, a smaller square for the symbol. */
+.tiles:has(.tile-full) { grid-auto-rows: auto; }
+.tiles .tile:has(.tile-full) { justify-content: flex-start; padding: 10px 8px 11px; }
+.tiles .tile:has(.tile-full) .tile-glyph { width: 1.25em; height: 1.25em; }
+@media (prefers-reduced-motion: reduce) {
+  .tile-main:has(.tile-glyph) .tile-glyph { animation: none; }
+}
 .tile-n { font-weight: normal; font-size: 1.15em; color: var(--gold); }
 .tile-note { font-family: var(--read); font-size: .78rem; color: #c3bba9; }
 .per-card .tile { padding-inline: 2px; }
