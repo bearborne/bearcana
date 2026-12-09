@@ -253,3 +253,57 @@ const EYES = {
   "Queen of Pentacles": ["the coin", "Your eyes are on the coin in your lap: you care for what you have, and it nourishes you."],
   "King of Pentacles":  ["the coin", "Your eyes rest on the coin: you enjoy what you've built, secure in your own worth."],
 };
+
+// The words a card's "What's in the picture" line may use for each symbol.
+// A line whose thing names one of its card's symbols is already explained
+// by that symbol's tile, so the card page doesn't repeat it.
+const SYMBOL_WORDS = {
+  water: "water|waters|river|stream|pool|pond|waterfall|lake",
+  sea: "sea|seas|ocean|waves?|shore|ships?|boats?",
+  moon: "moons?|crescent",
+  sun: "sun|sunlight|sunrise",
+  stars: "stars?|starry",
+  mountains: "mountains?|peaks?|hills?",
+  cliff: "cliffs?|edge|precipice",
+  clouds: "clouds?",
+  hand: "hand from|cloud hand|hand reaching|hand emerging",
+  trees: "trees?|forest|woods?|grove",
+  harvest: "harvest|wheat|grain|grapes|vines?|fruit|corn",
+  flowers: "flowers?|garland|lotus|roses?|lil(?:y|ies)|blossoms?|irises?",
+  sunflowers: "sunflowers?",
+  crowns: "crowns?|tiara|diadem",
+  thrones: "thrones?",
+  wreaths: "wreaths?|laurels?",
+  lions: "lions?|lioness",
+  horses: "horses?|steed|mount",
+  dogs: "dogs?|wolf|wolves|jackal|hound",
+  birds: "birds?|doves?|eagles?|falcon|hawk|ibis|ravens?",
+  fish: "fish",
+  serpents: "serpents?|snakes?|ouroboros",
+  creatures: "four creatures|creatures",
+  angels: "angels?|archangel",
+  children: "child|children|baby|infant",
+  nakedness: "naked|nude|bare figures?|nakedness",
+  pillars: "pillars?|columns?",
+  veils: "veils?|tapestry",
+  towers: "towers?|castles?",
+  homes: "homes?|house|cottage",
+  paths: "paths?|road|way ahead",
+  bonds: "chains?|ropes?|bound|bonds|blindfold|bindings?",
+  infinity: "infinity|endless loop|lemniscate|∞",
+  scales: "scales",
+  goldsky: "yellow sky|golden sky|gold sky|golden light",
+  darksky: "dark sky|black sky|night sky",
+  fire: "fire|flames?|salamanders?",
+  butterflies: "butterfl(?:y|ies)",
+};
+
+// Is this picture line ("The thing: what it means") already explained by
+// one of its card's symbol tiles? Only the thing itself counts: the words
+// before the colon, and before any "with", "on", "in"… or comma, so "The
+// lantern with a six-pointed star" is about the lantern, not a star.
+function pictureCovered(cardName, line) {
+  const thing = line.split(": ")[0].split(/,| (?:with|on|over|under|in|from|behind|above|below) /)[0];
+  return ((PICTURES[cardName] || {}).symbols || []).some((id) =>
+    SYMBOL_WORDS[id] && new RegExp(`(?:^|[^a-z])(?:${SYMBOL_WORDS[id]})(?![a-z])`, "i").test(thing));
+}

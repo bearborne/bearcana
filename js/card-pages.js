@@ -396,31 +396,27 @@ function meaning(card, rev, fell) {
   }
   return box;
 }
-// What's in the picture: "The thing: what it means", one per line.
+// What's in the picture: "The thing: what it means". Only the lines its
+// Symbols tiles don't already explain (pictureCovered in symbols.js).
+// Built as tiles like Symbols (two across, meaning inside), so the two
+// sections read as one family.
 function pictureGuide(card) {
-  const items = filled(card.picture);
-  if (!items.length) return null;
-  const box = el("div", "details-text picture-guide");
-  box.append(el("p", "asks-title", "What's in the picture"));
-  const list = el("ul");
-  items.forEach((t) => {
-    const li = el("li");
+  const items = filled(card.picture).filter((t) => !pictureCovered(card.name, t)).map((t) => {
     const i = t.indexOf(": ");
+    if (i < 0) return { main: t };
     const rest = t.slice(i + 2);
-    if (i > 0) li.append(el("strong", "", t.slice(0, i)), el("span", "", rest.charAt(0).toUpperCase() + rest.slice(1)));
-    else li.append(el("span", "", t));
-    list.append(li);
+    return { main: t.slice(0, i), tip: rest.charAt(0).toUpperCase() + rest.slice(1) };
   });
-  box.append(list);
-  return box;
+  if (!items.length) return null;
+  return { title: "Also in the picture", items, tiles: true, cols: 2, inside: true, wrap: true, cls: "picture-part" };
 }
 
-// The card's Symbols and Gaze sections, built as in a reading's summary.
-// Nothing here lights up other cards, so the tiles and lines only keep
-// their tips (hover, tap or focus).
+// The card's Symbols, In the picture and Gaze sections, built as in a
+// reading's summary. Nothing here lights up other cards, so the tiles and
+// lines only keep their tips (hover, tap or focus).
 function cardLore(card, reversed) {
   const e = { card, reversed };
-  return [oneCardSymbols(e), gazePart([e], () => "")].filter((p) => p && p.items.length).map((p) => {
+  return [oneCardSymbols(e), pictureGuide(card), gazePart([e], () => "")].filter((p) => p && p.items.length).map((p) => {
     const sec = partSection(p, 1);
     sec.querySelectorAll("[data-cards]").forEach((x) => {
       ["data-cards", "data-head", "role", "aria-pressed", "tabindex"].forEach((k) => x.removeAttribute(k));
@@ -724,7 +720,7 @@ function detailsBody({ card, reversed, label, question, reading }) {
     fillText(text, card.details, "");
     main.append(text);
   }
-  [pictureGuide(card), asks, journeyBox(card), cardHistory(card), relatedCards(card), notesBox(card)]
+  [asks, journeyBox(card), cardHistory(card), relatedCards(card), notesBox(card)]
     .forEach((part) => part && main.append(part));
   return body;
 }
