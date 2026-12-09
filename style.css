@@ -1295,8 +1295,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
    then its key ideas. */
 /* Reading, Feeling, Advice…: a row of small cards, a gold symbol on
    each with its name under it, inside the card. The one picked lifts; its line shows below. */
-.ir-wrap { display: flex; justify-content: center; container-type: inline-size; }
-.in-reading { width: 100%; max-width: 440px; margin: 6px 0 18px; text-align: center; }
+.ir-wrap { display: flex; justify-content: center; container-type: inline-size; border-top: 1px solid rgba(201, 169, 110, .2); }   /* divides it from the meaning above, like Key ideas below */
+.in-reading { width: 100%; max-width: 440px; margin: 6px 0 12px; text-align: center; }
 .ir-row {
   display: grid;
   grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr));
@@ -1381,7 +1381,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
   padding-top: 12px;
   border-top: 1px solid rgba(201, 169, 110, .2);
 }
-.ir-lines > .ir-line { grid-area: 1 / 1; margin: 0; }
+/* Nothing picked yet: the cards sit centred in the section and the line's
+   room is hidden; the first pick slides them up and the line fades in. */
+/* Only the slide up is animated, so the cards don't drift down on load. */
+.in-reading:not(.ir-fresh) .ir-row { transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
+.in-reading:not(.ir-fresh) .ir-lines { transition: opacity .35s .15s, border-color .35s .15s; }
+.ir-fresh .ir-row { transform: translateY(var(--drop, 0px)); }
+.ir-fresh .ir-lines { opacity: 0; border-top-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .in-reading .ir-row, .in-reading .ir-lines { transition: none !important; } }
+.ir-lines { grid-template-columns: minmax(0, 1fr); }   /* one-line text can't widen the room */
+.in-reading .ir-lines > .ir-line { grid-area: 1 / 1; align-self: center; margin: 0; white-space: nowrap; }   /* beats the page's paragraph margin on phones */
 .ir-ghost { visibility: hidden; }
 .ir-line {
   margin: 0;

@@ -323,13 +323,21 @@ function meaning(card, rev, fell) {
     // None is picked at first: the cards ask to be tapped (ir-waiting)
     // until the first pick.
     row.classList.add("ir-waiting");
+    // Until then the cards float in the middle of the section, the line's
+    // room hidden below them; the first pick slides them up to reveal it.
+    dl.classList.add("ir-fresh");
     const pick = (b, x, icon, quiet) => {
       if (b.classList.contains("on")) return;
       row.classList.remove("ir-waiting");
+      dl.classList.remove("ir-fresh");
+      if (dropWatch) { dropWatch.disconnect(); dropWatch = null; }
       row.querySelectorAll(".ir-card").forEach((o) => { o.classList.remove("on"); o.setAttribute("aria-selected", "false"); });
       b.classList.add("on");
       b.setAttribute("aria-selected", "true");
       const text = cap(x.trim());
+      // Same size as its hidden copy, which was shrunk to fit one line.
+      const ghost = [...lines.querySelectorAll(".ir-ghost")].find((g) => g.textContent === text);
+      line.style.fontSize = ghost ? ghost.style.fontSize : "";
       if (quiet || still) { line.textContent = text; return; }
       const [frames, ms] = IR_MOTION[icon];
       b.querySelector(".ir-sym svg").animate(frames, { duration: ms, easing: "ease-in-out" });
@@ -371,6 +379,32 @@ function meaning(card, rev, fell) {
     said.forEach(([, , x]) => { const g = el("p", "ir-line ir-ghost", cap(x.trim())); g.setAttribute("aria-hidden", "true"); lines.append(g); });
     lines.append(line);
     dl.append(row, lines);
+    // How far down the cards sit to look centred: half the line's room
+    // (its height plus its top margin), kept right as the text rewraps.
+    // Each line stays on one line: one too wide for the room is shrunk
+    // until it fits, and fitted again whenever the room's width changes.
+    let fitWidth = 0;
+    const fitLines = () => {
+      const w = lines.clientWidth;
+      if (!w || w === fitWidth) return;
+      fitWidth = w;
+      lines.querySelectorAll(".ir-ghost").forEach((g) => {
+        g.style.fontSize = "";
+        if (g.scrollWidth > w) g.style.fontSize = parseFloat(getComputedStyle(g).fontSize) * w / g.scrollWidth * .97 + "px";
+      });
+      const on = [...lines.querySelectorAll(".ir-ghost")].find((g) => g.textContent === line.textContent);
+      line.style.fontSize = on ? on.style.fontSize : "";
+    };
+    new ResizeObserver(fitLines).observe(lines);
+    // The real font measures differently: fit again whenever a font arrives.
+    let seen = false;   // shown once, so a later disconnect means the page left
+    const refit = () => { if (!lines.isConnected) { if (seen) document.fonts.removeEventListener("loadingdone", refit); return; } seen = true; fitWidth = 0; fitLines(); };
+    document.fonts.addEventListener("loadingdone", refit);
+    document.fonts.ready.then(refit);
+    let dropWatch = new ResizeObserver(() => {
+      dl.style.setProperty("--drop", (lines.offsetHeight + parseFloat(getComputedStyle(lines).marginTop)) / 2 + "px");
+    });
+    dropWatch.observe(lines);
     const wrap = el("div", "ir-wrap");
     wrap.append(dl);
     box.append(wrap);
