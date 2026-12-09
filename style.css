@@ -1575,10 +1575,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .note-area:focus { outline: none; border-color: rgba(201, 169, 110, .85); }
 .note-status { margin: 6px 0 0; font-size: .82rem; color: var(--muted); text-align: right; }
 
-/* Your draws */
-.history-sum { margin: 0 0 6px; }
-.history-list { margin: 0; padding: 0; list-style: none; color: var(--muted); }
-.history-list li { margin: 0 0 .35em; }
+/* Your draws, under Also in the picture: same tiles; a hairline before
+   every tile after the first (the row can hold three). */
+.card-history { text-align: center; }
+.card-history .empty-note { margin: 0; }
+.picture-part.card-history .tiles .tile + .tile {
+  background: linear-gradient(transparent, rgba(201, 169, 110, .35), transparent) left center / 1px 80% no-repeat;
+}
 
 /* Related cards, and the cards in a past reading */
 .related-title { margin: 10px 0 6px; font-size: .95rem; color: var(--muted); }
@@ -2140,7 +2143,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .card-page .details-text .keywords { text-align: center; font-size: 1.1rem; }
   .card-page .asks li { font-size: 1.18rem; line-height: 1.6; }
   .card-page .meaning .asks { margin-top: 14px; }
-  .card-page .history-sum, .card-page .history-list li { font-family: var(--read); font-size: 1.08rem; }
   .card-page .related-title { font-size: 1.05rem; }
   .card-page .details-text .related-note { font-size: 1rem; line-height: 1.5; margin: -2px 0 10px; }
   .card-page .related-row { --rc: 92px; }

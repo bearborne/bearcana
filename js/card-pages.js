@@ -669,27 +669,34 @@ function journeyBox(card) {
 
 // ── Your draws and your notes, on the card's page ───────
 
+// Right under Also in the picture, built the same way (partSection), so it
+// takes that section's width and type sizes on every screen: one row,
+// "Drawn / 4 times", "Reversed / 2 times", "Last / 2 days ago".
 function cardHistory(card) {
-  const box = el("div", "details-text card-history");
-  box.append(el("p", "asks-title", "Your draws"));
   const draws = drawsOf(card);
   if (!draws.length) {
-    box.append(el("p", "empty-note", "You haven't drawn this card yet."));
+    const box = el("section", "summary-part card-history");
+    box.append(el("p", "asks-title", "Your draws"), el("p", "empty-note", "Not drawn yet"));
     return box;
   }
+  const times = (n) => (n === 1 ? "Once" : `${n} times`);
   const rev = draws.filter((d) => d.rev).length;
-  const times = draws.length === 1 ? "once" : `${draws.length} times`;
-  box.append(el("p", "history-sum",
-    `Drawn ${times}${rev ? `, ${rev} of them reversed` : ""}. Last on ${dateText(draws[0].t)}.`));
-  const list = el("ul", "history-list");
-  draws.slice(0, 5).forEach((d) => {
-    const bits = [dateText(d.t), d.spread];
-    if (d.label && d.label !== "Your card") bits.push(d.label);
-    if (d.rev) bits.push("reversed");
-    list.append(el("li", "", bits.join(" · ")));
-  });
-  box.append(list);
-  return box;
+  const items = [{ main: "Drawn", tip: times(draws.length) },
+    ...(rev ? [{ main: "Reversed", tip: times(rev) }] : []),
+    { main: "Last", tip: agoText(draws[0].t) }];
+  return partSection({ title: "Your draws", items, tiles: true, cols: items.length, inside: true,
+    cls: "picture-part card-history" }, 1);
+}
+
+// "Today", "Yesterday", "3 days ago", "2 weeks ago", "5 months ago", "a year ago".
+function agoText(t) {
+  const day = (x) => { const d = new Date(x); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
+  const n = day(Date.now()) - day(t);
+  if (n <= 0) return "Today";
+  if (n === 1) return "Yesterday";
+  const [k, unit] = n < 14 ? [n, "day"] : n < 60 ? [Math.round(n / 7), "week"]
+    : n < 365 ? [Math.round(n / 30.44), "month"] : [Math.max(1, Math.round(n / 365.25)), "year"];
+  return `${k === 1 ? (unit === "year" ? "A" : "1") : k} ${unit}${k === 1 ? "" : "s"} ago`;
 }
 
 // A button that opens into a text box. Saves as you type.
@@ -804,7 +811,7 @@ function detailsBody({ card, reversed, label, question, reading }) {
   // Its symbols and gaze, as a reading's summary shows them (js/summary.js);
   // they follow the way the card is shown.
   const lore = el("div", "card-lore");
-  main.append(lore);
+  main.append(lore, cardHistory(card));
   const btns = sw ? [false, true].map((r) => {
     const b = el("button", "side-btn", r ? "Reversed" : "Upright");
     b.addEventListener("click", () => { if (r !== shown) show(r, true); });
@@ -840,7 +847,7 @@ function detailsBody({ card, reversed, label, question, reading }) {
     fillText(text, card.details, "");
     main.append(text);
   }
-  [asks, journeyBox(card), cardHistory(card), relatedCards(card), notesBox(card)]
+  [asks, journeyBox(card), relatedCards(card), notesBox(card)]
     .forEach((part) => part && main.append(part));
   return body;
 }
