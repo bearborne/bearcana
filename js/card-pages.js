@@ -146,7 +146,8 @@ function correspondences(card) {
 
 // A side's key ideas.
 function ideasFor(card, rev) {
-  return { ideas: filled(rev ? card.reversedIdeas : card.ideas) };
+  // Always eight at most: the first eight written.
+  return { ideas: filled(rev ? card.reversedIdeas : card.ideas).slice(0, 8) };
 }
 
 // An idea's first words, to show in gold, and the rest:
@@ -427,9 +428,37 @@ function meaning(card, rev, fell) {
     });
     sec.append(ul);
     box.append(sec);
+    fitIdeas(ul);
   }
   return box;
 }
+// Key ideas keep room for eight (min-height in style.css). Fewer or shorter
+// ideas grow their text, up to a limit, until they fill that room, so it
+// never looks empty. Fitted again when the width changes or a font arrives.
+const KI_BASE = 0.95, KI_MAX = 1.3;   // rem
+function fitIdeas(ul) {
+  let width = 0, seen = false;
+  const fit = () => {
+    if (!ul.isConnected || !ul.offsetWidth) return;
+    const room = parseFloat(getComputedStyle(ul).minHeight) || 0;
+    ul.style.minHeight = "0";
+    const fits = (s) => { ul.style.setProperty("--ki-size", s + "rem"); return ul.offsetHeight <= room; };
+    let lo = KI_BASE, hi = KI_MAX;
+    if (fits(hi)) lo = hi;
+    else for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
+    ul.style.setProperty("--ki-size", lo.toFixed(3) + "rem");
+    ul.style.minHeight = "";
+  };
+  new ResizeObserver(() => {
+    if (ul.offsetWidth === width) return;   // only a new width, not its own growth
+    width = ul.offsetWidth;
+    fit();
+  }).observe(ul);
+  const refit = () => { if (!ul.isConnected) { if (seen) document.fonts.removeEventListener("loadingdone", refit); return; } seen = true; fit(); };
+  document.fonts.addEventListener("loadingdone", refit);
+  document.fonts.ready.then(refit);
+}
+
 // What's in the picture: "The thing: what it means". Only the lines its
 // Symbols tiles don't already explain (pictureCovered in symbols.js).
 // Built as tiles like Symbols (two across, meaning inside), so the two
@@ -450,7 +479,8 @@ function pictureGuide(card) {
 // lines only keep their tips (hover, tap or focus).
 function cardLore(card, reversed) {
   const e = { card, reversed };
-  return [oneCardSymbols(e), pictureGuide(card), gazePart([e], () => "")].filter((p) => p && p.items.length).map((p) => {
+  // Gaze first; the page puts it right under Key ideas.
+  return [gazePart([e], () => ""), oneCardSymbols(e), pictureGuide(card)].filter((p) => p && p.items.length).map((p) => {
     const sec = partSection(p, 1);
     sec.querySelectorAll("[data-cards]").forEach((x) => {
       ["data-cards", "data-head", "role", "aria-pressed", "tabindex"].forEach((k) => x.removeAttribute(k));
@@ -738,8 +768,12 @@ function detailsBody({ card, reversed, label, question, reading }) {
     fillKeywords(keywords, keywordsFor(card, r));
     if (carry) carry.textContent = lineFor(card, r);
     // Only the side being shown; the switch brings up the other.
-    meanings.replaceChildren(meaning(card, r && hasRev, r && hasRev));
-    lore.replaceChildren(...cardLore(card, r));
+    // Gaze goes in the meaning's own block, right under Key ideas, so it
+    // stays with them in the same column on wide screens too.
+    const parts = cardLore(card, r);
+    const gaze = parts.filter((p) => p.classList.contains("gaze-one"));
+    meanings.replaceChildren(meaning(card, r && hasRev, r && hasRev), ...gaze);
+    lore.replaceChildren(...parts.filter((p) => !gaze.includes(p)));
     fillQuestions(asks, questionsFor(card, r && hasRev));
     if (animate && !calm) {
       face.animate([{ transform: `rotate(${r ? 0 : 180}deg)` }, { transform: `rotate(${r ? 180 : 360}deg)` }],

@@ -252,6 +252,33 @@ const EYES = {
   "Knight of Pentacles": ["the coin", "Your eyes are on the coin: you tend what matters steadily, without hurry."],
   "Queen of Pentacles": ["the coin", "Your eyes are on the coin in your lap: you care for what you have, and it nourishes you."],
   "King of Pentacles":  ["the coin", "Your eyes rest on the coin: you enjoy what you've built, secure in your own worth."],
+
+  // ── Cards that had no gaze yet, so every card page shows one ──
+  // A third "up" means the eyes look up to the thing (drawn above the card).
+  "The Magician":       "you",
+  "The Emperor":        ["the distance", "Your eyes are on the distance: you look over what you've built and plan your next step."],
+  "The Lovers":         ["the angel", "Your eyes go up to the angel: you look to something higher in you before you choose.", "up"],
+  "Wheel of Fortune":   ["the wheel", "Your eyes are on the turning wheel: you watch life's cycles, and your own place in them."],
+  "The Tower":          ["the fall", "Your eyes are on the fall: what you built on false ground gives way, and you see it plainly."],
+  "The Moon":           ["the moon", "Your eyes go up to the moon: your feelings and fears call out to what you can't see clearly yet.", "up"],
+  "Judgement":          ["the angel", "Your eyes go up to the angel: you hear a call from within, and rise to answer it.", "up"],
+  "The World":          ["the wide world", "Your eyes look out past the wreath: you feel whole, and ready for the next round."],
+  "Ace of Wands":       ["the wand", "No one looks here, only a hand holding out the wand: a spark is offered to you, yours to take."],
+  "Four of Wands":      "you",
+  "Five of Wands":      ["each other", "They look at each other's staves: clashing parts of you all want a say."],
+  "Seven of Wands":     ["the staves below", "Your eyes are on the staves rising below: you hold your ground against doubts, yours or others'."],
+  "Eight of Wands":     ["the flying wands", "No one looks here, only the wands in flight: things move fast, and you're carried with them."],
+  "Nine of Wands":      ["over the shoulder", "Your eyes glance over your shoulder: you've been hurt before, and you keep watch over yourself."],
+  "Queen of Wands":     ["the sunflower", "Your eyes are on the sunflower: you turn toward what warms you and helps you grow."],
+  "Ace of Cups":        ["the dove", "No one looks here, only the dove bringing the cup's gift: your heart opens to what's given."],
+  "Three of Cups":      ["the raised cups", "Their eyes are on the cups raised together: you celebrate yourself with those who see you."],
+  "King of Cups":       ["the sea", "Your eyes are on the sea around you: your feelings move, and you watch them without sinking."],
+  "Ace of Swords":      ["the crown", "No one looks here, only the sword rising through a crown: a clear truth cuts through for you."],
+  "Three of Swords":    ["the pierced heart", "No one looks here, only the pierced heart: you look at your hurt honestly, so it can heal."],
+  "Ace of Pentacles":   ["the garden gate", "No one looks here, only a hand offering the coin: the path through the gate is yours to walk."],
+  "Three of Pentacles": ["the plans", "Their eyes are on the plans: you value your own skill, and listen to what others bring."],
+  "Six of Pentacles":   ["those kneeling", "Your eyes are on those kneeling below: you notice what you, and others, need, and give fairly."],
+  "Ten of Pentacles":   ["the dogs", "The old man's eyes are on his dogs: you see the wealth in family, roots and what you pass on."],
 };
 
 // The words a card's "What's in the picture" line may use for each symbol.

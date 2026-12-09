@@ -1378,16 +1378,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ir-lines {
   display: grid;
   margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(201, 169, 110, .2);
+  padding-top: 16px;
+  /* A short gold hairline that fades out at both ends, a small diamond at its centre. */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M4.5 .5 8.5 4.5 4.5 8.5 .5 4.5Z' fill='none' stroke='%23c9a96e' stroke-opacity='.7'/%3E%3C/svg%3E") top center / 9px 9px no-repeat,
+    linear-gradient(90deg, transparent, rgba(201, 169, 110, .45) 42%, transparent 46%, transparent 54%, rgba(201, 169, 110, .45) 58%, transparent) top 4px center / 70% 1px no-repeat;
 }
 /* Nothing picked yet: the cards sit centred in the section and the line's
    room is hidden; the first pick slides them up and the line fades in. */
 /* Only the slide up is animated, so the cards don't drift down on load. */
 .in-reading:not(.ir-fresh) .ir-row { transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
-.in-reading:not(.ir-fresh) .ir-lines { transition: opacity .35s .15s, border-color .35s .15s; }
+.in-reading:not(.ir-fresh) .ir-lines { transition: opacity .35s .15s; }
 .ir-fresh .ir-row { transform: translateY(var(--drop, 0px)); }
-.ir-fresh .ir-lines { opacity: 0; border-top-color: transparent; }
+.ir-fresh .ir-lines { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .in-reading .ir-row, .in-reading .ir-lines { transition: none !important; } }
 .ir-lines { grid-template-columns: minmax(0, 1fr); }   /* one-line text can't widen the room */
 .in-reading .ir-lines > .ir-line { grid-area: 1 / 1; align-self: center; margin: 0; white-space: nowrap; }   /* beats the page's paragraph margin on phones */
@@ -1421,12 +1424,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
   margin: 0;
   padding: 0;
   list-style: none;
+  /* Room for eight ideas, kept even when there are fewer, so Gaze below
+     sits in about the same place on every card. Only a very long list
+     grows past it. */
+  min-height: 22rem;
+  align-content: start;
 }
 /* A list, read straight down: one column, two once there is room. Each
    idea has a small gold diamond, its first words in
    gold, and a faint line above it. */
 @container (min-width: 400px) {
-  .key-ideas ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .key-ideas ul { grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 19rem; }
   /* the top row has no line above it */
   .key-ideas ul > li:nth-child(2) { border-top: 0; padding-top: 2px; }
   /* an odd one out at the end spans both columns, centred, for symmetry */
@@ -1469,7 +1477,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-top: 1px solid rgba(201, 169, 110, .12);
   text-align: left;
   font-family: var(--read);
-  font-size: .95rem;
+  font-size: var(--ki-size, .95rem);   /* grown to fill the room (fitIdeas) */
   line-height: 1.45;
 }
 .key-ideas li:first-child { border-top: 0; padding-top: 2px; }
@@ -2379,6 +2387,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Tiles with their meaning inside: each row only as tall as it needs,
    the words starting at the top, a smaller square for the symbol. */
 .tiles:has(.tile-full) { grid-auto-rows: auto; }
+/* Also in the picture: open, not boxed. The thing in gold italics, its
+   meaning under it; a faint gold hairline stands between the two columns. */
+.picture-part .tiles .tile {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 6px 12px;
+}
+.picture-part .tiles .tile:nth-child(2n) {
+  background: linear-gradient(transparent, rgba(201, 169, 110, .35), transparent) left center / 1px 80% no-repeat;
+}
+.picture-part .tile-main { font-style: italic; color: var(--gold); }
+.picture-part .tile-full { margin-top: 3px; padding: 0; border: 0; color: #c3bba9; }
 .tiles .tile:has(.tile-full) { justify-content: flex-start; padding: 10px 8px 11px; }
 .tiles .tile:has(.tile-full) .tile-glyph { width: 1.25em; height: 1.25em; }
 @media (prefers-reduced-motion: reduce) {

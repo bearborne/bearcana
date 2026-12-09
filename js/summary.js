@@ -794,7 +794,7 @@ const EYE_MARK = {
 // [what the eyes rest on, what that means]
 function eyesOf(e) {
   const y = (typeof EYES !== "undefined" && EYES[e.card.name]) || "";
-  return Array.isArray(y) ? y : [y, ""];
+  return Array.isArray(y) ? y : [y, ""];   // a third "up": looks up to it
 }
 // What the way a figure looks means, by where it sits in the row.
 const WAY_WHY = {
@@ -810,7 +810,7 @@ const WAY_WHY = {
 // away, toward you (a ring rippling out), or down to what it holds.
 // A blindfold, closed eyes or a hidden face show on the eye itself.
 const SIGHT_GOLD = "#c9a96e", SIGHT_DIM = "#a59c88";
-function sightSvg({ d, y }) {
+function sightSvg({ d, y, up }) {
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("viewBox", "0 0 240 104");
@@ -851,6 +851,11 @@ function sightSvg({ d, y }) {
     anim(r, { attributeName: "r", values: "6;26", dur: "2.2s" });
     anim(r, { attributeName: "opacity", values: "1;0", dur: "2.2s" });
     label(ex, 88, "you");
+  } else if (thing && up) {
+    // Looking up to it: the line rises above the card, the name beside it.
+    line(ex + 5, ey - 5, ex + 40, 8);
+    star(ex + 46, 6);
+    label(ex + 58, 10, y, "start");
   } else if (thing) {
     const s = d === "right" ? -1 : 1;   // down the side the figure doesn't face
     line(ex + s * 6, ey + 6, ex + s * 40, 70);
@@ -888,7 +893,7 @@ function gazePart(entries, nameOf) {
       main: arrow || (mark ? mark[0] : y ? "↓" : "·"),
       note: mark ? mark[1] : y || way,
       tip: [mark ? mark[2] : yWhy, WAY_WHY[w]].filter(Boolean).join(" "),
-      sight: { d, y },
+      sight: { d, y, up: seen[i][2] === "up" },
       tone: d || y ? "" : "quiet",
       cards: d === "left" && i ? [i - 1, i] : d === "right" && i < n - 1 ? [i, i + 1] : [i],
     };
