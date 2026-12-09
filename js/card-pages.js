@@ -417,8 +417,9 @@ function meaning(card, rev, fell) {
     // A list in two columns: a small diamond, then the idea with its
     // first words in gold, so the column can be skimmed by those alone.
     const ul = el("ul");
-    ideas.forEach((x) => {
+    ideas.forEach((x, i) => {
       const li = el("li");
+      li.style.setProperty("--i", i);
       const [lead, rest] = ideaLead(x);
       const text = el("span", "ki-text");
       if (lead) text.append(el("span", "ki-lead", lead), " ");
@@ -429,6 +430,15 @@ function meaning(card, rev, fell) {
     sec.append(ul);
     box.append(sec);
     fitIdeas(ul);
+    // The gold first words warm up once, one after another, when scrolled to.
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((seen) => {
+        if (!seen.some((e) => e.isIntersecting)) return;
+        ul.classList.add("ki-seen");
+        io.disconnect();
+      }, { threshold: 0.3 });
+      io.observe(ul);
+    }
   }
   return box;
 }
@@ -457,6 +467,47 @@ function fitIdeas(ul) {
   const refit = () => { if (!ul.isConnected) { if (seen) document.fonts.removeEventListener("loadingdone", refit); return; } seen = true; fit(); };
   document.fonts.addEventListener("loadingdone", refit);
   document.fonts.ready.then(refit);
+}
+
+// Tapping a key idea brings it forward (the others dim) and lights the
+// Symbols and picture tiles that share a word with it; tapping such a tile
+// lights its ideas. Tap again to let go. Words are matched on their root
+// ("healing" = "heal"), leaving out small common words.
+const LINK_SKIP = new Set(("your with that this from what when into have been more than they them their " +
+  "about over other each just still like only even some which where there here being then also without " +
+  "yourself itself through cannot something everything nothing").split(" "));
+const linkWords = (t) => new Set((t.toLowerCase().match(/[a-z]{4,}/g) || [])
+  .filter((w) => !LINK_SKIP.has(w))
+  .map((w) => { const r = w.replace(/(ings?|ed|es|s|ly|ness|ful)$/, ""); return r.length >= 4 ? r : w; }));
+function linkIdeas(ul, tiles) {
+  if (!ul) return;
+  const lis = [...ul.children];
+  const tw = tiles.map((t) => linkWords(t.textContent));
+  const ties = lis.map((li) => { const w = linkWords(li.textContent); return tiles.filter((_, j) => [...w].some((x) => tw[j].has(x))); });
+  const clear = () => {
+    ul.classList.remove("ki-focus");
+    lis.forEach((l) => l.classList.remove("on"));
+    tiles.forEach((t) => t.classList.remove("ki-linked"));
+  };
+  const light = (ideas, lit) => {
+    clear();
+    ul.classList.add("ki-focus");
+    ideas.forEach((l) => l.classList.add("on"));
+    lit.forEach((t) => t.classList.add("ki-linked"));
+  };
+  lis.forEach((li, i) => {
+    li.tabIndex = 0;
+    li.setAttribute("role", "button");
+    const go = () => (li.classList.contains("on") && ul.querySelectorAll(".on").length === 1 ? clear() : light([li], ties[i]));
+    li.addEventListener("click", go);
+    li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+  tiles.forEach((t) => {
+    const ideas = lis.filter((_, i) => ties[i].includes(t));
+    if (!ideas.length) return;
+    t.classList.add("ki-tie");
+    t.addEventListener("click", () => (t.classList.contains("ki-linked") ? clear() : light(ideas, [t])));
+  });
 }
 
 // What's in the picture: "The thing: what it means". Only the lines its
@@ -774,6 +825,7 @@ function detailsBody({ card, reversed, label, question, reading }) {
     const gaze = parts.filter((p) => p.classList.contains("gaze-one"));
     meanings.replaceChildren(meaning(card, r && hasRev, r && hasRev), ...gaze);
     lore.replaceChildren(...parts.filter((p) => !gaze.includes(p)));
+    linkIdeas(meanings.querySelector(".key-ideas ul"), [...lore.querySelectorAll(".tile")]);
     fillQuestions(asks, questionsFor(card, r && hasRev));
     if (animate && !calm) {
       face.animate([{ transform: `rotate(${r ? 0 : 180}deg)` }, { transform: `rotate(${r ? 180 : 360}deg)` }],

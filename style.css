@@ -1482,7 +1482,28 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .key-ideas li:first-child { border-top: 0; padding-top: 2px; }
 .ki-mark { color: var(--gold); font-size: .6em; line-height: 2.4; text-align: center; }
-.ki-lead { color: var(--gold); }
+.ki-lead { color: var(--gold); transition: color .3s; }
+/* Tap an idea: it comes forward, the rest dim (linkIdeas) */
+.key-ideas li { cursor: pointer; transition: opacity .3s, color .3s; -webkit-tap-highlight-color: transparent; }
+.key-ideas li:focus { outline: none; }
+.key-ideas li:focus-visible { outline: 1px solid rgba(201, 169, 110, .5); outline-offset: 2px; border-radius: 4px; }
+.key-ideas ul.ki-focus li:not(.on) { opacity: .4; }
+.key-ideas li.on { color: #f3ead8; }
+.key-ideas li.on .ki-lead { color: #ecd09a; }
+/* The tiles that share a word with the tapped idea */
+.tile.ki-tie { cursor: pointer; }
+.tile.ki-linked { border-color: var(--gold); background: rgba(201, 169, 110, .1); }
+.tile.ki-linked .tile-main { color: #f6dca6; }
+/* First words warm up one after another once scrolled to, then the same
+   wave rolls through again every few seconds. Each word glows for only a
+   moment of the cycle and rests the rest, so it stays light on the phone. */
+@media (prefers-reduced-motion: no-preference) {
+  .key-ideas ul.ki-seen .ki-lead { animation: ki-warm 5s ease-out infinite both; animation-delay: calc(var(--i, 0) * 160ms); }
+}
+@keyframes ki-warm {
+  0%, 28%, 100% { color: var(--gold); text-shadow: none; }
+  10% { color: #f6dca6; text-shadow: 0 0 10px rgba(236, 196, 120, .5); }
+}
 
 /* Under each card's line in "The reading": its ideas that connect, one per
    line, each with the card it links to beneath it in gold */
