@@ -2123,9 +2123,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .card-page .col-main > * {
     break-inside: avoid;
     margin: 0 0 28px;
-    padding-top: 22px;
+    padding-top: 14px;
     border-top: 1px solid rgba(201, 169, 110, .28);
   }
+  /* the section's first heading sits right under the line, no extra gap */
+  .card-page .col-main > * > :first-child,
+  .card-page .col-main > * > :first-child > .asks-title:first-child { margin-top: 0; }
   /* the question boxes keep their own panel look, no line above */
   .card-page .col-main > .asks {
     display: inline-block;   /* keeps it in one column */
