@@ -3513,7 +3513,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bar .bar-end { width: 80px; text-align: right; }
 
 /* Your reflection, at the foot of a saved reading's summary */
-.summary-part.reflection { margin-top: 26px; padding-top: 14px; border-top: 1px solid rgba(201, 169, 110, .2); }
+.summary-part.reflection { margin-top: 0; padding-top: 14px; border-top: 1px solid rgba(201, 169, 110, .2); }
 .summary-part.reflection .note-box { margin: 10px 0 0; }
 
 /* A reading's note, short, under its cards in the history */
