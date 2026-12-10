@@ -1612,6 +1612,33 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* Your note */
 .note-box { width: 100%; margin: 18px 0 4px; text-align: center; }
+/* Add a note: a quiet gold-hairline bar, a drawn quill, italic words */
+.note-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 13px 18px;
+  font-family: var(--read);
+  font-style: italic;
+  font-size: 1rem;
+  letter-spacing: .02em;
+  color: var(--gold);
+  background: transparent;
+  border: 1px solid rgba(201, 169, 110, .3);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color .2s, background-color .2s;
+}
+.note-toggle svg { flex: none; opacity: .85; }
+.note-toggle:hover, .note-toggle:focus-visible {
+  outline: none;
+  border-color: rgba(201, 169, 110, .7);
+  background-color: rgba(201, 169, 110, .05);
+}
+.note-toggle.open { border-color: transparent; padding-block: 6px; color: var(--muted); }
+.note-toggle.open svg { display: none; }
 .note-preview {
   margin: 10px 0 0;
   white-space: pre-line;

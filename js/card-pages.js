@@ -730,7 +730,10 @@ function notesBox(card) {
 // and says whether that worked. add/has/close: the button's words.
 function noteBox({ get, set, placeholder, add = "Add a note", has: hasWord = "Your note", close = "Close note" }) {
   const box = el("div", "note-box");
-  const btn = el("button", "pill small note-toggle");
+  // A quiet gold-hairline bar with a drawn quill and the words in italics.
+  const btn = el("button", "note-toggle");
+  btn.innerHTML = `<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M20 4c-6 1-10.5 5-13 11l-1.5 5M7 15c3 0 6-1 8-3M9.5 11.5c2 0 4-.5 5.5-1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>`;
+  const word = btn.querySelector("span");
   const preview = el("p", "note-preview");
   const area = el("textarea", "note-area");
   const status = el("p", "note-status");
@@ -741,7 +744,8 @@ function noteBox({ get, set, placeholder, add = "Add a note", has: hasWord = "Yo
 
   const refresh = () => {
     const has = area.value.trim();
-    btn.textContent = area.hidden ? (has ? `${hasWord} ▾` : `${add} ▾`) : `${close} ▴`;
+    word.textContent = area.hidden ? (has ? hasWord : add) : close;
+    btn.classList.toggle("open", !area.hidden);
     btn.setAttribute("aria-expanded", String(!area.hidden));
     preview.textContent = has;
     preview.hidden = !area.hidden || !has;
@@ -816,7 +820,7 @@ function detailsBody({ card, reversed, label, question, reading }) {
   side.append(correspondences(card));
 
   // The card's question, for the way the card is shown (see show() below):
-  // one line across the whole page, after what's in the picture.
+  // one line across the whole page, the last thing on it.
   const asks = el("div", "asks card-ask");
 
   // A one-card reading with a theme: the card read in its place, first.
@@ -832,7 +836,8 @@ function detailsBody({ card, reversed, label, question, reading }) {
   // Its symbols and gaze, as a reading's summary shows them (js/summary.js);
   // they follow the way the card is shown.
   const lore = el("div", "card-lore");
-  main.append(lore, cardHistory(card));
+  // Your draws sit right under Gaze, then the Journey, then the picture.
+  [cardHistory(card), journeyBox(card), lore].forEach((part) => part && main.append(part));
   const btns = sw ? [false, true].map((r) => {
     const b = el("button", "side-btn", r ? "Reversed" : "Upright");
     b.addEventListener("click", () => { if (r !== shown) show(r, true); });
@@ -868,7 +873,8 @@ function detailsBody({ card, reversed, label, question, reading }) {
     fillText(text, card.details, "");
     main.append(text);
   }
-  [asks, journeyBox(card), relatedCards(card), notesBox(card)]
+  // The question comes last: it ends the page.
+  [relatedCards(card), notesBox(card), asks]
     .forEach((part) => part && main.append(part));
   return body;
 }
