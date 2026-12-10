@@ -847,6 +847,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #newBtn { position: relative; padding: 9px 22px; font-size: .95rem; background: #15131c; }
 /* Quick reading: the smallest of the three, just under New reading */
 #quickBtn { position: relative; padding: 7px 18px; font-size: .85rem; background: #15131c; }
+/* Holding a finger on the deck is a quick reading, not the phone's own menu */
+#deck, #fan { -webkit-touch-callout: none; }
 
 /* The reading's summary */
 .summary-title { margin-bottom: 10px; }

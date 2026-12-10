@@ -265,6 +265,27 @@ addEventListener("resize", layoutSlots);
 
 $("deck").addEventListener("click", () => spreadDeck());
 
+// Right-click the deck (or the fan, before any card is drawn), or hold a
+// finger on it for 2 seconds: a quick reading (see quickReading).
+// (On a phone the browser's own long-press menu fires sooner: it's kept away.)
+[$("deck"), $("fan")].forEach((n) => {
+  let hold = null, x0 = 0, y0 = 0, touch = false;
+  const stop = () => { clearTimeout(hold); hold = null; };
+  n.addEventListener("pointerdown", (e) => {
+    touch = e.pointerType !== "mouse";
+    if (!touch) return;
+    x0 = e.clientX; y0 = e.clientY;
+    stop();
+    hold = setTimeout(() => { hold = null; quickReading(); }, 2000);
+  });
+  n.addEventListener("pointermove", (e) => { if (hold && Math.hypot(e.clientX - x0, e.clientY - y0) > 12) stop(); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((t) => n.addEventListener(t, stop));
+  n.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    if (!touch) quickReading();
+  });
+});
+
 async function spreadDeck() {
   if (!S || S.phase !== "shuffle") return;
   S.phase = "busy";
@@ -1021,14 +1042,15 @@ async function readingAgain(quick = false) {
 // deck, face down, fading in one after another; then they turn over in
 // turn, left to right, without waiting for a tap.
 async function quickReading() {
-  if (!S || S.phase !== "shuffle") return;
+  // Before any card is drawn: the deck still closed, or fanned out to pick from.
+  if (!S || !["shuffle", "pick"].includes(S.phase) || S.picked) return;
   const reading = S;
   prepareMagic();
-  setHint("");
   const used = new Set(S.slots.map((s) => s.card).filter(Boolean));   // (any chosen by hand)
   const cards = shuffledOrder(S.deck.length).map((k) => S.deck[k]).filter((c) => !used.has(c));
   const slots = S.slots.filter((s) => !s.card);
   slots.forEach((slot, j) => { layCard(slot, cards[j], SET.reversals && rand(2) === 1).style.visibility = ""; });
+  setHint("");
   if (!calm) await Promise.all(slots.map((s, j) => s.tcard.animate(
     [{ opacity: 0, transform: "translateY(-8px) scale(.94)" }, { opacity: 1, transform: "none" }],
     { duration: 360, delay: j * 70, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }).finished));
