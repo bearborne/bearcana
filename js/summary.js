@@ -652,7 +652,7 @@ function oneCardSymbols(e) {
   const symbols = [...sym, ...pics];
   if (!symbols.length) return null;
   // Two tiles across, each with its meaning in full inside.
-  return part("Symbols", symbols, { tiles: true, show: 6, cols: 2, inside: true });
+  return part("Symbols", symbols, { tiles: true, show: 6, cols: 2, inside: true, side: true });
 }
 
 function patternParts(entries) {
@@ -776,7 +776,7 @@ function patternParts(entries) {
   // shared by two or more cards, 6 shown (two rows), the rest behind "All".
   const symbols = [...picTiles, ...sym].sort((a, b) => b.n - a.n);
   // Two tiles across, each with its meaning in full inside.
-  if (symbols.length) parts.push(part("Symbols", symbols, { tiles: true, show: 6, cols: 2, inside: true }));
+  if (symbols.length) parts.push(part("Symbols", symbols, { tiles: true, show: 6, cols: 2, inside: true, side: true }));
   return { parts, themes, topEl, els, majors, revs };
 }
 
@@ -1358,12 +1358,20 @@ function partSection(p, cardCols) {
     }
     tile.append(main);
     // The count as pips, one for each card it is found in (a ring for none).
-    if (t.n != null) {
+    // (Not on Symbols tiles, which keep to the symbol and its word.)
+    if (t.n != null && !p.side) {
       const pips = el("span", "tile-pips", t.n ? Array(t.n).fill("●").join("\u200b") : "○");
       pips.setAttribute("aria-label", `in ${t.n} card${t.n === 1 ? "" : "s"}`);
       tile.append(pips);
     }
     if (t.note) tile.append(el("span", "tile-note", t.note));
+    // side: glyph, name, pips and word sit together on the left, and the
+    // meaning wraps around them, from beside them to under them.
+    if (p.side) {
+      const head = el("div", "tile-head");
+      head.append(...[...tile.children]);
+      tile.append(head);
+    }
     // inside: the tip shows in full inside the tile, not in a bubble.
     if (t.sight && p.inside) tile.prepend(sightSvg(t.sight));
     if (t.tip && p.inside) tile.append(el("span", "tile-full", t.tip));

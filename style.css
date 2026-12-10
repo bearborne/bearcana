@@ -2598,6 +2598,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .picture-part .tile-full { margin-top: 3px; padding: 0; border: 0; color: #c3bba9; }
 .tiles .tile:has(.tile-full) { justify-content: flex-start; padding: 10px 8px 11px; }
 .tiles .tile:has(.tile-full) .tile-glyph { width: 1.25em; height: 1.25em; }
+/* Symbols: one line on top (glyph · name · word), the gold hairline under
+   it, and the meaning under that, using the tile's full width. */
+.tiles .tile:has(.tile-head) { padding: 9px 10px 11px; }
+.tile-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 2px 7px;
+  max-width: 100%;
+}
+.tiles .tile-head .tile-main:has(.tile-glyph) { flex-direction: row; gap: 6px; }
+.tiles .tile:has(.tile-head) .tile-glyph { width: 1.15em; height: 1.15em; }
+.tile-head .tile-main, .tile-head .tile-note { white-space: normal; line-height: 1.2; }
+.tile-head .tile-note::before { content: "·"; margin-right: 7px; color: var(--muted); text-shadow: none; }
+.tiles .tile:has(.tile-head) .tile-full { align-self: stretch; margin-top: 7px; padding-top: 7px; }
 @media (prefers-reduced-motion: reduce) {
   .tile-main:has(.tile-glyph) .tile-glyph { animation: none; }
 }
