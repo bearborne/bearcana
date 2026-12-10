@@ -2617,10 +2617,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .gaze-one .tile-main, .gaze-one .tile-note { display: none; }
 .gaze-sight { display: block; width: 100%; max-width: 280px; height: auto; overflow: visible; }
-.gaze-sight-label { font-family: var(--read); font-size: 11px; fill: #a59c88; }
+.gaze-sight-label { font-family: var(--read); font-size: 13px; fill: #d4cab4; letter-spacing: .02em; }
 .gaze-one .tile-full { margin: 0; padding: 0; border: 0; font-size: 1.08rem; line-height: 1.4; font-style: italic; }
 /* The summary's Gaze, many cards: each card in the same frame as on its
-   page (place and name, its sightline picture, the meaning in italics);
+   page (place and name, its sightline picture, the meaning below);
    the lines about pairs stay plain under them. */
 .summary-part li.stack-entry.gaze-entry,
 .summary-page .summary-part li.stack-entry.gaze-entry {
@@ -2662,11 +2662,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .summary-part .gaze-row li.stack-entry .stack-head > strong { font-size: .98rem; line-height: 1.25; }
 .gaze-row .stack-place { font-size: .78rem; }
 .gaze-row .gaze-sight { max-width: none; }
-.gaze-row .gaze-sight-label { font-size: 17px; }
-.gaze-row .stack-text { font-size: .95rem; line-height: 1.4; }
+.gaze-row .gaze-sight-label { font-size: 22px; }
+.gaze-row .gaze-entry .stack-text { font-size: .9rem; line-height: 1.5; }
 /* (the threads' ✦ would sit on its own line in a gaze column) */
 .summary-page .summary-part .gaze-row li.stack-entry[data-cards] .stack-head::after { display: none; }
-.gaze-entry .stack-text { margin: 0; padding: 0; border: 0; font-size: 1.08rem; line-height: 1.4; font-style: italic; }
+.gaze-entry .stack-text { margin: 0; padding: 0; border: 0; font-size: 1.08rem; line-height: 1.5; font-style: normal; font-family: var(--read); color: #e6dfcf; }
 /* Tiles with their meaning inside: each row only as tall as it needs,
    the words starting at the top, a smaller square for the symbol. */
 .tiles:has(.tile-full) { grid-auto-rows: auto; }

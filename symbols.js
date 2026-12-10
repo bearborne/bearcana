@@ -224,7 +224,7 @@ const EYES = {
   "Page of Wands":      ["the wand", "Your eyes are on the wand: a spark fascinates you, and it is yours to follow."],
 
   // ── Cups ──
-  "Two of Cups":        ["each other", "They look at each other: you meet yourself, and others, as an equal."],
+  "Two of Cups":        ["each other", "They look at each other: you meet yourself, and others, as an equal, with nothing to prove."],
   "Four of Cups":       ["the cups", "Your eyes are on the cups before you: so fixed on what you have that you miss what's offered."],
   "Five of Cups":       ["spilled cups", "Your eyes are on the spilled cups: grief holds your gaze, while two cups still stand behind you."],
   "Six of Cups":        ["the gift", "Their eyes are on the gift: a simple kindness touches you, perhaps one to your younger self."],

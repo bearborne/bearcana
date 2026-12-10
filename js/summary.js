@@ -797,10 +797,10 @@ function facingOf(e) {
 // closed eyes, or a thing held. Each with its glyph and a brief meaning.
 // The third of each is what that gaze means, shown on hover (or a tap).
 const EYE_MARK = {
-  you:    ["◉", "at you", "The figure looks straight at you: this card speaks to you directly. Meet its eye."],
-  blind:  ["⊘", "unseeing", "Blindfolded: you can't see the whole picture yet. Trust what you sense within."],
+  you:    ["◉", "at you", "The figure looks straight at you: this card speaks to you directly. Meet its eye, and listen."],
+  blind:  ["⊘", "unseeing", "Blindfolded: you can't see the whole picture yet. For now, trust what you sense within you."],
   hidden: ["◌", "hiding", "The face is hidden: something feels too much to look at yet. You can look when you're ready."],
-  closed: ["◡", "within", "Eyes closed: rest. What you need now is found within."],
+  closed: ["◡", "within", "Eyes closed: you turn inward to rest. What you need now isn't out there; it's found within."],
 };
 // [what the eyes rest on, what that means]
 function eyesOf(e) {
@@ -809,11 +809,20 @@ function eyesOf(e) {
 }
 // What the way a figure looks means, by where it sits in the row.
 const WAY_WHY = {
-  back:   "It looks back toward the card before: what came before still holds your attention.",
-  past:   "It looks back, out of the reading: part of you is still with the past.",
-  next:   "It looks ahead toward the next card: you're moving toward what comes next.",
-  future: "It looks ahead, out of the reading: your attention is on the future.",
+  back:   "It looks back toward the card before it: what came before still holds your attention here.",
+  past:   "It looks back, out of the reading: part of you is still with the past, and what it taught you.",
+  next:   "It looks ahead toward the next card: you're already moving toward what comes next, step by step.",
+  future: "It looks ahead, out of the reading: your attention is already on the future, and what it holds.",
   away:   "It is turned away from you: you're looking out over your own world, or leaving something behind.",
+};
+// The same in a few words, for after what the eyes rest on, so every
+// card's gaze text runs about the same length.
+const WAY_SHORT = {
+  back:   "It looks back to what came.",
+  past:   "It looks to the past.",
+  next:   "It looks to what's next.",
+  future: "It looks to the future.",
+  away:   "It turns away.",
 };
 
 // One card's gaze as a little picture: the card, the figure's eye, and a
@@ -824,7 +833,7 @@ const SIGHT_GOLD = "#c9a96e", SIGHT_DIM = "#a59c88";
 function sightSvg({ d, y, up }) {
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "0 0 240 104");
+  svg.setAttribute("viewBox", "0 0 240 130");
   svg.setAttribute("class", "gaze-sight");
   svg.setAttribute("aria-hidden", "true");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -843,44 +852,44 @@ function sightSvg({ d, y, up }) {
     anim(l, { attributeName: "stroke-dashoffset", from: 14, to: 0, dur: "1.2s" });
   };
   const star = (x, yy) => add("text", { x, y: yy + 4, "text-anchor": "middle", fill: SIGHT_GOLD, "font-size": 13 }).textContent = "✧";
-  const ex = 120, ey = 34;   // the eye
-  add("rect", { x: 104, y: 14, width: 32, height: 52, rx: 3, fill: "none", stroke: SIGHT_GOLD, "stroke-opacity": .8 });
+  const ex = 120, ey = 36;   // the eye
+  add("rect", { x: 90, y: 6, width: 60, height: 96, rx: 3, fill: "none", stroke: SIGHT_GOLD, "stroke-opacity": .8 });
   const thing = y && !EYE_MARK[y];
   // Where the figure faces.
   if (d === "left" || d === "right") {
     const s = d === "left" ? -1 : 1;
-    line(ex + s * 10, ey, ex + s * 78, ey);
-    star(ex + s * 88, ey);
-    label(ex + s * 88, ey + 22, d === "left" ? "the past" : "the future");
+    line(ex + s * 12, ey, ex + s * 82, ey);
+    star(ex + s * 92, ey);
+    label(s < 0 ? 2 : 238, ey + 26, d === "left" ? "the past" : "the future", s < 0 ? "start" : "end");
   } else if (d === "back") {
-    line(ex + 6, ey - 6, 196, 6);
-    label(204, 24, "away", "end");
+    line(ex + 8, ey - 8, 200, 4);
+    label(208, 24, "away", "end");
   }
   // What the eyes rest on.
   if (y === "you") {
     const r = add("circle", { cx: ex, cy: ey, r: 7, fill: "none", stroke: SIGHT_GOLD });
-    anim(r, { attributeName: "r", values: "6;26", dur: "2.2s" });
+    anim(r, { attributeName: "r", values: "10;40", dur: "2.2s" });
     anim(r, { attributeName: "opacity", values: "1;0", dur: "2.2s" });
-    label(ex, 88, "you");
+    label(ex, 124, "you");
   } else if (thing && up) {
     // Looking up to it: the line rises above the card, the name beside it.
-    line(ex + 5, ey - 5, ex + 40, 8);
-    star(ex + 46, 6);
-    label(ex + 58, 10, y, "start");
+    line(ex + 6, ey - 6, ex + 46, 6);
+    star(ex + 52, 4);
+    label(238, 28, y, "end");
   } else if (thing) {
     const s = d === "right" ? -1 : 1;   // down the side the figure doesn't face
-    line(ex + s * 6, ey + 6, ex + s * 40, 70);
-    star(ex + s * 46, 76);
-    label(ex + s * 46, 98, y);
+    line(ex + s * 10, ey + 10, ex + s * 50, 100);
+    star(ex + s * 56, 106);
+    label(ex + s * 56, 126, y);
   } else if (y) {
-    label(ex, 88, EYE_MARK[y][1]);
+    label(ex, 124, EYE_MARK[y][1]);
   }
   // The eye: a blindfold, closed lid or hidden face, or an open eye.
   let eye;
-  if (y === "blind") eye = add("line", { x1: ex - 9, y1: ey, x2: ex + 9, y2: ey, stroke: SIGHT_GOLD, "stroke-width": 3, "stroke-linecap": "round" });
-  else if (y === "closed") eye = add("path", { d: `M${ex - 6} ${ey - 1}q6 6 12 0`, fill: "none", stroke: SIGHT_GOLD, "stroke-width": 1.6, "stroke-linecap": "round" });
-  else if (y === "hidden") eye = add("circle", { cx: ex, cy: ey, r: 5, fill: "none", stroke: SIGHT_GOLD, "stroke-dasharray": "2 2" });
-  else eye = add("circle", { cx: ex, cy: ey, r: 3.5, fill: SIGHT_GOLD });
+  if (y === "blind") eye = add("line", { x1: ex - 16, y1: ey, x2: ex + 16, y2: ey, stroke: SIGHT_GOLD, "stroke-width": 4.5, "stroke-linecap": "round" });
+  else if (y === "closed") eye = add("path", { d: `M${ex - 10} ${ey - 1}q10 10 20 0`, fill: "none", stroke: SIGHT_GOLD, "stroke-width": 2.4, "stroke-linecap": "round" });
+  else if (y === "hidden") eye = add("circle", { cx: ex, cy: ey, r: 9, fill: "none", stroke: SIGHT_GOLD, "stroke-width": 1.6, "stroke-dasharray": "3 3" });
+  else eye = add("circle", { cx: ex, cy: ey, r: 5.5, fill: SIGHT_GOLD });
   if (y === "blind" || y === "closed" || y === "hidden") anim(eye, { attributeName: "opacity", values: "1;.4;1", dur: "3s" });
   return svg;
 }
@@ -903,7 +912,9 @@ function gazePart(entries, nameOf) {
       top: nameOf(i),
       main: arrow || (mark ? mark[0] : y ? "↓" : "·"),
       note: mark ? mark[1] : y || way,
-      tip: [mark ? mark[2] : yWhy, WAY_WHY[w]].filter(Boolean).join(" "),
+      tip: (mark ? mark[2] : yWhy) && w
+        ? `${mark ? mark[2] : yWhy} ${WAY_SHORT[w]}`
+        : (mark ? mark[2] : yWhy) || WAY_WHY[w] || "",
       sight: { d, y, up: seen[i][2] === "up" },
       tone: d || y ? "" : "quiet",
       cards: d === "left" && i ? [i - 1, i] : d === "right" && i < n - 1 ? [i, i + 1] : [i],
