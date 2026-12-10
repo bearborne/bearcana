@@ -290,6 +290,10 @@ async function fanOut() {
   const pile = $("deck");
   fan.innerHTML = "";
   fan.classList.remove("ready");
+  // For the waiting star and rim light: how far the fan reaches each side,
+  // and when the star passes over each card (see .fan.ready in style.css).
+  fan.style.setProperty("--span", `${width / 2}deg`);
+  fan.style.setProperty("--step", `${count > 1 ? 2100 / (count - 1) : 0}ms`);
   if (!calm) deckFlare(pile);
   pile.hidden = true;
 
@@ -753,34 +757,258 @@ function editAsk() {
 }
 
 // ── New reading ─────────────────────────────────────────
-// The drawn cards fly back down into the deck, and the same spread (with
-// its theme, if one was chosen) begins again on the same table.
+// The deck comes back first, then the drawn cards glide down toward it one
+// after another, crumbling to dust on the way (cardsDustToDeck),
+// while the circle's light and the words fade. The same spread (with its
+// theme, if one was chosen) then begins again on the same table, its empty
+// places fading in. Nothing pops on or off.
+// The turned cards going back to the deck as dust: each lifts a little and
+// glides down to the deck, shrinking to its size, while it crumbles from its
+// top edge down from the moment of the tap, a ragged glowing front eating
+// across it. Its pieces come off as fine dust in the card's own colours,
+// blown out a little, then gathered: each grain drawn in, swirling, quicker
+// and quicker, into the deck, which glows softly as the dust pours in.
+// Halfway there, the card is all dust (DECK_DUST.to: the part of its
+// flight by which it's gone).
+// All drawn on one canvas (no layout read or style written per frame).
+// Resolves as the last grains are going into the deck.
+const DECK_DUST = { fly: 900, stagger: 90, to: 0.5, life: [0.5, 0.7], perPx: LITE ? 40 : 18, most: LITE ? 220 : 480 };
+function cardsDustToDeck(tcards, to, deckW, deckH = deckW * 1.75) {
+  const dpr = PX(1.5), W = innerWidth, H = innerHeight, TAU = Math.PI * 2;
+  const r = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  const smooth = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
+  const glide = (v) => { v = clamp(v); return v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
+  const cards = [];
+  tcards.forEach((t, i) => {
+    const face = t.querySelector(".cface"), im = face?.querySelector("img");
+    const b = t.getBoundingClientRect();
+    if (!face || b.width < 2 || b.height < 2) return;
+    const flip = face.classList.contains("reversed");
+    const pic = document.createElement("canvas");
+    pic.width = Math.ceil(b.width * dpr); pic.height = Math.ceil(b.height * dpr);
+    const x = pic.getContext("2d");
+    x.scale(dpr, dpr);
+    x.beginPath();
+    x.roundRect ? x.roundRect(0, 0, b.width, b.height, 7) : x.rect(0, 0, b.width, b.height);
+    x.clip();
+    x.fillStyle = im ? "#1a1714" : getComputedStyle(face).backgroundColor || "#e9e2d3";
+    x.fillRect(0, 0, b.width, b.height);
+    if (im?.complete && im.naturalWidth) {
+      x.save();
+      if (flip) { x.translate(b.width, b.height); x.rotate(Math.PI); }
+      x.drawImage(im, 0, 0, b.width, b.height);
+      x.restore();
+    }
+    let px = null;
+    try {
+      const c = document.createElement("canvas");
+      c.width = 12; c.height = 20;
+      const y = c.getContext("2d");
+      y.drawImage(pic, 0, 0, 12, 20);
+      px = y.getImageData(0, 0, 12, 20).data;
+    } catch {}
+    cards.push({ pic, px, W: b.width, H: b.height, x0: b.left + b.width / 2, y0: b.top + b.height / 2,
+      k: deckW / b.width, tilt: wobble(8), start: i * DECK_DUST.stagger, p: 0, gone: false,
+      ph: [r(0, TAU), r(0, TAU), r(0, TAU)],
+      count: Math.round(Math.min(DECK_DUST.most, Math.max(90, (b.width * b.height) / DECK_DUST.perPx))) });
+  });
+  if (!cards.length) return Promise.resolve();
+  tcards.forEach((t) => { t.style.visibility = "hidden"; });   // (its picture takes its place)
+
+  const cv = el("canvas", "deck-dust");
+  cv.setAttribute("aria-hidden", "true");
+  cv.width = W * dpr; cv.height = H * dpr;
+  Object.assign(cv.style, { position: "fixed", inset: "0", width: "100%", height: "100%", pointerEvents: "none", zIndex: 60 });
+  document.body.append(cv);
+  const ctx = cv.getContext("2d");
+  const spot = document.createElement("canvas");
+  spot.width = spot.height = 16;
+  {
+    const x = spot.getContext("2d"), g = x.createRadialGradient(8, 8, 0, 8, 8, 8);
+    g.addColorStop(0, "rgba(255, 240, 205, 1)");
+    g.addColorStop(0.3, "rgba(255, 205, 130, .5)");
+    g.addColorStop(1, "rgba(255, 170, 80, 0)");
+    x.fillStyle = g;
+    x.fillRect(0, 0, 16, 16);
+  }
+
+  // Where a card is, its size and turn, `u` of the way along its flight.
+  const at = (cd, u) => {
+    const e = glide(u), lift = Math.sin(Math.PI * clamp(u * 1.6)) * 16;
+    return { x: cd.x0 + (to.x - cd.x0) * e, y: cd.y0 + (to.y - cd.y0) * e - lift * (1 - e),
+      s: 1 + (cd.k - 1) * e + 0.03 * Math.sin(Math.PI * clamp(u * 2.5)), a: (cd.tilt * e * Math.PI) / 180 };
+  };
+  // How far down the card the crumbling has eaten, at its own x (ragged).
+  const front = (cd, p, lx) => {
+    const rag = 0.07 * cd.H * (Math.sin(lx * 0.11 + cd.ph[0]) + 0.6 * Math.sin(lx * 0.27 + cd.ph[1]) + 0.35 * Math.sin(lx * 0.61 + cd.ph[2])) / 1.95;
+    return -cd.H / 2 + p * cd.H * 1.12 - 0.04 * cd.H + rag;
+  };
+  const colourAt = (cd, lx, ly) => {
+    if (!cd.px) return [201, 169, 110];
+    const fx = clamp(lx / cd.W + 0.5), fy = clamp(ly / cd.H + 0.5);
+    const i = (Math.min(19, Math.floor(fy * 20)) * 12 + Math.min(11, Math.floor(fx * 12))) * 4;
+    return [cd.px[i], cd.px[i + 1], cd.px[i + 2]];
+  };
+  const dust = [];
+  const ASH = [150, 140, 196], EMBER = [255, 214, 150];
+  const mix = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+  function shed(now, cd, g, mv, p0, p1) {
+    const n = Math.round(cd.count * (p1 - p0) * 1.2);
+    const cos = Math.cos(g.a), sin = Math.sin(g.a);
+    for (let j = 0; j < n; j++) {
+      const lx = r(-cd.W / 2, cd.W / 2), a = front(cd, p0, lx), b = front(cd, p1, lx);
+      const ly = a + Math.random() * (b - a);
+      if (Math.abs(ly) > cd.H / 2) continue;
+      const wx = lx * g.s, wy = ly * g.s;
+      const x0 = g.x + wx * cos - wy * sin, y0 = g.y + wx * sin + wy * cos;
+      dust.push({ fx: x0, fy: y0, x: x0, y: y0, born: now, in: false,
+        life: r(...DECK_DUST.life) * 1000, vx: r(-40, 40) + lx * 0.4 + mv.x * 0.5, vy: r(-50, -15) + mv.y * 0.5,
+        // Where in the deck it goes, and how it swirls on the way.
+        tx: to.x + r(-0.3, 0.3) * deckW, ty: to.y + r(-0.3, 0.3) * deckH, swirl: r(-1, 1) * 40,
+        size: r(0.8, 2.2), col: colourAt(cd, lx, ly), glow: Math.random() < 0.3 });
+    }
+  }
+  const STEPS = 20;
+  let done, t0 = null, last = null, glowE = 0;
+  const cardsGone = new Promise((res) => { done = res; });
+  function frame(now) {
+    if (t0 === null) t0 = last = now;
+    const t = now - t0, gap = (now - last) / 1000, dt = Math.min(0.05, gap);
+    last = now;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    let flying = 0;
+    cards.forEach((cd) => {
+      if (cd.gone) return;
+      const u = clamp((t - cd.start) / DECK_DUST.fly);
+      const g = at(cd, u);
+      // (Crumbling from the moment of the tap, even for a card still waiting its turn to fly.)
+      const v = clamp(t / (cd.start + DECK_DUST.fly * DECK_DUST.to));
+      const p = 0.4 * v + 0.6 * smooth(v);
+      if (p > cd.p) {
+        // (Its dust carries on the way it was going, on toward the deck.)
+        const g2 = at(cd, u + 0.02), sec = (0.02 * DECK_DUST.fly) / 1000;
+        shed(now, cd, g, { x: (g2.x - g.x) / sec, y: (g2.y - g.y) / sec }, cd.p, p);
+        cd.p = p;
+      }
+      if (cd.p >= 1 || u >= 1) { cd.gone = true; return; }
+      flying++;
+      const xs = Array.from({ length: STEPS + 1 }, (_, j) => -cd.W / 2 - 2 + ((cd.W + 4) * j) / STEPS);
+      const edge = () => xs.forEach((lx, j) => (j ? ctx.lineTo(lx, front(cd, cd.p, lx)) : ctx.moveTo(lx, front(cd, cd.p, lx))));
+      ctx.save();
+      ctx.translate(g.x, g.y);
+      ctx.rotate(g.a);
+      ctx.scale(g.s, g.s);
+      ctx.save();
+      ctx.beginPath();
+      edge();
+      ctx.lineTo(cd.W / 2 + 2, cd.H / 2 + 2);
+      ctx.lineTo(-cd.W / 2 - 2, cd.H / 2 + 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(cd.pic, -cd.W / 2, -cd.H / 2, cd.W, cd.H);
+      ctx.restore();
+      if (cd.p > 0) {
+        ctx.beginPath();
+        ctx.rect(-cd.W / 2, -cd.H / 2, cd.W, cd.H);
+        ctx.clip();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.lineCap = ctx.lineJoin = "round";
+        const glow = Math.sin(Math.PI * Math.min(1, cd.p * 1.1));
+        [[6, 0.3], [2.2, 0.65], [0.9, 1]].forEach(([lw, a]) => {
+          ctx.strokeStyle = `rgba(255, ${lw > 2 ? 170 : 226}, ${lw > 2 ? 90 : 170}, ${(a * glow).toFixed(3)})`;
+          ctx.lineWidth = lw / g.s;
+          ctx.beginPath();
+          edge();
+          ctx.stroke();
+        });
+      }
+      ctx.restore();
+    });
+    // The grains: hot at first, then the card's colour cooling to ash; blown
+    // out a little, then drawn in, swirling, into the deck, where they go out.
+    ctx.globalCompositeOperation = "source-over";
+    glowE *= Math.exp(-gap * 3.5);   // (by the clock, so it's always gone soon)
+    for (let j = 0; j < dust.length; j++) {
+      const d = dust[j], age = now - d.born, u = age / d.life;
+      if (u >= 1) { dust[j] = dust[dust.length - 1]; dust.pop(); j--; continue; }
+      d.vx *= 1 - 2.2 * dt; d.vy = d.vy * (1 - 2.2 * dt) - 6 * dt;
+      d.fx += d.vx * dt; d.fy += d.vy * dt;
+      const pull = Math.pow(smooth((u - 0.08) / 0.8), 1.3);
+      const side = d.swirl * Math.sin(Math.PI * pull);
+      const ex = d.tx - d.fx, ey = d.ty - d.fy, len = Math.hypot(ex, ey) || 1;
+      const x = d.fx + ex * pull - (ey / len) * side, y = d.fy + ey * pull + (ex / len) * side;
+      if (!d.in && u > 0.88) { d.in = true; glowE = Math.min(1, glowE + 0.012); }
+      const heat = Math.exp(-age / 160);
+      const col = mix(mix(d.col, ASH, smooth(age / 500) * 0.35), EMBER, Math.max(heat * 0.85, 0.5 * smooth((u - 0.6) / 0.3)));
+      const al = (0.6 + 0.4 * heat) * (1 - smooth((u - 0.88) / 0.12));
+      const size = d.size * (1 - 0.35 * pull);
+      // (A short streak behind it while it's drawn in fast.)
+      if (pull > 0.2 && pull < 0.97) {
+        ctx.strokeStyle = `rgba(${col[0] | 0}, ${col[1] | 0}, ${col[2] | 0}, ${(0.4 * al).toFixed(3)})`;
+        ctx.lineWidth = size * 0.7;
+        ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(x, y); ctx.stroke();
+      }
+      d.x = x; d.y = y;
+      ctx.fillStyle = `rgba(${col[0] | 0}, ${col[1] | 0}, ${col[2] | 0}, ${al.toFixed(3)})`;
+      ctx.fillRect(d.x - size / 2, d.y - size / 2, size, size);
+      if (d.glow && heat > 0.15) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = heat * al;
+        ctx.drawImage(spot, d.x - 5, d.y - 5, 10, 10);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = "source-over";
+      }
+    }
+    // The deck glowing softly as the dust goes in.
+    if (glowE > 0.01) {
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = Math.min(0.55, glowE);
+      ctx.drawImage(spot, to.x - deckW * 1.2, to.y - deckH * 0.9, deckW * 2.4, deckH * 1.8);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+    }
+    // (Done as the last of it is going in: the deck can open while it settles.)
+    if (!flying && dust.every((d) => now - d.born > d.life * 0.75)) done();
+    if (flying || dust.length || glowE > 0.01) requestAnimationFrame(frame);
+    else { cv.width = cv.height = 0; cv.remove(); }
+  }
+  requestAnimationFrame(frame);
+  return cardsGone;
+}
 async function readingAgain() {
   if (!S || swapping || S.again) return;
   const reading = S, base = S.base, theme = S.theme;
   S.again = true;
   if (!calm) {
-    const area = $("deck").closest(".deck-area") || $("deck");
-    const d = area.getBoundingClientRect();
-    const to = d.width ? { x: d.left + d.width / 2, y: d.top + d.height / 2 } : { x: innerWidth / 2, y: innerHeight * 0.85 };
-    const fade = (n) => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: "ease-out", fill: "forwards" });
+    const fade = (n, ms = 320) => n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: "ease-out", fill: "forwards" });
     [$("endActions"), $("hint"), ...S.slots.flatMap((s) => [s.nameEl, s.kwEl])].forEach((n) => n && fade(n));
-    const flights = S.slots.filter((s) => s.tcard).map((s, i) => {
-      const b = s.tcard.getBoundingClientRect();
-      const dx = to.x - (b.left + b.width / 2), dy = to.y - (b.top + b.height / 2);
-      return s.tcard.animate([
-        { transform: "none", opacity: 1 },
-        { transform: `translate(${dx}px, ${dy}px) rotate(${wobble(10)}deg) scale(.45)`, opacity: 0 },
-      ], { duration: 560, delay: i * 70, easing: "cubic-bezier(.5, 0, .75, 0)", fill: "forwards" }).finished;
-    });
-    await Promise.race([Promise.all(flights), wait(1400)]);
+    [$("magic"), $("frames")].forEach((c) => c && fade(c, 700));
+    // The deck, back in its place to take the cards (startReading lays the same pile again).
+    const pile = $("deck");
+    pile.innerHTML = "";
+    for (let i = 0; i < DECK_LOOK; i++) {
+      const c = el("div", "cback");
+      c.style.setProperty("--i", i);
+      pile.append(c);
+    }
+    pile.hidden = false;
+    pile.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.2, .8, .2, 1)" });
+    const d = pile.getBoundingClientRect();
+    const to = d.width ? { x: d.left + d.width / 2, y: d.top + d.height / 2 } : { x: innerWidth / 2, y: innerHeight * 0.85 };
+    const flights = [cardsDustToDeck(S.slots.filter((s) => s.tcard).map((s) => s.tcard), to, d.width || 60, d.height || 105)];
+    await Promise.race([Promise.all(flights), wait(2400 + DECK_DUST.fly + 5 * DECK_DUST.stagger)]);
   }
   if (S !== reading) return;
   $("endActions").getAnimations().forEach((a) => a.cancel());
   $("hint").getAnimations().forEach((a) => a.cancel());
+  [$("magic"), $("frames")].forEach((c) => c?.getAnimations().forEach((a) => a.cancel()));   // (cleared by startReading: back to full strength, empty)
   startReading(base, null);
   if (theme) applyTheme(theme);
+  if (!calm) $("slots").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease-out" });
   // The table is already up: the deck opens soon, not after a cast that never comes.
   const fresh = S;
-  setTimeout(() => { if (S === fresh) wakeDeck(); }, calm ? 0 : 350);
+  setTimeout(() => { if (S === fresh) wakeDeck(); }, calm ? 0 : 80);
 }
