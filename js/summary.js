@@ -1620,7 +1620,6 @@ function compassSection(p) {
   const name = el("p", "compass-name", read.name);
   if (read.pull) name.append(el("span", "compass-pull", ` · ${read.pull}`));
   sec.append(name, el("p", "compass-line", read.line));
-  sec.append(el("p", "tile-legend", "Each card pulls the star toward its element. Tap a sign to see its cards."));
   return sec;
 }
 
@@ -2323,8 +2322,8 @@ function openSummary(entries, title, magic = false, named = null) {
   main.append(leftCol, rightCol, asksRow);
   if (named) main.append(reflectionPart(named.id));
   // LAYOUT RULE: no empty space under the shorter column on a wide screen.
-  // The question box goes under a clearly shorter column, else full width
-  // below both. On a phone it stays below.
+  // The question box always sits in one column, under the shorter one
+  // (never full width). On a phone it stays below.
   const wide = matchMedia("(min-width: 1340px)");
   placeAsks = () => {
     asksRow.append(asks);
@@ -2339,7 +2338,7 @@ function openSummary(entries, title, magic = false, named = null) {
     if (Math.abs(L + g - (R - g)) < Math.abs(L - R)) leftCol.append(gazeSlot);
     if (asks.hidden) return;
     const l = filled(leftCol), r = filled(rightCol);
-    if (Math.abs(l - r) > 120) (l < r ? leftCol : rightCol).append(asks);
+    (l <= r ? leftCol : rightCol).append(asks);
   };
   wide.addEventListener("change", placeAsks);
   placeAsksSoon = () => requestAnimationFrame(placeAsks);
