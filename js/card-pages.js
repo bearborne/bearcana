@@ -644,26 +644,47 @@ function journeyBox(card) {
   // (Each Ace is one of the four tools the Magician laid out for the Fool.)
   const prev = k > first ? CARDS[k - 1] : k >= 22 ? CARDS[1] : null;
   const next = CARDS[first + ((k - first + 1) % size)];
+  // Laid out top to bottom: the scene as one wide paragraph; a road from the
+  // card before to the card after, this card's name at its middle; then the
+  // two cards' lines in columns. It plays once, in story order, when scrolled
+  // to: past (left card, solid line, a light travelling in), present (the
+  // name, the scene), future (a dashed line, the right card).
   const box = el("div", "details-text journey");
   box.append(el("p", "asks-title", k < 22 ? "The journey" : `The journey of ${card.name.split(" of ")[1]}`));
   box.append(el("p", "journey-scene", st.scene));
-  const ends = el("div", "journey-ends");
-  [["From", prev, st.from], ["Toward", next, st.to]].forEach(([head, c, text]) => {
-    const side = el("div", "journey-end");
-    if (c) {
-      const b = el("button", "related-card");
-      const pic = el("div", "related-pic");
-      const face = cardFace(c, true);
-      face.style.height = "100%";
-      pic.append(face);
-      b.append(el("span", "related-label", head), pic, el("span", "related-name", c.name));
-      b.addEventListener("click", () => openDetails([detailsItem(c)]));
-      side.append(b);
-    } else side.append(el("span", "related-label", "The start"));
-    side.append(el("p", "journey-text", text));
-    ends.append(side);
-  });
-  box.append(ends);
+  const side = (c, cls) => {
+    if (!c) return el("span", `journey-side ${cls} journey-start`, "The start");
+    const b = el("button", `journey-side ${cls}`);
+    const face = cardFace(c, true);
+    face.style.height = "100%";
+    b.append(face);
+    b.setAttribute("aria-label", c.name);
+    b.addEventListener("click", () => openDetails([detailsItem(c)]));
+    return b;
+  };
+  const path = el("div", "journey-path");
+  path.append(el("span", "journey-name", card.name), el("span", "journey-past"),
+    el("span", "journey-future"), el("span", "journey-spark"), el("span", "journey-now"),
+    el("span", "journey-when past", "past"), el("span", "journey-when future", "future"));
+  const row = el("div", "journey-row");
+  row.append(side(prev, "past"), path, side(next, "future"));
+  box.append(row);
+  const cols = el("div", "journey-cols");
+  const col = (c, text, cls) => {
+    const d = el("div", `journey-col ${cls}`);
+    d.append(el("p", "journey-col-name", c ? c.name : "The start"), el("p", "journey-text", text));
+    return d;
+  };
+  cols.append(col(prev, st.from, "past"), el("span", "journey-sep"), col(next, st.to, "future"));
+  box.append(cols);
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((seen) => {
+      if (!seen.some((e) => e.isIntersecting)) return;
+      box.classList.add("journey-play");
+      io.disconnect();
+    }, { threshold: 0.35 });
+    io.observe(box);
+  } else box.classList.add("journey-play");
   return box;
 }
 

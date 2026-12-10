@@ -1530,19 +1530,85 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .summary-idea[data-cards]:focus-visible { outline: 1px solid rgba(201, 169, 110, .6); }
 .summary-idea.on { color: var(--ink); background: rgba(201, 169, 110, .14); }
 
-/* A Major card's place in the Fool's journey */
-.journey-scene { font-style: italic; text-align: center; }
-.journey-ends {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-top: 6px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(201, 169, 110, .18);
+/* A card's place in its journey: scene on top, then the road from the card
+   before to the card after with this card's name at the middle, then the two
+   cards' lines in columns. .journey-play (added when scrolled to) runs it in
+   story order: past → present → future. Only opacity and transform move. */
+.details-text .journey-scene { font-style: italic; text-align: center; text-wrap: pretty; margin: 0 0 22px; }
+.journey-row { display: grid; grid-template-columns: 62px 1fr 62px; gap: 12px; align-items: center; }
+.journey-side {
+  width: 62px; aspect-ratio: 4 / 7; padding: 0; border: 0; background: none; color: inherit;
+  border-radius: 6px; box-shadow: 0 3px 8px rgba(0, 0, 0, .45); cursor: pointer;
 }
-.journey-end { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
-.journey-end .related-card { width: 72px; }
-.journey-text { margin: 0; font-size: .92rem; line-height: 1.45; color: var(--muted); }
+.journey-start {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold);
+  border: 1px dashed rgba(201, 169, 110, .35); box-shadow: none; cursor: default;
+}
+.journey-path { position: relative; height: 60px; min-width: 0; }
+.journey-past, .journey-future { position: absolute; top: 38px; width: 50%; height: 1px; transform-origin: left; }
+.journey-past { left: 0; background: var(--gold); }
+.journey-future { right: 0; border-top: 1px dashed rgba(201, 169, 110, .45); }
+.journey-spark { position: absolute; left: 0; top: 35px; width: 50%; height: 7px; opacity: 0; }
+.journey-spark::after {
+  content: ""; position: absolute; right: -3.5px; top: 0; width: 7px; height: 7px; border-radius: 50%;
+  background: #f3dfae; box-shadow: 0 0 10px 3px rgba(243, 223, 174, .6);
+}
+.journey-now {
+  position: absolute; left: 50%; top: 30px; width: 17px; height: 17px; margin-left: -8.5px;
+  border-radius: 50%; border: 1px solid var(--gold); background: var(--bg);
+  box-shadow: 0 0 14px rgba(201, 169, 110, .55);
+}
+.journey-now::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--gold); }
+.journey-name {
+  position: absolute; left: 50%; top: 2px; transform: translateX(-50%); white-space: nowrap;
+  font-family: "IM Fell English SC", serif; color: var(--gold); font-size: 1rem;
+}
+.journey-when {
+  position: absolute; top: 46px; font-size: .58rem; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--muted);
+}
+.journey-when.past { left: 0; }
+.journey-when.future { right: 0; }
+.journey-cols { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 16px; margin-top: 18px; }
+.journey-sep { background: rgba(201, 169, 110, .25); transform-origin: top; }
+.journey-col.future { text-align: right; }
+.details-text .journey-col-name {
+  margin: 0 0 5px; font-family: inherit; font-size: .62rem; line-height: 1.4; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--gold); opacity: .8;
+}
+.details-text .journey-text { margin: 0; font-size: .95rem; line-height: 1.55; color: var(--muted); }
+
+/* waiting to be scrolled to */
+.journey:not(.journey-play) :is(.journey-side, .journey-col, .journey-when, .journey-now, .journey-name, .journey-scene) { opacity: 0; }
+.journey:not(.journey-play) :is(.journey-past, .journey-future) { transform: scaleX(0); }
+.journey:not(.journey-play) .journey-sep { transform: scaleY(0); }
+.journey-play .journey-side.past   { animation: jy-in-l .6s .1s ease-out backwards; }
+.journey-play .journey-col.past,
+.journey-play .journey-when.past   { animation: jy-fade .6s .4s ease-out backwards; }
+.journey-play .journey-past        { animation: jy-grow 1s .6s ease-in-out backwards; }
+.journey-play .journey-spark       { animation: jy-travel 1s .6s ease-in-out; }
+.journey-play .journey-now         { animation: jy-arrive .5s 1.55s cubic-bezier(.3, 1.6, .5, 1) backwards, jy-pulse 2.6s 2.1s ease-in-out infinite; }
+.journey-play .journey-name        { animation: jy-fade .6s 1.6s ease-out backwards; }
+.journey-play .journey-scene       { animation: jy-up .9s 1.7s ease-out backwards; }
+.journey-play .journey-sep         { animation: jy-grow-y .8s 1.9s ease-out backwards; }
+.journey-play .journey-future      { animation: jy-grow .9s 2.3s ease-out backwards; }
+.journey-play .journey-side.future { animation: jy-in-r .7s 2.9s ease-out backwards; }
+.journey-play .journey-col.future,
+.journey-play .journey-when.future { animation: jy-fade .6s 3.1s ease-out backwards; }
+@keyframes jy-fade { from { opacity: 0; } }
+@keyframes jy-up { from { opacity: 0; transform: translateY(6px); } }
+@keyframes jy-in-l { from { opacity: 0; transform: translateX(-14px); } }
+@keyframes jy-in-r { from { opacity: 0; transform: translateX(14px); } }
+@keyframes jy-grow { from { transform: scaleX(0); } }
+@keyframes jy-grow-y { from { transform: scaleY(0); } }
+@keyframes jy-travel { from { opacity: 1; transform: translateX(-100%); } 85% { opacity: 1; } to { opacity: 0; transform: none; } }
+@keyframes jy-arrive { from { opacity: 0; transform: scale(.4); } }
+@keyframes jy-pulse { 50% { transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) {
+  .journey-play :is(.journey-side, .journey-col, .journey-when, .journey-past, .journey-future, .journey-spark,
+    .journey-now, .journey-name, .journey-scene, .journey-sep) { animation: none; }
+}
 
 /* Your note */
 .note-box { width: 100%; margin: 18px 0 4px; text-align: center; }
@@ -2149,8 +2215,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .card-page .related-title { font-size: 1.05rem; }
   .card-page .details-text .related-note { font-size: 1rem; line-height: 1.5; margin: -2px 0 10px; }
   .card-page .related-row { --rc: 92px; }
-  .card-page .journey-end .related-card { width: 92px; }
-  .card-page .details-text .journey-text { font-size: 1.05rem; line-height: 1.55; margin: 0; }
+  .card-page .journey-row { grid-template-columns: 84px 1fr 84px; }
+  .card-page .journey-side { width: 84px; }
+  .card-page .journey-name { font-size: 1.15rem; }
+  .card-page .details-text .journey-scene { margin-bottom: 26px; }
+  .card-page .details-text .journey-col-name { font-size: .72rem; margin-bottom: 6px; }
+  .card-page .details-text .journey-text { font-size: 1.05rem; line-height: 1.6; margin: 0; }
   .card-page .related-name { font-size: .9rem; }
 }
 
