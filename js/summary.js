@@ -206,7 +206,18 @@ const THEME_TEXT = {
   shadow:     ["Inner work", "tender places", "What tender place is ready to be met with kindness?"],
   balance:    ["Balance", "harmony", "What needs rebalancing?"],
   choice:     ["Choice", "direction", "Which direction feels true to you?"],
-  self:       ["Self-worth", "how you value yourself", "How could you value yourself a little more?"],
+  self:       ["Self-worth", "valuing yourself", "How could you value yourself a little more?"],
+};
+
+// Each theme's symbol, drawn in gold above its name, and given its own
+// motion in style.css ([data-theme]). ︎ keeps a symbol from turning
+// into a coloured emoji.
+const THEME_GLYPH = {
+  beginnings: "⚘", intuition: "⊙", heart: "♡", together: "⚭",
+  stillness: "⧗", reflection: "◐", change: "⟳", renewal: "❀",
+  truth: "✧", will: "✹", structure: "⌂", abundance: "⁂",
+  craft: "⚒︎", joy: "♫", freedom: "➶", shadow: "☾",
+  balance: "⚖︎", choice: "⋔", self: "◈",
 };
 
 const ELEMENT_TEXT = { Fire: "passion, will", Water: "feelings, dreams", Air: "thought, truth", Earth: "the body, work" };
@@ -599,8 +610,8 @@ function oneCardParts(e) {
   const themes = [...themeSets([e])[0]];
   if (themes.length) {
     parts.push(part("Themes", themes.slice(0, 4).map((t) => ({
-      main: THEME_TEXT[t][0], note: THEME_TEXT[t][1], cards: [0],
-    })), { tiles: true }));
+      glyph: THEME_GLYPH[t], theme: t, main: THEME_TEXT[t][0], note: THEME_TEXT[t][1], cards: [0],
+    })), { orbit: true }));
   }
   const symbols = oneCardSymbols(e);
   if (symbols) parts.push(symbols);
@@ -662,9 +673,9 @@ function patternParts(entries) {
   const themes = top(themeCount, 4);
   if (themes.length) {
     parts.push(part("Themes", themes.map((t) => ({
-      n: themeCount[t], main: THEME_TEXT[t][0], note: THEME_TEXT[t][1],
+      n: themeCount[t], glyph: THEME_GLYPH[t], theme: t, main: THEME_TEXT[t][0], note: THEME_TEXT[t][1],
       cards: whichCards(entries, (e, i) => sets[i].has(t)),
-    })), { tiles: true }));
+    })), { orbit: true }));
   }
 
   // Words shared by two or more cards: whole keywords, or words inside them.
@@ -1310,6 +1321,7 @@ function glyphCanvas(ch) {
 // like the row of cards, when perCard), or plain list lines.
 function partSection(p, cardCols) {
   if (p.compass) return compassSection(p);
+  if (p.orbit) return orbitSection(p);
   if (!p.tiles) return listSection(p.title, p.items, p.cls);
   const sec = el("section", `summary-part tile-part${p.cls ? ` ${p.cls}` : ""}`);
   sec.append(el("p", "asks-title", p.title));
@@ -1435,6 +1447,66 @@ function compassReading(items) {
   const off = (a) => Math.abs(((deg - a + 540) % 360) - 180);
   const best = COMPASS_READS.reduce((a, b) => (off(b.at) < off(a.at) ? b : a));
   return { x, y, r, ...best, pull: r > 0.55 ? "a strong pull" : "a gentle pull" };
+}
+
+// Themes as an orbit: the strongest theme at the centre, the others on a
+// faint circle, slowly going round it. Every theme
+// keeps its symbol and its own motion (style.css, .orb[data-theme]); tap
+// one to light its cards. Rises in when scrolled to, and the turning
+// pauses off screen or while a theme is lit, so the phone stays smooth.
+function orbitSection(p) {
+  const sec = el("section", "summary-part orbit-part");
+  sec.append(el("p", "asks-title", p.title));
+  const orbit = el("div", `orbit${p.items.length > 1 ? "" : " alone"}`);
+  const orb = (t, cls) => {
+    const o = el("div", `orb ${cls}`);
+    if (t.theme) o.dataset.theme = t.theme;
+    if (t.glyph) {
+      const g = el("span", "orb-glyph");
+      g.append(glyphCanvas(t.glyph));
+      g.setAttribute("aria-hidden", "true");
+      o.append(g);
+    }
+    o.append(el("span", "orb-name", t.main));
+    if (t.n != null) {
+      const pips = el("span", "tile-pips", Array(t.n).fill("●").join("​"));
+      pips.setAttribute("aria-label", `in ${t.n} card${t.n === 1 ? "" : "s"}`);
+      o.append(pips);
+    }
+    if (t.note) o.append(el("span", "orb-note", t.note));
+    threadable(o, t.cards, [t.n, t.main].filter((x) => x != null).join(" "));
+    return o;
+  };
+  const [core, ...moons] = p.items;
+  if (moons.length) orbit.append(el("div", "orbit-ring"));
+  orbit.append(orb(core, "orb-core"));
+  if (moons.length) {
+    const track = el("div", "orbit-track");
+    // Each theme rides two movers, side to side and up and down, a
+    // quarter-turn apart: together a circle, the theme upright.
+    // --p spaces them evenly around it.
+    moons.forEach((t, i) => {
+      const slot = el("div", "orb-slot");
+      slot.style.setProperty("--p", i / moons.length);
+      slot.style.setProperty("--i", i + 1);
+      const x = el("div", "orb-x"), y = el("div", "orb-y");
+      y.append(orb(t, "orb-moon"));
+      x.append(y);
+      slot.append(x);
+      track.append(slot);
+    });
+    orbit.append(track);
+  }
+  sec.append(orbit);
+  orbit.classList.add("orbit-wait");
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((seen) => {
+      const on = seen.some((e) => e.isIntersecting);
+      if (on) orbit.classList.add("orbit-seen");
+      orbit.classList.toggle("orbit-off", !on);
+    }, { threshold: 0.1 }).observe(orbit);
+  } else orbit.classList.add("orbit-seen");
+  return sec;
 }
 
 function compassSection(p) {
@@ -2077,12 +2149,21 @@ function openSummary(entries, title, magic = false, named = null) {
   // The patterns that don't depend on the lens, by their titles.
   const patterns = {};
   patternParts(entries).parts.forEach((p) => (patterns[p.title] = p));
-  // The Themes and the shared words, as one set of tiles (no title of
-  // their own) under the reading's overview: the themes first. A fresh
-  // copy each time the reading is redrawn.
+  // The Themes as an orbit, then the shared words as tiles (no titles of
+  // their own), under the reading's overview. A fresh copy each time the
+  // reading is redrawn.
   const sharedTiles = () => {
-    const items = ["Themes", "Shared words"].flatMap((t) => (patterns[t] ? patterns[t].items : []));
-    return items.length ? partSection(part("", items, { tiles: true }), cardCols).querySelector(".tiles") : null;
+    const themes = patterns["Themes"] ? patterns["Themes"].items : [];
+    const words = patterns["Shared words"] ? patterns["Shared words"].items : [];
+    if (!themes.length && !words.length) return null;
+    const box = el("div", "shared-tiles");
+    if (themes.length) {
+      const orbit = orbitSection(part("", themes, { orbit: true }));
+      orbit.querySelector(".asks-title").remove();
+      box.append(orbit);
+    }
+    if (words.length) box.append(partSection(part("", words, { tiles: true }), cardCols).querySelector(".tiles"));
+    return box;
   };
   // The strongest written pair, under the reading's title: the two cards'
   // names in gold, then their line. Tap to light the two cards up.
