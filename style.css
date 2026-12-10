@@ -951,13 +951,36 @@ button { font: inherit; color: inherit; cursor: pointer; }
   line-height: 1.2;
 }
 .summary-part li.card-entry > strong .nowrap { white-space: nowrap; }
-.summary-part li.card-entry .summary-ideas { font-size: .84em; }
+.summary-part li.card-entry > strong .name-small { color: var(--ink); }
+.summary-part li.card-entry .summary-ideas { font-size: .9em; color: #d4cab6; }
+.summary-part li.card-entry .summary-idea[data-cards]::before { opacity: .9; }
 .summary-part li.card-entry .entry-body {
+  position: relative;
   min-width: 0;
   padding-left: 10px;
   border-left: 1px solid rgba(201, 169, 110, .4);
 }
 .summary-part li.card-entry > .entry-body > span:first-child { display: block; }
+.summary-part li.card-entry .entry-lead { color: var(--gold); }
+/* The glint's rail sits over the hairline; the glint (a short soft band of
+   light) slides down it once each cycle, a row after the one above. Only
+   transform and opacity move, so it stays light on the phone. */
+.entry-rail {
+  position: absolute;
+  left: -1px; top: 0; bottom: 0;
+  width: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.entry-rail::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0;
+  width: 1px; height: 40%;
+  background: linear-gradient(180deg, transparent, #f6dca6 50%, transparent);
+  opacity: 0;
+  transform: translateY(-100%);
+}
 .summary-part li.card-entry .summary-idea[data-cards] { margin-left: -6px; }
 /* A stacked entry (the Gaze lines): one heading line, left-aligned, the
    place small and muted, the card's name in gold, its gaze mark after;
@@ -1522,7 +1545,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
    wave rolls through again every few seconds. Each word glows for only a
    moment of the cycle and rests the rest, so it stays light on the phone. */
 @media (prefers-reduced-motion: no-preference) {
-  .key-ideas ul.ki-seen .ki-lead { animation: ki-warm 5s ease-out infinite both; animation-delay: calc(var(--i, 0) * 160ms); }
+  .key-ideas ul.ki-seen .ki-lead,
+  .summary-part ul.ki-seen li.card-entry > strong,
+  .summary-part ul.ki-seen .entry-lead { animation: ki-warm 5s ease-out infinite both; animation-delay: calc(var(--i, 0) * 160ms); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .summary-part ul.ki-seen .entry-rail::before {
+    animation: entry-glint 5s ease-in-out infinite both;
+    animation-delay: calc(var(--i, 0) * 160ms + 250ms);
+  }
+}
+@keyframes entry-glint {
+  0% { transform: translateY(-100%); opacity: 0; }
+  4% { opacity: 1; }
+  26% { opacity: 1; }
+  32%, 100% { transform: translateY(250%); opacity: 0; }
 }
 @keyframes ki-warm {
   0%, 28%, 100% { color: var(--gold); text-shadow: none; }

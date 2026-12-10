@@ -1239,19 +1239,36 @@ function listItems(items) {
     const entry = Array.isArray(ideas);
     let body = li;
     if (entry) {
+      // Its turn in the wave (the name, its gold words and the hairline
+      // glint all take it from here).
+      li.style.setProperty("--i", ul.querySelectorAll(".card-entry").length);
       li.classList.add("card-entry");
       body = el("div", "entry-body");
+      warmWhenSeen(ul);
     }
     if (head) {
       const name = el("strong");
       if (entry) {
         const m = head.match(/^(.+? of|The) (.+)$/);
-        if (m) name.append(m[1], el("br"), el("span", "nowrap", m[2])); else name.textContent = head;
+        // "The" and "of" in white, the rest of the name in gold.
+        const first = !m ? [] : m[1] === "The" ? [el("span", "name-small", "The")]
+          : [m[1].slice(0, -3) + " ", el("span", "name-small", "of")];
+        if (m) name.append(...first, el("br"), el("span", "nowrap", m[2])); else name.textContent = head;
       } else name.textContent = head;
       li.append(name);
     }
     if (entry) li.append(body);
-    if (text) body.append(el("span", "", text));
+    if (text && entry) {
+      // The card's line: its first half gold, warming in a wave like the
+      // key ideas on the card page (same split, ideaLead).
+      const [lead, rest] = ideaLead(text);
+      const line = el("span", "entry-line");
+      if (lead) {
+        line.append(el("span", "entry-lead", lead), rest ? " " : "");
+      }
+      line.append(rest);
+      body.append(line);
+    } else if (text) body.append(el("span", "", text));
     // ideas: the card's key ideas that connect to the rest of the reading
     // (Plain strings, or { x, cards, head }: an idea that links to another
     // card; tapping it draws the thread between the two cards.)
@@ -1265,9 +1282,28 @@ function listItems(items) {
       body.append(box);
     }
     if (sub) body.append(el("em", "summary-q", sub));
+    // A thin rail over the hairline, for the glint that runs down it.
+    if (entry) {
+      const rail = el("i", "entry-rail");
+      rail.setAttribute("aria-hidden", "true");
+      body.append(rail);
+    }
     ul.append(li);
   });
   return ul;
+}
+
+// The gold half sentences start their warm wave once the list is scrolled to.
+function warmWhenSeen(ul) {
+  if (ul.dataset.warm) return;
+  ul.dataset.warm = "1";
+  if (!("IntersectionObserver" in window)) { ul.classList.add("ki-seen"); return; }
+  const io = new IntersectionObserver((seen) => {
+    if (!seen.some((e) => e.isIntersecting)) return;
+    ul.classList.add("ki-seen");
+    io.disconnect();
+  }, { threshold: 0.3 });
+  io.observe(ul);
 }
 
 function listSection(title, items, cls) {
