@@ -3965,7 +3965,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .compass-name { margin: 6px 0 2px; font-family: "IM Fell English SC", var(--serif); font-size: 1.05rem; color: var(--gold); }
 .compass-pull { font-family: var(--read); font-style: italic; font-size: .72rem; color: var(--muted); }
-.compass-line { margin: 0 auto; max-width: 34ch; font-family: var(--read); font-size: .85rem; line-height: 1.45; color: var(--ink); }
+.compass-line { margin: 0; font-family: var(--read); font-size: .85rem; line-height: 1.45; color: var(--ink); }
+/* Name and words split either side of the chart, leaning in toward it. */
+.compass-row { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; gap: 10px; }
+.compass-row .compass { width: min(44vw, 280px); }
+.compass-side.left { text-align: right; }
+.compass-side.right { text-align: left; }
+.compass-side .compass-name { margin: 0 0 2px; }
+.compass-side .compass-pull { display: block; }
 @media (min-width: 900px) { .compass-name { font-size: 1.2rem; } .compass-line { font-size: .95rem; } }
 
 /* ── Choosing a card by hand (choose-card.js) ─ */

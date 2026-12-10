@@ -1659,10 +1659,27 @@ function compassSection(p) {
   }
   s("polygon", { points: pts.join(" "), class: "c-starshape" }, star);
 
-  sec.append(svg);
+  // The words sit on both sides of the chart: the name and the start of
+  // the line on the left, the rest on the right, split so both sides hold
+  // about the same amount (the name counts a little more, being larger).
+  const words = read.line.split(" ");
+  const nameLen = (read.name.length + (read.pull ? read.pull.length * 0.7 : 0)) * 1.2;
+  const total = nameLen + read.line.length;
+  let cut = 0, best = Infinity;
+  for (let i = 0; i <= words.length; i++) {
+    const left = nameLen + words.slice(0, i).join(" ").length;
+    const diff = Math.abs(total - 2 * left);
+    if (diff < best) { best = diff; cut = i; }
+  }
+  const leftSide = el("div", "compass-side left");
   const name = el("p", "compass-name", read.name);
   if (read.pull) name.append(el("span", "compass-pull", ` · ${read.pull}`));
-  sec.append(name, el("p", "compass-line", read.line));
+  leftSide.append(name, el("p", "compass-line", words.slice(0, cut).join(" ")));
+  const rightSide = el("div", "compass-side right");
+  rightSide.append(el("p", "compass-line", words.slice(cut).join(" ")));
+  const row = el("div", "compass-row");
+  row.append(leftSide, svg, rightSide);
+  sec.append(row);
   return sec;
 }
 
