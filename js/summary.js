@@ -2179,13 +2179,11 @@ function openSummary(entries, title, magic = false, named = null) {
     const themes = patterns["Themes"] ? patterns["Themes"].items : [];
     const words = patterns["Shared words"] ? patterns["Shared words"].items : [];
     if (!themes.length && !words.length) return null;
+    // The shared words ride the same ring as the themes, no boxes.
     const box = el("div", "shared-tiles");
-    if (themes.length) {
-      const orbit = orbitSection(part("", themes, { orbit: true }));
-      orbit.querySelector(".asks-title").remove();
-      box.append(orbit);
-    }
-    if (words.length) box.append(partSection(part("", words, { tiles: true }), cardCols).querySelector(".tiles"));
+    const orbit = orbitSection(part("", [...themes, ...words], { orbit: true }));
+    orbit.querySelector(".asks-title").remove();
+    box.append(orbit);
     return box;
   };
   // The strongest written pair, under the reading's title: the two cards'
