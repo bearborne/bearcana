@@ -51,6 +51,8 @@
   .stage { position: relative; width: calc(460px * var(--z, 1)); aspect-ratio: 1; flex: none; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
   .stage > svg.icon { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: hidden; }
   .stage.ios > svg.icon { border-radius: 22.5%; }
+  .stage.card.ios > svg.icon { border-radius: 5% / calc(5% * var(--ar, 1)); }
+  .stage.card .safe { display: none !important; }
   .stage .safe { position: absolute; inset: 10%; border: 1px dashed rgba(255,255,255,.55); border-radius: 50%; pointer-events: none; display: none; }
   .stage.show-safe .safe { display: block; }
   .stage .grid { position: absolute; inset: 0; pointer-events: none; display: none;
@@ -113,6 +115,7 @@
   .home.dark { background: linear-gradient(160deg, #1b2440, #0c0f1a); }
   .home.light { background: linear-gradient(160deg, #dfe6f2, #b9c6dc); }
   .home img { display: block; border-radius: 22.5%; }
+  .home.cards img { border-radius: 7px; box-shadow: 0 4px 12px rgba(0,0,0,.45); }
 
   .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--gold); color: #1a1420; padding: 8px 16px; border-radius: 999px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 9; }
   .toast.show { opacity: 1; }
@@ -125,7 +128,7 @@
   <header>
     <h1>Icon Editor</h1>
     <span class="file" id="fileName">No icon open</span>
-    <select id="appPick" hidden><option value="">Pick an app's icon…</option></select>
+    <select id="appPick" hidden><option value="">Pick an icon or card back…</option></select>
     <button id="open" class="main">Open icon…</button>
     <span class="sep"></span>
     <button id="undo" title="Ctrl+Z" disabled>Undo</button>
@@ -158,7 +161,7 @@
       </div>
       <label title="When off, clicks on the icon don't change the picked piece: pick in the list, then drag anywhere to move it"><input type="checkbox" id="tPick" checked> Click picks pieces</label>
       <label>Zoom <select id="zoom"><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option></select></label>
-      <label><input type="checkbox" id="tIos" checked> Phone corners</label>
+      <label id="cornersLabel"><input type="checkbox" id="tIos" checked> Phone corners</label>
       <label><input type="checkbox" id="tSafe"> Safe zone</label>
       <label><input type="checkbox" id="tGrid"> Center lines</label>
       <span class="hint" id="howTo">Click a piece to pick it · Alt+click picks its whole group · drag to move · arrows nudge (Shift = 10)</span>
@@ -177,11 +180,11 @@
     <div id="props"><p class="none">Click a piece in the icon or in the list.</p></div>
     <section id="copiesBox" hidden>
       <h2>Saved copies</h2>
-      <p class="hint">Save makes a new copy here; the icon itself only changes when you press “Use as icon”.</p>
+      <p class="hint">Save makes a new copy here; the real file only changes when you press “Use this one”.</p>
       <div id="copies"></div>
     </section>
     <section class="previews">
-      <h2>How it looks on a phone</h2>
+      <h2 id="previewTitle">How it looks on a phone</h2>
       <div class="home dark" id="homeDark"></div>
       <div class="home light" id="homeLight"></div>
     </section>
@@ -203,6 +206,7 @@ let nextId = 1;
 let fileHandle = null, fileName = "icon.svg";
 let serverPath = null;   // set when the icon came through the editor's server: saves go straight back
 let hasServer = false;
+const isCard = () => /^card/i.test(fileName); // card backs: tall, and no app-icon PNGs
 let undoStack = [], redoStack = [];
 let tool = "select";     // select | brush | erase
 let pickByClick = true;
@@ -243,9 +247,18 @@ function mount(root, name) {
   }
   stage.insertBefore(svg, stage.firstChild);
   $("#empty").style.display = "none";
+  // Square icons fill the stage; tall pictures (card backs) get a tall stage.
+  const vb = svg.viewBox.baseVal, ar = vb.width && vb.height ? vb.width / vb.height : 1;
+  stage.style.aspectRatio = ar;
+  stage.style.width = ar < 1 ? `calc(${Math.round(540 * ar)}px * var(--z, 1))` : "";
+  stage.style.setProperty("--ar", ar);
   nextId = Math.max(0, ...[...svg.querySelectorAll("[data-eid]")].map((e) => +e.dataset.eid)) + 1;
   assignIds(svg);
   if (name !== undefined) { fileName = name; $("#fileName").textContent = name; }
+  const card = isCard();
+  stage.classList.toggle("card", card);
+  $("#cornersLabel").lastChild.textContent = card ? " Card corners" : " Phone corners";
+  $("#previewTitle").textContent = card ? "How it looks in the app" : "How it looks on a phone";
   ["#save", "#copy", "#pngs"].forEach((s) => ($(s).disabled = false));
 }
 function load(text, name, handle, path) {
@@ -804,7 +817,7 @@ async function saveSVG() {
       const stem = serverPath.split("/").pop().replace(/\.svg$/i, "");
       await putFile(`${folderOf(serverPath)}icon-versions/${stem}@${stamp}.svg`, text);
       localStorage.removeItem("iconEditor:" + serverPath);
-      toast("Saved as a new copy. Pick it under Saved copies to make it the icon.");
+      toast(`Saved as a new copy. Pick it under Saved copies to make it the ${isCard() ? "card back" : "icon"}.`);
       loadCopies();
       return;
     } catch (e) { toast(e.message); return; }
@@ -877,7 +890,7 @@ async function loadCopies() {
     const row = document.createElement("div");
     row.className = "cp" + (c.inUse ? " use" : "");
     row.innerHTML = `<img alt=""><div class="lb"></div>
-      <div class="btns"><button data-c="open">Open</button><button data-c="use" ${c.inUse ? "disabled" : ""}>Use as icon</button><button data-c="del" class="danger">Delete</button></div>`;
+      <div class="btns"><button data-c="open">Open</button><button data-c="use" ${c.inUse ? "disabled" : ""}>Use this one</button><button data-c="del" class="danger">Delete</button></div>`;
     row.querySelector("img").src = c.path + "?t=" + c.time;
     row.querySelector(".lb").textContent = copyName(c);
     if (c.inUse) row.querySelector(".lb").insertAdjacentHTML("beforeend", "<b>IN USE</b>");
@@ -896,12 +909,12 @@ async function copyAction(what, c) {
     if (!confirm(`Make the copy from ${copyName(c)} the real ${icon.slice(1)}?`)) return;
     const r = await fetch(`/__use?copy=${encodeURIComponent(c.path)}&icon=${encodeURIComponent(icon)}`, { method: "POST" });
     if (!r.ok) { toast((await r.json().catch(() => ({}))).error || "Couldn't use that copy"); return; }
-    if (confirm(`Also remake icon-180.png, icon-192.png and icon-512.png in ${folderOf(icon).slice(1, -1)} from it?`)) {
+    if (!isCard() && confirm(`Also remake icon-180.png, icon-192.png and icon-512.png in ${folderOf(icon).slice(1, -1)} from it?`)) {
       const t = await (await fetch(c.path, { cache: "no-store" })).text();
       try { for (const n of [180, 192, 512]) await putFile(folderOf(icon) + `icon-${n}.png`, await pngBlob(n, t)); }
       catch (e) { toast(e.message); return; }
       toast("That copy is now the icon, PNGs included.");
-    } else toast("That copy is now the icon.");
+    } else toast(isCard() ? "That copy is now the card back. Reload the app to see it." : "That copy is now the icon.");
     loadCopies();
   } else if (what === "del") {
     if (!confirm(`Delete the copy from ${copyName(c)} for good? It can't be brought back.`)) return;
@@ -917,9 +930,12 @@ function drawPreviews() {
   prevT = requestAnimationFrame(() => {
     if (!svg) return;
     const src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(cleanSVG());
+    const card = isCard(), vb = svg.viewBox.baseVal, ar = vb.width / vb.height || 1;
+    const sizes = card ? [110, 72, 44] : [120, 60, 40, 29];
     for (const id of ["homeDark", "homeLight"]) {
       const box = document.getElementById(id);
-      if (!box.children.length) [120, 60, 40, 29].forEach((n) => { const i = new Image(n, n); box.append(i); });
+      const kind = card ? "cards" : "icons";
+      if (box.dataset.kind !== kind) { box.innerHTML = ""; box.dataset.kind = kind; box.classList.toggle("cards", card); sizes.forEach((n) => box.append(new Image(n, card ? Math.round(n / ar) : n))); }
       [...box.children].forEach((i) => (i.src = src));
     }
   });

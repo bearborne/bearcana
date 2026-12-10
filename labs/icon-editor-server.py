@@ -19,13 +19,14 @@ ROOT = Path(__file__).resolve().parents[2]  # the Desktop: labs -> Bearcana -> D
 SKIP = {"node_modules", ".git", ".venv", "__pycache__", "dist", "build"}
 
 
-VERSIONS = "icon-versions"  # copies live in this folder, next to the icon they belong to
+VERSIONS = "icon-versions"  # copies live in this folder, next to the file they belong to
+EDITABLE = ("icon", "card-back")  # file names the editor may open and save (card backs too)
 
 
 def find_icons():
     found = []
     for app in sorted(p for p in ROOT.iterdir() if p.is_dir() and p.name not in SKIP and not p.name.startswith(".")):
-        for depth in ("icon*.svg", "*/icon*.svg", "*/*/icon*.svg"):
+        for depth in [d + p + "*.svg" for p in EDITABLE for d in ("", "*/", "*/*/")]:
             for f in sorted(app.glob(depth)):
                 parts = f.relative_to(ROOT).parts
                 if not any(part in SKIP or part == VERSIONS for part in parts):
@@ -46,8 +47,11 @@ def safe_target(url_path):
     target = resolve(url_path)
     if not target or not target.parent.is_dir():
         return None
-    if not target.name.lower().startswith("icon") or target.suffix.lower() not in (".svg", ".png"):
+    name, ext = target.name.lower(), target.suffix.lower()
+    if not name.startswith(EDITABLE) or ext not in (".svg", ".png"):
         return None
+    if ext == ".png" and not name.startswith("icon"):
+        return None  # PNGs are only made for app icons
     return target
 
 
@@ -56,7 +60,7 @@ def copy_target(url_path):
     target = resolve(url_path)
     if not target or target.parent.name != VERSIONS or not target.parent.parent.is_dir():
         return None
-    if "@" not in target.name or target.suffix.lower() != ".svg" or not target.name.lower().startswith("icon"):
+    if "@" not in target.name or target.suffix.lower() != ".svg" or not target.name.lower().startswith(EDITABLE):
         return None
     return target
 
