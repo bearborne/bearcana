@@ -1162,19 +1162,18 @@ function fillSummaryAsks(box, entries, lens) {
   box.innerHTML = "";
   box.hidden = !qs.length;
   const ul = el("ul");
-  // A question raised by certain cards: five pips above it, a scale of how
-  // strongly it runs through the spread, from one (a little) to five (it
-  // fills the spread): the share of the cards that raised it, out of five.
-  qs.forEach((q) => {
-    if (typeof q === "string") return ul.append(el("li", "", q));
+  // Each question numbered in small Roman numerals (i., ii., …) in gold.
+  const ROMAN = ["i", "ii", "iii", "iv", "v"];
+  qs.forEach((q, k) => {
     const li = el("li");
-    const level = Math.min(5, Math.max(1, Math.round((5 * q.idx.length) / q.n)));
-    const pips = el("span", "ask-pips", Array.from({ length: 5 }, (_, i) => (i < level ? "●" : "○")).join("​"));
-    pips.setAttribute("aria-label", `strength ${level} of 5`);
-    li.append(pips, q.q);
+    li.append(el("span", "ask-num", `${ROMAN[k] || k + 1}.`), typeof q === "string" ? q : q.q);
     ul.append(li);
   });
-  box.append(el("p", "asks-title", "The reading asks"), ul);
+  // The title between two small ornaments: ─ ✦ ─  The reading asks  ─ ✦ ─
+  const title = el("p", "asks-title");
+  const orn = () => { const o = el("span", "asks-orn", "─ ✦ ─"); o.setAttribute("aria-hidden", "true"); return o; };
+  title.append(orn(), el("span", "", "The reading asks"), orn());
+  box.append(title, ul);
 }
 
 // Buttons that belong together stay one line each, all at the same size:

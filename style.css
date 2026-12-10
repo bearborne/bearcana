@@ -1143,28 +1143,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-size: 1.08rem;
   line-height: 1.5;
 }
-/* How strongly a question runs through the spread, as five pips above
-   it (like the tiles' dots): one filled is a little, five is full. */
-.ask-pips {
-  display: block;
-  margin-bottom: 2px;
-  font-size: .62rem;
-  line-height: 1.2;
-  letter-spacing: .32em;
-  margin-right: -.32em;   /* keeps the dots centred despite the spacing */
-  color: var(--gold);
-}
 /* In the summary the questions read left-aligned, like the sections
-   above: the strength pips in a gutter on the left, level with the
-   question's first line, and the question beside them. */
-.summary-asks li { text-align: left; }
-.summary-asks li:has(> .ask-pips) {
+   above: a gold Roman numeral (i., ii.) in a gutter on the left, level
+   with the question's first line, and the question beside it. */
+.summary-asks li {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  column-gap: 12px;
+  grid-template-columns: 1.6em minmax(0, 1fr);
+  column-gap: 8px;
   align-items: baseline;
+  text-align: left;
 }
-.summary-asks .ask-pips { margin: 0; letter-spacing: .18em; margin-right: -.18em; }
+.ask-num { font-family: var(--serif); color: var(--gold); }
+/* The title between two small faded ornaments: ─ ✦ ─ */
+.asks-orn { opacity: .6; letter-spacing: 0; margin: 0 .7em; white-space: nowrap; }
 .empty-note { color: var(--muted); font-style: italic; }
 #quickClose { margin-top: 6px; }
 /* Longer reading text everywhere in the screen-reading font */
@@ -2197,9 +2188,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
      (same as the card page) */
   .summary-page .summary-part > :first-child,
   .summary-page .summary-part > :first-child > .asks-title:first-child { margin-top: 0; }
+  /* a thin gold hairline all the way round */
   .summary-page .summary-asks {
     padding: 18px 22px 8px;
-    border-top: 0;
+    border: 1px solid rgba(201, 169, 110, .35);
   }
   .summary-page .asks-title {
     margin-bottom: 14px;
