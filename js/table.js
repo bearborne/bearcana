@@ -566,7 +566,8 @@ async function turn(slot) {
   if (slot.turning) return;   // already on its way over
   if (!slot.flipped) {
     // Tapping a new card cuts short the one still turning and its title.
-    S.slots.forEach((s) => { if (s.turning && s !== slot) finishTurn(s); });
+    // (Not in a quick reading: there the cards turn one after another on their own.)
+    if (!S.together) S.slots.forEach((s) => { if (s.turning && s !== slot) finishTurn(s); });
     clearTimeout(S.titleTimer);
     document.querySelector(".rpg-title")?.remove();
 
@@ -978,7 +979,7 @@ function cardsDustToDeck(tcards, to, deckW, deckH = deckW * 1.75) {
   requestAnimationFrame(frame);
   return cardsGone;
 }
-async function readingAgain() {
+async function readingAgain(quick = false) {
   if (!S || swapping || S.again) return;
   const reading = S, base = S.base, theme = S.theme;
   S.again = true;
@@ -1010,5 +1011,35 @@ async function readingAgain() {
   if (!calm) $("slots").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease-out" });
   // The table is already up: the deck opens soon, not after a cast that never comes.
   const fresh = S;
+  // A quick reading: every place gets its card at once, and they all turn over.
+  if (quick) { quickReading(); return; }
   setTimeout(() => { if (S === fresh) wakeDeck(); }, calm ? 0 : 80);
+}
+
+// ── Quick reading ───────────────────────────────────────
+// The cards are drawn for you: each empty place gets one from the shuffled
+// deck, face down, fading in one after another; then they turn over in
+// turn, left to right, without waiting for a tap.
+async function quickReading() {
+  if (!S || S.phase !== "shuffle") return;
+  const reading = S;
+  prepareMagic();
+  setHint("");
+  const used = new Set(S.slots.map((s) => s.card).filter(Boolean));   // (any chosen by hand)
+  const cards = shuffledOrder(S.deck.length).map((k) => S.deck[k]).filter((c) => !used.has(c));
+  const slots = S.slots.filter((s) => !s.card);
+  slots.forEach((slot, j) => { layCard(slot, cards[j], SET.reversals && rand(2) === 1).style.visibility = ""; });
+  if (!calm) await Promise.all(slots.map((s, j) => s.tcard.animate(
+    [{ opacity: 0, transform: "translateY(-8px) scale(.94)" }, { opacity: 1, transform: "none" }],
+    { duration: 360, delay: j * 70, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }).finished));
+  if (S !== reading) return;
+  slots.forEach((s) => landed(s, reading, "quick"));
+  await Promise.all(slots.map((s) => preload(s.card)));
+  if (S !== reading) return;
+  S.together = true;
+  for (const slot of slots) {
+    if (S !== reading) return;
+    turn(slot);
+    await wait(calm ? 0 : 220);
+  }
 }
