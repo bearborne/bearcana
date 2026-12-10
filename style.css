@@ -3998,3 +3998,33 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: 0;
   background: none;
 }
+
+/* Mirrors & tensions: no boxes. Each pair is reflected across a centre
+   line: one side right-aligned, a gold diamond, the other left-aligned.
+   Short gold threads join the diamonds down the middle. */
+.mirror-axis { display: flex; flex-direction: column; gap: 16px; padding: 2px 0; }
+.mirror-row {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.mirror-row + .mirror-row::before {
+  content: ""; position: absolute; left: 50%; top: -14px; height: 12px; width: 1px;
+  background: rgba(201, 169, 110, .3);
+}
+.mirror-row[data-cards] { cursor: pointer; }
+.mirror-top { font-size: .58rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.mirror-pair {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+  width: 100%; font-size: 1.05rem; color: var(--ink); line-height: 1.2;
+}
+.mirror-a { text-align: right; }
+.mirror-b { text-align: left; }
+.mirror-gem {
+  width: 7px; height: 7px; border: 1px solid var(--gold); transform: rotate(45deg);
+  transition: background-color .2s;
+}
+.mirror-note { font-style: italic; font-size: .85rem; color: var(--muted); max-width: 85%; line-height: 1.25; }
+.mirror-row.ki-linked .mirror-gem, .mirror-row[aria-pressed="true"] .mirror-gem, .mirror-row:hover .mirror-gem { background: var(--gold); }
+.mirror-row.ki-linked :is(.mirror-a, .mirror-b), .mirror-row[aria-pressed="true"] :is(.mirror-a, .mirror-b) { color: #f6dca6; }

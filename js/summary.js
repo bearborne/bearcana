@@ -1322,6 +1322,7 @@ function glyphCanvas(ch) {
 function partSection(p, cardCols) {
   if (p.compass) return compassSection(p);
   if (p.orbit) return orbitSection(p);
+  if (p.mirror) return mirrorSection(p);
   if (!p.tiles) return listSection(p.title, p.items, p.cls);
   const sec = el("section", `summary-part tile-part${p.cls ? ` ${p.cls}` : ""}`);
   sec.append(el("p", "asks-title", p.title));
@@ -1454,6 +1455,30 @@ function compassReading(items) {
 // keeps its symbol and its own motion (style.css, .orb[data-theme]); tap
 // one to light its cards. Rises in when scrolled to, and the turning
 // pauses off screen or while a theme is lit, so the phone stays smooth.
+// Mirrors & tensions, with no boxes: one gold axis runs down the middle and
+// each pair is reflected across it, one side left, the other right, a small
+// diamond where they meet on the axis, the note centred under it.
+function mirrorSection(p) {
+  const sec = el("section", "summary-part mirror-part");
+  sec.append(el("p", "asks-title", p.title));
+  const axis = el("div", "mirror-axis");
+  p.items.forEach((t) => {
+    const row = el("div", "mirror-row");
+    if (t.top) row.append(el("span", "mirror-top", t.top));
+    const [a, b = ""] = String(t.main).split(/\s*↔\s*/);
+    const pair = el("div", "mirror-pair");
+    const gem = el("span", "mirror-gem");
+    gem.setAttribute("aria-label", "against");
+    pair.append(el("span", "mirror-a", a), gem, el("span", "mirror-b", b));
+    row.append(pair);
+    if (t.note) row.append(el("span", "mirror-note", t.note));
+    threadable(row, t.cards, [t.top, t.main].filter(Boolean).join(" "));
+    axis.append(row);
+  });
+  sec.append(axis);
+  return sec;
+}
+
 function orbitSection(p) {
   const sec = el("section", "summary-part orbit-part");
   sec.append(el("p", "asks-title", p.title));
@@ -2208,7 +2233,7 @@ function openSummary(entries, title, magic = false, named = null) {
       if (p && p.items.length) slot.append(partSection(p, cardCols));
     };
     fill(gazeSlot, gazePart(entries, nameOf));
-    fill(mirrorSlot, part("Mirrors & tensions", mirrorItems(entries, nameOf), { tiles: true, wrap: true }));
+    fill(mirrorSlot, part("Mirrors & tensions", mirrorItems(entries, nameOf), { mirror: true }));
     fillSummaryAsks(asks, entries, lens);
     lensPart.innerHTML = "";
     if (lens) {
