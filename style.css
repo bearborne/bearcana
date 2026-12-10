@@ -1207,6 +1207,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
   text-align: left;
 }
 .ask-num { font-family: var(--serif); color: var(--gold); }
+/* The summary's questions: no box at all. No frame, no fill, no corners;
+   soft italic lines with room to breathe, a faint gold numeral beside each. */
+.summary-page .summary-asks {
+  padding: 4px 4px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.summary-page .summary-asks li {
+  font-style: italic;
+  line-height: 1.65;
+  color: var(--ink);
+  opacity: .9;
+}
+.summary-page .summary-asks .ask-num { font-style: normal; opacity: .55; font-size: .9em; }
+.summary-page .summary-asks .asks-title { opacity: .7; }
 /* The title between two small faded ornaments: ─ ✦ ─ */
 .asks-orn { opacity: .6; letter-spacing: 0; margin: 0 .7em; white-space: nowrap; }
 .empty-note { color: var(--muted); font-style: italic; }
@@ -2256,29 +2272,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
      (same as the card page) */
   .summary-page .summary-part > :first-child,
   .summary-page .summary-part > :first-child > .asks-title:first-child { margin-top: 0; }
-  /* a thin gold hairline all the way round */
-  /* No box: two gold hairlines that fade out at both ends, and a faint
-     glow from the top, so the questions float instead of sitting in a block. */
-  .summary-page .summary-asks {
-    position: relative;
-    padding: 20px 28px 10px;
-    border: 0;
-    border-radius: 0;
-    background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(201, 169, 110, .07), transparent 75%);
-  }
-  .summary-page .summary-asks::before,
-  .summary-page .summary-asks::after {
-    content: "";
-    position: absolute;
-    left: 0; right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(201, 169, 110, .45) 20%, rgba(201, 169, 110, .45) 80%, transparent);
-  }
-  .summary-page .summary-asks::before { top: 0; }
-  .summary-page .summary-asks::after { bottom: 0; }
-  .summary-page .summary-asks li { margin-bottom: .55em; }
-  .summary-page .summary-asks li + li { padding-top: .55em; border-top: 1px dashed rgba(201, 169, 110, .12); }
-  .summary-page .summary-asks .ask-num { font-style: italic; opacity: .75; font-size: .95em; }
+  /* The questions: no box, no glow, no dividers. Only the section's own
+     line above, like every other section, and open, airy lines of text. */
+  .summary-page .summary-asks { padding: 22px 8px 0; }
+  .summary-page .summary-asks li { margin-bottom: 1em; }
   .summary-page .asks-title {
     margin-bottom: 14px;
     font-size: .95rem;
