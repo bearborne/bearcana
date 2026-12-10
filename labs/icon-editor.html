@@ -67,8 +67,18 @@
   .icon [data-ed-hide] { visibility: hidden; }
   .icon [data-ed-lock] { pointer-events: none; }
   .icon [data-eid] { cursor: move; }
+  .stage.nopick .icon [data-eid] { cursor: default; }
+  .stage.nopick .icon { cursor: move; }
   .empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--muted); padding: 30px; background: var(--panel); border: 2px dashed var(--line); border-radius: 12px; }
   #appPick { background: var(--raise); border: 1px solid var(--gold); border-radius: 8px; padding: 6px 8px; }
+  .tools { display: flex; gap: 4px; align-items: center; }
+  .tools button.on { background: var(--gold); color: #1a1420; border-color: var(--gold); }
+  .tools input[type=color] { width: 32px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; }
+  .tools input[type=range] { width: 90px; accent-color: var(--gold); }
+  .tools .opt { display: none; gap: 6px; align-items: center; }
+  .tools.brush .opt.b, .tools.erase .opt.e, .tools.brush .opt.be, .tools.erase .opt.be { display: flex; }
+  .stage.drawing, .stage.drawing .icon [data-eid] { cursor: crosshair; }
+  .over .tip { fill: none; stroke: #fff; stroke-width: 1; stroke-dasharray: 3 2; }
   .stage.drop { outline: 3px dashed var(--gold); outline-offset: 6px; }
 
   /* Properties */
@@ -130,11 +140,20 @@
 
   <main>
     <div class="bar">
+      <div class="tools" id="tools">
+        <button data-tool="select" class="on" title="V">Select</button>
+        <button data-tool="brush" title="B">Brush</button>
+        <button data-tool="erase" title="E">Eraser</button>
+        <span class="opt b"><input type="color" id="brushColor" value="#e8d2a9" title="Brush color"></span>
+        <span class="opt be">Size <input type="range" id="toolSize" min="1" max="80" value="8"><span id="toolSizeOut">8</span></span>
+        <span class="opt e hint" id="eraseHint"></span>
+      </div>
+      <label title="When off, clicks on the icon don't change the picked piece: pick in the list, then drag anywhere to move it"><input type="checkbox" id="tPick" checked> Click picks pieces</label>
       <label>Zoom <select id="zoom"><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option></select></label>
       <label><input type="checkbox" id="tIos" checked> Phone corners</label>
       <label><input type="checkbox" id="tSafe"> Safe zone</label>
       <label><input type="checkbox" id="tGrid"> Center lines</label>
-      <span class="hint">Click a piece to pick it · Alt+click picks its whole group · drag to move · arrows nudge (Shift = 10)</span>
+      <span class="hint" id="howTo">Click a piece to pick it · Alt+click picks its whole group · drag to move · arrows nudge (Shift = 10)</span>
     </div>
     <div class="scroll" id="scroll">
       <div class="stage ios" id="stage">
@@ -172,6 +191,8 @@ let fileHandle = null, fileName = "icon.svg";
 let serverPath = null;   // set when the icon came through the editor's server: saves go straight back
 let hasServer = false;
 let undoStack = [], redoStack = [];
+let tool = "select";     // select | brush | erase
+let pickByClick = true;
 
 /* ---------- small helpers ---------- */
 const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1800); };
@@ -319,8 +340,14 @@ const toParent = (el, x, y) => new DOMPoint(x, y).matrixTransform(el.parentNode.
 let drag = null;
 stage.addEventListener("pointerdown", (e) => {
   if (!svg || e.button !== 0) return;
+  if (tool !== "select") { startStroke(e); return; }
   const h = e.target.closest(".h");
   if (h && sel) { startHandle(e, h.dataset.k); return; }
+  if (!pickByClick) { // picking is off: drag anywhere moves the piece picked in the list
+    if (!sel) return;
+    drag = { el: sel, kind: "move", p0: toParent(sel, e.clientX, e.clientY), d0: edState(sel), moved: false };
+    stage.setPointerCapture(e.pointerId); e.preventDefault(); return;
+  }
   let t = e.target.closest("[data-eid]");
   if (!t || !svg.contains(t)) { select(null); return; }
   if (e.altKey && t.parentNode !== svg && t.parentNode.dataset.eid) t = t.parentNode;
@@ -341,6 +368,7 @@ function startHandle(e, k) {
   e.preventDefault(); e.stopPropagation();
 }
 stage.addEventListener("pointermove", (e) => {
+  if (tool !== "select") { moveStroke(e); return; }
   if (!drag) return;
   if (!drag.moved) { before(); drag.moved = true; }
   const d = { ...drag.d0 };
@@ -361,7 +389,127 @@ stage.addEventListener("pointermove", (e) => {
   applyEd(drag.el, d);
   changed(false);
 });
-stage.addEventListener("pointerup", () => { if (drag && drag.moved) changed(true); drag = null; });
+stage.addEventListener("pointerup", () => { if (tool !== "select") { endStroke(); return; } if (drag && drag.moved) changed(true); drag = null; });
+stage.addEventListener("pointerleave", () => { if (tool !== "select" && !stroke) drawOverlay(); });
+
+/* ---------- brush & eraser ---------- */
+// Brush: each stroke becomes a new piece on top of the icon.
+// Eraser: rubs out of the picked piece only (or the whole icon when nothing is
+// picked) using a mask, so the piece keeps its shape data and the rubbed-out
+// part moves with it.
+let stroke = null;
+const toolSize = () => +$("#toolSize").value;
+const localPoint = (el, x, y) => new DOMPoint(x, y).matrixTransform(el.getScreenCTM().inverse());
+const unitsPerPx = (el) => { const m = el.getScreenCTM(); return 1 / Math.hypot(m.a, m.b); };
+function pathFrom(pts) {
+  if (pts.length === 1) return `M${r3(pts[0].x)} ${r3(pts[0].y)}l0.01 0`;
+  let d = `M${r3(pts[0].x)} ${r3(pts[0].y)}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
+    d += `Q${r3(pts[i].x)} ${r3(pts[i].y)} ${r3(mx)} ${r3(my)}`;
+  }
+  const l = pts[pts.length - 1];
+  return d + `L${r3(l.x)} ${r3(l.y)}`;
+}
+function defsOf() { let d = svg.querySelector(":scope > defs"); if (!d) { d = document.createElementNS(NS, "defs"); svg.prepend(d); } return d; }
+function eraseTarget() {
+  if (sel && svg.contains(sel)) return sel;
+  // Nothing picked: erase from everything, by gathering the icon into one group first.
+  let all = svg.querySelector(':scope > g[data-name="everything"]');
+  const loose = [...svg.children].filter(isGraphic);
+  if (!all || loose.length !== 1 || loose[0] !== all) {
+    all = document.createElementNS(NS, "g"); all.dataset.name = "everything"; all.dataset.eid = nextId++; all.dataset.edOpen = "";
+    loose[loose.length - 1].after(all); loose.forEach((n) => all.append(n));
+  }
+  return all;
+}
+function maskFor(el) {
+  const cur = el.getAttribute("mask") || "";
+  const m = cur.match(/url\(#(erase-\d+)\)/);
+  if (m && svg.querySelector("#" + m[1])) return svg.querySelector("#" + m[1]);
+  if (cur) { // the piece already has its own mask: put it in a group and erase the group
+    const g = document.createElementNS(NS, "g"); g.dataset.eid = nextId++; g.dataset.name = nameOf(el) + " (erased)"; g.dataset.edOpen = "";
+    el.before(g); g.append(el); el = g;
+    if (sel) sel = g;
+  }
+  let n = 1; while (svg.querySelector("#erase-" + n)) n++;
+  const mask = document.createElementNS(NS, "mask");
+  mask.id = "erase-" + n;
+  mask.setAttribute("maskUnits", "userSpaceOnUse");
+  mask.setAttribute("maskContentUnits", "userSpaceOnUse");
+  ["x", "y"].forEach((k) => mask.setAttribute(k, "-100000"));
+  ["width", "height"].forEach((k) => mask.setAttribute(k, "200000"));
+  mask.innerHTML = '<rect x="-100000" y="-100000" width="200000" height="200000" fill="#fff"/>';
+  defsOf().append(mask);
+  el.setAttribute("mask", `url(#${mask.id})`);
+  mask._owner = el;
+  return mask;
+}
+function startStroke(e) {
+  before();
+  stage.setPointerCapture(e.pointerId); e.preventDefault();
+  const p = document.createElementNS(NS, "path");
+  p.setAttribute("fill", "none"); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round");
+  let space;
+  if (tool === "brush") {
+    space = svg;
+    p.setAttribute("stroke", $("#brushColor").value);
+    p.setAttribute("stroke-width", r3(toolSize() * unitsPerPx(svg)));
+    p.dataset.name = "brush stroke"; p.dataset.eid = nextId++;
+    svg.append(p);
+  } else {
+    const target = eraseTarget();
+    const mask = maskFor(target);
+    space = mask._owner || target;
+    p.setAttribute("stroke", "#000");
+    p.setAttribute("stroke-width", r3(toolSize() * unitsPerPx(space)));
+    mask.append(p);
+  }
+  stroke = { p, space, pts: [localPoint(space, e.clientX, e.clientY)] };
+  p.setAttribute("d", pathFrom(stroke.pts));
+  changed(false);
+}
+function moveStroke(e) {
+  drawTip(e);
+  if (!stroke) return;
+  const q = localPoint(stroke.space, e.clientX, e.clientY), last = stroke.pts[stroke.pts.length - 1];
+  if (Math.hypot(q.x - last.x, q.y - last.y) < 0.6 * unitsPerPx(stroke.space)) return;
+  stroke.pts.push(q);
+  stroke.p.setAttribute("d", pathFrom(stroke.pts));
+  drawPreviews();
+}
+function endStroke() {
+  if (!stroke) return;
+  const brushed = tool === "brush" ? stroke.p : null;
+  stroke = null;
+  if (brushed) sel = brushed;
+  refresh(); autosave();
+}
+function drawTip(e) {
+  drawOverlay();
+  const s = stage.getBoundingClientRect();
+  const c = document.createElementNS(NS, "circle");
+  c.setAttribute("class", "tip");
+  c.setAttribute("cx", e.clientX - s.left); c.setAttribute("cy", e.clientY - s.top); c.setAttribute("r", toolSize() / 2);
+  over.append(c);
+}
+function setTool(t) {
+  tool = t;
+  document.querySelectorAll("#tools [data-tool]").forEach((b) => b.classList.toggle("on", b.dataset.tool === t));
+  $("#tools").className = "tools " + t;
+  stage.classList.toggle("drawing", t !== "select");
+  updateHints(); drawOverlay();
+}
+function updateHints() {
+  $("#eraseHint").textContent = sel ? `rubs out of: ${nameOf(sel)}` : "nothing picked: rubs out of the whole icon";
+  $("#howTo").textContent = tool === "brush" ? "Drag to paint. Each stroke is a new piece you can move, recolor or delete."
+    : tool === "erase" ? "Drag to rub out. Pick a piece in the list first to erase only that piece. Undo brings it back."
+    : pickByClick ? "Click a piece to pick it · Alt+click picks its whole group · drag to move · arrows nudge (Shift = 10)"
+    : "Picking by click is off: pick a piece in the list, then drag anywhere on the icon to move it.";
+}
+document.querySelectorAll("#tools [data-tool]").forEach((b) => b.addEventListener("click", () => setTool(b.dataset.tool)));
+$("#toolSize").addEventListener("input", (e) => ($("#toolSizeOut").textContent = e.target.value));
+$("#tPick").addEventListener("change", (e) => { pickByClick = e.target.checked; stage.classList.toggle("nopick", !pickByClick); updateHints(); });
 
 /* ---------- picking ---------- */
 function select(el) { sel = el; refresh(); }
@@ -595,6 +743,13 @@ document.addEventListener("keydown", (e) => {
   if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
   if (mod && e.key.toLowerCase() === "s") { e.preventDefault(); if (svg) saveSVG(); return; }
   if (mod && e.key.toLowerCase() === "o") { e.preventDefault(); openIcon(); return; }
+  if (!mod && !e.altKey) {
+    const k = e.key.toLowerCase();
+    if (k === "v") return setTool("select");
+    if (k === "b") return setTool("brush");
+    if (k === "e") return setTool("erase");
+    if (k === "[" || k === "]") { const r = $("#toolSize"); r.value = +r.value + (k === "]" ? 2 : -2); r.dispatchEvent(new Event("input")); return; }
+  }
   if (!sel) return;
   if (mod && e.key.toLowerCase() === "d") { e.preventDefault(); action("dup"); return; }
   if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); action("del"); return; }
@@ -712,7 +867,7 @@ function refresh() {
   if (sel && (!svg || !svg.contains(sel))) sel = null;
   // open the groups above the picked piece so it shows in the list
   for (let p = sel && sel.parentNode; p && p !== svg; p = p.parentNode) if (p.dataset && p.dataset.eid) p.dataset.edOpen = "";
-  buildTree(); renderProps(); drawOverlay(); drawPreviews();
+  buildTree(); renderProps(); drawOverlay(); drawPreviews(); updateHints();
   $("#undo").disabled = !undoStack.length;
   $("#redo").disabled = !redoStack.length;
   const row = tree.querySelector(".row.on"); if (row) row.scrollIntoView({ block: "nearest" });
