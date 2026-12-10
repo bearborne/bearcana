@@ -909,17 +909,18 @@ function gazePart(entries, nameOf) {
   // Each card's gaze, with what it means (the same words as its tile's tip).
   tiles.forEach((t, i) => {
     if (!t.tip) return;
-    list.push({ place: t.top, head: cardName(i), tag: `${t.main} ${t.note}`.trim(), text: t.tip, cards: t.cards });
+    list.push({ place: t.top, head: cardName(i), text: t.tip, sight: t.sight, cards: t.cards });
   });
   for (let i = 0; i < n - 1; i++) {
     const place = `${nameOf(i)} & ${nameOf(i + 1)}`, both = `${cardName(i)} and ${cardName(i + 1)}`;
     if (f[i] === "right" && f[i + 1] === "left") list.push({ place, head: "Face to face", tag: "→ ←", text: `${both} look at each other: read them together.`, cards: [i, i + 1] });
     if (f[i] === "left" && f[i + 1] === "right") list.push({ place, head: "Back to back", tag: "← →", text: `${both} look away from each other: not yet speaking.`, cards: [i, i + 1] });
   }
-  // One card: its tile shows its meaning in full (no list). More cards
-  // keep the list, for the lines about pairs and the whole row.
+  // One card: its tile shows its meaning in full (no list). More cards:
+  // each card framed as on its own page (its sightline picture, then what
+  // that means), then the lines about pairs and the whole row.
   if (n === 1) return part("Gaze", tiles, { tiles: true, perCard: true, inside: true, cls: "gaze-one" });
-  return part("Gaze", tiles, { tiles: true, perCard: true, list });
+  return part("Gaze", list, { cls: "gaze-many" });
 }
 
 // Cards that mirror each other: the same force seen from two sides.
@@ -1204,7 +1205,7 @@ function threadable(node, cards, head) {
 
 function listItems(items) {
   const ul = el("ul");
-  items.forEach(({ head, place, tag, text, ideas, sub, cards }) => {
+  items.forEach(({ head, place, tag, text, ideas, sub, sight, cards }) => {
     const li = el("li");
     threadable(li, cards, head);
     // A stacked entry (it carries a place): one heading line, left-aligned,
@@ -1217,6 +1218,8 @@ function listItems(items) {
       top.append(el("strong", "", head));
       if (tag) top.append(el("span", "stack-tag", tag));
       li.append(top);
+      // A card's gaze: framed as on its page, its sightline picture first.
+      if (sight) { li.classList.add("gaze-entry"); li.append(sightSvg(sight)); }
       if (text) li.append(el("p", "stack-text", text));
       ul.append(li);
       return;
@@ -1257,9 +1260,18 @@ function listItems(items) {
   return ul;
 }
 
-function listSection(title, items) {
-  const sec = el("section", "summary-part");
-  sec.append(el("p", "asks-title", title), listItems(items));
+function listSection(title, items, cls) {
+  const sec = el("section", `summary-part${cls ? ` ${cls}` : ""}`);
+  sec.append(el("p", "asks-title", title));
+  // The cards' gazes side by side in one row (three in view, the rest a
+  // sideways scroll), then the lines about pairs and the whole row.
+  const row = items.filter((t) => t.sight), rest = items.filter((t) => !t.sight);
+  if (row.length) {
+    const ul = listItems(row);
+    ul.classList.add("gaze-row");
+    sec.append(ul);
+  }
+  if (rest.length) sec.append(listItems(rest));
   return sec;
 }
 
@@ -1298,7 +1310,7 @@ function glyphCanvas(ch) {
 // like the row of cards, when perCard), or plain list lines.
 function partSection(p, cardCols) {
   if (p.compass) return compassSection(p);
-  if (!p.tiles) return listSection(p.title, p.items);
+  if (!p.tiles) return listSection(p.title, p.items, p.cls);
   const sec = el("section", `summary-part tile-part${p.cls ? ` ${p.cls}` : ""}`);
   sec.append(el("p", "asks-title", p.title));
   // Per card: one column per card, like the row of cards. Otherwise tiles
