@@ -33,6 +33,8 @@
   .row { display: flex; align-items: center; gap: 4px; padding: 3px 4px; border-radius: 6px; cursor: pointer; user-select: none; }
   .row:hover { background: var(--raise); }
   .row.on { background: rgba(95, 179, 255, .18); outline: 1px solid var(--sel); }
+  .row.also { background: rgba(95, 179, 255, .10); outline: 1px dashed var(--sel); }
+  .over .box.also { stroke-dasharray: 2 3; opacity: .8; }
   .row .tw { width: 14px; text-align: center; color: var(--muted); flex: none; }
   .row .sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(255,255,255,.25); flex: none; background-size: cover; }
   .row .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -137,6 +139,9 @@
     <button id="save" title="Ctrl+S" disabled>Save SVG</button>
     <button id="copy" disabled>Copy SVG code</button>
     <button id="pngs" disabled>Save PNGs…</button>
+    <span class="sep"></span>
+    <button id="copyP" title="Ctrl+C: copy the picked pieces (paste them here or in another open editor page)" disabled>Copy pieces</button>
+    <button id="pasteP" title="Ctrl+V" disabled>Paste</button>
     <input type="file" id="fileInput" accept=".svg,image/svg+xml" hidden>
   </header>
 
@@ -202,6 +207,7 @@ const EDITOR_ATTRS = ["data-eid", "data-ed", "data-ed-hide", "data-ed-lock", "da
 
 let svg = null;          // the icon being edited
 let sel = null;          // the picked piece
+let picks = [];          // every picked piece (sel is the last one); Ctrl/Shift+click in the list picks more
 let nextId = 1;
 let fileHandle = null, fileName = "icon.svg";
 let serverPath = null;   // set when the icon came through the editor's server: saves go straight back
@@ -272,7 +278,7 @@ function load(text, name, handle, path) {
   $("#pngs").hidden = !!serverPath; // with copies, PNGs are made when a copy is used
   loadCopies();
   undoStack = []; redoStack = [];
-  sel = null;
+  sel = null; picks = [];
   mount(document.importNode(root, true), name);
   $("#fileName").textContent = path ? path.slice(1).replaceAll("/", " › ") : name;
   // Close groups with many pieces so the list starts short.
@@ -312,6 +318,7 @@ function restoreSnap(s) {
   const root = new DOMParser().parseFromString(s.svg, "image/svg+xml").documentElement;
   mount(document.importNode(root, true));
   sel = s.sel ? byId(s.sel) : null;
+  picks = sel ? [sel] : [];
   refresh();
 }
 function before() { // call right before any change
@@ -381,6 +388,7 @@ stage.addEventListener("pointerdown", (e) => {
   if (!t || !svg.contains(t)) { select(null); return; }
   if (e.altKey && t.parentNode !== svg && t.parentNode.dataset.eid) t = t.parentNode;
   else if (sel && sel !== t && sel.contains(t)) t = sel; // dragging inside the picked group moves the group
+  if ((e.ctrlKey || e.metaKey || e.shiftKey) && sel) { pickMore(t, false); e.preventDefault(); return; }
   if (t !== sel) select(t);
   const p = toParent(t, e.clientX, e.clientY);
   drag = { el: t, kind: "move", p0: p, d0: edState(t), moved: false };
@@ -541,13 +549,41 @@ $("#toolSize").addEventListener("input", (e) => ($("#toolSizeOut").textContent =
 $("#tPick").addEventListener("change", (e) => { pickByClick = e.target.checked; stage.classList.toggle("nopick", !pickByClick); updateHints(); });
 
 /* ---------- picking ---------- */
-function select(el) { sel = el; refresh(); }
+function select(el) { sel = el; picks = el ? [el] : []; refresh(); }
+// Ctrl+click: add or drop one piece. Shift+click: everything in the list between the last pick and this one.
+function pickMore(el, range) {
+  if (range && sel) {
+    const rows = [...tree.querySelectorAll(".row")].filter((r) => r.offsetParent);
+    const a = rows.findIndex((r) => r.dataset.eid === sel.dataset.eid), b = rows.findIndex((r) => r.dataset.eid === el.dataset.eid);
+    if (a >= 0 && b >= 0) {
+      const [lo, hi] = a < b ? [a, b] : [b, a];
+      rows.slice(lo, hi + 1).map((r) => byId(r.dataset.eid)).forEach((x) => { if (x && !picks.includes(x)) picks.push(x); });
+      picks = picks.filter((x) => x !== el); picks.push(el); sel = el; refresh(); return;
+    }
+  }
+  if (picks.includes(el)) { picks = picks.filter((x) => x !== el); sel = picks[picks.length - 1] || null; }
+  else { picks.push(el); sel = el; }
+  refresh();
+}
+// Picked pieces, leaving out any whose group is also picked, in drawing order.
+function topPicks() {
+  const live = picks.filter((p) => svg && svg.contains(p));
+  const top = live.filter((p) => !live.some((q) => q !== p && q.contains(p)));
+  const all = [...svg.querySelectorAll("[data-eid]")];
+  return top.sort((a, b) => all.indexOf(a) - all.indexOf(b));
+}
 
 /* ---------- drawing the selection box ---------- */
 function drawOverlay() {
   over.innerHTML = "";
   if (!svg || !sel || !svg.contains(sel)) return;
   const s = stage.getBoundingClientRect(), b = sel.getBoundingClientRect();
+  picks.forEach((p) => {
+    if (p === sel || !svg.contains(p)) return;
+    const q = p.getBoundingClientRect(), r = document.createElementNS(NS, "rect");
+    Object.entries({ class: "box also", x: q.left - s.left, y: q.top - s.top, width: q.width, height: q.height }).forEach(([k, v]) => r.setAttribute(k, v));
+    over.append(r);
+  });
   if (!b.width && !b.height) return;
   const x = b.left - s.left, y = b.top - s.top, w = b.width, h = b.height;
   const add = (tag, a) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); over.append(n); return n; };
@@ -584,7 +620,7 @@ function buildTree() {
   const walk = (parent, holder, depth) => {
     [...parent.children].filter(isGraphic).reverse().forEach((el) => {
       const row = document.createElement("div");
-      row.className = "row" + (el === sel ? " on" : "") + (el.hasAttribute("data-ed-hide") ? " hid" : "");
+      row.className = "row" + (el === sel ? " on" : picks.includes(el) ? " also" : "") + (el.hasAttribute("data-ed-hide") ? " hid" : "");
       row.style.paddingLeft = 4 + depth * 14 + "px";
       row.dataset.eid = el.dataset.eid;
       const isG = [...el.children].some(isGraphic);
@@ -611,6 +647,7 @@ tree.addEventListener("click", (e) => {
   const t = e.target.closest(".tg");
   if (t) { el.toggleAttribute(t.dataset.t === "hide" ? "data-ed-hide" : "data-ed-lock"); refresh(); return; }
   if (e.target.closest(".tw") && e.target.textContent) { el.toggleAttribute("data-ed-open"); buildTree(); return; }
+  if (e.ctrlKey || e.metaKey || e.shiftKey) { pickMore(el, e.shiftKey); return; }
   select(el);
 });
 tree.addEventListener("dblclick", (e) => {
@@ -685,6 +722,7 @@ function paintBlock(el, prop, label) {
 function renderProps() {
   props.innerHTML = "";
   if (!sel || !svg || !svg.contains(sel)) { props.innerHTML = '<p class="none">Click a piece in the icon or in the list.</p>'; return; }
+  if (topPicks().length > 1) { renderManyProps(); return; }
   const el = sel, d = edState(el);
   const upd = (k, v) => { const s = edState(el); s[k] = v; applyEd(el, s); };
 
@@ -731,6 +769,108 @@ function renderProps() {
 
   props.querySelectorAll("[data-a]").forEach((btn) => btn.addEventListener("click", () => action(btn.dataset.a)));
 }
+
+function renderManyProps() {
+  const n = topPicks().length;
+  const sec = document.createElement("section");
+  sec.innerHTML = `<h2>Picked: <span style="color:var(--ink);text-transform:none;letter-spacing:0">${n} pieces</span></h2>
+    <div class="btns"><button data-m="copy">Copy pieces</button><button data-m="del" class="danger">Delete all ${n}</button></div>
+    <p class="hint">Ctrl+click a row to add or drop one piece, Shift+click to pick a run of rows. Copy, then press Ctrl+V here or in another open editor page.</p>`;
+  props.append(sec);
+  sec.querySelector('[data-m="copy"]').addEventListener("click", copyPieces);
+  sec.querySelector('[data-m="del"]').addEventListener("click", () => { before(); topPicks().forEach((p) => p.remove()); sel = null; picks = []; changed(true); refresh(); });
+}
+
+/* ---------- copy & paste pieces (works between open editor pages) ---------- */
+// The copy goes into localStorage, which every editor page on this address shares,
+// so a piece copied in one tab can be pasted into the icon open in another tab.
+const CLIP = "iconEditor:clip";
+const refIds = (node) => {
+  const out = new Set();
+  [node, ...node.querySelectorAll("*")].forEach((n) => [...n.attributes].forEach((a) => {
+    for (const m of a.value.matchAll(/url\(\s*["']?#([^"')\s]+)/g)) out.add(m[1]);
+    if (/(^|:)href$/.test(a.name) && a.value.startsWith("#")) out.add(a.value.slice(1));
+  }));
+  return out;
+};
+function copyPieces() {
+  const list = topPicks(); if (!list.length) return;
+  const rootInv = svg.getScreenCTM().inverse();
+  const pieces = list.map((el) => {
+    const m = rootInv.multiply(el.parentNode.getScreenCTM()); // where the piece's group puts it, in the icon's own units
+    const c = el.cloneNode(true);
+    [c, ...c.querySelectorAll("*")].forEach((n) => ["data-eid", "data-ed-open"].forEach((a) => n.removeAttribute(a)));
+    c.removeAttribute("data-ed"); // its transform already holds the edits
+    return { xml: new XMLSerializer().serializeToString(c), m: [m.a, m.b, m.c, m.d, m.e, m.f] };
+  });
+  // Bring along the gradients, masks and clips they use (and the ones those use).
+  const defs = new Map(), todo = [];
+  list.forEach((el) => todo.push(...refIds(el)));
+  while (todo.length) {
+    const id = todo.pop(); if (defs.has(id)) continue;
+    const d = svg.querySelector(`[id="${CSS.escape(id)}"]`); if (!d) continue;
+    if (list.some((el) => el === d || el.contains(d))) continue; // already inside a copied piece
+    defs.set(id, new XMLSerializer().serializeToString(d));
+    todo.push(...refIds(d));
+  }
+  const vb = svg.viewBox.baseVal;
+  localStorage.setItem(CLIP, JSON.stringify({ from: fileName, n: list.length, vb: [vb.x, vb.y, vb.width, vb.height], pieces, defs: [...defs] , t: Date.now() }));
+  updatePaste();
+  toast(`Copied ${list.length} piece${list.length > 1 ? "s" : ""}`);
+}
+function readClip() { try { return JSON.parse(localStorage.getItem(CLIP)); } catch { return null; } }
+function updatePaste() {
+  const c = readClip(), b = $("#pasteP");
+  b.disabled = !svg || !c;
+  b.textContent = c ? `Paste ${c.n} from ${c.from}` : "Paste";
+  $("#copyP").disabled = !svg || !topPicks().length;
+}
+window.addEventListener("storage", (e) => { if (e.key === CLIP) updatePaste(); });
+function pastePieces() {
+  const c = readClip(); if (!svg || !c) return;
+  before();
+  const parse = (xml) => document.importNode(new DOMParser().parseFromString(`<svg xmlns="${NS}" xmlns:xlink="http://www.w3.org/1999/xlink">${xml}</svg>`, "image/svg+xml").documentElement.firstElementChild, true);
+  // Same gradient already here: reuse it. Same name but different: give the pasted one a new name.
+  const rename = {};
+  const taken = (id) => svg.querySelector(`[id="${CSS.escape(id)}"]`);
+  for (const [id, xml] of c.defs) {
+    const have = taken(id);
+    if (have && new XMLSerializer().serializeToString(have) === xml) continue;
+    if (have) { let k = 2; while (taken(`${id}-${k}`)) k++; rename[id] = `${id}-${k}`; }
+  }
+  const fix = (node) => {
+    [node, ...node.querySelectorAll("*")].forEach((n) => [...n.attributes].forEach((a) => {
+      let v = a.value;
+      for (const [o, nw] of Object.entries(rename)) { const esc = o.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); v = v.replace(new RegExp("#" + esc + "(?=[\"')\\s]|$)", "g"), "#" + nw); }
+      if (v !== a.value) n.setAttribute(a.name, v);
+    }));
+    return node;
+  };
+  for (const [id, xml] of c.defs) {
+    if (!rename[id] && taken(id)) continue;
+    const d = fix(parse(xml)); d.id = rename[id] || id;
+    defsOf().append(d);
+  }
+  // Fit the source icon's space into this one (same size icons: nothing moves).
+  const vb = svg.viewBox.baseVal, [sx, sy, sw, sh] = c.vb;
+  const k = Math.min(vb.width / sw, vb.height / sh) || 1;
+  const fit = new DOMMatrix([k, 0, 0, k, vb.x + (vb.width - sw * k) / 2 - sx * k, vb.y + (vb.height - sh * k) / 2 - sy * k]);
+  const added = c.pieces.map((p) => {
+    const el = fix(parse(p.xml));
+    // ids inside pasted pieces must stay unique too
+    [el, ...el.querySelectorAll("[id]")].forEach((n) => { if (n.id && taken(n.id)) { let i = 2; while (taken(`${n.id}-${i}`)) i++; n.id = `${n.id}-${i}`; } });
+    const m = fit.multiply(new DOMMatrix(p.m));
+    if (!m.isIdentity) el.setAttribute("transform", `matrix(${[m.a, m.b, m.c, m.d, m.e, m.f].map(r3).join(" ")}) ${el.getAttribute("transform") || ""}`.trim());
+    svg.append(el);
+    return el;
+  });
+  assignIds(svg);
+  picks = added; sel = added[added.length - 1];
+  changed(true); refresh();
+  toast(`Pasted ${added.length} piece${added.length > 1 ? "s" : ""} from ${c.from}`);
+}
+$("#copyP").addEventListener("click", copyPieces);
+$("#pasteP").addEventListener("click", pastePieces);
 
 function action(a) {
   const el = sel; if (!el) return;
@@ -779,9 +919,15 @@ document.addEventListener("keydown", (e) => {
     if (k === "e") return setTool("erase");
     if (k === "[" || k === "]") { const r = $("#toolSize"); r.value = +r.value + (k === "]" ? 2 : -2); r.dispatchEvent(new Event("input")); return; }
   }
+  if (mod && e.key.toLowerCase() === "v") { e.preventDefault(); pastePieces(); return; }
   if (!sel) return;
   if (mod && e.key.toLowerCase() === "d") { e.preventDefault(); action("dup"); return; }
-  if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); action("del"); return; }
+  if (mod && e.key.toLowerCase() === "c" && !String(getSelection())) { e.preventDefault(); copyPieces(); return; }
+  if (e.key === "Delete" || e.key === "Backspace") {
+    e.preventDefault();
+    if (topPicks().length > 1) { before(); topPicks().forEach((p) => p.remove()); sel = null; picks = []; changed(true); refresh(); return; }
+    action("del"); return;
+  }
   if (e.key === "Escape") { select(null); return; }
   const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   if (arrows[e.key]) {
@@ -951,9 +1097,11 @@ function changed(final) {
 }
 function refresh() {
   if (sel && (!svg || !svg.contains(sel))) sel = null;
+  picks = picks.filter((p) => svg && svg.contains(p));
+  if (sel && !picks.includes(sel)) picks.push(sel);
   // open the groups above the picked piece so it shows in the list
   for (let p = sel && sel.parentNode; p && p !== svg; p = p.parentNode) if (p.dataset && p.dataset.eid) p.dataset.edOpen = "";
-  buildTree(); renderProps(); drawOverlay(); drawPreviews(); updateHints();
+  buildTree(); renderProps(); drawOverlay(); drawPreviews(); updateHints(); updatePaste();
   $("#undo").disabled = !undoStack.length;
   $("#redo").disabled = !redoStack.length;
   const row = tree.querySelector(".row.on"); if (row) row.scrollIntoView({ block: "nearest" });
