@@ -101,6 +101,14 @@
   .hint { color: var(--muted); font-size: .8rem; margin: 0; }
 
   .previews { display: grid; gap: 10px; }
+  #copiesBox { display: grid; gap: 8px; }
+  #copiesBox[hidden] { display: none; }
+  .cp { display: grid; grid-template-columns: 44px 1fr; gap: 4px 8px; align-items: center; padding: 6px; border: 1px solid var(--line); border-radius: 8px; }
+  .cp.use { border-color: var(--gold); background: rgba(201,169,110,.1); }
+  .cp img { grid-row: span 2; width: 44px; height: 44px; border-radius: 22.5%; display: block; }
+  .cp .lb { font-size: .85rem; }
+  .cp .lb b { color: var(--gold); font-weight: 600; font-size: .75rem; margin-left: 4px; }
+  .cp .btns button { padding: 3px 7px; font-size: .78rem; }
   .home { border-radius: 12px; padding: 14px; display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
   .home.dark { background: linear-gradient(160deg, #1b2440, #0c0f1a); }
   .home.light { background: linear-gradient(160deg, #dfe6f2, #b9c6dc); }
@@ -167,6 +175,11 @@
 
   <aside class="props">
     <div id="props"><p class="none">Click a piece in the icon or in the list.</p></div>
+    <section id="copiesBox" hidden>
+      <h2>Saved copies</h2>
+      <p class="hint">Save makes a new copy here; the icon itself only changes when you press “Use as icon”.</p>
+      <div id="copies"></div>
+    </section>
     <section class="previews">
       <h2>How it looks on a phone</h2>
       <div class="home dark" id="homeDark"></div>
@@ -242,6 +255,9 @@ function load(text, name, handle, path) {
   fileHandle = handle || null;
   serverPath = path || null;
   if (path) $("#appPick").value = path;
+  $("#save").textContent = serverPath ? "Save copy" : "Save SVG";
+  $("#pngs").hidden = !!serverPath; // with copies, PNGs are made when a copy is used
+  loadCopies();
   undoStack = []; redoStack = [];
   sel = null;
   mount(document.importNode(root, true), name);
@@ -780,10 +796,17 @@ const folderOf = (p) => p.slice(0, p.lastIndexOf("/") + 1);
 async function saveSVG() {
   const text = cleanSVG();
   if (serverPath) {
+    // Never overwrites: each save is a new copy in icon-versions/, and the
+    // Saved copies list decides which one becomes the real icon.
     try {
-      await putFile(serverPath, text);
+      const d = new Date(), z = (n) => String(n).padStart(2, "0");
+      const stamp = `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}-${z(d.getMinutes())}-${z(d.getSeconds())}`;
+      const stem = serverPath.split("/").pop().replace(/\.svg$/i, "");
+      await putFile(`${folderOf(serverPath)}icon-versions/${stem}@${stamp}.svg`, text);
       localStorage.removeItem("iconEditor:" + serverPath);
-      toast(`Saved ${serverPath.slice(1)}`); return;
+      toast("Saved as a new copy. Pick it under Saved copies to make it the icon.");
+      loadCopies();
+      return;
     } catch (e) { toast(e.message); return; }
   }
   if (fileHandle) {
@@ -808,7 +831,7 @@ async function saveSVG() {
 $("#save").addEventListener("click", saveSVG);
 $("#copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(cleanSVG()); toast("SVG code copied"); } catch { toast("Couldn't copy here"); } });
 
-function pngBlob(size) {
+function pngBlob(size, svgText = cleanSVG()) {
   return new Promise((res, rej) => {
     const im = new Image();
     im.onload = () => {
@@ -817,7 +840,7 @@ function pngBlob(size) {
       c.toBlob(res, "image/png");
     };
     im.onerror = rej;
-    im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(cleanSVG());
+    im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText);
   });
 }
 $("#pngs").addEventListener("click", async () => {
@@ -839,6 +862,53 @@ $("#pngs").addEventListener("click", async () => {
   for (const n of sizes) download(await pngBlob(n), `icon-${n}.png`);
   toast("Downloaded the PNGs");
 });
+
+/* ---------- saved copies ---------- */
+const copyName = (c) => c.label === "original" ? "Original (before any copy was used)"
+  : c.label.replace(/^(\d{4})-(\d\d)-(\d\d)_(\d\d)-(\d\d)-(\d\d)$/, "$3.$2.$1 · $4:$5:$6");
+async function loadCopies() {
+  const box = $("#copiesBox"), list = $("#copies");
+  if (!serverPath) { box.hidden = true; return; }
+  box.hidden = false;
+  let copies = [];
+  try { copies = await (await fetch("/__copies?icon=" + encodeURIComponent(serverPath), { cache: "no-store" })).json(); } catch {}
+  list.innerHTML = copies.length ? "" : '<p class="hint">No copies yet. Press “Save copy” to make one.</p>';
+  copies.forEach((c) => {
+    const row = document.createElement("div");
+    row.className = "cp" + (c.inUse ? " use" : "");
+    row.innerHTML = `<img alt=""><div class="lb"></div>
+      <div class="btns"><button data-c="open">Open</button><button data-c="use" ${c.inUse ? "disabled" : ""}>Use as icon</button><button data-c="del" class="danger">Delete</button></div>`;
+    row.querySelector("img").src = c.path + "?t=" + c.time;
+    row.querySelector(".lb").textContent = copyName(c);
+    if (c.inUse) row.querySelector(".lb").insertAdjacentHTML("beforeend", "<b>IN USE</b>");
+    row.querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => copyAction(b.dataset.c, c)));
+    list.append(row);
+  });
+}
+async function copyAction(what, c) {
+  const icon = serverPath;
+  if (what === "open") {
+    if (undoStack.length && !confirm("Open this copy? Changes you haven't saved as a copy stay in the browser and can be brought back later.")) return;
+    const t = await (await fetch(c.path, { cache: "no-store" })).text();
+    load(t, icon.split("/").pop(), null, icon); // keep editing the same icon: the next Save is another copy
+    toast(`Opened copy from ${copyName(c)}`);
+  } else if (what === "use") {
+    if (!confirm(`Make the copy from ${copyName(c)} the real ${icon.slice(1)}?`)) return;
+    const r = await fetch(`/__use?copy=${encodeURIComponent(c.path)}&icon=${encodeURIComponent(icon)}`, { method: "POST" });
+    if (!r.ok) { toast((await r.json().catch(() => ({}))).error || "Couldn't use that copy"); return; }
+    if (confirm(`Also remake icon-180.png, icon-192.png and icon-512.png in ${folderOf(icon).slice(1, -1)} from it?`)) {
+      const t = await (await fetch(c.path, { cache: "no-store" })).text();
+      try { for (const n of [180, 192, 512]) await putFile(folderOf(icon) + `icon-${n}.png`, await pngBlob(n, t)); }
+      catch (e) { toast(e.message); return; }
+      toast("That copy is now the icon, PNGs included.");
+    } else toast("That copy is now the icon.");
+    loadCopies();
+  } else if (what === "del") {
+    if (!confirm(`Delete the copy from ${copyName(c)} for good? It can't be brought back.`)) return;
+    const r = await fetch("/__save?path=" + encodeURIComponent(c.path), { method: "DELETE" });
+    if (!r.ok) toast("Couldn't delete it"); else loadCopies();
+  }
+}
 
 /* ---------- phone previews ---------- */
 let prevT;
