@@ -2617,7 +2617,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .gaze-one .tile-main, .gaze-one .tile-note { display: none; }
 .gaze-sight { display: block; width: 100%; max-width: 280px; height: auto; overflow: visible; }
-.gaze-sight-label { font-family: var(--read); font-size: 13px; fill: #d4cab4; letter-spacing: .02em; }
+.gaze-sight-label { font-family: "IM Fell English SC", var(--read); font-size: 13px; fill: var(--gold); letter-spacing: .04em; }
 .gaze-one .tile-full { margin: 0; padding: 0; border: 0; font-size: 1.08rem; line-height: 1.4; font-style: italic; }
 /* The summary's Gaze, many cards: each card in the same frame as on its
    page (place and name, its sightline picture, the meaning below);
