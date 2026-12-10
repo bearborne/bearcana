@@ -2204,7 +2204,7 @@ function openSummary(entries, title, magic = false, named = null) {
   lensBox.setAttribute("aria-label", "Read it as");
   // The page's layout, top to bottom (side by side on a wide screen):
   //   left:  the reading (shared words right under its title), themes
-  //   right: symbols, gaze, mirrors & tensions, elements
+  //   right: symbols, mirrors & tensions, gaze, elements
   //   below: what the reading asks (one list)
   // Slots marked "lens" are refilled when the lens changes.
   const leftCol = el("div", "sum-col"), rightCol = el("div", "sum-col");
@@ -2357,7 +2357,7 @@ function openSummary(entries, title, magic = false, named = null) {
   const sectionOf = (title) => patterns[title] && partSection(patterns[title], cardCols);
   const put = (col, ...xs) => xs.forEach((x) => x && col.append(x));
   put(leftCol, lensPart);   // (the Themes are in the reading, beside the shared words)
-  put(rightCol, sectionOf("Symbols"), gazeSlot, mirrorSlot, sectionOf("Elements"));
+  put(rightCol, sectionOf("Symbols"), mirrorSlot, gazeSlot, sectionOf("Elements"));
   const asksRow = el("div", "sum-asks");
   asksRow.append(asks);
   main.append(leftCol, rightCol, asksRow);
@@ -2367,8 +2367,10 @@ function openSummary(entries, title, magic = false, named = null) {
   // (never full width). On a phone it stays below.
   const wide = matchMedia("(min-width: 1340px)");
   placeAsks = () => {
+    // Measure the panels at their own heights: the small fill (below) is off while they're moved.
+    main.classList.remove("sum-fill");
     asksRow.append(asks);
-    rightCol.insertBefore(gazeSlot, mirrorSlot);
+    mirrorSlot.after(gazeSlot);   // (back in its place, under Mirrors & tensions)
     if (!wide.matches) return;
     // (The columns stretch to the same height, so measure what's in them.)
     const filled = (col) => Math.max(0, ...[...col.children].map((c) => c.getBoundingClientRect().bottom));
@@ -2377,9 +2379,15 @@ function openSummary(entries, title, magic = false, named = null) {
     // a tall gap under the shorter one.
     const g = gazeSlot.getBoundingClientRect().height, L = filled(leftCol), R = filled(rightCol);
     if (Math.abs(L + g - (R - g)) < Math.abs(L - R)) leftCol.append(gazeSlot);
-    if (asks.hidden) return;
-    const l = filled(leftCol), r = filled(rightCol);
-    (l <= r ? leftCol : rightCol).append(asks);
+    if (!asks.hidden) {
+      const l = filled(leftCol), r = filled(rightCol);
+      (l <= r ? leftCol : rightCol).append(asks);
+    }
+    // Only a small gap left under the reading's column: its card rows
+    // spread a little to close it. A bigger one is left alone (panels
+    // moving evens the columns, not one stretched panel).
+    const gap = filled(rightCol) - filled(leftCol);
+    if (gap > 0 && gap <= 140) main.classList.add("sum-fill");
   };
   wide.addEventListener("change", placeAsks);
   placeAsksSoon = () => requestAnimationFrame(placeAsks);
