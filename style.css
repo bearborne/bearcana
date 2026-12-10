@@ -2774,11 +2774,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: 10px;
 }
 .orb:focus-visible { outline: 1px solid rgba(201, 169, 110, .5); outline-offset: 4px; }
-.orb-glyph { width: 1.5rem; height: 1.5rem; display: block; margin-bottom: 3px; }
-.orb-name { font-family: var(--read); color: var(--ink); font-size: 1rem; line-height: 1.15; }
-.orb-note { font-family: var(--read); font-size: .78rem; line-height: 1.25; color: #ecae4e; }
-.orb .tile-pips { margin: 1px 0; }
-.orb[aria-pressed="true"] .orb-name { color: var(--gold); }
+.orb-glyph { width: 2.1rem; height: 2.1rem; display: block; margin-bottom: 3px; }
+/* Names in warm gold, glowing as strongly as the theme runs (--s, 0 to 1) */
+.orb-name {
+  font-family: var(--read); color: #ecae4e; font-size: 1rem; line-height: 1.15;
+  text-shadow: 0 0 calc(2px + 12px * var(--s, 1)) rgba(255, 180, 80, calc(.15 + .6 * var(--s, 1)));
+}
+.orb-note { font-family: var(--read); font-size: .78rem; line-height: 1.25; color: #f4efe6; }
+.orb[aria-pressed="true"] .orb-name { color: #ffd08a; }
 .orb-core {
   position: absolute; left: 50%; top: 50%; translate: -50% -50%;
   width: calc(2 * var(--rx) - var(--mw) - 14px);
@@ -2791,11 +2794,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   translate: -50% -50%; z-index: -1; pointer-events: none;
   background: radial-gradient(circle, rgba(236, 174, 78, .16), transparent 65%);
 }
-.orb-core .orb-glyph { width: clamp(1.9rem, 10cqw, 2.1rem); height: clamp(1.9rem, 10cqw, 2.1rem); }
+.orb-core .orb-glyph { width: clamp(2.7rem, 14cqw, 3rem); height: clamp(2.7rem, 14cqw, 3rem); }
 .orb-core .orb-name { font-size: clamp(1.05rem, 5.4cqw, 1.15rem); }
 .orb-core .orb-note { font-size: clamp(.76rem, 3.6cqw, .82rem); }
 .orb-moon .orb-name { font-size: clamp(.82rem, 4.2cqw, .9rem); }
-.orb-moon .orb-glyph { width: clamp(1.15rem, 6.5cqw, 1.25rem); height: clamp(1.15rem, 6.5cqw, 1.25rem); }
+.orb-moon .orb-glyph { width: clamp(1.8rem, 9.5cqw, 1.95rem); height: clamp(1.8rem, 9.5cqw, 1.95rem); }
 .orb-moon .orb-note { font-size: clamp(.7rem, 3.2cqw, .74rem); }
 .orbit-track, .orb-slot { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
 .orb-slot { left: 0; top: 0; }

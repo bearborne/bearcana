@@ -695,6 +695,8 @@ function patternParts(entries) {
   if (shown.length) {
     parts.push(part("Shared words", shown.map((w) => ({
       n: wordCount[w], main: w, cards: whichCards(entries, (e, i) => seen[i].has(w)),
+      // Its theme's symbol (momentum → Will's ✹), or a plain star.
+      ...((t) => ({ glyph: t ? THEME_GLYPH[t] : "✦", theme: t }))(themesOf(w)[0]),
     })), { tiles: true }));
   }
 
@@ -1340,7 +1342,9 @@ function listSection(title, items, cls) {
 const GLYPH_FONT = '"Noto Sans Symbols", "Noto Sans Symbols 2", "Noto Sans Math", "Segoe UI Symbol", "Apple Symbols", serif';
 const GLYPH_PX = 120;    // the canvas's own pixels (sharp at 3× on a phone)
 const GLYPH_FILL = .5;   // the ink's longer side, as a share of the square
-function glyphCanvas(ch) {
+// glow (0 to 1): a warm halo drawn into the canvas once, so it costs
+// nothing as the symbol moves.
+function glyphCanvas(ch, glow = 0) {
   const c = el("canvas", "glyph-canvas");
   c.width = c.height = GLYPH_PX;
   const draw = () => {
@@ -1354,6 +1358,7 @@ function glyphCanvas(ch) {
     const mid = GLYPH_PX / 2;
     x.clearRect(0, 0, GLYPH_PX, GLYPH_PX);
     x.fillStyle = "#c9a96e";
+    if (glow) { x.shadowColor = `rgba(255, 190, 90, ${.35 + .55 * glow})`; x.shadowBlur = 4 + 18 * glow; }
     x.setTransform(s, 0, 0, s,
       mid - s * (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2,
       mid + s * (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
@@ -1536,21 +1541,23 @@ function orbitSection(p) {
   const sec = el("section", "summary-part orbit-part");
   sec.append(el("p", "asks-title", p.title));
   const orbit = el("div", `orbit${p.items.length > 1 ? "" : " alone"}`);
+  // How strongly each runs through the spread (its cards, against the
+  // strongest), shown as how brightly its name and symbol glow.
+  const most = Math.max(1, ...p.items.map((t) => t.n || 0));
   const orb = (t, cls) => {
     const o = el("div", `orb ${cls}`);
     if (t.theme) o.dataset.theme = t.theme;
+    const glow = t.n ? t.n / most : 1;
+    o.style.setProperty("--s", glow.toFixed(2));
     if (t.glyph) {
       const g = el("span", "orb-glyph");
-      g.append(glyphCanvas(t.glyph));
+      g.append(glyphCanvas(t.glyph, glow));
       g.setAttribute("aria-hidden", "true");
       o.append(g);
     }
-    o.append(el("span", "orb-name", t.main));
-    if (t.n != null) {
-      const pips = el("span", "tile-pips", Array(t.n).fill("●").join("​"));
-      pips.setAttribute("aria-label", `in ${t.n} card${t.n === 1 ? "" : "s"}`);
-      o.append(pips);
-    }
+    const name = el("span", "orb-name", t.main);
+    if (t.n != null) name.setAttribute("aria-label", `${t.main}, in ${t.n} card${t.n === 1 ? "" : "s"}`);
+    o.append(name);
     if (t.note) o.append(el("span", "orb-note", t.note));
     threadable(o, t.cards, [t.n, t.main].filter((x) => x != null).join(" "));
     return o;
