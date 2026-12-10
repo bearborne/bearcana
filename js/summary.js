@@ -1462,9 +1462,8 @@ function compassReading(items) {
 // keeps its symbol and its own motion (style.css, .orb[data-theme]); tap
 // one to light its cards. Rises in when scrolled to, and the turning
 // pauses off screen or while a theme is lit, so the phone stays smooth.
-// Mirrors & tensions, with no boxes: one gold axis runs down the middle and
-// each pair is reflected across it, one side left, the other right, a small
-// diamond where they meet on the axis, the note centred under it.
+// Mirrors & tensions, with no boxes: the pairs sit side by side, one
+// column each: one name, a small diamond, the other name, the note under it.
 function mirrorSection(p) {
   const sec = el("section", "summary-part mirror-part");
   sec.append(el("p", "asks-title", p.title));
