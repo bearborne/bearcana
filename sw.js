@@ -11,7 +11,7 @@ importScripts("cards.js");   // for the list of card pictures
 
 const APP_FILES = [
   "./", "index.html", "style.css", "manifest.json", "card-back-art.svg",
-  "icon-180.png", "icon-512.png", "icon.svg",
+  "icon-180.png", "icon-512.png", "icon-tab.png", "icon.svg",
   "cloud.js", "cards.js", "symbols.js", "spreads.js", "pairs.js", "pairs-reversed.js", "theme-lines.js", "pickfx.js", "astronomy.js",
   "js/core.js", "js/home.js", "js/table.js", "js/table-magic.js", "js/arcane-circle.js", "js/rune-ring.js", "js/burn-fronts.js",
   "js/summary.js", "js/portal.js", "js/card-pages.js", "js/snapshot.js", "js/greater-hole.js", "js/browse.js", "js/choose-card.js", "js/sky.js",
