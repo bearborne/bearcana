@@ -702,9 +702,10 @@ function cardHistory(card) {
   }
   const times = (n) => (n === 1 ? "Once" : `${n} times`);
   const rev = draws.filter((d) => d.rev).length;
-  const items = [{ main: "Drawn", tip: times(draws.length) },
-    ...(rev ? [{ main: "Reversed", tip: times(rev) }] : []),
-    { main: "Last", tip: agoText(draws[0].t) }];
+  // Just the values, no labels, in shimmering gold.
+  const items = [{ main: times(draws.length) },
+    ...(rev ? [{ main: `${rev} reversed` }] : []),
+    { main: agoText(draws[0].t) }];
   return partSection({ title: "Your draws", items, tiles: true, cols: items.length, inside: true,
     cls: "picture-part card-history" }, 1);
 }
@@ -840,7 +841,7 @@ function detailsBody({ card, reversed, label, question, reading }) {
   [cardHistory(card), journeyBox(card), lore].forEach((part) => part && main.append(part));
   const btns = sw ? [false, true].map((r) => {
     const b = el("button", "side-btn", r ? "Reversed" : "Upright");
-    b.addEventListener("click", () => { if (r !== shown) show(r, true); });
+    b.addEventListener("click", () => { if (r !== shown) { show(r, true); requestAnimationFrame(fit); } });
     sw.append(b);
     return b;
   }) : [];
@@ -874,8 +875,27 @@ function detailsBody({ card, reversed, label, question, reading }) {
     main.append(text);
   }
   // The question comes last: it ends the page.
-  [relatedCards(card), notesBox(card), asks]
+  const notes = notesBox(card);
+  [relatedCards(card), notes, asks]
     .forEach((part) => part && main.append(part));
+  // Wide screens: the parts flow down two columns in order, so Notes would
+  // always end the right one. It moves to the end of the left one when
+  // that leaves the two columns more even.
+  const fit = () => {
+    if (!main.isConnected || notes.contains(document.activeElement)) return;
+    main.insertBefore(notes, asks);
+    const parts = () => [...main.children].filter((c) => c !== asks);
+    const x0 = main.getBoundingClientRect().left;
+    const right = parts().find((c) => c.getBoundingClientRect().left - x0 > 40);
+    if (!right || right === notes || notes.getBoundingClientRect().left - x0 < 40) return;
+    const tallest = () => Math.max(...parts().map((c) => c.getBoundingClientRect().bottom));
+    const before = tallest();
+    main.insertBefore(notes, right);
+    if (tallest() >= before) main.insertBefore(notes, asks);
+  };
+  requestAnimationFrame(fit);
+  document.fonts?.ready.then(fit);
+  window.addEventListener("resize", fit);
   return body;
 }
 

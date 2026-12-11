@@ -1775,6 +1775,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
    every tile after the first (the row can hold three). */
 .card-history { text-align: center; }
 .card-history .empty-note { margin: 0; }
+/* Your draws: just the values, in gold with a slow light passing over. */
+.card-history .tile-main {
+  color: transparent;
+  background: linear-gradient(100deg, var(--gold) 40%, #f3e2b6 50%, var(--gold) 60%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: history-shimmer 4s linear infinite;
+}
+@keyframes history-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+@media (prefers-reduced-motion: reduce) { .card-history .tile-main { animation: none; } }
 .picture-part.card-history .tiles .tile + .tile {
   background: linear-gradient(transparent, rgba(201, 169, 110, .35), transparent) left center / 1px 80% no-repeat;
 }
