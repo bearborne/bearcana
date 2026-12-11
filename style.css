@@ -75,6 +75,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ── Cards (shared) ───────────────────────── */
 
 .cback {
+  position: relative;   /* (for its glimmer layer; cards placed elsewhere say so after this) */
   background: #19102d var(--card-back) center / cover no-repeat;
   border-radius: 7px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, .45);
@@ -2094,6 +2095,80 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* the checkbox itself stays, out of sight, for keys and screen readers */
 .switch { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
 .option:has(.switch:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* ── Star glimmer on every card back (js/glimmer.js) ──
+   Three still holders (.glim and the .glim2, .glim3 inside it), each with a
+   ::before and ::after: six layers of star glints, three stars a layer. Each
+   layer only fades, on its own beat, its own flash shape and its own random
+   start (--d0…--d5) and pace (--gs) per card, so the stars sparkle out of
+   step like real ones. */
+.glim, .glim2, .glim3 { position: absolute; inset: 0; pointer-events: none; }
+.glim { border-radius: inherit; overflow: hidden; }
+.glim::before, .glim::after, .glim2::before, .glim2::after, .glim3::before, .glim3::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  opacity: 0;
+}
+.glim::before  { background-image: var(--glint-0); animation: spark-a calc(3.7s * var(--gs, 1)) linear var(--d0, 0s) infinite; }
+.glim::after   { background-image: var(--glint-1); animation: spark-b calc(5.9s * var(--gs, 1)) linear var(--d1, 0s) infinite; }
+.glim2::before { background-image: var(--glint-2); animation: spark-c calc(4.3s * var(--gs, 1)) linear var(--d2, 0s) infinite; }
+.glim2::after  { background-image: var(--glint-3); animation: spark-a calc(6.7s * var(--gs, 1)) linear var(--d3, 0s) infinite; }
+.glim3::before { background-image: var(--glint-4); animation: spark-c calc(5.1s * var(--gs, 1)) linear var(--d4, 0s) infinite; }
+.glim3::after  { background-image: var(--glint-5); animation: spark-b calc(7.9s * var(--gs, 1)) linear var(--d5, 0s) infinite; }
+/* a quick bright flash that fades slower than it came */
+@keyframes spark-a {
+  0%, 16%, 100% { opacity: 0; }
+  3%            { opacity: 1; }
+  7%            { opacity: .45; }
+}
+/* a double flicker */
+@keyframes spark-b {
+  0%, 18%, 100% { opacity: 0; }
+  2.5%          { opacity: .9; }
+  5%            { opacity: .25; }
+  8%            { opacity: .75; }
+}
+/* a soft, dimmer glint */
+@keyframes spark-c {
+  0%, 22%, 100% { opacity: 0; }
+  7%            { opacity: .6; }
+}
+/* Echo: each group's answering stars, on the same beat a moment later. */
+.glime1, .glime2, .glime3, .glimw { position: absolute; inset: 0; pointer-events: none; }
+.glime1::before, .glime1::after, .glime2::before, .glime2::after, .glime3::before, .glime3::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  opacity: 0;
+}
+.glime1::before { background-image: var(--echo-0); animation: spark-a calc(3.7s * var(--gs, 1)) linear calc(var(--d0, 0s) + .45s) infinite; }
+.glime1::after  { background-image: var(--echo-1); animation: spark-b calc(5.9s * var(--gs, 1)) linear calc(var(--d1, 0s) + .5s) infinite; }
+.glime2::before { background-image: var(--echo-2); animation: spark-c calc(4.3s * var(--gs, 1)) linear calc(var(--d2, 0s) + .55s) infinite; }
+.glime2::after  { background-image: var(--echo-3); animation: spark-a calc(6.7s * var(--gs, 1)) linear calc(var(--d3, 0s) + .45s) infinite; }
+.glime3::before { background-image: var(--echo-4); animation: spark-c calc(5.1s * var(--gs, 1)) linear calc(var(--d4, 0s) + .6s) infinite; }
+.glime3::after  { background-image: var(--echo-5); animation: spark-b calc(7.9s * var(--gs, 1)) linear calc(var(--d5, 0s) + .5s) infinite; }
+
+/* Wake: the card under the pointer, or under a finger, sparkles more. */
+.glimw {
+  background: var(--glint-all) center / cover no-repeat;
+  opacity: 0;
+  transition: opacity .5s;
+}
+@media (hover: hover) {
+  .cback:hover > .glim > .glimw, .fd-card:hover .glimw { opacity: 1; animation: wake 2.2s ease-in-out .5s infinite; }
+}
+.cback:active > .glim > .glimw { opacity: 1; animation: wake 2.2s ease-in-out .5s infinite; }
+@keyframes wake {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glim { display: none; }
+}
 
 .pill.small { padding: 8px 16px; font-size: .95rem; }
 
