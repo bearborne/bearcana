@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Themes — layout mockups</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Noto+Sans+Symbols&family=Noto+Sans+Symbols+2&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap">
+<style>
+  :root {
+    --bg: #15131c; --ink: #e9e2d3; --muted: #a79f8f; --gold: #c9a96e; --note: #ecae4e;
+    --line: rgba(201, 169, 110, .28);
+    --fell: "IM Fell English SC", serif;
+    --read: "Literata", Georgia, serif;
+    --sym: "Segoe UI Symbol", "Noto Sans Symbols", "Noto Sans Symbols 2", serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--read); }
+  main { max-width: 420px; margin: 0 auto; padding: 18px 16px 60px; }
+  h1 { font: 1.3rem var(--fell); color: var(--gold); text-align: center; margin: 6px 0 2px; }
+  .lead { text-align: center; color: var(--muted); font-size: .85rem; margin: 0 0 18px; }
+  .mock { padding: 22px 0 26px; border-top: 1px solid var(--line); }
+  .tag { font: .95rem var(--fell); color: var(--gold); text-align: center; letter-spacing: .04em; }
+  .tag b { font-weight: normal; color: var(--ink); }
+  .why { text-align: center; color: var(--muted); font-size: .8rem; margin: 2px 0 14px; }
+  .sec { font: .72rem var(--fell); letter-spacing: .2em; color: var(--gold); text-align: center; margin-bottom: 10px; opacity: .8; }
+  .g { font-family: var(--sym); color: var(--gold); line-height: 1; display: inline-block; }
+  .name { font-family: var(--read); color: var(--ink); }
+  .note { color: var(--note); font-size: .86rem; }
+  .pips { color: var(--gold); font-size: .55rem; letter-spacing: .3em; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+
+  /* Every symbol keeps its own motion (same as the app). */
+  .m-sprout { animation: sprout 4.2s ease-in-out infinite; }
+  .m-flicker { animation: flicker 2.8s ease-in-out infinite; }
+  .m-mirror { animation: mirror 6s ease-in-out infinite; }
+  .m-fill { animation: fill 4.2s ease-in-out infinite; }
+  @keyframes sprout { 0%,100% { transform: translateY(3px) scale(.86); opacity: .75 } 55% { transform: translateY(-2px) scale(1.08); opacity: 1 } }
+  @keyframes flicker { 0%,100% { transform: scale(1); opacity: .85 } 20% { transform: scale(1.1,1.14); opacity: 1 } 35% { transform: scale(.96) } 55% { transform: scale(1.08,1.12); opacity: 1 } }
+  @keyframes mirror { 0%,30% { transform: rotateY(0) } 50%,80% { transform: rotateY(180deg) } 100% { transform: rotateY(360deg) } }
+  @keyframes fill { 0%,100% { transform: scale(.9); opacity: .7 } 50% { transform: translateY(-2px) scale(1.15); opacity: 1 } }
+  @keyframes up { from { opacity: 0; transform: translateY(8px) } }
+  @keyframes fade { from { opacity: 0 } }
+
+  /* ── A. Constellation ── */
+  .sky { position: relative; height: 250px; }
+  .sky svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .sky line { stroke: var(--line); stroke-width: 1; stroke-dasharray: 200; stroke-dashoffset: 200; animation: draw 1.6s ease-out forwards; }
+  .sky line:nth-child(2) { animation-delay: .3s } .sky line:nth-child(3) { animation-delay: .6s }
+  @keyframes draw { to { stroke-dashoffset: 0 } }
+  .star { position: absolute; translate: -50% -50%; text-align: center; width: 130px; animation: up .7s both; }
+  .star .g { font-size: 1.6rem; text-shadow: 0 0 10px rgba(236, 174, 78, .45); }
+  .star.big .g { font-size: 2.3rem; }
+  .star .name { display: block; font-size: 1.05rem; margin-top: 4px; }
+  .star .note { display: block; font-size: .8rem; }
+
+  /* ── B. Compass ── */
+  .compass { display: grid; grid-template: "n n" auto "w e" auto "s s" auto / 1fr 1fr; gap: 8px 0; position: relative; padding: 6px 0; }
+  .compass::before { content: "✦"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--gold); opacity: .55; font-size: 1.1rem; animation: turn 14s linear infinite; }
+  .compass::after { content: ""; position: absolute; left: 50%; top: 22%; bottom: 22%; width: 1px; background: linear-gradient(transparent, var(--line), transparent); transform: translateX(-.5px); }
+  @keyframes turn { to { transform: translate(-50%, -50%) rotate(360deg) } }
+  .pt { text-align: center; animation: up .7s both; }
+  .pt .g { font-size: 1.5rem; display: block; margin: 0 auto 3px; }
+  .pt .name { font-size: 1.1rem; }
+  .pt .note { display: block; }
+  .pt.n { grid-area: n; } .pt.n .g { font-size: 2.1rem; } .pt.n .name { font-size: 1.35rem; }
+  .pt.w { grid-area: w; padding-right: 26px; animation-delay: .15s }
+  .pt.e { grid-area: e; padding-left: 26px; animation-delay: .3s }
+  .pt.s { grid-area: s; animation-delay: .45s }
+
+  /* ── C. Hanging charms ── */
+  .rail { position: relative; display: flex; justify-content: space-around; padding-top: 2px; }
+  .rail::before { content: ""; position: absolute; left: 4%; right: 4%; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: .6; transform-origin: center; animation: grow 1s ease-out both; }
+  @keyframes grow { from { transform: scaleX(0) } }
+  .charm { display: flex; flex-direction: column; align-items: center; width: 25%; transform-origin: top center; animation: drop .9s cubic-bezier(.3, 1.4, .5, 1) both, swing 5s ease-in-out 1s infinite; }
+  .charm:nth-child(2) { animation-delay: .1s, 1.4s } .charm:nth-child(3) { animation-delay: .2s, 1.8s } .charm:nth-child(4) { animation-delay: .3s, 2.2s }
+  @keyframes drop { from { transform: translateY(-14px); opacity: 0 } }
+  @keyframes swing { 0%,100% { transform: rotate(-2.5deg) } 50% { transform: rotate(2.5deg) } }
+  .thread { width: 1px; background: var(--line); }
+  .charm .g { font-size: 1.55rem; margin: 4px 0 6px; }
+  .charm .name { font-size: .98rem; }
+  .charm .note { font-size: .74rem; text-align: center; line-height: 1.25; }
+
+  /* ── D. Ledger (ranked lines) ── */
+  .ledger { display: grid; gap: 0; }
+  .row { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; column-gap: 10px; padding: 9px 4px; animation: up .6s both; position: relative; }
+  .row + .row::before { content: ""; position: absolute; top: 0; left: 44px; right: 0; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+  .row:nth-child(2) { animation-delay: .12s } .row:nth-child(3) { animation-delay: .24s } .row:nth-child(4) { animation-delay: .36s }
+  .row .g { font-size: 1.6rem; justify-self: center; }
+  .row .name { font-size: 1.12rem; display: block; }
+  .row .note { font-size: .84rem; }
+  .bar { width: 64px; height: 2px; background: rgba(201,169,110,.15); position: relative; }
+  .bar i { position: absolute; inset: 0 auto 0 0; background: var(--gold); box-shadow: 0 0 6px rgba(236,174,78,.6); transform-origin: left; animation: grow 1.2s ease-out .4s both; }
+  .row:first-child .name { font-size: 1.3rem; }
+
+  /* ── E. Orbit ── */
+  .orbit { position: relative; height: 350px; }
+  .core { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; animation: fade 1s both; }
+  .core .g { font-size: 2.6rem; text-shadow: 0 0 14px rgba(236, 174, 78, .5); }
+  .core .name { display: block; font-size: 1.35rem; margin-top: 4px; }
+  .core .note { display: block; }
+  .ring { position: absolute; left: 50%; top: 50%; width: 270px; height: 270px; margin: -135px 0 0 -135px; border-radius: 50%; border: 1px solid rgba(201,169,110,.16); animation: spin 40s linear infinite; }
+  .moon { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  .moon > div { position: absolute; transform: translate(-50%, -50%); text-align: center; width: 92px; animation: counter 40s linear infinite; }
+  .moon .g { font-size: 1.35rem; background: var(--bg); padding: 2px 4px; }
+  .moon .name { display: block; font-size: .9rem; }
+  .moon .note { display: block; font-size: .72rem; }
+  .moon.a { transform: rotate(0deg) translate(0, -135px) rotate(0deg); }
+  .moon.b { transform: rotate(120deg) translate(0, -135px) rotate(-120deg); }
+  .moon.c { transform: rotate(240deg) translate(0, -135px) rotate(-240deg); }
+  @keyframes spin { to { transform: rotate(360deg) } }
+  @keyframes counter { to { transform: translate(-50%, -50%) rotate(-360deg) } }
+
+  /* ── F. One line ── */
+  .line { text-align: center; font-size: 1.12rem; line-height: 1.9; animation: fade 1s both; }
+  .line .g { font-size: 1.15em; margin: 0 2px; vertical-align: -2px; }
+  .line em { font-style: normal; color: var(--note); font-size: .85em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Themes, without boxes</h1>
+  <p class="lead">Same reading in each: Reflection in 3 cards, Will, Beginnings and Abundance in 2.</p>
+
+  <section class="mock">
+    <div class="tag"><b>A</b> · Constellation</div>
+    <div class="why">Themes are stars joined by faint lines; the strongest shines biggest.</div>
+    <div class="sec">THEMES</div>
+    <div class="sky">
+      <svg viewBox="0 0 388 250" preserveAspectRatio="none"><line x1="194" y1="62" x2="78" y2="150"/><line x1="194" y1="62" x2="310" y2="150"/><line x1="78" y1="150" x2="194" y2="215"/></svg>
+      <div class="star big" style="left:50%;top:22%"><span class="g m-mirror">◐</span><span class="name">Reflection</span><span class="note">looking inward</span></div>
+      <div class="star" style="left:20%;top:60%;animation-delay:.2s"><span class="g m-flicker">✹</span><span class="name">Will</span><span class="note">energy, courage</span></div>
+      <div class="star" style="left:80%;top:60%;animation-delay:.35s"><span class="g m-sprout">⚘</span><span class="name">Beginnings</span><span class="note">something to start</span></div>
+      <div class="star" style="left:50%;top:88%;animation-delay:.5s"><span class="g m-fill">⁂</span><span class="name">Abundance</span><span class="note">giving, receiving</span></div>
+    </div>
+  </section>
+
+  <section class="mock">
+    <div class="tag"><b>B</b> · Compass</div>
+    <div class="why">Four themes at four points; the strongest at north.</div>
+    <div class="sec">THEMES</div>
+    <div class="compass">
+      <div class="pt n"><span class="g m-mirror">◐</span><span class="name">Reflection</span><span class="note">looking inward</span></div>
+      <div class="pt w"><span class="g m-flicker">✹</span><span class="name">Will</span><span class="note">energy, courage</span></div>
+      <div class="pt e"><span class="g m-sprout">⚘</span><span class="name">Beginnings</span><span class="note">something to start</span></div>
+      <div class="pt s"><span class="g m-fill">⁂</span><span class="name">Abundance</span><span class="note">giving, receiving</span></div>
+    </div>
+  </section>
+
+  <section class="mock">
+    <div class="tag"><b>C</b> · Hanging charms</div>
+    <div class="why">Charms hang from a gold rail; a longer thread means more cards share it.</div>
+    <div class="sec">THEMES</div>
+    <div class="rail">
+      <div class="charm"><span class="thread" style="height:54px"></span><span class="g m-mirror">◐</span><span class="name">Reflection</span><span class="note">looking inward</span></div>
+      <div class="charm"><span class="thread" style="height:30px"></span><span class="g m-flicker">✹</span><span class="name">Will</span><span class="note">energy, courage</span></div>
+      <div class="charm"><span class="thread" style="height:30px"></span><span class="g m-sprout">⚘</span><span class="name">Beginnings</span><span class="note">something to start</span></div>
+      <div class="charm"><span class="thread" style="height:30px"></span><span class="g m-fill">⁂</span><span class="name">Abundance</span><span class="note">giving, receiving</span></div>
+    </div>
+  </section>
+
+  <section class="mock">
+    <div class="tag"><b>D</b> · Ledger</div>
+    <div class="why">Ranked lines with a glowing bar for how many cards share it.</div>
+    <div class="sec">THEMES</div>
+    <div class="ledger">
+      <div class="row"><span class="g m-mirror">◐</span><span><span class="name">Reflection</span><span class="note">looking inward</span></span><span class="bar"><i style="width:100%"></i></span></div>
+      <div class="row"><span class="g m-flicker">✹</span><span><span class="name">Will</span><span class="note">energy, courage</span></span><span class="bar"><i style="width:66%"></i></span></div>
+      <div class="row"><span class="g m-sprout">⚘</span><span><span class="name">Beginnings</span><span class="note">something to start</span></span><span class="bar"><i style="width:66%"></i></span></div>
+      <div class="row"><span class="g m-fill">⁂</span><span><span class="name">Abundance</span><span class="note">giving, receiving</span></span><span class="bar"><i style="width:66%"></i></span></div>
+    </div>
+  </section>
+
+  <section class="mock">
+    <div class="tag"><b>E</b> · Orbit</div>
+    <div class="why">The strongest theme at the centre; the others slowly circle it.</div>
+    <div class="sec">THEMES</div>
+    <div class="orbit">
+      <div class="ring"></div>
+      <div class="core"><span class="g m-mirror">◐</span><span class="name">Reflection</span><span class="note">looking inward</span></div>
+      <div class="ring" style="border:0">
+        <div class="moon a" style="left:50%;top:50%"><div><span class="g m-flicker">✹</span><span class="name">Will</span><span class="note">energy, courage</span></div></div>
+        <div class="moon b" style="left:50%;top:50%"><div><span class="g m-sprout">⚘</span><span class="name">Beginnings</span><span class="note">something to start</span></div></div>
+        <div class="moon c" style="left:50%;top:50%"><div><span class="g m-fill">⁂</span><span class="name">Abundance</span><span class="note">giving, receiving</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mock">
+    <div class="tag"><b>F</b> · One line</div>
+    <div class="why">No layout at all: the themes read as a sentence.</div>
+    <div class="sec">THEMES</div>
+    <p class="line">Mostly <span class="g m-mirror">◐</span> Reflection <em>looking inward</em>,<br>with <span class="g m-flicker">✹</span> Will, <span class="g m-sprout">⚘</span> Beginnings<br>and <span class="g m-fill">⁂</span> Abundance.</p>
+  </section>
+</main>
+</body>
+</html>

@@ -20,10 +20,8 @@
 //              has its own; without them it falls back to keywords)
 //    reversedQuestions – only on cards whose questions don't fit both
 //              ways; the rest use the same questions upright and reversed
-//    ideas, nuances – key ideas for the card upright, one per line:
-//              ideas are the warm, growth-minded ones; nuances are
-//              neutral, or depend on how they're framed
-//    reversedIdeas, reversedNuances – the same, for the card reversed
+//    ideas   – key ideas for the card upright, one per line
+//    reversedIdeas – the same, for the card reversed
 //    questions – questions the card asks you, one per line
 //    line    – a short line to carry with you, shown on the card's page
 //    story   – the card's scene in its journey (the Fool's journey for the
@@ -81,14 +79,8 @@ const CARDS = [
       `New starts in love or work`,
       `Beginner's luck; improvising`,
       `Everything you need is already in your pack`,
-    ],
-    nuances: [
       `Taking a leap, accepting it may or may not work`,
       `Uranus: the unexpected, the unique`,
-    ],
-    reversedNuances: [
-      `Holding back; cautious about risks`,
-      `Not ready to commit`,
     ],
     reversedIdeas: [
       `Stones in your shoes: rest, then start again`,
@@ -96,6 +88,8 @@ const CARDS = [
       `Looking first, then jumping with joy`,
       `Your sense of wonder waiting to return`,
       `Finding a safe place to begin from`,
+      `Holding back; cautious about risks`,
+      `Not ready to commit`,
     ],
     inReading: {
       upright: `a fresh start taken with an open heart`,
@@ -151,15 +145,8 @@ const CARDS = [
       `Feeling whole in more than one part of life`,
       `Taking action`,
       `The tools were yours all along; now you see them`,
-    ],
-    nuances: [
       `Mercury: thought, words and hands — what you can think, you can do`,
       `"As above, so below" — being in tune with the bigger picture`,
-    ],
-    reversedNuances: [
-      `You have the tools but aren't using them fully`,
-      `Missing a piece of the puzzle`,
-      `Ungrounded; struggling to manifest`,
     ],
     reversedIdeas: [
       `Rediscovering the tools you already have`,
@@ -167,6 +154,9 @@ const CARDS = [
       `Realigning your will with what you truly want`,
       `Untapped potential ready to be used`,
       `Acting from alignment rather than effort`,
+      `You have the tools but aren't using them fully`,
+      `Missing a piece of the puzzle`,
+      `Ungrounded; struggling to manifest`,
     ],
     inReading: {
       upright: `focused will, with everything you need at hand`,
@@ -216,15 +206,9 @@ const CARDS = [
       `Watching closely; observation as a skill`,
       `Divine feminine; spirituality`,
       `Holding a decision until your inner voice speaks`,
-    ],
-    nuances: [
       `Mystery; things not yet revealed`,
-      `Holding opposites (light/dark, masculine/feminine) and accepting both`,
+      `Holding opposites and accepting both`,
       `Virgo: careful, precise, inward`,
-    ],
-    reversedNuances: [
-      `Withdrawal and silence`,
-      `Fear of the unknown`,
     ],
     reversedIdeas: [
       `Making space to hear yourself again`,
@@ -232,6 +216,8 @@ const CARDS = [
       `Being honest with yourself about what you know`,
       `Stillness as a way back to intuition`,
       `Trusting a knowing you have kept hidden`,
+      `Withdrawal and silence`,
+      `Fear of the unknown`,
     ],
     inReading: {
       upright: `quiet inner knowing and patient intuition`,
@@ -281,17 +267,10 @@ const CARDS = [
       `Connection with nature and Mother Earth`,
       `Peace, healing, relaxation, self-care`,
       `Divine feminine; purity of spirit`,
-      `Respect`,
+      `Respecting your own needs and gifts`,
       `Patience with new things: overwatering harms like neglect`,
-    ],
-    nuances: [
       `Venus: beauty, love, luxury`,
       `Fertility of ideas; something growing`,
-    ],
-    reversedNuances: [
-      `Needing more self-care`,
-      `Creativity feels blocked`,
-      `Vulnerability; feelings held in`,
     ],
     reversedIdeas: [
       `Turning your care toward yourself`,
@@ -299,6 +278,9 @@ const CARDS = [
       `Letting yourself receive`,
       `Your own needs set the pace`,
       `Creativity returning once you refill`,
+      `Needing more self-care`,
+      `Creativity feels blocked`,
+      `Vulnerability; feelings held in`,
     ],
     inReading: {
       upright: `abundance that grows from care and creativity`,
@@ -355,15 +337,9 @@ const CARDS = [
       `Things under control`,
       `Strong foundations`,
       `Leading yourself: a clear will, steady foundations`,
-    ],
-    nuances: [
       `Fathering yourself; steady, protective strength`,
       `Aries: passion, motivation, leadership`,
       `Authority, power, status`,
-    ],
-    reversedNuances: [
-      `Lacking structure or discipline`,
-      `Too carefree`,
     ],
     reversedIdeas: [
       `Finding your own inner authority`,
@@ -371,6 +347,8 @@ const CARDS = [
       `Loosening a grip that has grown too tight`,
       `Building gentle self-discipline`,
       `Flexibility as a kind of strength`,
+      `Lacking structure or discipline`,
+      `Too carefree`,
     ],
     inReading: {
       upright: `steady structure and clear boundaries`,
@@ -424,8 +402,6 @@ const CARDS = [
       `Values you choose to live by; traditions that root you`,
       `A counsellor or guide`,
       `Your own values, steadying you in frightening times`,
-    ],
-    nuances: [
       `Institutions, schools, structured learning`,
       `Commitment to what you hold sacred`,
       `Expectations; following an established system`,
@@ -435,8 +411,6 @@ const CARDS = [
       `Originality; living your own way`,
       `Open-minded; willing to understand`,
       `Your own inner beliefs`,
-    ],
-    reversedNuances: [
       `Changing views; breaking with tradition`,
       `Owning what makes you different`,
     ],
@@ -489,16 +463,9 @@ const CARDS = [
       `Falling in love with your own life`,
       `Cooperation and progress`,
       `A recognition: a path that feels true to who you are`,
-    ],
-    nuances: [
       `Past-life connections`,
       `Gemini: curious, adaptable, mental`,
       `Temptation of the heart`,
-    ],
-    reversedNuances: [
-      `Looking at your own values`,
-      `Indecision; fear of choosing wrong`,
-      `Distance between what you value and what you do`,
     ],
     reversedIdeas: [
       `Coming back into harmony with yourself`,
@@ -506,6 +473,9 @@ const CARDS = [
       `Listening to your own heart, then speaking from it`,
       `An honest conversation, starting within`,
       `Choosing yourself as well as others`,
+      `Looking at your own values`,
+      `Indecision; fear of choosing wrong`,
+      `Distance between what you value and what you do`,
     ],
     inReading: {
       upright: `a heartfelt connection and a choice led by your values`,
@@ -557,15 +527,8 @@ const CARDS = [
       `Opposites working together`,
       `Momentum building`,
       `Mixed feelings brought to pull one way`,
-    ],
-    nuances: [
       `On the move; leaving the starting line`,
       `Cancer: hard-working, moving forward`,
-    ],
-    reversedNuances: [
-      `Things moving slower than usual; delays`,
-      `Unsure of the next step`,
-      `Opposite forces not working together`,
     ],
     reversedIdeas: [
       `Pausing to steer before pushing on`,
@@ -573,6 +536,9 @@ const CARDS = [
       `Bringing your inner forces back together`,
       `Direction matters more than speed`,
       `Self-control that comes from knowing your aim`,
+      `Things moving slower than usual; delays`,
+      `Unsure of the next step`,
+      `Opposite forces not working together`,
     ],
     inReading: {
       upright: `determined movement with a clear direction`,
@@ -626,16 +592,12 @@ const CARDS = [
       `Mastery and learning`,
       `Respecting yourself, and being respected`,
       `Wild energy banked like a hearth fire, not chained`,
-    ],
-    nuances: [
       `Leo: leadership, fire`,
     ],
     reversedIdeas: [
       `Restore your energy`,
       `Letting go of pride`,
       `Strength held back by politeness or pressure`,
-    ],
-    reversedNuances: [
       `Not yet using your inner strength`,
       `Overdoing it; weak boundaries`,
     ],
@@ -694,16 +656,12 @@ const CARDS = [
       `Self-inspiration`,
       `Rest and a break`,
       `A light carried inward shows what you'd never noticed`,
-    ],
-    nuances: [
       `Virgo: logical, analytical`,
       `Can seem distant or withdrawn`,
     ],
     reversedIdeas: [
       `Healing old trauma and emotion`,
       `A shuttered lantern can be relit`,
-    ],
-    reversedNuances: [
       `Not taking the alone time you need`,
       `Too much seclusion`,
     ],
@@ -754,8 +712,6 @@ const CARDS = [
       `Opportunities; Jupiter = expansion and luck`,
       `Trusting there's a bigger plan and going with the flow`,
       `Rising and falling with what you can't control`,
-    ],
-    nuances: [
       `Unexpected change; destiny and balance`,
       `Welcoming both ups and downs`,
     ],
@@ -763,8 +719,6 @@ const CARDS = [
       `Time to ask for help`,
       `Accept both ups and downs`,
       `A stuck wheel; you can choose to step away`,
-    ],
-    reversedNuances: [
       `Delays; waiting for change`,
       `Not going with the flow; stuck in a loop`,
     ],
@@ -818,15 +772,8 @@ const CARDS = [
       `Clear thinking; not swayed by others`,
       `Order, reason, equality`,
       `Adjustment, not punishment`,
-    ],
-    nuances: [
       `Agreements and commitments, weighed fairly`,
       `Libra: balance and compromise`,
-    ],
-    reversedNuances: [
-      `Not everything is as it seems`,
-      `Pay attention to the details`,
-      `Inner critic`,
     ],
     reversedIdeas: [
       `Restoring your own inner balance`,
@@ -834,6 +781,9 @@ const CARDS = [
       `Softening a harsh judgement of yourself`,
       `Looking deeper before you decide`,
       `Honesty with yourself as the fairest path`,
+      `Not everything is as it seems`,
+      `Pay attention to the details`,
+      `Inner critic`,
     ],
     inReading: {
       upright: `clarity, fairness and honest cause and effect`,
@@ -885,8 +835,6 @@ const CARDS = [
       `Spiritual growth; enlightenment`,
       `Don't make rash moves; stay still`,
       `Seen upside down, old values look different`,
-    ],
-    nuances: [
       `Intuition (Neptune)`,
       `Sacrifice for a greater good`,
     ],
@@ -894,10 +842,8 @@ const CARDS = [
       `Moving forward with a new perspective`,
       `Make time and space to listen`,
       `Detaching from problems`,
-    ],
-    reversedNuances: [
       `Resisting a pause; impatient`,
-      `Distracting yourself`,
+      `Distracting yourself from what you'd rather not feel`,
     ],
     inReading: {
       upright: `a meaningful pause and a new perspective`,
@@ -947,8 +893,6 @@ const CARDS = [
       `Growing self-awareness; deep inner change`,
       `Opening up to possibilities; purification, beauty`,
       `Mourning first; then new leaves grow`,
-    ],
-    nuances: [
       `Scorpio: depth, transformation, the hidden self`,
       `Big journeys; past lives`,
     ],
@@ -958,8 +902,6 @@ const CARDS = [
       `Spiritual and holistic healing`,
       `Cleansing and detox`,
       `An ending that opens a beginning`,
-    ],
-    reversedNuances: [
       `Change coming more slowly`,
       `Change reaching into many parts of life`,
     ],
@@ -1013,8 +955,6 @@ const CARDS = [
       `Blending things well (alchemy)`,
       `Gently managing emotions`,
       `Neither side given up; blended until it's right`,
-    ],
-    nuances: [
       `Sagittarius: optimism, freedom, adventure`,
     ],
     reversedIdeas: [
@@ -1023,8 +963,6 @@ const CARDS = [
       `Holistic or energy healing`,
       `Check your priorities`,
       `Not mixing yet: one ingredient is still missing`,
-    ],
-    reversedNuances: [
       `Impatience; going to extremes`,
     ],
     inReading: {
@@ -1076,8 +1014,6 @@ const CARDS = [
       `Your shadow as a source of energy and honesty`,
       `Noticing what you give your power to`,
       `Freedom begins with awareness`,
-    ],
-    nuances: [
       `Feeling bound by a habit, craving or pattern`,
       `Pleasure that has turned into need`,
       `Capricorn: ambition, material ties`,
@@ -1088,8 +1024,6 @@ const CARDS = [
       `Reclaiming your own power`,
       `Meeting your shadow with kindness`,
       `Release; a lighter way of being`,
-    ],
-    reversedNuances: [
       `Facing a fear you have been avoiding`,
       `Old pulls may still tug while you let go`,
     ],
@@ -1140,8 +1074,6 @@ const CARDS = [
       `A chance to rebuild on stronger ground`,
       `Spiritual awakening; unexpected help`,
       `A false belief falls so something true can stand`,
-    ],
-    nuances: [
       `Sudden shifts; unforeseen change`,
       `Mars: energy, power, drive`,
     ],
@@ -1151,8 +1083,6 @@ const CARDS = [
       `Inner transformation`,
       `Stepping into a new, evolved self`,
       `Trust the process`,
-    ],
-    reversedNuances: [
       `Questioning beliefs, values and purpose`,
       `The more you resist, the stronger the push`,
     ],
@@ -1215,8 +1145,6 @@ const CARDS = [
       `Life purpose and inner calling`,
       `Overcoming obstacles`,
       `Letting help reach you from unexpected places`,
-    ],
-    nuances: [
       `Aquarius: progress, optimism, independence`,
     ],
     reversedIdeas: [
@@ -1276,8 +1204,6 @@ const CARDS = [
       `Shadow work; the subconscious`,
       `Moon cycles; dreams, creativity, spirituality (Pisces)`,
       `Trusting the current when the path is unclear`,
-    ],
-    nuances: [
       `Hidden things; illusions; mystery`,
       `Introspection`,
     ],
@@ -1286,8 +1212,6 @@ const CARDS = [
       `Clarity about your fears`,
       `Clearing negative energy`,
       `Listen to inner guidance and dreams`,
-    ],
-    reversedNuances: [
       `Misreading your own feelings`,
       `Not seeing the path ahead yet`,
     ],
@@ -1346,8 +1270,6 @@ const CARDS = [
       `Playfulness; the inner child`,
       `Vitality and growth`,
       `Meeting your inner child; seeing the world anew`,
-    ],
-    nuances: [
       `Ego and life purpose`,
     ],
     reversedIdeas: [
@@ -1355,8 +1277,6 @@ const CARDS = [
       `Looking forward to a celebration`,
       `Abundance of warmth and feeling`,
       `An eclipse passes; the light comes back`,
-    ],
-    reversedNuances: [
       `Temporary low mood; confidence dipping`,
       `Old beliefs getting in the way`,
       `Over-optimistic`,
@@ -1413,10 +1333,8 @@ const CARDS = [
       `Reaching a milestone; higher success`,
       `Moving past obstacles; deciding to move forward`,
       `Learning from the past; releasing regrets`,
-      `Truth coming out`,
+      `A truth about yourself coming to light`,
       `Forgiving your past selves, and being forgiven`,
-    ],
-    nuances: [
       `Pluto: rebirth, power, evolution`,
     ],
     reversedIdeas: [
@@ -1425,8 +1343,6 @@ const CARDS = [
       `Meditation and reflection help`,
       `Discipline and affirmations help`,
       `Something returning, to be laid to rest kindly`,
-    ],
-    reversedNuances: [
       `Time to look honestly at yourself`,
       `Fear of the next step or your calling`,
       `Answers not clear yet`,
@@ -1487,17 +1403,9 @@ const CARDS = [
       `Freedom, purity, trust`,
       `Harvest and abundance`,
       `Ending where you began, and seeing it for the first time`,
-    ],
-    nuances: [
       `Feeling at home in the wider world`,
       `Saturn: discipline, structure, order`,
       `Milestones that mark how far you've come`,
-    ],
-    reversedNuances: [
-      `A cycle near its end, with delays`,
-      `Not yet celebrating your wins`,
-      `Still attached to the past`,
-      `Moving on too fast or skipping steps`,
     ],
     reversedIdeas: [
       `Taking the last step to close the circle`,
@@ -1505,6 +1413,10 @@ const CARDS = [
       `Celebrating how far you have come`,
       `Tying up a loose end with care`,
       `Entering the next chapter whole`,
+      `A cycle near its end, with delays`,
+      `Not yet celebrating your wins`,
+      `Still attached to the past`,
+      `Moving on too fast or skipping steps`,
     ],
     inReading: {
       upright: `completion, wholeness and a cycle fulfilled`,
@@ -1566,8 +1478,6 @@ const CARDS = [
       `A new path that excites you`,
       `More passion in love`,
       `Picking up the wand and starting to walk`,
-    ],
-    nuances: [
       `A creative spark ready to grow`,
     ],
     reversedIdeas: [
@@ -1576,8 +1486,6 @@ const CARDS = [
       `Play as a way back to inspiration`,
       `Nurturing an idea in private first`,
       `Patience with your own creative timing`,
-    ],
-    reversedNuances: [
       `A change that needs a little longer`,
       `Too much on your plate`,
       `Low on direction or goals`,
@@ -1636,17 +1544,9 @@ const CARDS = [
       `Knowing what's best for you`,
       `Partnerships; possibilities; progress`,
       `Passion needs one focus; trust the way you already lean`,
-    ],
-    nuances: [
       `Weighing whether to stay or go`,
       `Needing courage; aware of the risks`,
       `Weighing where to put your energy`,
-    ],
-    reversedNuances: [
-      `Two paths; choosing one goal over another`,
-      `Inner decisions and changes`,
-      `Not ready for change yet`,
-      `Overthinking the future`,
     ],
     reversedIdeas: [
       `Options look alike for now: rest, then look again`,
@@ -1654,6 +1554,10 @@ const CARDS = [
       `Clarifying what you truly want`,
       `Stretching your comfort zone gently`,
       `Planning from the inside out`,
+      `Two paths; choosing one goal over another`,
+      `Inner decisions and changes`,
+      `Not ready for change yet`,
+      `Overthinking the future`,
     ],
     inReading: {
       upright: `a wider view and a first choice of direction`,
@@ -1709,15 +1613,7 @@ const CARDS = [
       `Widening your own horizons`,
       `Leaving the past behind to move on`,
       `Waiting for your ships: the first sign the dream is real`,
-    ],
-    nuances: [
       `A lesson in patience; waiting and going with the flow`,
-    ],
-    reversedNuances: [
-      `Coming back to what grounds you`,
-      `Slow early stages of a project`,
-      `More climbing than expected; delays in rewards`,
-      `Tired; needs rest`,
     ],
     reversedIdeas: [
       `Learning from the wait`,
@@ -1725,6 +1621,10 @@ const CARDS = [
       `Patience with slow returns`,
       `Reviewing where you stand before sailing on`,
       `Resting before the next push`,
+      `Coming back to what grounds you`,
+      `Slow early stages of a project`,
+      `More climbing than expected; delays in rewards`,
+      `Tired and needing rest`,
     ],
     inReading: {
       upright: `expansion, with plans already in motion`,
@@ -1783,17 +1683,15 @@ const CARDS = [
       `Warmth that starts inside and spreads`,
       `A first stage finished: celebrate, then build on it`,
     ],
-    reversedNuances: [
-      `A short, passing phase`,
-      `Moving out; working from home`,
-      `Feeling like an outsider`,
-    ],
     reversedIdeas: [
       `The cement is still wet; give the foundation time`,
       `Feeling at home in yourself`,
       `A quiet, private celebration`,
       `Belonging that starts within`,
       `Finding steadiness while things shift`,
+      `A short, passing phase`,
+      `Moving out; working from home`,
+      `Feeling like an outsider`,
     ],
     inReading: {
       upright: `a moment of arrival, belonging and celebration`,
@@ -1844,8 +1742,6 @@ const CARDS = [
     ideas: [
       `Stepping back from drama`,
       `Testing yourself on a bigger stage sharpens your skill`,
-    ],
-    nuances: [
       `Competition; climbing toward a goal`,
       `Challenges to work through; differences of opinion`,
       `Being stretched by too many demands`,
@@ -1857,8 +1753,6 @@ const CARDS = [
       `Harmony and balance returning`,
       `Calmer, clearer thinking; less scattered`,
       `Several talents coming together`,
-    ],
-    reversedNuances: [
       `Avoiding arguments; inner conflict`,
     ],
     inReading: {
@@ -1917,8 +1811,6 @@ const CARDS = [
       `Finding your place in the world; feeling welcomed`,
       `Your goals and actions pulling together`,
       `Letting yourself take in the applause`,
-    ],
-    nuances: [
       `Fame, popularity, pride`,
     ],
     reversedIdeas: [
@@ -1927,9 +1819,7 @@ const CARDS = [
       `Self-worth that doesn't need applause`,
       `Quiet success still counts`,
       `Letting feedback help you grow`,
-    ],
-    reversedNuances: [
-      `Delays in success`,
+      `Your success taking longer than hoped`,
       `Feeling unseen or unrecognised`,
       `Low confidence; working without support`,
     ],
@@ -1987,15 +1877,11 @@ const CARDS = [
       `Make sure your voice is heard`,
       `The energy that created something now defends it`,
       `Fear as a warning light, not a stop sign`,
-    ],
-    nuances: [
       `Competition; facing challenges`,
     ],
     reversedIdeas: [
       `Your footing returning; ready to be heard`,
       `Rising above judgement`,
-    ],
-    reversedNuances: [
       `Rethinking your own beliefs`,
       `Self-doubt; weak boundaries`,
     ],
@@ -2055,16 +1941,12 @@ const CARDS = [
       `Momentum in what you care about`,
       `Celebrations and events`,
       `Knowing when to speed up and when to slow down`,
-    ],
-    nuances: [
       `Feelings that move fast`,
     ],
     reversedIdeas: [
       `Slow down, plan the next step`,
       `Be still; meditate and reflect`,
       `Tiredness asking for rest, not a lost spark`,
-    ],
-    reversedNuances: [
       `Things moving slower than expected; delays`,
       `Too busy to focus on what matters`,
     ],
@@ -2122,15 +2004,11 @@ const CARDS = [
       `Heal first, then take on new challenges`,
       `Don't give up`,
       `One last reserve of energy; you're nearly there`,
-    ],
-    nuances: [
       `Tired; heavy workload`,
     ],
     reversedIdeas: [
       `Drawing on inner resources`,
-      `Letting go`,
-    ],
-    reversedNuances: [
+      `Letting go of what you've been guarding`,
       `Feeling at your limit; overly defensive`,
       `Staying in your comfort zone`,
     ],
@@ -2183,8 +2061,6 @@ const CARDS = [
       `Taking responsibility`,
       `Remembering why you started`,
       `Knowing when to ask for help, and when to walk away`,
-    ],
-    nuances: [
       `Carrying too much, including what isn't yours`,
       `Overworking; high expectations`,
     ],
@@ -2194,9 +2070,7 @@ const CARDS = [
       `Finding help`,
       `The end of a burden or struggle`,
       `Choosing what really matters`,
-    ],
-    reversedNuances: [
-      `Tired but finished`,
+      `Tired, but the heavy load is finally set down`,
     ],
     inReading: {
       upright: `a heavy stretch nearing its end`,
@@ -2253,17 +2127,9 @@ const CARDS = [
       `Wider horizons; curiosity about the world`,
       `Childlike excitement to learn and discover`,
       `The part of you that's never still, always starting something`,
-    ],
-    nuances: [
       `Impulsive; needs stimulation and movement`,
       `Competitive streak`,
       `New challenges as you enter a new stage`,
-    ],
-    reversedNuances: [
-      `Restless; jumping from task to task`,
-      `Low motivation; procrastinating`,
-      `Feeling boxed in`,
-      `Low confidence; too playful to finish things`,
     ],
     reversedIdeas: [
       `Rediscovering what excites you`,
@@ -2271,6 +2137,10 @@ const CARDS = [
       `Exploring without needing to know where it leads`,
       `Easing self-doubt by trying something small`,
       `Curiosity coming back into focus`,
+      `Restless; jumping from task to task`,
+      `Low motivation; procrastinating`,
+      `Feeling boxed in`,
+      `Low confidence; too playful to finish things`,
     ],
     inReading: {
       upright: `curiosity and the spark of a new passion`,
@@ -2327,15 +2197,7 @@ const CARDS = [
       `Love found while following your passion`,
       `Fiercely loyal to your own passion`,
       `The part of you that can't wait to go`,
-    ],
-    nuances: [
       `Fast, fiery, seductive; enjoys the chase`,
-    ],
-    reversedNuances: [
-      `Plans put on hold`,
-      `Energy scattered; needs a clear focus`,
-      `Impatience; rushing`,
-      `Still searching for a passion or career drive`,
     ],
     reversedIdeas: [
       `Channelling your energy with intention`,
@@ -2343,6 +2205,10 @@ const CARDS = [
       `Pacing yourself for the long road`,
       `Letting passion carry you forward, not in circles`,
       `Finding the cause that is truly yours`,
+      `Plans put on hold`,
+      `Energy scattered; needs a clear focus`,
+      `Impatience; rushing`,
+      `Still searching for a passion or career drive`,
     ],
     inReading: {
       upright: `passion in motion and bold adventure`,
@@ -2400,8 +2266,6 @@ const CARDS = [
       `Big, warm presence`,
       `A warmth that starts within and lights the room`,
       `The part of you that warms every room`,
-    ],
-    nuances: [
       `Impatient; sure your way is the only way`,
       `Ego can get involved; may attract drama`,
     ],
@@ -2411,8 +2275,6 @@ const CARDS = [
       `Rebuilding confidence quietly`,
       `Replenishing your own fire`,
       `Asserting your needs calmly`,
-    ],
-    reversedNuances: [
       `Use logic to get clarity`,
       `Low confidence; sensitive to criticism`,
       `Feeling unmotivated or drained at work`,
@@ -2474,15 +2336,7 @@ const CARDS = [
       `Focus and perseverance; finishing what you start`,
       `Taking command of a grand idea`,
       `The part of you that leads with vision`,
-    ],
-    nuances: [
       `Strong-willed; impatient when things move slowly`,
-    ],
-    reversedNuances: [
-      `Doubting your ability to lead or succeed`,
-      `Expecting too much of yourself or others`,
-      `Comparing your achievements to others`,
-      `Impulsive choices`,
     ],
     reversedIdeas: [
       `Grounding a big vision in patient steps`,
@@ -2490,6 +2344,10 @@ const CARDS = [
       `Letting go of an old grudge`,
       `Expecting less perfection of yourself`,
       `Steady confidence that doesn't need to prove itself`,
+      `Doubting your ability to lead or succeed`,
+      `Expecting too much of yourself or others`,
+      `Comparing your achievements to others`,
+      `Impulsive choices`,
     ],
     inReading: {
       upright: `vision held with maturity, and inspiring leadership`,
@@ -2550,16 +2408,12 @@ const CARDS = [
       `Abundance and emotional wellbeing`,
       `Growing intuition and spirituality`,
       `Feeling welling up before it has a name`,
-    ],
-    nuances: [
       `Love offered and received; a new emotional beginning`,
     ],
     reversedIdeas: [
       `Self-love and self-care are needed`,
       `Create to express: draw, music, mind-maps`,
-    ],
-    reversedNuances: [
-      `Feelings moving slowly`,
+      `Your feelings taking their time to open`,
       `Doubting your intuition`,
     ],
     inReading: {
@@ -2614,16 +2468,14 @@ const CARDS = [
       `Uniting two parts of yourself`,
       `The bond you keep with your own heart`,
     ],
-    reversedNuances: [
-      `Going separate ways`,
-      `Needing a mentor`,
-    ],
     reversedIdeas: [
       `Rebalancing the bond you keep with yourself`,
       `Honest words with your own heart`,
       `Respecting what you give and what you need`,
       `Repair after a misunderstanding, starting within`,
       `Learning from a parting of ways`,
+      `Parts of you pulling in separate directions`,
+      `Needing a mentor`,
     ],
     inReading: {
       upright: `mutual connection and meeting as equals`,
@@ -2682,8 +2534,6 @@ const CARDS = [
       `A time of harvest and growth`,
       `Body, mind and spirit in harmony`,
       `A harvest celebration to carry you through leaner times`,
-    ],
-    nuances: [
       `A new arrival (with other cards)`,
     ],
     reversedIdeas: [
@@ -2692,8 +2542,6 @@ const CARDS = [
       `Noticing what truly lifts you`,
       `Being good company for yourself`,
       `Choosing connections that feel genuine`,
-    ],
-    reversedNuances: [
       `Working independently; time alone`,
       `Outgrowing some circles`,
     ],
@@ -2744,8 +2592,6 @@ const CARDS = [
       `A time for gratitude`,
       `Maybe pick up a new hobby`,
       `Taking for granted what once felt wonderful`,
-    ],
-    nuances: [
       `Things moving slower than you'd like`,
       `Lost in thought; daydreaming`,
     ],
@@ -2809,9 +2655,7 @@ const CARDS = [
       `Partial recovery; a bridge over troubled water`,
       `Two cups still standing, waiting to be seen`,
       `Grieving what spilled, then turning to what still stands`,
-    ],
-    nuances: [
-      `Emotional change`,
+      `Your feelings shifting after a loss`,
     ],
     reversedIdeas: [
       `Healing; forgiveness and acceptance`,
@@ -2881,14 +2725,8 @@ const CARDS = [
       `Caring work: teaching, nursing, healing`,
       `Known joys: what reliably makes you happy`,
       `Remembering how hard times made you stronger`,
-    ],
-    nuances: [
       `Past influences; good as long as you don't get stuck`,
       `Old flames returning`,
-    ],
-    reversedNuances: [
-      `Homesick; old memories stirring feelings`,
-      `Not fully present`,
     ],
     reversedIdeas: [
       `Healing an old memory into strength`,
@@ -2896,6 +2734,8 @@ const CARDS = [
       `Living fully in the present`,
       `Caring for your inner child as an adult`,
       `Keeping the sweetness of the past without its pull`,
+      `Homesick; old memories stirring feelings`,
+      `Half here, half in old memories`,
     ],
     inReading: {
       upright: `warm memories and the gifts of the inner child`,
@@ -2944,8 +2784,6 @@ const CARDS = [
       `Research and plan before choosing`,
       `Don't let others pressure your choice`,
       `Choosing soberly among dreams; staying with what's real`,
-    ],
-    nuances: [
       `Many options; dreams and imagination`,
       `Head in the clouds; distractions`,
     ],
@@ -2957,8 +2795,6 @@ const CARDS = [
       `Turning opportunities into real goals`,
       `Clear paths ahead`,
       `Not pressured into choices`,
-    ],
-    reversedNuances: [
       `Calculated risks, well prepared`,
     ],
     inReading: {
@@ -3011,13 +2847,7 @@ const CARDS = [
       `Strength and wisdom`,
       `Emotional rest; time away in nature`,
       `Leaving the familiar for a dream that has long been calling`,
-    ],
-    nuances: [
       `Withdrawing for a while; stepping back from a situation`,
-    ],
-    reversedNuances: [
-      `Staying a little longer to take care of things`,
-      `Not ready to move on yet`,
     ],
     reversedIdeas: [
       `Staying by choice, not by fear`,
@@ -3025,6 +2855,8 @@ const CARDS = [
       `Taking time to know you are truly ready`,
       `Finding what you need closer than you thought`,
       `Giving one more try with open eyes`,
+      `Staying a little longer to take care of things`,
+      `Not ready to move on yet`,
     ],
     inReading: {
       upright: `walking away in search of deeper meaning`,
@@ -3082,14 +2914,7 @@ const CARDS = [
       `Recognition and respect`,
       `Lucky for work and business`,
       `Love given out comes back multiplied`,
-    ],
-    nuances: [
       `Pleasure, luxury, enjoyment`,
-    ],
-    reversedNuances: [
-      `Not seeing what you already have`,
-      `Wishes not yet fulfilled; unrealistic dreams`,
-      `Seeking others' approval`,
     ],
     reversedIdeas: [
       `Contentment that comes from within`,
@@ -3097,6 +2922,9 @@ const CARDS = [
       `Knowing what you truly desire`,
       `Enough, without needing to prove it`,
       `Approving of yourself first`,
+      `Not seeing what you already have`,
+      `Wishes not yet fulfilled; unrealistic dreams`,
+      `Seeking others' approval`,
     ],
     inReading: {
       upright: `contentment and gratitude for what you have`,
@@ -3155,13 +2983,7 @@ const CARDS = [
       `Playfulness, holidays, small gatherings`,
       `Healthy emotional flow and creativity`,
       `Remembering what makes you feel at home in yourself`,
-    ],
-    nuances: [
       `Moving forward; making a home`,
-    ],
-    reversedNuances: [
-      `Home life needs a change`,
-      `Dreams not yet reached`,
     ],
     reversedIdeas: [
       `Meeting love as it really is`,
@@ -3169,6 +2991,8 @@ const CARDS = [
       `Tending your inner harmony`,
       `One honest, kind step toward peace`,
       `Seeing family patterns, and choosing your own`,
+      `Home life needs a change`,
+      `Dreams not yet reached`,
     ],
     inReading: {
       upright: `emotional fulfilment and a sense of home`,
@@ -3231,8 +3055,6 @@ const CARDS = [
       `Comforting your inner child`,
       `Creating freely, without judgement`,
       `Trusting your intuition again`,
-    ],
-    reversedNuances: [
       `Doubting your intuition`,
       `Creative blocks; daydreaming too much`,
       `Sensitive; insecure about self-image`,
@@ -3294,14 +3116,7 @@ const CARDS = [
       `No rush needed`,
       `Loyal to what your heart loves`,
       `The part of you that follows its heart`,
-    ],
-    nuances: [
       `A passing feeling worth enjoying`,
-    ],
-    reversedNuances: [
-      `Overactive imagination; unrealistic hopes`,
-      `Moody; feelings change quickly`,
-      `Avoiding confrontation; stuck emotions`,
     ],
     reversedIdeas: [
       `Grounding your ideals in reality`,
@@ -3309,6 +3124,9 @@ const CARDS = [
       `Letting your actions match your words`,
       `Emotional clarity after a time of mixed feelings`,
       `Following your heart with your feet on the ground`,
+      `Overactive imagination; unrealistic hopes`,
+      `Moody; feelings change quickly`,
+      `Avoiding confrontation; stuck emotions`,
     ],
     inReading: {
       upright: `following the heart with grace and imagination`,
@@ -3370,8 +3188,6 @@ const CARDS = [
       `Compassion turned inward`,
       `Knowing which feelings are yours`,
       `Gentle boundaries around your heart`,
-    ],
-    reversedNuances: [
       `Inner feelings; holding emotions back`,
       `Creativity or intuition feels blocked`,
       `Very sensitive; needing reassurance`,
@@ -3429,16 +3245,12 @@ const CARDS = [
       `Creative discipline; finding where you belong`,
       `Fairness toward yourself, and so toward others`,
       `The part of you that stays calm in strong feelings`,
-    ],
-    nuances: [
-      `Fatherly energy`,
+      `Holding your feelings the way a steady father would`,
     ],
     reversedIdeas: [
       `Self-compassion`,
       `Journaling, writing or talking things out helps`,
       `Boundaries with others' emotions`,
-    ],
-    reversedNuances: [
       `Inner feelings; moodiness; anxiety`,
       `Absorbing others' emotions too much`,
     ],
@@ -3496,15 +3308,13 @@ const CARDS = [
       `New ideas, plans and projects`,
       `Learning, insight, knowledge`,
       `Clear, honest communication`,
-      `Truth coming through`,
+      `The truth cutting through your confusion`,
       `Victory and success`,
       `Sharp, quick, witty mind; vision`,
       `Mental strength and resilience`,
       `Plan and write things down`,
       `A fledgling testing new wings: a mind waking up`,
-    ],
-    nuances: [
-      `Marketing, media, messages`,
+      `Putting your message into clear words`,
       `Assertiveness`,
     ],
     reversedIdeas: [
@@ -3513,8 +3323,6 @@ const CARDS = [
       `Letting the mind settle before you decide`,
       `Finding the courage to say what is true`,
       `Writing it down to see it clearly`,
-    ],
-    reversedNuances: [
       `Write your plans down`,
       `A change of focus`,
     ],
@@ -3559,11 +3367,6 @@ const CARDS = [
       `The crossed swords over her heart: protecting a fragile peace.`,
       `The crescent moon and the sea behind: intuition and the tides of feeling.`,
     ],
-    nuances: [
-      `At a crossroads; torn between two things`,
-      `Too much in the head, not using intuition`,
-      `Unsure of your path`,
-    ],
     reversedIdeas: [
       `The blindfold comes off; seeing clearly`,
       `Open-minded; a new perspective`,
@@ -3573,8 +3376,6 @@ const CARDS = [
       `Separating yourself from fear`,
       `A direction chosen; new purpose`,
       `Opening up to talk; free will`,
-    ],
-    reversedNuances: [
       `Brief withdrawal to sort out feelings`,
       `Hidden truths come out`,
     ],
@@ -3585,6 +3386,9 @@ const CARDS = [
       `Shutting out noise to hear your own sense`,
       `Holding both sides with care, for now`,
       `Balance found in stillness`,
+      `At a crossroads; torn between two things`,
+      `Too much in the head, not using intuition`,
+      `Unsure of your path`,
     ],
     inReading: {
       upright: `a still point before a decision`,
@@ -3635,8 +3439,6 @@ const CARDS = [
       `Focusing on recovery`,
       `Once the truth is out, healing can begin`,
       `Letting yourself feel the hurt so it can heal`,
-    ],
-    nuances: [
       `Taking things to heart; hard experiences`,
     ],
     reversedIdeas: [
@@ -3698,8 +3500,6 @@ const CARDS = [
       `Grounding and rebalancing`,
       `Asking for support (therapy, guides)`,
       `Putting down swords so word-wounds can heal`,
-    ],
-    nuances: [
       `A break from everything; stepping away from conflict`,
     ],
     reversedIdeas: [
@@ -3708,8 +3508,6 @@ const CARDS = [
       `Rebalancing and restructuring`,
       `Clearing the mind`,
       `Recovery (sometimes sudden); releasing stress`,
-    ],
-    reversedNuances: [
       `Slow recovery; check in with your energy`,
     ],
     inReading: {
@@ -3759,10 +3557,8 @@ const CARDS = [
       `Try to see other perspectives`,
       `Knowing your limits; walking away is the harder strength`,
       `Asking whether winning is worth what it costs you`,
-    ],
-    nuances: [
       `Picking up the pieces`,
-      `Unexpected outcomes`,
+      `A conflict ending differently than you expected`,
     ],
     reversedIdeas: [
       `Making amends; an invitation to apologise`,
@@ -3772,8 +3568,6 @@ const CARDS = [
       `Moving on without regrets`,
       `Relief from stress and baggage`,
       `Knowing what truly matters`,
-    ],
-    reversedNuances: [
       `Old regrets or memories surfacing; unresolved feelings`,
       `Avoiding conflict`,
     ],
@@ -3829,18 +3623,16 @@ const CARDS = [
       `A heavy weight lifted; growth revealed`,
       `Letting yourself be helped across`,
     ],
-    reversedNuances: [
-      `Waiting it out a bit longer`,
-      `Quietly leaving`,
-      `Unexpected transitions`,
-      `A transition taking longer than hoped`,
-    ],
     reversedIdeas: [
       `Moving on at your own pace`,
       `Acknowledging what you still carry`,
       `Packing light: bringing only what you need`,
       `Readiness arriving in its own time`,
       `Calmer waters still ahead`,
+      `Waiting it out a bit longer`,
+      `Quietly leaving a situation behind`,
+      `A change of course you didn't plan`,
+      `A transition taking longer than hoped`,
     ],
     inReading: {
       upright: `a passage toward calmer waters`,
@@ -3886,8 +3678,6 @@ const CARDS = [
     ideas: [
       `Use your intuition wisely`,
       `Keeping your own counsel; protecting what's yours`,
-    ],
-    nuances: [
       `There's more going on than what's said`,
       `Not all the facts are in yet; intentions unclear`,
       `Be thoughtful about who you trust`,
@@ -3896,8 +3686,6 @@ const CARDS = [
       `Step back to see clearly`,
       `The truth comes out; facades drop`,
       `Owning mistakes; making amends`,
-    ],
-    reversedNuances: [
       `Being honest with yourself`,
       `Impostor feelings`,
     ],
@@ -3946,8 +3734,6 @@ const CARDS = [
       `You have more power to break free than you think`,
       `The ropes are your own fears; speaking up loosens them`,
       `Lifting the blindfold: the way out is already there`,
-    ],
-    nuances: [
       `Feeling stuck where you are`,
       `Intuition clouded by fearful beliefs`,
     ],
@@ -4007,8 +3793,6 @@ const CARDS = [
       `Rest; spend time in nature`,
       `Ask for support and guidance`,
       `Worries grow at night and shrink by day`,
-    ],
-    nuances: [
       `Dreams worth noting`,
       `Overthinking; imagination running wild`,
     ],
@@ -4020,8 +3804,6 @@ const CARDS = [
       `Recovering and coping; clarity returning`,
       `Releasing shame and guilt`,
       `Worries bigger in your head than in life`,
-    ],
-    reversedNuances: [
       `Needing support but not yet asking`,
     ],
     inReading: {
@@ -4073,8 +3855,6 @@ const CARDS = [
       `Time to heal and recover`,
       `A chance to start again`,
       `Letting an old argument end at last`,
-    ],
-    nuances: [
       `Cutting ties in love or work`,
     ],
     reversedIdeas: [
@@ -4085,8 +3865,6 @@ const CARDS = [
       `Small, steady improvements; finding solutions`,
       `Rebuilding; being a survivor`,
       `Discomfort that leads to healing`,
-    ],
-    reversedNuances: [
       `Slow recovery; occasional setbacks`,
     ],
     inReading: {
@@ -4146,15 +3924,8 @@ const CARDS = [
       `Write it down and plan it`,
       `Checking your thoughts before believing them`,
       `The part of you that loves a puzzle`,
-    ],
-    nuances: [
       `Needs grounding to turn ideas into action`,
       `Prefers realism over fairy tales`,
-    ],
-    reversedNuances: [
-      `Things unclear; feeling confused or overwhelmed`,
-      `Ideas without a plan`,
-      `Overthinking; hard to decide`,
     ],
     reversedIdeas: [
       `Listening to yourself before speaking`,
@@ -4162,6 +3933,9 @@ const CARDS = [
       `Turning curiosity inward`,
       `Slowing down to think clearly`,
       `Letting your guard down a little`,
+      `Things unclear; feeling confused or overwhelmed`,
+      `Ideas without a plan`,
+      `Overthinking; hard to decide`,
     ],
     inReading: {
       upright: `a curious, alert mind eager to learn`,
@@ -4218,16 +3992,12 @@ const CARDS = [
       `Stimulating; makes you think`,
       `Problems that appear and are solved fast`,
       `The part of you that rushes toward the truth`,
-    ],
-    nuances: [
       `Time for quick action`,
       `Needs grounding to avoid burnout`,
     ],
     reversedIdeas: [
       `Slow down; ground yourself`,
       `Think before you speak`,
-    ],
-    reversedNuances: [
       `Restless, always on the go; burnout risk`,
       `Changing direction often; overactive mind`,
     ],
@@ -4282,16 +4052,9 @@ const CARDS = [
       `Focused and disciplined; attention to detail`,
       `Seeing yourself clearly, and saying so honestly`,
       `The part of you that sees clearly and speaks honestly`,
-    ],
-    nuances: [
       `Careful in love; won't rush; needs a mental match`,
       `Gives honest (constructive) feedback`,
       `Can be too serious; less spontaneous`,
-    ],
-    reversedNuances: [
-      `Needing to sort out your thoughts`,
-      `Struggling to find the words to express yourself`,
-      `Holding past pain inside`,
     ],
     reversedIdeas: [
       `Softening a sharp edge, starting with yourself`,
@@ -4299,6 +4062,9 @@ const CARDS = [
       `Healing old pain so it no longer cuts`,
       `Clarity and compassion in the same breath`,
       `Telling yourself the truth, kindly`,
+      `Needing to sort out your thoughts`,
+      `Struggling to find the words to express yourself`,
+      `Holding past pain inside`,
     ],
     inReading: {
       upright: `clear perception and truth spoken kindly`,
@@ -4355,13 +4121,7 @@ const CARDS = [
       `Loves a mental challenge`,
       `Seeing both sides and many moves ahead`,
       `The part of you that judges fairly`,
-    ],
-    nuances: [
       `Think before you act`,
-    ],
-    reversedNuances: [
-      `Quiet thinking`,
-      `Strong opinions; changing views quickly`,
     ],
     reversedIdeas: [
       `A truth held back that is ready to be said`,
@@ -4369,6 +4129,8 @@ const CARDS = [
       `Flexible thinking; changing your mind well`,
       `Fairness toward yourself as well as others`,
       `Wisdom that listens`,
+      `Quiet thinking`,
+      `Strong opinions; changing views quickly`,
     ],
     inReading: {
       upright: `clear thinking and fair judgement`,
@@ -4429,14 +4191,7 @@ const CARDS = [
       `Investing in yourself or your career`,
       `Rebirth and purity; gardens and growth`,
       `A seed putting down roots: make, build, touch`,
-    ],
-    nuances: [
       `Love shown through practical care`,
-    ],
-    reversedNuances: [
-      `Slow progress; delays`,
-      `Short-term income`,
-      `Needs better budgeting and planning`,
     ],
     reversedIdeas: [
       `Preparing the soil before you plant`,
@@ -4444,6 +4199,9 @@ const CARDS = [
       `Patience with your own groundwork`,
       `Small steps that make you ready`,
       `Getting clear on what you value`,
+      `Slow progress; delays`,
+      `Money that comes but doesn't last`,
+      `Needs better budgeting and planning`,
     ],
     inReading: {
       upright: `a real opportunity and a seed to plant`,
@@ -4494,8 +4252,6 @@ const CARDS = [
       `Working hard, staying on your feet`,
       `Juggling keeps both alive; it needn't last forever`,
       `Finding your rhythm as priorities shift`,
-    ],
-    nuances: [
       `Juggling several commitments or incomes`,
       `Weighing options about money or career`,
       `Finances that go up and down`,
@@ -4506,8 +4262,6 @@ const CARDS = [
       `Simplifying to what matters most`,
       `Letting go of what you can't hold right now`,
       `Finding your own rhythm again`,
-    ],
-    reversedNuances: [
       `Neglecting one area for another`,
       `Too busy; overcommitted`,
     ],
@@ -4567,14 +4321,7 @@ const CARDS = [
       `Learning, and passing on what you know`,
       `Building your future step by step`,
       `Work done so well it draws support`,
-    ],
-    nuances: [
       `Asking for advice when you need it`,
-    ],
-    reversedNuances: [
-      `Working alone; feeling left out`,
-      `Not yet recognised`,
-      `A routine with little new to offer`,
     ],
     reversedIdeas: [
       `Sharing your ideas clearly and kindly`,
@@ -4582,6 +4329,9 @@ const CARDS = [
       `Valuing your own contribution`,
       `Honest dialogue that brings harmony back`,
       `Learning something new to refresh the routine`,
+      `Working alone; feeling left out`,
+      `Waiting to be recognised before you recognise your own work`,
+      `A routine with little new to offer`,
     ],
     inReading: {
       upright: `your skill, shared and valued`,
@@ -4634,8 +4384,6 @@ const CARDS = [
       `Respected for your achievements`,
       `Holding tight out of fear; enjoying what you have`,
       `Holding on so you never lose means you never gain`,
-    ],
-    nuances: [
       `Careful, conservative with money`,
     ],
     reversedIdeas: [
@@ -4644,8 +4392,6 @@ const CARDS = [
       `Being generous, with yourself too`,
       `Gaining courage`,
       `Letting go of small habits and hoarding`,
-    ],
-    reversedNuances: [
       `Being honest about where money comes from`,
     ],
     inReading: {
@@ -4694,8 +4440,6 @@ const CARDS = [
       `Ask for help and support`,
       `Look within and to past lessons for a way forward`,
       `Hard times show what you can lean on, within and around you`,
-    ],
-    nuances: [
       `Shifts in what feels secure`,
     ],
     reversedIdeas: [
@@ -4760,8 +4504,6 @@ const CARDS = [
       `Fair rewards; enough to cover your needs`,
       `Stability after hard times`,
       `Giving to yourself without guilt, receiving without shame`,
-    ],
-    nuances: [
       `Small, steady savings; avoid big risks`,
       `A fair balance between what you give and keep`,
     ],
@@ -4771,8 +4513,6 @@ const CARDS = [
       `Learning to receive`,
       `Giving to yourself what you give to others`,
       `Rebalancing the flow of give and take`,
-    ],
-    reversedNuances: [
       `Giving too much without receiving`,
       `Carrying more than your share`,
     ],
@@ -4826,15 +4566,8 @@ const CARDS = [
       `Self-made success`,
       `Growth in every part of your life`,
       `Telling ripe fruit from unripe`,
-    ],
-    nuances: [
       `Take stock: what worked, what didn't`,
       `Learning from projects that didn't work out`,
-    ],
-    reversedNuances: [
-      `Unexpected results`,
-      `Delays and setbacks`,
-      `Expectations may be unrealistic`,
     ],
     reversedIdeas: [
       `Let the fruit ripen before you pick it`,
@@ -4842,6 +4575,9 @@ const CARDS = [
       `Slow growth is still growth`,
       `Adjusting what you tend, not whether you tend`,
       `Letting go of an effort that drains you`,
+      `Your effort paying off differently than planned`,
+      `Delays and setbacks`,
+      `Expectations may be unrealistic`,
     ],
     inReading: {
       upright: `patience, and taking stock of what's growing`,
@@ -4908,8 +4644,6 @@ const CARDS = [
       `Finding joy in the making, not just the result`,
       `Good enough; easing perfectionism`,
       `Resting from striving`,
-    ],
-    reversedNuances: [
       `Needing more practice or preparation`,
       `Perfectionism; workaholic tendencies`,
     ],
@@ -4969,8 +4703,6 @@ const CARDS = [
       `Healthy balance of money and love`,
       `Success in business and career`,
       `A small paradise of your own`,
-    ],
-    nuances: [
       `Nature and animal lover; a home of your own making`,
     ],
     reversedIdeas: [
@@ -4979,8 +4711,6 @@ const CARDS = [
       `Enjoying quietly what is truly yours`,
       `Self-reliance that stays open to connection`,
       `Building inner foundations`,
-    ],
-    reversedNuances: [
       `Time to look honestly at where you stand`,
       `Guarded in love; independence that can isolate`,
       `Setbacks and delays in abundance`,
@@ -5037,15 +4767,8 @@ const CARDS = [
       `A stable, secure relationship with yourself`,
       `Success and established status`,
       `Using abundance to leave something behind`,
-    ],
-    nuances: [
       `Legacy: what is built to last and passed on`,
       `Your roots across the generations`,
-    ],
-    reversedNuances: [
-      `Breaking with tradition`,
-      `Too focused on status`,
-      `Lacking long-term vision`,
     ],
     reversedIdeas: [
       `Choosing what you carry forward`,
@@ -5053,6 +4776,9 @@ const CARDS = [
       `Tending your own roots first`,
       `Defining security on your own terms`,
       `A legacy of values, not only things`,
+      `Breaking with tradition`,
+      `Too focused on status`,
+      `Lacking long-term vision`,
     ],
     inReading: {
       upright: `legacy, roots and lasting foundations`,
@@ -5112,8 +4838,6 @@ const CARDS = [
       `Loves nature and the outdoors`,
       `Competing only with your own record`,
       `The part of you that's practical and ready to help`,
-    ],
-    nuances: [
       `Care for the body; a natural saver`,
     ],
     reversedIdeas: [
@@ -5122,8 +4846,6 @@ const CARDS = [
       `Starting small and practical`,
       `Confidence built through follow-through`,
       `Bringing your focus back to the ground`,
-    ],
-    reversedNuances: [
       `Unsure how to set goals and plan`,
       `Not ready for the next step yet`,
       `Things feel tedious; low motivation`,
@@ -5184,14 +4906,7 @@ const CARDS = [
       `Plans carefully, then acts`,
       `Change happening even when it doesn't look like it`,
       `The part of you that keeps going, step by step`,
-    ],
-    nuances: [
       `Puts work or security ahead of joy`,
-    ],
-    reversedNuances: [
-      `Bored or stuck in a routine`,
-      `Goals not clear yet`,
-      `Too focused on work or money`,
     ],
     reversedIdeas: [
       `Changing one thing and keeping going`,
@@ -5199,6 +4914,9 @@ const CARDS = [
       `Renewal without losing your steadiness`,
       `Flexibility as a new strength`,
       `Making room for rest and play`,
+      `Bored or stuck in a routine`,
+      `Goals not clear yet`,
+      `Too focused on work or money`,
     ],
     inReading: {
       upright: `steady, reliable progress`,
@@ -5257,8 +4975,6 @@ const CARDS = [
     reversedIdeas: [
       `Self-care is needed; nurture yourself`,
       `Pay attention to your own needs`,
-    ],
-    reversedNuances: [
       `Rebalancing work and home; adjusting priorities`,
       `Feeling stuck; needs grounding`,
     ],
@@ -5320,14 +5036,8 @@ const CARDS = [
       `Safety and security; respected`,
       `Providing for yourself as well as for others`,
       `The part of you that provides, and builds to last`,
-    ],
-    nuances: [
-      `Think about saving`,
+      `Putting something aside for your future`,
       `May hide deep insecurities`,
-    ],
-    reversedNuances: [
-      `Overworking; heavy load`,
-      `Needs grounding and balance`,
     ],
     reversedIdeas: [
       `Letting go of a method that no longer works`,
@@ -5335,6 +5045,8 @@ const CARDS = [
       `Holding security more loosely`,
       `Worth beyond possessions`,
       `Generosity, starting with yourself`,
+      `Overworking; heavy load`,
+      `Needs grounding and balance`,
     ],
     inReading: {
       upright: `mature stewardship and grounded stability`,

@@ -20,18 +20,44 @@ function fillKeywords(box, words) {
   box.hidden = !box.textContent;
 }
 
-// The questions the card asks you.
+// The one question the card asks you, on a single line (the card's first question).
 function fillQuestions(box, questions) {
   box.innerHTML = "";
-  const qs = filled(questions);
-  if (qs.length) {
-    box.append(el("p", "asks-title", "The card asks"));
-    const list = el("ul");
-    qs.forEach((q) => list.append(el("li", "", q)));
-    box.append(list);
+  const q = filled(questions)[0];
+  box.classList.add("ask-one");
+  if (q) {
+    const line = el("p", "ask-line", q);
+    line.setAttribute("aria-label", `The card asks: ${q}`);
+    box.append(line);
+    askFit.observe(box);
   }
-  box.hidden = !qs.length;
+  box.hidden = !q;
 }
+// Keeps the question on one line: its text shrinks (to 85% at most) if
+// that makes it fit; a question too long even then wraps at full size,
+// in balanced rows, with the box closing in on the longest one.
+const askFit = new ResizeObserver((items) => items.forEach(({ target }) => {
+  const line = target.querySelector(".ask-line");
+  if (!line || !target.offsetWidth) return;
+  line.style.fontSize = "";
+  line.style.width = "";
+  line.classList.add("ask-fitting");
+  const full = parseFloat(getComputedStyle(line).fontSize);
+  let size = full;
+  while (line.scrollWidth > line.clientWidth + 1 && size > full * 0.85) line.style.fontSize = `${(size -= 0.5)}px`;
+  // Still too long: full size, on two lines, reads better than small type.
+  const wraps = line.scrollWidth > line.clientWidth + 1;
+  if (wraps) line.style.fontSize = "";
+  line.classList.remove("ask-fitting");
+  // Wrapped: the line is only as wide as its longest row, so the box
+  // closes in on the text instead of leaving space at the right.
+  if (wraps) {
+    const range = document.createRange();
+    range.selectNodeContents(line);
+    const widest = Math.max(...[...range.getClientRects()].map((r) => r.width));
+    if (widest > 0) line.style.width = `${Math.ceil(widest) + 1}px`;
+  }
+}));
 
 function openQuick(i) {
   openIndex = i;
@@ -118,18 +144,149 @@ function correspondences(card) {
   return box;
 }
 
-// A side's key ideas: the warm ones, and the nuances (neutral, or
-// depending on how they're framed).
+// A side's key ideas.
 function ideasFor(card, rev) {
-  return {
-    ideas: filled(rev ? card.reversedIdeas : card.ideas),
-    nuances: filled(rev ? card.reversedNuances : card.nuances),
-  };
+  // Always eight at most: the first eight written.
+  return { ideas: filled(rev ? card.reversedIdeas : card.ideas).slice(0, 8) };
 }
+
+// An idea's first words, to show in gold, and the rest:
+// "Hard work toward solid foundations" → "Hard work" + "toward solid
+// foundations". It splits at the first comma, semicolon or colon, or before a
+// linking word ("for", "toward", "while"…) or an -ing word, within the first
+// five words. "A", "Not", "Your"… never stand alone, nor does an -ing word
+// before its object ("Making an intuitive choice"). Short ideas, and ones with
+// no clear break, are gold throughout; long ones with none, their first three words.
+const IDEA_LINK = /^(for|toward|towards|through|while|with|without|in|into|to|as|by|from|on|over|under|when|where|that|so|rather|instead|before|after|until|beyond|against|within|at|about|and|or|but|is|are|was|were|will|can|becomes?|feels?|matters|shows|—|–|-)$/i;
+const IDEA_STRONG = /^(for|toward|towards|through|with|without|to|from|into|while|as|by|in|on|within|over|before|after|until|rather|instead|—|–|-)$/i;
+const IDEA_DET = /^(not|too|no|a|an|the|your|my|more|less|being|one|this|that)$/i;
+const NOT_ING = /^(everything|nothing|something|anything|thing|things|king|ring|spring|morning|evening|wing|wings|sting|string)$/i;
+const isIng = (x) => /ing$/i.test(x) && x.length > 4 && !NOT_ING.test(x);
+// The gold lead never takes the whole idea: some white always follows,
+// even one word (a one-word idea is all white). A short idea splits at its comma or semicolon, or else
+// keeps its last word white.
+function ideaLead(t) {
+  const [lead, rest] = ideaLeadRaw(t);
+  if (rest) return [lead, rest];
+  const w = t.split(/\s+/);
+  if (w.length < 2) return ["", t];   // a single word stays white
+  const p = w.slice(0, -1).findIndex((x) => /[,;:]$/.test(x));
+  const n = p >= 0 ? p + 1 : w.length - 1;
+  return [w.slice(0, n).join(" "), w.slice(n).join(" ")];
+}
+function ideaLeadRaw(t) {
+  const quoted = t.match(/^(["“][^"”]+["”])\s*(.*)$/);
+  if (quoted) return [quoted[1], quoted[2]];
+  const w = t.split(/\s+/);
+  if (w.length <= 3) return [t, ""];
+  const cut = (n) => [w.slice(0, n).join(" "), w.slice(n).join(" ")];
+  const ing0 = isIng(w[0]);
+  // "Working with others while…": an -ing word keeps its short phrase.
+  let soft = 0;
+  for (let i = 0; i < Math.min(w.length - 1, 5); i++) {
+    const n = i + 1, next = w[n];
+    if (/[,;:]$/.test(w[i]) && !(n === 2 && IDEA_DET.test(w[0]))) return cut(n);
+    if (n === 1 && (IDEA_DET.test(w[0]) || (ing0 && !IDEA_STRONG.test(next)))) continue;
+    if (w[i + 2] && w[i + 2].toLowerCase() === w[i].toLowerCase()) continue;   // "step by step"
+    if (IDEA_LINK.test(next) || (/^of$/i.test(next) && n >= 3) || (isIng(next) && !ing0)) {
+      if (n === 1 && ing0) { soft = 1; continue; }
+      if (soft && n > 4) break;
+      return cut(n);
+    }
+  }
+  if (soft) return cut(1);
+  return w.length <= 5 ? [t, ""] : cut(3);
+}
+
+// Each symbol's motion when its card is picked, from what it stands for:
+// you step forward, the heart beats twice, you climb the mountain, the
+// bulb flickers on, the arrow darts ahead and comes back round.
+const IR_MOTION = {
+  you: [[{ transform: "none" }, { transform: "translateY(-2px) scale(1.18)", offset: .45 }, { transform: "none" }], 520],
+  heart: [[{ transform: "none" }, { transform: "scale(1.25)", offset: .15 }, { transform: "none", offset: .3 }, { transform: "scale(1.15)", offset: .45 }, { transform: "none", offset: .7 }, { transform: "none" }], 820],
+  mountain: [[{ transform: "none" }, { transform: "translateY(3px)", offset: .25 }, { transform: "translateY(-4px)", offset: .65 }, { transform: "none" }], 620],
+  bulb: [[{ opacity: 1 }, { opacity: .25, offset: .15 }, { opacity: 1, offset: .3 }, { opacity: .4, offset: .45 }, { opacity: 1, offset: .65 }, { opacity: 1 }], 640],
+  arrow: [[{ transform: "none", opacity: 1 }, { transform: "translateX(9px)", opacity: 0, offset: .4 }, { transform: "translateX(-9px)", opacity: 0, offset: .41 }, { transform: "none", opacity: 1 }], 560],
+};
+
+// The magic around a pick, different for each symbol (only motion and
+// fade, so it stays smooth on phones):
+//  · a shimmer of light across the card, moving its own way;
+//  · a small touch around the symbol (a halo, heartbeat ripples, a star at
+//    the peak, rays round the bulb, a trail behind the arrow);
+//  · the line below arriving word by word, in its own manner.
+const irFx = (parent, css, frames, opt, html = "") => {
+  const s = el("span", "ir-fx");
+  s.setAttribute("aria-hidden", "true");
+  s.innerHTML = html;
+  Object.assign(s.style, css);
+  parent.append(s);
+  s.animate(frames, { easing: "ease-out", ...opt }).finished.then(() => s.remove(), () => s.remove());
+};
+const irRing = (sym, delay) => irFx(sym, { left: "50%", top: "50%", width: "30px", height: "30px", margin: "-15px 0 0 -15px", border: "1px solid var(--gold)", borderRadius: "50%" },
+  [{ transform: "scale(.5)", opacity: .9 }, { transform: "scale(1.7)", opacity: 0 }], { duration: 700, delay });
+// Shimmer: a soft band of light; [start, end, angle, duration] or a flash.
+const IR_SHIMMER = {
+  you: ["translateY(240%)", "translateY(-240%)", 0, 700],      // rises, as you stand up
+  heart: ["translateX(-240%)", "translateX(240%)", 20, 1000],  // a slow, warm pass
+  mountain: ["translate(-240%, 30%)", "translate(240%, -30%)", 40, 750], // climbs up the slope
+  bulb: null,                                                   // a flash: the light comes on
+  arrow: ["translateX(-240%)", "translateX(240%)", 20, 420],   // a quick dash ahead
+};
+function irShimmer(face, icon) {
+  const clip = face.querySelector(".ir-clip");
+  const b = el("span", "ir-shine");
+  const m = IR_SHIMMER[icon];
+  if (!m) {
+    b.classList.add("ir-flash");
+    clip.append(b);
+    b.animate([{ opacity: 0 }, { opacity: .35, offset: .2 }, { opacity: 0 }], { duration: 550, delay: 200, easing: "ease-out" }).finished.then(() => b.remove(), () => b.remove());
+    return;
+  }
+  const [from, to, deg, ms] = m;
+  if (icon === "you") b.classList.add("ir-across");
+  clip.append(b);
+  b.animate([{ transform: `${from} rotate(${deg}deg)` }, { transform: `${to} rotate(${deg}deg)` }], { duration: ms, easing: "ease-in-out" })
+    .finished.then(() => b.remove(), () => b.remove());
+}
+const IR_TOUCH = {
+  // Two faint copies of the figure slide in from each side and become one:
+  // you meeting yourself.
+  you: (sym) => { [-1, 1].forEach((d) => irFx(sym, { left: "0", top: "0" },
+    [{ transform: `translateX(${d * 14}px)`, opacity: 0 }, { transform: `translateX(${d * 9}px)`, opacity: .55, offset: .35 }, { transform: "none", opacity: 0 }],
+    { duration: 650, easing: "ease-in-out" }, IR_ICONS.you)); },
+  heart: (sym) => { irRing(sym, 0); irRing(sym, 200); },
+  mountain: (sym) => irFx(sym, { left: "50%", top: "-9px", marginLeft: "-4px", fontSize: "9px", lineHeight: "1" },
+    [{ transform: "scale(0) rotate(0)", opacity: 0 }, { transform: "scale(1.3) rotate(90deg)", opacity: 1, offset: .5 }, { transform: "scale(0) rotate(180deg)", opacity: 0 }],
+    { duration: 800, delay: 350 }, "✦"),
+  bulb: (sym) => { for (let a = 0; a < 360; a += 60) irFx(sym, { left: "50%", top: "45%", width: "1px", height: "5px", background: "var(--gold)", transformOrigin: "0 0" },
+    [{ transform: `rotate(${a}deg) translateY(10px) scaleY(0)`, opacity: 0 }, { transform: `rotate(${a}deg) translateY(15px) scaleY(1)`, opacity: 1, offset: .5 }, { transform: `rotate(${a}deg) translateY(20px) scaleY(.3)`, opacity: 0 }],
+    { duration: 600, delay: 300 }); },
+  arrow: (sym) => { for (let i = 1; i <= 3; i++) irFx(sym, { left: "0", top: "0" },
+    [{ transform: "none", opacity: 0 }, { transform: `translateX(${4 * i}px)`, opacity: .5 / i, offset: .3 }, { transform: `translateX(${12 + 4 * i}px)`, opacity: 0 }],
+    { duration: 450, delay: i * 40 }, IR_ICONS.arrow); },
+};
+// How each word of the line arrives: [frames, duration, gap between words].
+const IR_WORDS = {
+  you: [[{ opacity: 0, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], 320, 70],   // steps up
+  heart: [[{ opacity: 0 }, { opacity: 1 }], 480, 90],                                                  // a slow, soft breath
+  mountain: [[{ opacity: 0, transform: "translateY(9px)" }, { opacity: 1, transform: "none" }], 380, 60], // climbs from below
+  bulb: [[{ opacity: 0 }, { opacity: .8, offset: .3 }, { opacity: .2, offset: .5 }, { opacity: 1 }], 420, 55], // flickers on
+  arrow: [[{ opacity: 0, transform: "translateX(-8px)" }, { opacity: 1, transform: "none" }], 280, 45],  // moves ahead
+};
+
+// Symbols for the "how a summary reads it" lines (see meaning).
+const IR_ICONS = Object.fromEntries(Object.entries({
+  you: "M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2",
+  heart: "M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6a5 5 0 1 1 7.5 6.6",
+  mountain: "M3 20h18L14.1 5.4a2.3 2.3 0 0 0-4.2 0zM7.5 11l2 2.5 2.5-2.5 2 3 2.5-2",
+  bulb: "M3 12h1m8-9v1m8 8h1M5.6 5.6l.7.7m12.1-.7-.7.7M9 16a5 5 0 1 1 6 0 3.5 3.5 0 0 0-1 3 2 2 0 0 1-4 0 3.5 3.5 0 0 0-1-3M9.7 17h4.6",
+  arrow: "M5 12h14M13 18l6-6M13 6l6 6",
+}).map(([k, d]) => [k, `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`]));
 
 // One side of the card, "Upright" or "Reversed": its meaning, how a
 // summary reads it, its key ideas, plus its own keywords (for the side the
-// card didn't fall on, when the two sides have different ones) and questions.
+// card didn't fall on, when the two sides have different ones).
 function meaning(card, rev, fell) {
   const box = el("div", "details-text meaning");
   box.append(el("p", "asks-title", rev ? "Reversed" : "Upright"));
@@ -143,78 +300,238 @@ function meaning(card, rev, fell) {
   box.append(t);
   // How the summary reads this side, in short.
   const r = card.inReading || {};
+  // Small cards, each a gold symbol with its name under it, inside the card. Tapping
+  // one lifts it and shows its full line below (the first one to start).
   const said = [
-    ["In a reading", rev ? r.reversed : r.upright],
-    ["Advice", rev ? r.reversedAdvice || r.advice : r.advice],
-    ["Action", rev ? r.reversedAction : r.action],
-    ["Feeling", rev ? r.reversedFeeling : r.feeling],
-    ["As you", rev ? r.reversedYou : r.you],
-    ["Challenge", rev ? "" : r.challenge],
-  ].filter(([, x]) => (x || "").trim());
+    ["you", "You", rev ? r.reversedYou : r.you],
+    ["heart", "Feeling", rev ? r.reversedFeeling : r.feeling],
+    ["mountain", "Challenge", rev ? "" : r.challenge],
+    ["bulb", "Advice", rev ? r.reversedAdvice || r.advice : r.advice],
+    ["arrow", "Action", rev ? r.reversedAction : r.action],
+  ].filter(([, , x]) => (x || "").trim());
   if (said.length) {
-    const dl = el("dl", "in-reading");
-    said.forEach(([k, x]) => {
-      const tile = el("div", "ir-tile");
-      tile.append(el("dt", "", k), el("dd", "", cap(x.trim())));
-      dl.append(tile);
+    const dl = el("div", "in-reading");
+    const row = el("div", "ir-row");
+    row.setAttribute("role", "tablist");
+    row.style.setProperty("--n", said.length);
+    row.classList.toggle("ir-many", said.length > 4);
+    const line = el("p", "ir-line");
+    line.setAttribute("aria-live", "polite");
+    // Picking a card plays its symbol's own small motion (IR_MOTION);
+    // the line below fades out and the new one rises in.
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let swap = 0;
+    // None is picked at first: the cards ask to be tapped (ir-waiting)
+    // until the first pick.
+    row.classList.add("ir-waiting");
+    // Until then the cards float in the middle of the section, the line's
+    // room hidden below them; the first pick slides them up to reveal it.
+    dl.classList.add("ir-fresh");
+    const pick = (b, x, icon, quiet) => {
+      if (b.classList.contains("on")) return;
+      row.classList.remove("ir-waiting");
+      dl.classList.remove("ir-fresh");
+      if (dropWatch) { dropWatch.disconnect(); dropWatch = null; }
+      row.querySelectorAll(".ir-card").forEach((o) => { o.classList.remove("on"); o.setAttribute("aria-selected", "false"); });
+      b.classList.add("on");
+      b.setAttribute("aria-selected", "true");
+      const text = cap(x.trim());
+      // Same size as its hidden copy, which was shrunk to fit one line.
+      const ghost = [...lines.querySelectorAll(".ir-ghost")].find((g) => g.textContent === text);
+      line.style.fontSize = ghost ? ghost.style.fontSize : "";
+      if (quiet || still) { line.textContent = text; return; }
+      const [frames, ms] = IR_MOTION[icon];
+      b.querySelector(".ir-sym svg").animate(frames, { duration: ms, easing: "ease-in-out" });
+      irShimmer(b.querySelector(".ir-face"), icon);
+      IR_TOUCH[icon](b.querySelector(".ir-sym"));
+      const n = ++swap;
+      line.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-4px)" }], { duration: 140, easing: "ease-in", fill: "forwards" })
+        .finished.then(() => {
+          if (n !== swap) return;
+          line.getAnimations().forEach((x) => x.cancel());
+          line.textContent = "";
+          const [wf, wms, gap] = IR_WORDS[icon];
+          text.split(" ").forEach((w, k) => {
+            if (k) line.append(" ");
+            const s = el("span", "", w);
+            line.append(s);
+            s.animate(wf, { duration: wms, delay: k * gap, easing: "ease-out", fill: "backwards" });
+          });
+        });
+    };
+    said.forEach(([icon, name, x], i) => {
+      const b = el("button", "ir-card");
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      const face = el("span", "ir-face");
+      const sym = el("span", "ir-sym");
+      sym.innerHTML = IR_ICONS[icon];
+      face.append(el("span", "ir-clip"), sym);
+      face.append(el("span", "ir-name", name));
+      b.append(face);
+      b.style.setProperty("--i", i);   // its turn in the beckoning wave
+      b.addEventListener("click", () => pick(b, x, icon));
+      row.append(b);
     });
-    // The last tile stretches over whatever its row leaves empty, in three
-    // columns or in two (see .in-reading in style.css).
-    const n = said.length;
-    dl.lastChild.style.setProperty("--span3", 3 - ((n - 1) % 3));
-    dl.lastChild.style.setProperty("--span2", 2 - ((n - 1) % 2));
+    // The line's room is as tall as the longest of these lines (hidden
+    // copies stacked under it), so switching never jumps and a short set
+    // leaves no empty space.
+    const lines = el("div", "ir-lines");
+    said.forEach(([, , x]) => { const g = el("p", "ir-line ir-ghost", cap(x.trim())); g.setAttribute("aria-hidden", "true"); lines.append(g); });
+    lines.append(line);
+    dl.append(row, lines);
+    // How far down the cards sit to look centred: half the line's room
+    // (its height plus its top margin), kept right as the text rewraps.
+    // Each line stays on one line: one too wide for the room is shrunk
+    // until it fits, and fitted again whenever the room's width changes.
+    let fitWidth = 0;
+    const fitLines = () => {
+      const w = lines.clientWidth;
+      if (!w || w === fitWidth) return;
+      fitWidth = w;
+      lines.querySelectorAll(".ir-ghost").forEach((g) => {
+        g.style.fontSize = "";
+        if (g.scrollWidth > w) g.style.fontSize = parseFloat(getComputedStyle(g).fontSize) * w / g.scrollWidth * .97 + "px";
+      });
+      const on = [...lines.querySelectorAll(".ir-ghost")].find((g) => g.textContent === line.textContent);
+      line.style.fontSize = on ? on.style.fontSize : "";
+    };
+    new ResizeObserver(fitLines).observe(lines);
+    // The real font measures differently: fit again whenever a font arrives.
+    let seen = false;   // shown once, so a later disconnect means the page left
+    const refit = () => { if (!lines.isConnected) { if (seen) document.fonts.removeEventListener("loadingdone", refit); return; } seen = true; fitWidth = 0; fitLines(); };
+    document.fonts.addEventListener("loadingdone", refit);
+    document.fonts.ready.then(refit);
+    let dropWatch = new ResizeObserver(() => {
+      dl.style.setProperty("--drop", (lines.offsetHeight + parseFloat(getComputedStyle(lines).marginTop)) / 2 + "px");
+    });
+    dropWatch.observe(lines);
     const wrap = el("div", "ir-wrap");
     wrap.append(dl);
     box.append(wrap);
   }
-  const { ideas, nuances } = ideasFor(card, rev);
-  if (ideas.length || nuances.length) {
+  const { ideas } = ideasFor(card, rev);
+  if (ideas.length) {
     const sec = el("div", "key-ideas");
-    // The warm ideas, then the nuances as their own group.
-    [["Key ideas", ideas, ""], ["Nuances", nuances, "nuance"]].forEach(([title, list, cls]) => {
-      if (!list.length) return;
-      sec.append(el("p", "sub-title", title));
-      const ul = el("ul");
-      list.forEach((x) => ul.append(el("li", cls, x)));
-      // The last tile fills its row (see .key-ideas in style.css).
-      ul.lastChild.style.setProperty("--span3", 3 - ((list.length - 1) % 3));
-      ul.lastChild.style.setProperty("--span2", 2 - ((list.length - 1) % 2));
-      sec.append(ul);
+    sec.append(el("p", "sub-title", "Key ideas"));
+    // A list in two columns: a small diamond, then the idea with its
+    // first words in gold, so the column can be skimmed by those alone.
+    const ul = el("ul");
+    ideas.forEach((x, i) => {
+      const li = el("li");
+      li.style.setProperty("--i", i);
+      const [lead, rest] = ideaLead(x);
+      const text = el("span", "ki-text");
+      if (lead) text.append(el("span", "ki-lead", lead), " ");
+      text.append(rest);
+      li.append(el("span", "ki-mark", "◆"), text);
+      ul.append(li);
     });
+    sec.append(ul);
     box.append(sec);
-  }
-  if (hasRevQuestions(card)) {
-    const asks = el("div", "asks");
-    fillQuestions(asks, questionsFor(card, rev));
-    box.append(asks);
+    fitIdeas(ul);
+    // The gold first words warm up once, one after another, when scrolled to.
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((seen) => {
+        if (!seen.some((e) => e.isIntersecting)) return;
+        ul.classList.add("ki-seen");
+        io.disconnect();
+      }, { threshold: 0.3 });
+      io.observe(ul);
+    }
   }
   return box;
 }
-// What's in the picture: "The thing: what it means", one per line.
-function pictureGuide(card) {
-  const items = filled(card.picture);
-  if (!items.length) return null;
-  const box = el("div", "details-text picture-guide");
-  box.append(el("p", "asks-title", "What's in the picture"));
-  const list = el("ul");
-  items.forEach((t) => {
-    const li = el("li");
-    const i = t.indexOf(": ");
-    const rest = t.slice(i + 2);
-    if (i > 0) li.append(el("strong", "", t.slice(0, i)), el("span", "", rest.charAt(0).toUpperCase() + rest.slice(1)));
-    else li.append(el("span", "", t));
-    list.append(li);
-  });
-  box.append(list);
-  return box;
+// Key ideas keep room for eight (min-height in style.css). Fewer or shorter
+// ideas grow their text, up to a limit, until they fill that room, so it
+// never looks empty. Fitted again when the width changes or a font arrives.
+const KI_BASE = 0.95, KI_MAX = 1.3;   // rem
+function fitIdeas(ul) {
+  let width = 0, seen = false;
+  const fit = () => {
+    if (!ul.isConnected || !ul.offsetWidth) return;
+    const room = parseFloat(getComputedStyle(ul).minHeight) || 0;
+    ul.style.minHeight = "0";
+    const fits = (s) => { ul.style.setProperty("--ki-size", s + "rem"); return ul.offsetHeight <= room; };
+    let lo = KI_BASE, hi = KI_MAX;
+    if (fits(hi)) lo = hi;
+    else for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
+    ul.style.setProperty("--ki-size", lo.toFixed(3) + "rem");
+    ul.style.minHeight = "";
+  };
+  new ResizeObserver(() => {
+    if (ul.offsetWidth === width) return;   // only a new width, not its own growth
+    width = ul.offsetWidth;
+    fit();
+  }).observe(ul);
+  const refit = () => { if (!ul.isConnected) { if (seen) document.fonts.removeEventListener("loadingdone", refit); return; } seen = true; fit(); };
+  document.fonts.addEventListener("loadingdone", refit);
+  document.fonts.ready.then(refit);
 }
 
-// The card's Symbols and Gaze sections, built as in a reading's summary.
-// Nothing here lights up other cards, so the tiles and lines only keep
-// their tips (hover, tap or focus).
+// Tapping a key idea brings it forward (the others dim) and lights the
+// Symbols and picture tiles that share a word with it; tapping such a tile
+// lights its ideas. Tap again to let go. Words are matched on their root
+// ("healing" = "heal"), leaving out small common words.
+const LINK_SKIP = new Set(("your with that this from what when into have been more than they them their " +
+  "about over other each just still like only even some which where there here being then also without " +
+  "yourself itself through cannot something everything nothing").split(" "));
+const linkWords = (t) => new Set((t.toLowerCase().match(/[a-z]{4,}/g) || [])
+  .filter((w) => !LINK_SKIP.has(w))
+  .map((w) => { const r = w.replace(/(ings?|ed|es|s|ly|ness|ful)$/, ""); return r.length >= 4 ? r : w; }));
+function linkIdeas(ul, tiles) {
+  if (!ul) return;
+  const lis = [...ul.children];
+  const tw = tiles.map((t) => linkWords(t.textContent));
+  const ties = lis.map((li) => { const w = linkWords(li.textContent); return tiles.filter((_, j) => [...w].some((x) => tw[j].has(x))); });
+  const clear = () => {
+    ul.classList.remove("ki-focus");
+    lis.forEach((l) => l.classList.remove("on"));
+    tiles.forEach((t) => t.classList.remove("ki-linked"));
+  };
+  const light = (ideas, lit) => {
+    clear();
+    ul.classList.add("ki-focus");
+    ideas.forEach((l) => l.classList.add("on"));
+    lit.forEach((t) => t.classList.add("ki-linked"));
+  };
+  lis.forEach((li, i) => {
+    li.tabIndex = 0;
+    li.setAttribute("role", "button");
+    const go = () => (li.classList.contains("on") && ul.querySelectorAll(".on").length === 1 ? clear() : light([li], ties[i]));
+    li.addEventListener("click", go);
+    li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+  tiles.forEach((t) => {
+    const ideas = lis.filter((_, i) => ties[i].includes(t));
+    if (!ideas.length) return;
+    t.classList.add("ki-tie");
+    t.addEventListener("click", () => (t.classList.contains("ki-linked") ? clear() : light(ideas, [t])));
+  });
+}
+
+// What's in the picture: "The thing: what it means". Only the lines its
+// Symbols tiles don't already explain (pictureCovered in symbols.js).
+// Built as tiles like Symbols (two across, meaning inside), so the two
+// sections read as one family.
+function pictureGuide(card) {
+  const items = filled(card.picture).filter((t) => !pictureCovered(card.name, t)).map((t) => {
+    const i = t.indexOf(": ");
+    if (i < 0) return { main: t };
+    const rest = t.slice(i + 2);
+    return { main: t.slice(0, i), tip: rest.charAt(0).toUpperCase() + rest.slice(1) };
+  });
+  if (!items.length) return null;
+  return { title: "Also in the picture", items, tiles: true, cols: 2, inside: true, wrap: true, cls: "picture-part" };
+}
+
+// The card's Symbols, In the picture and Gaze sections, built as in a
+// reading's summary. Nothing here lights up other cards, so the tiles and
+// lines only keep their tips (hover, tap or focus).
 function cardLore(card, reversed) {
   const e = { card, reversed };
-  return [oneCardSymbols(e), gazePart([e], () => "")].filter((p) => p && p.items.length).map((p) => {
+  // Gaze first; the page puts it right under Key ideas.
+  return [gazePart([e], () => ""), oneCardSymbols(e), pictureGuide(card)].filter((p) => p && p.items.length).map((p) => {
     const sec = partSection(p, 1);
     sec.querySelectorAll("[data-cards]").forEach((x) => {
       ["data-cards", "data-head", "role", "aria-pressed", "tabindex"].forEach((k) => x.removeAttribute(k));
@@ -327,52 +644,80 @@ function journeyBox(card) {
   // (Each Ace is one of the four tools the Magician laid out for the Fool.)
   const prev = k > first ? CARDS[k - 1] : k >= 22 ? CARDS[1] : null;
   const next = CARDS[first + ((k - first + 1) % size)];
+  // Laid out top to bottom: the scene as one wide paragraph; a road from the
+  // card before to the card after, this card's name at its middle; then the
+  // two cards' lines in columns. It plays once, in story order, when scrolled
+  // to: past (left card, solid line, a light travelling in), present (the
+  // name, the scene), future (a dashed line, the right card).
   const box = el("div", "details-text journey");
   box.append(el("p", "asks-title", k < 22 ? "The journey" : `The journey of ${card.name.split(" of ")[1]}`));
   box.append(el("p", "journey-scene", st.scene));
-  const ends = el("div", "journey-ends");
-  [["From", prev, st.from], ["Toward", next, st.to]].forEach(([head, c, text]) => {
-    const side = el("div", "journey-end");
-    if (c) {
-      const b = el("button", "related-card");
-      const pic = el("div", "related-pic");
-      const face = cardFace(c, true);
-      face.style.height = "100%";
-      pic.append(face);
-      b.append(el("span", "related-label", head), pic, el("span", "related-name", c.name));
-      b.addEventListener("click", () => openDetails([detailsItem(c)]));
-      side.append(b);
-    } else side.append(el("span", "related-label", "The start"));
-    side.append(el("p", "journey-text", text));
-    ends.append(side);
-  });
-  box.append(ends);
+  const side = (c, cls) => {
+    if (!c) return el("span", `journey-side ${cls} journey-start`, "The start");
+    const b = el("button", `journey-side ${cls}`);
+    const face = cardFace(c, true);
+    face.style.height = "100%";
+    b.append(face);
+    b.setAttribute("aria-label", c.name);
+    b.addEventListener("click", () => openDetails([detailsItem(c)]));
+    return b;
+  };
+  const path = el("div", "journey-path");
+  path.append(el("span", "journey-name", card.name), el("span", "journey-past"),
+    el("span", "journey-future"), el("span", "journey-spark"), el("span", "journey-now"),
+    el("span", "journey-when past", "past"), el("span", "journey-when future", "future"));
+  const row = el("div", "journey-row");
+  row.append(side(prev, "past"), path, side(next, "future"));
+  box.append(row);
+  const cols = el("div", "journey-cols");
+  const col = (c, text, cls) => {
+    const d = el("div", `journey-col ${cls}`);
+    d.append(el("p", "journey-col-name", c ? c.name : "The start"), el("p", "journey-text", text));
+    return d;
+  };
+  cols.append(col(prev, st.from, "past"), el("span", "journey-sep"), col(next, st.to, "future"));
+  box.append(cols);
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((seen) => {
+      if (!seen.some((e) => e.isIntersecting)) return;
+      box.classList.add("journey-play");
+      io.disconnect();
+    }, { threshold: 0.35 });
+    io.observe(box);
+  } else box.classList.add("journey-play");
   return box;
 }
 
 // ── Your draws and your notes, on the card's page ───────
 
+// Right under Also in the picture, built the same way (partSection), so it
+// takes that section's width and type sizes on every screen: one row,
+// "Drawn / 4 times", "Reversed / 2 times", "Last / 2 days ago".
 function cardHistory(card) {
-  const box = el("div", "details-text card-history");
-  box.append(el("p", "asks-title", "Your draws"));
   const draws = drawsOf(card);
   if (!draws.length) {
-    box.append(el("p", "empty-note", "You haven't drawn this card yet."));
+    const box = el("section", "summary-part card-history");
+    box.append(el("p", "asks-title", "Your draws"), el("p", "empty-note", "Not drawn yet"));
     return box;
   }
+  const times = (n) => (n === 1 ? "Once" : `${n} times`);
   const rev = draws.filter((d) => d.rev).length;
-  const times = draws.length === 1 ? "once" : `${draws.length} times`;
-  box.append(el("p", "history-sum",
-    `Drawn ${times}${rev ? `, ${rev} of them reversed` : ""}. Last on ${dateText(draws[0].t)}.`));
-  const list = el("ul", "history-list");
-  draws.slice(0, 5).forEach((d) => {
-    const bits = [dateText(d.t), d.spread];
-    if (d.label && d.label !== "Your card") bits.push(d.label);
-    if (d.rev) bits.push("reversed");
-    list.append(el("li", "", bits.join(" · ")));
-  });
-  box.append(list);
-  return box;
+  const items = [{ main: "Drawn", tip: times(draws.length) },
+    ...(rev ? [{ main: "Reversed", tip: times(rev) }] : []),
+    { main: "Last", tip: agoText(draws[0].t) }];
+  return partSection({ title: "Your draws", items, tiles: true, cols: items.length, inside: true,
+    cls: "picture-part card-history" }, 1);
+}
+
+// "Today", "Yesterday", "3 days ago", "2 weeks ago", "5 months ago", "a year ago".
+function agoText(t) {
+  const day = (x) => { const d = new Date(x); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
+  const n = day(Date.now()) - day(t);
+  if (n <= 0) return "Today";
+  if (n === 1) return "Yesterday";
+  const [k, unit] = n < 14 ? [n, "day"] : n < 60 ? [Math.round(n / 7), "week"]
+    : n < 365 ? [Math.round(n / 30.44), "month"] : [Math.max(1, Math.round(n / 365.25)), "year"];
+  return `${k === 1 ? (unit === "year" ? "A" : "1") : k} ${unit}${k === 1 ? "" : "s"} ago`;
 }
 
 // A button that opens into a text box. Saves as you type.
@@ -385,7 +730,10 @@ function notesBox(card) {
 // and says whether that worked. add/has/close: the button's words.
 function noteBox({ get, set, placeholder, add = "Add a note", has: hasWord = "Your note", close = "Close note" }) {
   const box = el("div", "note-box");
-  const btn = el("button", "pill small note-toggle");
+  // A quiet gold-hairline bar with a drawn quill and the words in italics.
+  const btn = el("button", "note-toggle");
+  btn.innerHTML = `<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M20 4c-6 1-10.5 5-13 11l-1.5 5M7 15c3 0 6-1 8-3M9.5 11.5c2 0 4-.5 5.5-1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>`;
+  const word = btn.querySelector("span");
   const preview = el("p", "note-preview");
   const area = el("textarea", "note-area");
   const status = el("p", "note-status");
@@ -396,7 +744,8 @@ function noteBox({ get, set, placeholder, add = "Add a note", has: hasWord = "Yo
 
   const refresh = () => {
     const has = area.value.trim();
-    btn.textContent = area.hidden ? (has ? `${hasWord} ▾` : `${add} ▾`) : `${close} ▴`;
+    word.textContent = area.hidden ? (has ? hasWord : add) : close;
+    btn.classList.toggle("open", !area.hidden);
     btn.setAttribute("aria-expanded", String(!area.hidden));
     preview.textContent = has;
     preview.hidden = !area.hidden || !has;
@@ -470,6 +819,10 @@ function detailsBody({ card, reversed, label, question, reading }) {
   if (carry) side.append(carry);
   side.append(correspondences(card));
 
+  // The card's question, for the way the card is shown (see show() below):
+  // one line across the whole page, the last thing on it.
+  const asks = el("div", "asks card-ask");
+
   // A one-card reading with a theme: the card read in its place, first.
   if (reading) {
     const box = el("div", "details-text theme-reading");
@@ -483,7 +836,8 @@ function detailsBody({ card, reversed, label, question, reading }) {
   // Its symbols and gaze, as a reading's summary shows them (js/summary.js);
   // they follow the way the card is shown.
   const lore = el("div", "card-lore");
-  main.append(lore);
+  // Your draws sit right under Gaze, then the Journey, then the picture.
+  [cardHistory(card), journeyBox(card), lore].forEach((part) => part && main.append(part));
   const btns = sw ? [false, true].map((r) => {
     const b = el("button", "side-btn", r ? "Reversed" : "Upright");
     b.addEventListener("click", () => { if (r !== shown) show(r, true); });
@@ -498,8 +852,14 @@ function detailsBody({ card, reversed, label, question, reading }) {
     fillKeywords(keywords, keywordsFor(card, r));
     if (carry) carry.textContent = lineFor(card, r);
     // Only the side being shown; the switch brings up the other.
-    meanings.replaceChildren(meaning(card, r && hasRev, r && hasRev));
-    lore.replaceChildren(...cardLore(card, r));
+    // Gaze goes in the meaning's own block, right under Key ideas, so it
+    // stays with them in the same column on wide screens too.
+    const parts = cardLore(card, r);
+    const gaze = parts.filter((p) => p.classList.contains("gaze-one"));
+    meanings.replaceChildren(meaning(card, r && hasRev, r && hasRev), ...gaze);
+    lore.replaceChildren(...parts.filter((p) => !gaze.includes(p)));
+    linkIdeas(meanings.querySelector(".key-ideas ul"), [...lore.querySelectorAll(".tile")]);
+    fillQuestions(asks, questionsFor(card, r && hasRev));
     if (animate && !calm) {
       face.animate([{ transform: `rotate(${r ? 0 : 180}deg)` }, { transform: `rotate(${r ? 180 : 360}deg)` }],
         { duration: 450, easing: "ease-in-out" });
@@ -508,17 +868,13 @@ function detailsBody({ card, reversed, label, question, reading }) {
   }
   show(shown, false);
 
-  if (!hasRevQuestions(card)) {
-    const asks = el("div", "asks");
-    fillQuestions(asks, card.questions);
-    main.append(asks);
-  }
   if ((card.details || "").trim()) {
     const text = el("div", "details-text");
     fillText(text, card.details, "");
     main.append(text);
   }
-  [pictureGuide(card), journeyBox(card), cardHistory(card), relatedCards(card), notesBox(card)]
+  // The question comes last: it ends the page.
+  [relatedCards(card), notesBox(card), asks]
     .forEach((part) => part && main.append(part));
   return body;
 }

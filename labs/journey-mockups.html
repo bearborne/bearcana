@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journey mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#15131c; --ink:#e9e2d3; --muted:#a79f8f; --gold:#c9a96e; --line:rgba(201,169,110,.25); --read:"Literata",Georgia,serif; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--read); }
+  main { max-width: 430px; margin: 0 auto; padding: 24px 16px 80px; }
+  .opt { border-top: 1px solid var(--line); padding: 26px 0 34px; }
+  .opt-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom: 18px; }
+  .opt-name { font-family:"IM Fell English SC",serif; color:var(--gold); font-size:1.15rem; }
+  .replay { background:none; border:1px solid var(--line); color:var(--muted); font:inherit; font-size:.8rem; padding:4px 12px; border-radius:20px; cursor:pointer; }
+  .title { text-align:center; margin:0 0 14px; font-size:.78rem; letter-spacing:.3em; text-transform:uppercase; color:var(--gold); opacity:.85; }
+  .scene { font-style:italic; text-align:center; font-size:1.05rem; line-height:1.6; margin:0; }
+  .muted { color:var(--muted); }
+  img.card { display:block; width:100%; border-radius:5px; border:1px solid var(--line); }
+  .cname { font-family:"IM Fell English SC",serif; color:var(--gold); font-size:.95rem; text-align:center; line-height:1.2; }
+  .lab { font-size:.62rem; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); opacity:.7; text-align:center; }
+
+  /* ── A · The thread ─────────────────────────────── */
+  .a-wrap { position:relative; display:grid; grid-template-columns: 1fr 1.25fr 1fr; align-items:center; gap:6px; margin-bottom:22px; }
+  .a-svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+  .a-svg path { fill:none; stroke:var(--gold); stroke-width:1; stroke-dasharray:400; stroke-dashoffset:400; opacity:.6; }
+  .a-side { display:flex; flex-direction:column; gap:6px; align-items:center; opacity:0; }
+  .a-side .card { width:64px; filter: grayscale(.5) brightness(.75); }
+  .a-mid { display:flex; flex-direction:column; align-items:center; gap:8px; opacity:0; }
+  .a-mid .card { width:104px; box-shadow:0 0 0 1px rgba(201,169,110,.45), 0 0 28px rgba(201,169,110,.18); }
+  .a-numeral { font-family:"IM Fell English SC",serif; color:var(--gold); font-size:.8rem; letter-spacing:.2em; }
+  .a-ends { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:20px; }
+  .a-ends p { margin:0; font-size:.92rem; line-height:1.45; }
+  .a-ends p:first-child { text-align:left; } .a-ends p:last-child { text-align:right; }
+  .a-ends b { display:block; font-weight:400; font-size:.62rem; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); opacity:.7; margin-bottom:4px; }
+  .a-line { opacity:0; transform:translateY(6px); display:inline; }
+  .play .a-svg path { animation: draw 1.6s .2s ease-in-out forwards; }
+  .play .a-side.l { animation: fadeL .7s .1s ease-out forwards; }
+  .play .a-side.r { animation: fadeR .7s 1.2s ease-out forwards; }
+  .play .a-mid { animation: rise .8s .6s ease-out forwards; }
+  .play .a-ends p { animation: fade .8s 1.7s ease-out both; }
+  .a-ends p { opacity:0; }
+  @keyframes draw { to { stroke-dashoffset:0; } }
+  @keyframes fadeL { from { opacity:0; transform:translateX(-14px); } to { opacity:1; transform:none; } }
+  @keyframes fadeR { from { opacity:0; transform:translateX(14px); } to { opacity:1; transform:none; } }
+  @keyframes rise { from { opacity:0; transform:translateY(10px) scale(.96); } to { opacity:1; transform:none; } }
+  @keyframes fade { from { opacity:0; } to { opacity:1; } }
+
+  /* ── B · The road (22 steps) ─────────────────────── */
+  .b-road { position:relative; height:46px; margin:4px 6px 20px; }
+  .b-track { position:absolute; left:0; right:0; top:22px; height:1px; background:var(--line); }
+  .b-fill { position:absolute; left:0; top:22px; height:1px; background:var(--gold); transform-origin:left; transform:scaleX(0); width:calc(13 / 21 * 100%); }
+  .b-dot { position:absolute; top:19px; width:7px; height:7px; margin-left:-3.5px; border-radius:50%; border:1px solid rgba(201,169,110,.45); background:var(--bg); }
+  .b-dot.past { background:var(--gold); opacity:0; }
+  .b-dot.now { top:14px; width:17px; height:17px; margin-left:-8.5px; border-color:var(--gold); background:var(--bg); box-shadow:0 0 12px rgba(201,169,110,.5); }
+  .b-dot.now::after { content:""; position:absolute; inset:4px; border-radius:50%; background:var(--gold); }
+  .b-tick { position:absolute; top:0; font-family:"IM Fell English SC",serif; color:var(--muted); font-size:.62rem; transform:translateX(-50%); }
+  .b-tick.now { color:var(--gold); font-size:.75rem; top:-4px; }
+  .b-row { display:grid; grid-template-columns:62px 1fr 62px; gap:12px; align-items:start; }
+  .b-row .card { width:62px; }
+  .b-row .lab { margin-bottom:5px; }
+  .b-mid .scene { font-size:1rem; }
+  .b-row > div:first-child, .b-row > div:last-child { opacity:0; }
+  .b-scene-wrap { opacity:0; }
+  .b-ends { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; border-top:1px solid var(--line); padding-top:12px; opacity:0; }
+  .b-ends p { margin:0; font-size:.88rem; line-height:1.45; }
+  .b-ends p:last-child { text-align:right; }
+  .play .b-fill { animation: grow 1.4s ease-out forwards; }
+  .play .b-dot.past { animation: fade .3s ease-out forwards; }
+  .play .b-dot.now { animation: pulse 2.6s 1.4s ease-in-out infinite; }
+  .play .b-row > div:first-child { animation: fadeL .6s 1.2s ease-out forwards; }
+  .play .b-row > div:last-child { animation: fadeR .6s 1.4s ease-out forwards; }
+  .play .b-scene-wrap { animation: fade 1s 1.5s ease-out forwards; }
+  .play .b-ends { animation: fade .8s 2s ease-out forwards; }
+  @keyframes grow { to { transform:scaleX(1); } }
+  @keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.15); } }
+
+  /* ── B2 · Past, present, future ─────────────────── */
+  .b2-scene { margin:0 0 26px; text-align:center; font-style:italic; font-size:1.08rem; line-height:1.7; text-wrap:pretty; opacity:0; }
+  .b2-row { display:grid; grid-template-columns:64px 1fr 64px; gap:12px; align-items:center; }
+  .b2-row .card { width:64px; }
+  .b2-side { opacity:0; }
+  .b2-path { position:relative; height:60px; }
+  .b2-past, .b2-future { position:absolute; top:38px; height:1px; width:50%; }
+  .b2-past { left:0; background:var(--gold); transform-origin:left; transform:scaleX(0); }
+  .b2-future { right:0; border-top:1px dashed rgba(201,169,110,.45); transform-origin:left; transform:scaleX(0); }
+  .b2-spark { position:absolute; left:0; top:35px; width:50%; height:7px; transform:translateX(-100%); opacity:0; }
+  .b2-spark::after { content:""; position:absolute; right:-3.5px; top:0; width:7px; height:7px; border-radius:50%; background:#f3dfae; box-shadow:0 0 10px 3px rgba(243,223,174,.6); }
+  .b2-now { position:absolute; left:50%; top:30px; width:17px; height:17px; margin-left:-8.5px; border-radius:50%; border:1px solid var(--gold); background:var(--bg); box-shadow:0 0 14px rgba(201,169,110,.55); opacity:0; transform:scale(.4); }
+  .b2-now::after { content:""; position:absolute; inset:4px; border-radius:50%; background:var(--gold); }
+  .b2-name { position:absolute; left:50%; top:2px; transform:translateX(-50%); white-space:nowrap; font-family:"IM Fell English SC",serif; color:var(--gold); font-size:1.05rem; opacity:0; }
+  .b2-when { position:absolute; top:46px; font-size:.58rem; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); opacity:0; }
+  .b2-when.l { left:0; } .b2-when.r { right:0; }
+  .b2-cols { display:grid; grid-template-columns:1fr 1px 1fr; gap:16px; margin-top:20px; }
+  .b2-sep { background:var(--line); transform:scaleY(0); transform-origin:top; }
+  .b2-col { opacity:0; }
+  .b2-col .lab { margin:0 0 5px; letter-spacing:.12em; white-space:nowrap; }
+  .b2-col.f, .b2-col.f .lab { text-align:left; }
+  .b2-col.t, .b2-col.t .lab { text-align:right; }
+  .b2-col p { margin:0; font-size:.95rem; line-height:1.55; color:var(--muted); }
+  /* past (0–1s) → present (1.2–2s) → future (2.2–3.2s); the scene comes with the present */
+  .play .b2-side.f { animation: fadeL .6s .1s ease-out forwards; }
+  .play .b2-col.f  { animation: fade .6s .4s ease-out forwards; }
+  .play .b2-when.l { animation: fade .6s .4s ease-out forwards; }
+  .play .b2-past   { animation: grow 1s .6s ease-in-out forwards; }
+  .play .b2-spark  { animation: travel 1s .6s ease-in-out forwards; }
+  .play .b2-now    { animation: arrive .5s 1.55s cubic-bezier(.3,1.6,.5,1) forwards, pulse 2.6s 2.1s ease-in-out infinite; }
+  .play .b2-name   { animation: fade .6s 1.6s ease-out forwards; }
+  .play .b2-scene  { animation: up .9s 1.7s ease-out forwards; }
+  .play .b2-sep    { animation: grow-y .8s 1.9s ease-out forwards; }
+  .play .b2-future { animation: grow .9s 2.3s ease-out forwards; }
+  .play .b2-side.t { animation: fadeR .7s 2.9s ease-out forwards; }
+  .play .b2-col.t  { animation: fade .6s 3.1s ease-out forwards; }
+  .play .b2-when.r { animation: fade .6s 3.1s ease-out forwards; }
+  @keyframes travel { 0% { opacity:1; transform:translateX(-100%); } 85% { opacity:1; } 100% { opacity:0; transform:none; } }
+  @keyframes arrive { to { opacity:1; transform:none; } }
+  @keyframes grow-y { to { transform:scaleY(1); } }
+  .b2-scene { transform:translateY(6px); }
+  @keyframes up { to { opacity:1; transform:none; } }
+
+  /* ── C · The turning page (tap From/Now/Toward) ──── */
+  .c-fan { position:relative; height:200px; margin:6px 0 18px; }
+  .c-fan button { position:absolute; left:50%; top:10px; width:100px; margin-left:-50px; padding:0; background:none; border:0; cursor:pointer; transition: transform .6s cubic-bezier(.3,.7,.2,1), filter .6s, opacity .6s; }
+  .c-fan button .card { pointer-events:none; }
+  .c-fan .pos-l { transform: translateX(-92px) translateY(18px) rotate(-12deg) scale(.82); filter:brightness(.6) grayscale(.4); z-index:1; }
+  .c-fan .pos-r { transform: translateX(92px) translateY(18px) rotate(12deg) scale(.82); filter:brightness(.6) grayscale(.4); z-index:1; }
+  .c-fan .pos-c { transform:none; z-index:2; }
+  .c-fan .pos-c .card { box-shadow:0 0 0 1px rgba(201,169,110,.5), 0 8px 30px rgba(0,0,0,.5), 0 0 30px rgba(201,169,110,.15); }
+  .c-fan.closed button { transform:none !important; filter:none; }
+  .c-tabs { display:flex; justify-content:center; gap:0; margin-bottom:14px; }
+  .c-tabs span { font-size:.62rem; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); padding:4px 12px; border-bottom:1px solid var(--line); transition: color .4s, border-color .4s; }
+  .c-tabs span.on { color:var(--gold); border-color:var(--gold); }
+  .c-text { min-height:7.5em; text-align:center; transition: opacity .35s, transform .35s; }
+  .c-text.out { opacity:0; transform:translateY(6px); }
+  .c-text .cname { margin-bottom:8px; font-size:1.05rem; }
+  .c-text p { margin:0; line-height:1.6; }
+  .c-text p.now { font-style:italic; font-size:1.05rem; }
+  .c-hint { text-align:center; font-size:.75rem; color:var(--muted); opacity:.6; margin-top:10px; }
+
+  .note { font-size:.85rem; color:var(--muted); line-height:1.5; margin:0 0 18px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01s !important; animation-delay:0s !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<main>
+
+<!-- A -->
+<section class="opt" id="A">
+  <div class="opt-head"><span class="opt-name">A · The thread</span><button class="replay">replay</button></div>
+  <p class="note">The current card sits in the middle, big. A gold thread draws itself from the last card, through this one, to the next. The scene, then where he came from and where he goes.</p>
+  <p class="title">The Journey</p>
+  <div class="a-wrap">
+    <svg class="a-svg" viewBox="0 0 400 180" preserveAspectRatio="none"><path d="M40 150 C 90 60, 140 20, 200 20 S 310 60, 360 150"/></svg>
+    <div class="a-side l"><span class="lab">From</span><img class="card" src="../cards/small/the-hanged-man.jpg" alt=""><span class="cname" style="font-size:.8rem">The Hanged Man</span></div>
+    <div class="a-mid"><span class="a-numeral">XIII</span><img class="card" src="../cards/small/death.jpg" alt=""><span class="cname">Death</span></div>
+    <div class="a-side r"><span class="lab">Toward</span><img class="card" src="../cards/small/temperance.jpg" alt=""><span class="cname" style="font-size:.8rem">Temperance</span></div>
+  </div>
+  <p class="scene">Crossing a bare winter field, the Fool feels he's lost something. Death rides up at sunrise and says yes, the old self is gone. Mourning is natural, Death tells him: old leaves fall so new ones can grow.</p>
+  <div class="a-ends muted">
+    <p><b>Before</b>The Hanged Man's new view, and an old self left behind.</p>
+    <p><b>Next</b>Bare and healing, he looks for balance again, and meets Temperance.</p>
+  </div>
+</section>
+
+<!-- B -->
+<section class="opt" id="B">
+  <div class="opt-head"><span class="opt-name">B · The road</span><button class="replay">replay</button></div>
+  <p class="note">A thin road of 22 steps shows where this card is in the whole Fool's journey. The road fills up to here, the dot breathes. Small cards either side of the scene.</p>
+  <p class="title">The Journey · XIII of XXI</p>
+  <div class="b-road" id="road"><div class="b-track"></div><div class="b-fill"></div></div>
+  <div class="b-row">
+    <div><p class="lab">From</p><img class="card" src="../cards/small/the-hanged-man.jpg" alt=""></div>
+    <div class="b-mid b-scene-wrap"><p class="scene">Crossing a bare winter field, the Fool feels he's lost something. Death rides up at sunrise and says yes, the old self is gone. Mourning is natural, Death tells him: old leaves fall so new ones can grow.</p></div>
+    <div><p class="lab">Toward</p><img class="card" src="../cards/small/temperance.jpg" alt=""></div>
+  </div>
+  <div class="b-ends muted">
+    <p>The Hanged Man's new view, and an old self left behind.</p>
+    <p>Bare and healing, he looks for balance again, and meets Temperance.</p>
+  </div>
+</section>
+
+<!-- B2 -->
+<section class="opt" id="B2">
+  <div class="opt-head"><span class="opt-name">B2 · Past, present, future</span><button class="replay">replay</button></div>
+  <p class="note">The scene is one wide paragraph on top. Under it, the road runs from the last card to the next with this card's name in the middle. It plays in story order: the past card and its line, a light travels to the present, the scene appears, then the future draws in as a dashed line and the next card arrives.</p>
+  <p class="title">The Journey</p>
+  <p class="b2-scene">Crossing a bare winter field, the Fool feels he's lost something. Death rides up at sunrise and says yes, the old self is gone. Mourning is natural, Death tells him: old leaves fall so new ones can grow.</p>
+  <div class="b2-row">
+    <div class="b2-side f"><img class="card" src="../cards/small/the-hanged-man.jpg" alt="The Hanged Man"></div>
+    <div class="b2-path">
+      <span class="b2-name">Death</span>
+      <span class="b2-past"></span><span class="b2-future"></span><span class="b2-spark"></span><span class="b2-now"></span>
+      <span class="b2-when l">past</span><span class="b2-when r">future</span>
+    </div>
+    <div class="b2-side t"><img class="card" src="../cards/small/temperance.jpg" alt="Temperance"></div>
+  </div>
+  <div class="b2-cols">
+    <div class="b2-col f"><p class="lab">The Hanged Man</p><p>The Hanged Man's new view, and an old self left behind.</p></div>
+    <div class="b2-sep"></div>
+    <div class="b2-col t"><p class="lab">Temperance</p><p>Bare and healing, he looks for balance again, and meets Temperance.</p></div>
+  </div>
+</section>
+
+<!-- C -->
+<section class="opt" id="C">
+  <div class="opt-head"><span class="opt-name">C · The fan</span><button class="replay">replay</button></div>
+  <p class="note">Three cards stacked, then they fan open. Tap a side card and it swings to the centre; the text below turns to its part of the story. One text at a time, so it never feels crowded.</p>
+  <p class="title">The Journey</p>
+  <div class="c-fan closed" id="fan">
+    <button data-k="0" class="pos-l"><img class="card" src="../cards/small/the-hanged-man.jpg" alt="The Hanged Man"></button>
+    <button data-k="2" class="pos-r"><img class="card" src="../cards/small/temperance.jpg" alt="Temperance"></button>
+    <button data-k="1" class="pos-c"><img class="card" src="../cards/small/death.jpg" alt="Death"></button>
+  </div>
+  <div class="c-tabs"><span>Before</span><span class="on">Now</span><span>Next</span></div>
+  <div class="c-text" id="ctext"></div>
+  <p class="c-hint">tap a side card</p>
+</section>
+
+</main>
+<script>
+// B: build the 22 dots
+const roman = ["0","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI"];
+for (const road of document.querySelectorAll("#road, .road"))
+for (let i = 0; i < 22; i++) {
+  const d = document.createElement("span");
+  d.className = "b-dot" + (i < 13 ? " past" : i === 13 ? " now" : "");
+  d.style.left = (i / 21 * 100) + "%";
+  if (i < 13) d.style.animationDelay = (i / 13 * 1.3) + "s";
+  road.append(d);
+  if (i === 0 || i === 13 || i === 21) {
+    const t = document.createElement("span");
+    t.className = "b-tick" + (i === 13 ? " now" : "");
+    t.style.left = (i / 21 * 100) + "%";
+    t.textContent = roman[i];
+    road.append(t);
+  }
+}
+
+// C: the fan
+const parts = [
+  { name: "The Hanged Man", text: "The Hanged Man's new view, and an old self left behind.", cls: "" },
+  { name: "Death", text: "Crossing a bare winter field, the Fool feels he's lost something. Death rides up at sunrise and says yes, the old self is gone. Mourning is natural, Death tells him: old leaves fall so new ones can grow.", cls: "now" },
+  { name: "Temperance", text: "Bare and healing, he looks for balance again, and meets Temperance.", cls: "" },
+];
+const fan = document.getElementById("fan"), ctext = document.getElementById("ctext");
+const tabs = document.querySelectorAll(".c-tabs span");
+let cur = 1;
+function showText(k, instant) {
+  const put = () => {
+    ctext.innerHTML = `<div class="cname">${parts[k].name}</div><p class="${parts[k].cls}">${parts[k].text}</p>`;
+    ctext.classList.remove("out");
+  };
+  tabs.forEach((t, i) => t.classList.toggle("on", i === k));
+  if (instant) return put();
+  ctext.classList.add("out");
+  setTimeout(put, 300);
+}
+function layout() {
+  // the chosen card goes to the centre; the other two keep story order left/right
+  const order = [0, 1, 2].filter(k => k !== cur);
+  fan.querySelectorAll("button").forEach(b => {
+    const k = +b.dataset.k;
+    b.className = k === cur ? "pos-c" : k === order[0] ? "pos-l" : "pos-r";
+  });
+}
+fan.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const k = +b.dataset.k;
+  cur = k === cur ? 1 : k;
+  layout(); showText(cur);
+});
+showText(1, true);
+
+// replay buttons
+function play(sec) {
+  sec.classList.remove("play"); void sec.offsetWidth; sec.classList.add("play");
+  if (sec.id === "C") {
+    cur = 1; layout(); showText(1, true);
+    fan.classList.add("closed");
+    setTimeout(() => fan.classList.remove("closed"), 350);
+  }
+}
+document.querySelectorAll(".opt").forEach(sec => {
+  sec.querySelector(".replay").addEventListener("click", () => play(sec));
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { play(sec); o.disconnect(); } }, { threshold: .4 }).observe(sec);
+});
+</script>
+</body>
+</html>

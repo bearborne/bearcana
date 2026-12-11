@@ -753,23 +753,52 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (hover: hover) {
   .fan-card:hover { transform: rotate(var(--a)) translateY(-14px); }
 }
-/* Once the fan has opened (see fanOut, in js/table.js): a slow glint of
-   gold runs along it, card by card, while it waits for a pick. */
-/* (The glint is a glow of its own over the card that only fades in and out:
-   animating the card's shadow repainted every card, every frame, forever.) */
+/* Once the fan has opened (see fanOut, in js/table.js), while it waits for
+   a pick: a small star glides along the card tips, and each card's edge
+   lights with a thin gold rim as the star passes over it. Then a long rest.
+   (Only opacity and transform move: the rim is a layer of its own over the
+   card that only fades, and the star is one layer that only turns.) */
 .fan-card::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 7px;
-  box-shadow: 0 0 10px 2px rgba(255, 215, 140, .55);
+  box-shadow: inset 0 0 0 1px rgba(255, 226, 160, .95), 0 0 3px rgba(255, 214, 130, .5);
   opacity: 0;
   pointer-events: none;
 }
-.fan.ready .fan-card::after { animation: fan-glint 3.6s ease-in-out infinite; animation-delay: calc(var(--i) * 70ms); }
-@keyframes fan-glint {
-  0%, 30%, 100% { opacity: 0; }
-  12%           { opacity: 1; }
+/* The star moves at an even pace, reaching card i at i × --step, so each
+   rim is timed to be at its brightest just then (its peak, 3% of 6s, is
+   180ms in), and fades behind the star as it moves on. */
+.fan.ready .fan-card::after { animation: fan-rim 6s linear infinite; animation-delay: calc(var(--i) * var(--step, 95ms) - 180ms); }
+@keyframes fan-rim {
+  0%, 15%, 100% { opacity: 0; }
+  3%            { opacity: 1; }
+}
+/* The star: it turns about the fan's own centre, so it keeps to the tips. */
+.fan.ready::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  width: 22px;
+  height: calc(var(--fh) + 22px);
+  margin-left: -11px;
+  transform-origin: 50% calc(100% + var(--fh) * 2);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23ffd682' stop-opacity='.7'/%3E%3Cstop offset='1' stop-color='%23ffd682' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='11' cy='11' r='11' fill='url(%23g)'/%3E%3Cpath d='M11 2 12.3 9.7 20 11 12.3 12.3 11 20 9.7 12.3 2 11 9.7 9.7Z' fill='%23fff3cf'/%3E%3C/svg%3E") top center / 22px 22px no-repeat;
+  opacity: 0;
+  z-index: 5;
+  pointer-events: none;
+  animation: fan-star 6s linear infinite;
+}
+@keyframes fan-star {
+  0%        { transform: rotate(calc(var(--span, 24deg) * -1)); opacity: 0; }
+  5%        { opacity: 1; }
+  30%       { opacity: 1; }
+  35%, 100% { transform: rotate(var(--span, 24deg)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fan.ready .fan-card::after, .fan.ready::before { animation: none; }
 }
 /* The glow round a card as the fan sweeps out (see fanOut). */
 .fan-glow {
@@ -816,6 +845,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   text-shadow: 0 1px 2px rgba(0, 0, 0, .9);
 }
 #newBtn { position: relative; padding: 9px 22px; font-size: .95rem; background: #15131c; }
+/* Quick reading: the smallest of the three, just under New reading */
+#quickBtn { position: relative; padding: 7px 18px; font-size: .85rem; background: #15131c; }
+/* Holding a finger on the deck is a quick reading, not the phone's own menu */
+#deck, #fan { -webkit-touch-callout: none; }
 
 /* The reading's summary */
 .summary-title { margin-bottom: 10px; }
@@ -849,6 +882,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
    card's pages alike. */
 .summary { text-align: center; }
 .summary-part, .summary-asks { margin-top: 18px; text-align: center; }
+/* SPACING RULE (summary page): every section sits the same distance
+   below the last thing you see of the one above (--sec-gap). A section
+   adds no space of its own at its bottom, so nothing stacks extra. */
+.summary-page { --sec-gap: 26px; }
+.summary-page :is(.sum-col, .sum-slot) > .summary-part > :last-child,
+.summary-page :is(.sum-col, .sum-slot) > .summary-part > ul > li:last-child { margin-bottom: 0; }
+/* (the Gaze row keeps 6px under it for its scrollbar: taken back here) */
+.summary-page .summary-part > ul.gaze-row:last-child { margin-bottom: -6px; }
+@media (max-width: 899px) {
+  .summary-page :is(.sum-col, .sum-slot) > .summary-part,
+  .summary-page .sum-col > .summary-asks { margin-top: var(--sec-gap); }
+}
+/* The themes' circle under the reading: as far below the line as the
+   reading's text is above it, measured to a theme at the top of the ring. */
+.summary-page .shared-tiles > .orbit-part { margin-top: 0; margin-bottom: 10px; }
+.summary-page .summary-overview:has(+ .shared-tiles) { margin-bottom: 10px; }
 /* LAYOUT RULE: the summary's sections sit in fixed places (see
    openSummary): the left column (the reading, themes, number arcs), the
    right column (pictures, symbolism, elements, hidden card…), then the
@@ -882,6 +931,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
      the other column's bottom it was mostly empty space round a few lines */
   .summary-page .sum-col > .summary-asks { margin-bottom: 0; }
   .summary-page .sum-col > .summary-asks[hidden] { display: none; }
+  /* Smart fill: both columns reach the same bottom; when the left one is
+     shorter, its spare room goes to the reading's card rows, which spread
+     out evenly, instead of sitting as one big gap before the next line. */
+  /* (Set by placeAsks only when the gap left after moving panels is small.) */
+  .summary-page .col-main.sum-fill { align-items: stretch; }
+  .summary-page .sum-fill > .sum-col { display: flex; flex-direction: column; }
+  .summary-page .sum-fill > .sum-col > :last-child { margin-bottom: 0; }
+  .summary-page .sum-fill .sum-col > .sum-slot:has(> .summary-part > .summary-overview) { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .summary-page .sum-fill .sum-slot > .summary-part:has(> .summary-overview) { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .summary-page .sum-fill .summary-part:has(> .summary-overview) > ul:has(> li.card-entry) { flex: 1 0 auto; align-content: space-evenly; }
 }
 .summary-part ul { margin: 0; padding: 0; list-style: none; }
 .summary-part li { margin: 0 0 .8em; line-height: 1.45; }
@@ -918,13 +977,36 @@ button { font: inherit; color: inherit; cursor: pointer; }
   line-height: 1.2;
 }
 .summary-part li.card-entry > strong .nowrap { white-space: nowrap; }
-.summary-part li.card-entry .summary-ideas { font-size: .84em; }
+.summary-part li.card-entry > strong .name-small { color: var(--ink); }
+.summary-part li.card-entry .summary-ideas { font-size: .9em; color: #d4cab6; }
+.summary-part li.card-entry .summary-idea[data-cards]::before { opacity: .9; }
 .summary-part li.card-entry .entry-body {
+  position: relative;
   min-width: 0;
   padding-left: 10px;
   border-left: 1px solid rgba(201, 169, 110, .4);
 }
 .summary-part li.card-entry > .entry-body > span:first-child { display: block; }
+.summary-part li.card-entry .entry-lead { color: var(--gold); }
+/* The glint's rail sits over the hairline; the glint (a short soft band of
+   light) slides down it once each cycle, a row after the one above. Only
+   transform and opacity move, so it stays light on the phone. */
+.entry-rail {
+  position: absolute;
+  left: -1px; top: 0; bottom: 0;
+  width: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.entry-rail::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0;
+  width: 1px; height: 40%;
+  background: linear-gradient(180deg, transparent, #f6dca6 50%, transparent);
+  opacity: 0;
+  transform: translateY(-100%);
+}
 .summary-part li.card-entry .summary-idea[data-cards] { margin-left: -6px; }
 /* A stacked entry (the Gaze lines): one heading line, left-aligned, the
    place small and muted, the card's name in gold, its gaze mark after;
@@ -932,6 +1014,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .summary-part li.stack-entry { text-align: left; margin-bottom: 1em; }
 /* "See all 9 ▾" under a folded list, at its left edge like the lines */
 .summary-part .list-more { display: block; margin: 2px 0 0; padding: 4px 10px; text-align: left; }
+/* "All 9 symbols": under the tiles, centred like them */
+.summary-part .tiles-more { margin: 6px auto 0; text-align: center; }
 .stack-head {
   display: flex;
   flex-wrap: wrap;
@@ -1112,28 +1196,35 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-size: 1.08rem;
   line-height: 1.5;
 }
-/* How strongly a question runs through the spread, as five pips above
-   it (like the tiles' dots): one filled is a little, five is full. */
-.ask-pips {
-  display: block;
-  margin-bottom: 2px;
-  font-size: .62rem;
-  line-height: 1.2;
-  letter-spacing: .32em;
-  margin-right: -.32em;   /* keeps the dots centred despite the spacing */
-  color: var(--gold);
-}
 /* In the summary the questions read left-aligned, like the sections
-   above: the strength pips in a gutter on the left, level with the
-   question's first line, and the question beside them. */
-.summary-asks li { text-align: left; }
-.summary-asks li:has(> .ask-pips) {
+   above: a gold Roman numeral (i., ii.) in a gutter on the left, level
+   with the question's first line, and the question beside it. */
+.summary-asks li {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  column-gap: 12px;
+  grid-template-columns: 1.6em minmax(0, 1fr);
+  column-gap: 8px;
   align-items: baseline;
+  text-align: left;
 }
-.summary-asks .ask-pips { margin: 0; letter-spacing: .18em; margin-right: -.18em; }
+.ask-num { font-family: var(--serif); color: var(--gold); }
+/* The summary's questions: no box at all. No frame, no fill, no corners;
+   soft italic lines with room to breathe, a faint gold numeral beside each. */
+.summary-page .summary-asks {
+  padding: 4px 4px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.summary-page .summary-asks li {
+  font-style: italic;
+  line-height: 1.65;
+  color: var(--ink);
+  opacity: .9;
+}
+.summary-page .summary-asks .ask-num { font-style: normal; opacity: .55; font-size: .9em; }
+.summary-page .summary-asks .asks-title { opacity: .7; }
+/* The title between two small faded ornaments: ─ ✦ ─ */
+.asks-orn { opacity: .6; letter-spacing: 0; margin: 0 .7em; white-space: nowrap; }
 .empty-note { color: var(--muted); font-style: italic; }
 #quickClose { margin-top: 6px; }
 /* Longer reading text everywhere in the screen-reading font */
@@ -1290,27 +1381,116 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* What's in the picture */
 /* On the card page, under each side's meaning: how a summary reads it,
-   then its key ideas (the nuances a little dimmer). */
-/* In a reading, Advice, Challenge: a row of tiles */
-.ir-wrap { container-type: inline-size; }
-.in-reading {
+   then its key ideas. */
+/* Reading, Feeling, Advice…: a row of small cards, a gold symbol on
+   each with its name under it, inside the card. The one picked lifts; its line shows below. */
+.ir-wrap { display: flex; justify-content: center; container-type: inline-size; border-top: 1px solid rgba(201, 169, 110, .2); }   /* divides it from the meaning above, like Key ideas below */
+.in-reading { width: 100%; max-width: 440px; margin: 6px 0 12px; text-align: center; }
+.ir-row {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin: 6px 0 18px;
-  text-align: center;
-  font-family: var(--read);
-  line-height: 1.4;
+  grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr));
+  gap: 7px;
+  padding-top: 6px;
 }
-.ir-tile {
+/* Too narrow for five in a row (a name would spill): two rows. */
+@container (max-width: 400px) {
+  .ir-row.ir-many { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
+}
+.ir-card {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
-  border: 1px solid rgba(201, 169, 110, .3);
-  border-radius: 8px;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.in-reading dt, .sub-title {
+.ir-face {
+  width: 100%;
+  max-width: 64px;
+  aspect-ratio: 2 / 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(201, 169, 110, .35);
+  border-radius: 5px;
+  outline: 1px solid rgba(201, 169, 110, .15);
+  outline-offset: -4px;
+  color: rgba(201, 169, 110, .7);
+  transition: transform .2s, border-color .2s, color .2s;
+}
+.ir-face { position: relative; }
+.ir-face svg { width: 24px; height: 24px; }
+.ir-sym { position: relative; display: flex; }
+/* The pick's magic (js/card-pages.js): light across the card, small marks
+   round the symbol, the line's words as spans. */
+.ir-fx { position: absolute; pointer-events: none; color: var(--gold); display: block; }
+.ir-clip { position: absolute; inset: 0; overflow: hidden; border-radius: 4px; pointer-events: none; }
+.ir-shine {
+  position: absolute;
+  top: -20%;
+  left: 35%;
+  width: 30%;
+  height: 140%;
+  background: rgba(255, 230, 170, .2);
+  transform: translateX(-200%);
+}
+.ir-shine.ir-across { top: 35%; left: -20%; width: 140%; height: 30%; transform: translateY(200%); }
+.ir-shine.ir-flash { inset: 0; width: auto; height: auto; transform: none; opacity: 0; }
+.ir-line span { display: inline-block; }
+.ir-name {
+  color: var(--gold);
+  font-family: var(--serif);
+  font-size: .56rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  opacity: .6;
+  transition: opacity .2s;
+}
+.ir-card.on .ir-face { transform: translateY(-5px); border-color: var(--gold); color: var(--gold); }
+/* None picked yet: the cards beckon, each lifting a little and brightening
+   in turn, as if offering itself, until the first tap. */
+.ir-waiting .ir-face { animation: ir-beckon 3s ease-in-out infinite; animation-delay: calc(var(--i, 0) * .3s); }
+@keyframes ir-beckon {
+  0%, 30%, 100% { transform: none; border-color: rgba(201, 169, 110, .35); color: rgba(201, 169, 110, .7); }
+  15% { transform: translateY(-4px); border-color: rgba(232, 201, 135, .85); color: #e8c987; }
+}
+@media (prefers-reduced-motion: reduce) { .ir-waiting .ir-face { animation: none; } }
+.ir-card.on .ir-name { opacity: 1; }
+.ir-card:focus-visible { outline: none; }
+.ir-card:focus-visible .ir-face { border-color: var(--gold); }
+.ir-lines {
+  display: grid;
+  margin-top: 14px;
+  padding-top: 16px;
+  /* A short gold hairline that fades out at both ends, a small diamond at its centre. */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M4.5 .5 8.5 4.5 4.5 8.5 .5 4.5Z' fill='none' stroke='%23c9a96e' stroke-opacity='.7'/%3E%3C/svg%3E") top center / 9px 9px no-repeat,
+    linear-gradient(90deg, transparent, rgba(201, 169, 110, .45) 42%, transparent 46%, transparent 54%, rgba(201, 169, 110, .45) 58%, transparent) top 4px center / 70% 1px no-repeat;
+}
+/* Nothing picked yet: the cards sit centred in the section and the line's
+   room is hidden; the first pick slides them up and the line fades in. */
+/* Only the slide up is animated, so the cards don't drift down on load. */
+.in-reading:not(.ir-fresh) .ir-row { transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
+.in-reading:not(.ir-fresh) .ir-lines { transition: opacity .35s .15s; }
+.ir-fresh .ir-row { transform: translateY(var(--drop, 0px)); }
+.ir-fresh .ir-lines { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .in-reading .ir-row, .in-reading .ir-lines { transition: none !important; } }
+.ir-lines { grid-template-columns: minmax(0, 1fr); }   /* one-line text can't widen the room */
+.in-reading .ir-lines > .ir-line { grid-area: 1 / 1; align-self: center; margin: 0; white-space: nowrap; }   /* beats the page's paragraph margin on phones */
+.ir-ghost { visibility: hidden; }
+.ir-line {
+  margin: 0;
+  font-family: var(--read);
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+.sub-title {
   color: var(--gold);
   font-family: var(--serif);
   font-size: .72rem;
@@ -1318,16 +1498,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   text-transform: uppercase;
   opacity: .85;
 }
-.in-reading dd { margin: 0; }
-/* Two columns, three where there's room; the last tile spans what its row
-   leaves empty (--span2/--span3, set in js/card-pages.js), so no row has a gap. */
-.in-reading .ir-tile:last-child { grid-column: span var(--span2, 1); }
-@container (min-width: 470px) {
-  .in-reading { grid-template-columns: repeat(3, 1fr); }
-  .in-reading .ir-tile:last-child { grid-column: span var(--span3, 1); }
-}
-/* Key ideas, then Nuances: equal-width tiles in an even grid, the
-   nuances dimmer */
+/* Key ideas: a list in one or two columns (below) */
 .key-ideas {
   container-type: inline-size;
   margin: 0 0 14px;
@@ -1335,40 +1506,108 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-top: 1px solid rgba(201, 169, 110, .2);
 }
 .key-ideas .sub-title { margin: 0 0 10px; text-align: center; }
-.key-ideas ul + .sub-title { margin-top: 16px; }
 .key-ideas ul {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 6px;
+  column-gap: 28px;
   margin: 0;
   padding: 0;
   list-style: none;
+  /* Room for eight ideas, kept even when there are fewer, so Gaze below
+     sits in about the same place on every card. Only a very long list
+     grows past it. */
+  min-height: 22rem;
+  align-content: start;
 }
-/* One column, then two, then three as room allows (tiles at least 220px);
-   the last tile spans what its row leaves empty (--span2/--span3, set in
-   js/card-pages.js), as in .in-reading above. */
-@container (min-width: 446px) {
-  .key-ideas ul { grid-template-columns: repeat(2, 1fr); }
-  .key-ideas li:last-child { grid-column: span var(--span2, 1); }
-}
-@container (min-width: 672px) {
-  .key-ideas ul { grid-template-columns: repeat(3, 1fr); }
-  .key-ideas li:last-child { grid-column: span var(--span3, 1); }
+/* A list, read straight down: one column, two once there is room. Each
+   idea has a small gold diamond, its first words in
+   gold, and a faint line above it. */
+@container (min-width: 400px) {
+  .key-ideas ul { grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 19rem; }
+  /* the top row has no line above it */
+  .key-ideas ul > li:nth-child(2) { border-top: 0; padding-top: 2px; }
+  /* an odd one out at the end spans both columns, centred, for symmetry */
+  .key-ideas ul > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    grid-template-columns: 14px auto;
+    justify-content: center;
+  }
+  /* Between the columns: one gold hairline, drawn beside each left-hand
+     idea so it runs unbroken down the rows, fading in at the top and out
+     at the bottom (never across an odd one out spanning both columns). */
+  .key-ideas ul > li:nth-child(odd):not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: -15px;
+    width: 1px;
+    background: rgba(201, 169, 110, .4);
+    pointer-events: none;
+  }
+  .key-ideas ul > li:first-child:nth-child(odd)::after {
+    background: linear-gradient(rgba(201, 169, 110, 0), rgba(201, 169, 110, .4) 70%);
+  }
+  .key-ideas ul > li:nth-child(odd):nth-last-child(2)::after,
+  .key-ideas ul > li:nth-child(odd):nth-last-child(3)::after {
+    background: linear-gradient(rgba(201, 169, 110, .4) 30%, rgba(201, 169, 110, 0));
+  }
+  .key-ideas ul > li:first-child:nth-last-child(2)::after,
+  .key-ideas ul > li:first-child:nth-last-child(3)::after {
+    background: linear-gradient(rgba(201, 169, 110, 0), rgba(201, 169, 110, .4), rgba(201, 169, 110, 0));
+  }
 }
 .key-ideas li {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid rgba(201, 169, 110, .3);
-  border-radius: 8px;
-  text-align: center;
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  column-gap: 8px;
+  padding: 8px 2px;
+  border-top: 1px solid rgba(201, 169, 110, .12);
+  text-align: left;
   font-family: var(--read);
-  font-size: .95rem;
-  line-height: 1.35;
+  font-size: var(--ki-size, .95rem);   /* grown to fill the room (fitIdeas) */
+  line-height: 1.45;
 }
-.key-ideas li.nuance { color: var(--muted); border-style: dashed; }
+.key-ideas li:first-child { border-top: 0; padding-top: 2px; }
+.ki-mark { color: var(--gold); font-size: .6em; line-height: 2.4; text-align: center; }
+.ki-lead { color: var(--gold); transition: color .3s; }
+/* Tap an idea: it comes forward, the rest dim (linkIdeas) */
+.key-ideas li { cursor: pointer; transition: opacity .3s, color .3s; -webkit-tap-highlight-color: transparent; }
+.key-ideas li:focus { outline: none; }
+.key-ideas li:focus-visible { outline: 1px solid rgba(201, 169, 110, .5); outline-offset: 2px; border-radius: 4px; }
+.key-ideas ul.ki-focus li:not(.on) { opacity: .4; }
+.key-ideas li.on { color: #f3ead8; }
+.key-ideas li.on .ki-lead { color: #ecd09a; }
+/* The tiles that share a word with the tapped idea */
+.tile.ki-tie { cursor: pointer; }
+.tile.ki-linked { border-color: var(--gold); background: rgba(201, 169, 110, .1); }
+.tile.ki-linked .tile-main { color: #f6dca6; }
+/* First words warm up one after another once scrolled to, then the same
+   wave rolls through again every few seconds. Each word glows for only a
+   moment of the cycle and rests the rest, so it stays light on the phone. */
+@media (prefers-reduced-motion: no-preference) {
+  .key-ideas ul.ki-seen .ki-lead,
+  .summary-part ul.ki-seen li.card-entry > strong,
+  .summary-part ul.ki-seen .entry-lead { animation: ki-warm 5s ease-out infinite both; animation-delay: calc(var(--i, 0) * 160ms); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .summary-part ul.ki-seen .entry-rail::before {
+    animation: entry-glint 5s ease-in-out infinite both;
+    animation-delay: calc(var(--i, 0) * 160ms + 250ms);
+  }
+}
+@keyframes entry-glint {
+  0% { transform: translateY(-100%); opacity: 0; }
+  4% { opacity: 1; }
+  26% { opacity: 1; }
+  32%, 100% { transform: translateY(250%); opacity: 0; }
+}
+@keyframes ki-warm {
+  0%, 28%, 100% { color: var(--gold); text-shadow: none; }
+  10% { color: #f6dca6; text-shadow: 0 0 10px rgba(236, 196, 120, .5); }
+}
+
 /* Under each card's line in "The reading": its ideas that connect, one per
    line, each with the card it links to beneath it in gold */
 .summary-ideas {
@@ -1379,7 +1618,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   line-height: 1.45;
 }
 /* The strongest written pair, under "The reading": names in gold, then the line */
-.summary-overview { margin: 0 0 16px; padding-bottom: 14px; border-bottom: 1px solid rgba(201, 169, 110, .25); text-align: center; font-family: var(--read); line-height: 1.55; color: var(--ink); }
+.summary-overview { margin: 0 0 16px; padding-bottom: 14px; border-bottom: 1px solid rgba(201, 169, 110, .25); text-align: center; font-family: var(--read); font-size: 1.1rem; line-height: 1.55; color: var(--ink); }
 .summary-pair { margin: 0 0 14px; text-align: center; line-height: 1.45; }
 .summary-pair .pair-names { display: block; color: var(--gold); font-size: .8rem; letter-spacing: .06em; margin-bottom: 2px; }
 .summary-pair .pair-text { display: block; font-family: var(--read); font-style: italic; color: var(--ink); }
@@ -1393,31 +1632,116 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (hover: hover) { .summary-idea[data-cards]:hover { color: var(--ink); } }
 .summary-idea[data-cards]:focus-visible { outline: 1px solid rgba(201, 169, 110, .6); }
 .summary-idea.on { color: var(--ink); background: rgba(201, 169, 110, .14); }
-.picture-guide ul { margin: 0; padding: 0; list-style: none; }
-.picture-guide li { margin: 0 0 .8em; line-height: 1.45; }
-.picture-guide strong {
-  display: block;
-  color: var(--gold);
-  font-weight: normal;
-  font-size: 1.02rem;
-}
 
-/* A Major card's place in the Fool's journey */
-.journey-scene { font-style: italic; text-align: center; }
-.journey-ends {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-top: 6px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(201, 169, 110, .18);
+/* A card's place in its journey: scene on top, then the road from the card
+   before to the card after with this card's name at the middle, then the two
+   cards' lines in columns. .journey-play (added when scrolled to) runs it in
+   story order: past → present → future. Only opacity and transform move. */
+.details-text .journey-scene { font-style: italic; text-align: center; text-wrap: pretty; margin: 0 0 22px; }
+.journey-row { display: grid; grid-template-columns: 62px 1fr 62px; gap: 12px; align-items: center; }
+.journey-side {
+  width: 62px; aspect-ratio: 4 / 7; padding: 0; border: 0; background: none; color: inherit;
+  border-radius: 6px; box-shadow: 0 3px 8px rgba(0, 0, 0, .45); cursor: pointer;
 }
-.journey-end { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
-.journey-end .related-card { width: 72px; }
-.journey-text { margin: 0; font-size: .92rem; line-height: 1.45; color: var(--muted); }
+.journey-start {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold);
+  border: 1px dashed rgba(201, 169, 110, .35); box-shadow: none; cursor: default;
+}
+.journey-path { position: relative; height: 60px; min-width: 0; }
+.journey-past, .journey-future { position: absolute; top: 38px; width: 50%; height: 1px; transform-origin: left; }
+.journey-past { left: 0; background: var(--gold); }
+.journey-future { right: 0; border-top: 1px dashed rgba(201, 169, 110, .45); }
+.journey-spark { position: absolute; left: 0; top: 35px; width: 50%; height: 7px; opacity: 0; }
+.journey-spark::after {
+  content: ""; position: absolute; right: -3.5px; top: 0; width: 7px; height: 7px; border-radius: 50%;
+  background: #f3dfae; box-shadow: 0 0 10px 3px rgba(243, 223, 174, .6);
+}
+.journey-now {
+  position: absolute; left: 50%; top: 30px; width: 17px; height: 17px; margin-left: -8.5px;
+  border-radius: 50%; border: 1px solid var(--gold); background: var(--bg);
+  box-shadow: 0 0 14px rgba(201, 169, 110, .55);
+}
+.journey-now::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--gold); }
+.journey-name {
+  position: absolute; left: 50%; top: 2px; transform: translateX(-50%); white-space: nowrap;
+  font-family: "IM Fell English SC", serif; color: var(--gold); font-size: 1rem;
+}
+.journey-when {
+  position: absolute; top: 46px; font-size: .58rem; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--muted);
+}
+.journey-when.past { left: 0; }
+.journey-when.future { right: 0; }
+.journey-cols { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 16px; margin-top: 18px; }
+.journey-sep { background: rgba(201, 169, 110, .25); transform-origin: top; }
+.journey-col.future { text-align: right; }
+.details-text .journey-col-name {
+  margin: 0 0 5px; font-family: inherit; font-size: .62rem; line-height: 1.4; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--gold); opacity: .8;
+}
+.details-text .journey-text { margin: 0; font-size: .95rem; line-height: 1.55; color: var(--muted); }
+
+/* waiting to be scrolled to */
+.journey:not(.journey-play) :is(.journey-side, .journey-col, .journey-when, .journey-now, .journey-name, .journey-scene) { opacity: 0; }
+.journey:not(.journey-play) :is(.journey-past, .journey-future) { transform: scaleX(0); }
+.journey:not(.journey-play) .journey-sep { transform: scaleY(0); }
+.journey-play .journey-side.past   { animation: jy-in-l .6s .1s ease-out backwards; }
+.journey-play .journey-col.past,
+.journey-play .journey-when.past   { animation: jy-fade .6s .4s ease-out backwards; }
+.journey-play .journey-past        { animation: jy-grow 1s .6s ease-in-out backwards; }
+.journey-play .journey-spark       { animation: jy-travel 1s .6s ease-in-out; }
+.journey-play .journey-now         { animation: jy-arrive .5s 1.55s cubic-bezier(.3, 1.6, .5, 1) backwards, jy-pulse 2.6s 2.1s ease-in-out infinite; }
+.journey-play .journey-name        { animation: jy-fade .6s 1.6s ease-out backwards; }
+.journey-play .journey-scene       { animation: jy-up .9s 1.7s ease-out backwards; }
+.journey-play .journey-sep         { animation: jy-grow-y .8s 1.9s ease-out backwards; }
+.journey-play .journey-future      { animation: jy-grow .9s 2.3s ease-out backwards; }
+.journey-play .journey-side.future { animation: jy-in-r .7s 2.9s ease-out backwards; }
+.journey-play .journey-col.future,
+.journey-play .journey-when.future { animation: jy-fade .6s 3.1s ease-out backwards; }
+@keyframes jy-fade { from { opacity: 0; } }
+@keyframes jy-up { from { opacity: 0; transform: translateY(6px); } }
+@keyframes jy-in-l { from { opacity: 0; transform: translateX(-14px); } }
+@keyframes jy-in-r { from { opacity: 0; transform: translateX(14px); } }
+@keyframes jy-grow { from { transform: scaleX(0); } }
+@keyframes jy-grow-y { from { transform: scaleY(0); } }
+@keyframes jy-travel { from { opacity: 1; transform: translateX(-100%); } 85% { opacity: 1; } to { opacity: 0; transform: none; } }
+@keyframes jy-arrive { from { opacity: 0; transform: scale(.4); } }
+@keyframes jy-pulse { 50% { transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) {
+  .journey-play :is(.journey-side, .journey-col, .journey-when, .journey-past, .journey-future, .journey-spark,
+    .journey-now, .journey-name, .journey-scene, .journey-sep) { animation: none; }
+}
 
 /* Your note */
 .note-box { width: 100%; margin: 18px 0 4px; text-align: center; }
+/* Add a note: a quiet gold-hairline bar, a drawn quill, italic words */
+.note-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 13px 18px;
+  font-family: var(--read);
+  font-style: italic;
+  font-size: 1rem;
+  letter-spacing: .02em;
+  color: var(--gold);
+  background: transparent;
+  border: 1px solid rgba(201, 169, 110, .3);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color .2s, background-color .2s;
+}
+.note-toggle svg { flex: none; opacity: .85; }
+.note-toggle:hover, .note-toggle:focus-visible {
+  outline: none;
+  border-color: rgba(201, 169, 110, .7);
+  background-color: rgba(201, 169, 110, .05);
+}
+.note-toggle.open { border-color: transparent; padding-block: 6px; color: var(--muted); }
+.note-toggle.open svg { display: none; }
 .note-preview {
   margin: 10px 0 0;
   white-space: pre-line;
@@ -1447,10 +1771,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .note-area:focus { outline: none; border-color: rgba(201, 169, 110, .85); }
 .note-status { margin: 6px 0 0; font-size: .82rem; color: var(--muted); text-align: right; }
 
-/* Your draws */
-.history-sum { margin: 0 0 6px; }
-.history-list { margin: 0; padding: 0; list-style: none; color: var(--muted); }
-.history-list li { margin: 0 0 .35em; }
+/* Your draws, under Also in the picture: same tiles; a hairline before
+   every tile after the first (the row can hold three). */
+.card-history { text-align: center; }
+.card-history .empty-note { margin: 0; }
+.picture-part.card-history .tiles .tile + .tile {
+  background: linear-gradient(transparent, rgba(201, 169, 110, .35), transparent) left center / 1px 80% no-repeat;
+}
 
 /* Related cards, and the cards in a past reading */
 .related-title { margin: 10px 0 6px; font-size: .95rem; color: var(--muted); }
@@ -1936,14 +2263,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .summary-page .col-main { padding-top: 0; }
   .summary-page .summary-part,
   .summary-page .summary-asks {
-    margin: 0 0 28px;
+    /* the line halfway: as far from what's above as from the title below */
+    margin: 0 0 22px;
     padding-top: 22px;
     border-top: 1px solid rgba(201, 169, 110, .28);
   }
-  .summary-page .summary-asks {
-    padding: 18px 22px 8px;
-    border-top: 0;
-  }
+  /* the section's first heading sits right under the line, no extra gap
+     (same as the card page) */
+  .summary-page .summary-part > :first-child,
+  .summary-page .summary-part > :first-child > .asks-title:first-child { margin-top: 0; }
+  /* The questions: no box, no glow, no dividers. Only the section's own
+     line above, like every other section, and open, airy lines of text. */
+  .summary-page .summary-asks { padding: 22px 8px 0; }
+  .summary-page .summary-asks li { margin-bottom: 1em; }
   .summary-page .asks-title {
     margin-bottom: 14px;
     font-size: .95rem;
@@ -1959,6 +2291,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   /* a faint line between the entries of a section */
   .summary-page .summary-part li + li { border-top: 1px dashed rgba(201, 169, 110, .14); }
   .summary-page .summary-part li:first-child { padding-top: 0; }
+  /* the last row ends on the same rhythm as the gaps between rows */
+  .summary-page .summary-part li.card-entry:last-child { padding-bottom: 0; }
+  /* the reading itself, larger */
+  .summary-page .summary-overview { font-size: 1.22rem; line-height: 1.6; }
   .summary-page .summary-part li strong { font-size: 1.25rem; margin-bottom: 4px; }
   .summary-page .summary-q { font-size: 1rem; margin-top: 6px; }
   .summary-page .summary-asks li { font-size: 1.2rem; font-family: var(--read); }
@@ -1992,9 +2328,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .card-page .col-main > * {
     break-inside: avoid;
     margin: 0 0 28px;
-    padding-top: 22px;
+    padding-top: 14px;
     border-top: 1px solid rgba(201, 169, 110, .28);
   }
+  /* the section's first heading sits right under the line, no extra gap */
+  .card-page .col-main > * > :first-child,
+  .card-page .col-main > * > :first-child > .asks-title:first-child { margin-top: 0; }
   /* the question boxes keep their own panel look, no line above */
   .card-page .col-main > .asks {
     display: inline-block;   /* keeps it in one column */
@@ -2012,22 +2351,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .card-page .details-text .keywords { text-align: center; font-size: 1.1rem; }
   .card-page .asks li { font-size: 1.18rem; line-height: 1.6; }
   .card-page .meaning .asks { margin-top: 14px; }
-  .card-page .picture-guide li {
-    margin: 0;
-    padding: 12px 0;
-    font-size: 1.15rem;
-    line-height: 1.6;
-    font-family: var(--read);
-  }
-  .card-page .picture-guide li + li { border-top: 1px dashed rgba(201, 169, 110, .14); }
-  .card-page .picture-guide li:first-child { padding-top: 0; }
-  .card-page .picture-guide strong { font-family: var(--serif); font-size: 1.2rem; margin-bottom: 4px; }
-  .card-page .history-sum, .card-page .history-list li { font-family: var(--read); font-size: 1.08rem; }
   .card-page .related-title { font-size: 1.05rem; }
   .card-page .details-text .related-note { font-size: 1rem; line-height: 1.5; margin: -2px 0 10px; }
   .card-page .related-row { --rc: 92px; }
-  .card-page .journey-end .related-card { width: 92px; }
-  .card-page .details-text .journey-text { font-size: 1.05rem; line-height: 1.55; margin: 0; }
+  .card-page .journey-row { grid-template-columns: 84px 1fr 84px; }
+  .card-page .journey-side { width: 84px; }
+  .card-page .journey-name { font-size: 1.15rem; }
+  .card-page .details-text .journey-scene { margin-bottom: 26px; }
+  .card-page .details-text .journey-col-name { font-size: .72rem; margin-bottom: 6px; }
+  .card-page .details-text .journey-text { font-size: 1.05rem; line-height: 1.6; margin: 0; }
   .card-page .related-name { font-size: .9rem; }
 }
 
@@ -2179,7 +2511,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: grid;
   grid-template-columns: repeat(var(--per), minmax(0, 1fr));
   grid-auto-rows: 1fr;
-  gap: 6px;
+  gap: 8px;
 }
 .tiles.per-card { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
 .tile {
@@ -2189,15 +2521,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
   align-items: center;
   justify-content: center;
   gap: 1px;
-  padding: 6px 4px;
-  border: 1px solid rgba(201, 169, 110, .2);
+  padding: 8px 4px 7px;
+  border: 1px solid rgba(201, 169, 110, .1);
   border-radius: 8px;
-  background: rgba(201, 169, 110, .035);
+  background: rgba(233, 226, 211, .035);
   text-align: center;
   line-height: 1.2;
   transition: background-color .2s, border-color .2s, opacity .2s;
   -webkit-tap-highlight-color: transparent;
 }
+.tile[hidden] { display: none; }
 .tile[data-cards] { cursor: pointer; }
 /* Mirrors & tensions: pairs of card names may run to two lines */
 .tiles.wrap .tile-main, .tiles.wrap .tile-note, .tiles.wrap .tile-top { white-space: normal; line-height: 1.25; }
@@ -2209,8 +2542,343 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .tile-top { font-size: .58rem; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); }
 .tile-main { font-size: .92rem; color: var(--ink); }
+/* A tile with a glyph: the glyph sits above the word, every glyph in the
+   same square so the big ones (♋ ♛) and the small ones (✶ ≈) match. */
+.tile-main:has(.tile-glyph) { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.tile-glyph {
+  width: 1.6em; height: 1.6em;
+  display: grid; place-items: center;
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols", "Noto Sans Symbols 2", "Apple Symbols", serif;
+  font-size: 1.25em; line-height: 1;
+  color: var(--gold);
+}
+/* Symbol tiles: everything a size up so it fills the box */
+.tile:has(.tile-glyph) { gap: 3px; padding: 12px 4px 11px; }
+.tiles .tile-main:has(.tile-glyph) { font-size: 1.12rem; gap: 5px; }
+.tile-main:has(.tile-glyph) .tile-glyph { font-size: 1.45em; }
+.glyph-canvas { display: block; width: 100%; height: 100%; }
+.tiles .tile:has(.tile-glyph) .tile-note { font-size: .92rem; }
+/* The word under a symbol's name (hope, mastery…): gold with a soft,
+   still glow that breathes with its symbol. Only opacity moves; the glow
+   itself is painted once, so the phone stays smooth. */
+.tiles .tile:has(.tile-glyph) .tile-note {
+  color: #ecae4e;
+  /* a thin warm rim hugging each letter, like an outline, no haze */
+  text-shadow: 0 0 1px rgba(255, 140, 30, .9), 0 0 1px rgba(255, 140, 30, .7);
+  animation: note-glow 4.2s ease-in-out infinite;
+  will-change: opacity;
+}
+.tile:nth-child(6n+2) .tile-note { animation-delay: -.7s; }
+.tile:nth-child(6n+3) .tile-note { animation-delay: -1.4s; }
+.tile:nth-child(6n+4) .tile-note { animation-delay: -2.1s; }
+.tile:nth-child(6n+5) .tile-note { animation-delay: -2.8s; }
+.tile:nth-child(6n+6) .tile-note { animation-delay: -3.5s; }
+@keyframes note-glow { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .tiles .tile:has(.tile-glyph) .tile-note { animation: none; }
+}
+/* Each symbol floats and breathes, a beat after its neighbour.
+   Only transform and opacity move, so the phone stays smooth. */
+.tile-main:has(.tile-glyph) .tile-glyph {
+  animation: glyph-float 4.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.tile:nth-child(6n+2) .tile-glyph { animation-delay: -.7s; }
+.tile:nth-child(6n+3) .tile-glyph { animation-delay: -1.4s; }
+.tile:nth-child(6n+4) .tile-glyph { animation-delay: -2.1s; }
+.tile:nth-child(6n+5) .tile-glyph { animation-delay: -2.8s; }
+.tile:nth-child(6n+6) .tile-glyph { animation-delay: -3.5s; }
+@keyframes glyph-float {
+  0%, 100% { transform: translateY(0) scale(1); opacity: .8; }
+  50% { transform: translateY(-3px) scale(1.1); opacity: 1; }
+}
+/* A tile's meaning, shown in full inside it, under a gold hairline */
+.tile-full {
+  margin-top: 6px;
+  padding: 6px 2px 0;
+  border-top: 1px solid rgba(201, 169, 110, .3);
+  font-family: var(--read);
+  font-size: .86rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+/* One card's Gaze, in a gold hairline frame: a little picture of where
+   the figure looks (sightSvg), and under it what that means, in italics.
+   The picture says it, so no mark or label. */
+.gaze-one .tiles .tile:has(.tile-full) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px 14px;
+  border: 1px solid rgba(201, 169, 110, .35);
+  border-radius: 10px;
+  background: rgba(201, 169, 110, .04);
+}
+.gaze-one .tile-main, .gaze-one .tile-note { display: none; }
+.gaze-sight { display: block; width: 100%; max-width: 280px; height: auto; overflow: visible; }
+.gaze-sight-label { font-family: "IM Fell English SC", var(--read); font-size: 13px; fill: var(--gold); letter-spacing: .04em; }
+.gaze-one .tile-full { margin: 0; padding: 0; border: 0; font-size: 1.08rem; line-height: 1.4; font-style: italic; }
+/* The summary's Gaze, many cards: each card in the same frame as on its
+   page (place and name, its sightline picture, the meaning below);
+   the lines about pairs stay plain under them. */
+.summary-part li.stack-entry.gaze-entry,
+.summary-page .summary-part li.stack-entry.gaze-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 10px 16px 14px;
+  text-align: center;
+  border: 1px solid rgba(201, 169, 110, .35);
+  border-radius: 10px;
+  background: rgba(201, 169, 110, .04);
+}
+.gaze-entry .stack-head { justify-content: center; }
+/* The cards' gazes as columns: three fit, more scroll to the sides. */
+.summary-part ul.gaze-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 20px) / 3);
+  gap: 10px;
+  margin: 0 0 14px;
+  padding-bottom: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 169, 110, .4) transparent;
+}
+.summary-part ul.gaze-row > li.stack-entry.gaze-entry,
+.summary-page .summary-part ul.gaze-row > li.stack-entry.gaze-entry {
+  justify-content: flex-start;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 8px 12px;
+  scroll-snap-align: start;
+}
+.gaze-row .stack-head { flex-direction: column; align-items: center; gap: 0; }
+.summary-part .gaze-row li.stack-entry .stack-head > strong { font-size: .98rem; line-height: 1.25; }
+.gaze-row .stack-place { font-size: .78rem; }
+.gaze-row .gaze-sight { max-width: none; }
+.gaze-row .gaze-sight-label { font-size: 22px; }
+.gaze-row .gaze-entry .stack-text { font-size: .9rem; line-height: 1.5; }
+/* (the threads' ✦ would sit on its own line in a gaze column) */
+.summary-page .summary-part .gaze-row li.stack-entry[data-cards] .stack-head::after { display: none; }
+.gaze-entry .stack-text { margin: 0; padding: 0; border: 0; font-size: 1.08rem; line-height: 1.5; font-style: normal; font-family: var(--read); color: #e6dfcf; }
+/* Tiles with their meaning inside: each row only as tall as it needs,
+   the words starting at the top, a smaller square for the symbol. */
+.tiles:has(.tile-full) { grid-auto-rows: auto; }
+/* Also in the picture: open, not boxed. The thing in gold italics, its
+   meaning under it; a faint gold hairline stands between the two columns. */
+.picture-part .tiles .tile {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 6px 12px;
+}
+.picture-part .tiles .tile:nth-child(2n) {
+  background: linear-gradient(transparent, rgba(201, 169, 110, .35), transparent) left center / 1px 80% no-repeat;
+}
+.picture-part .tile-main { font-style: italic; color: var(--gold); }
+.picture-part .tile-full { margin-top: 3px; padding: 0; border: 0; color: #c3bba9; }
+.tiles .tile:has(.tile-full) { justify-content: flex-start; padding: 10px 8px 11px; }
+.tiles .tile:has(.tile-full) .tile-glyph { width: 1.25em; height: 1.25em; }
+/* Symbols: one line on top (glyph · name · word), the gold hairline under
+   it, and the meaning under that, using the tile's full width. */
+.tiles .tile:has(.tile-head) { padding: 9px 10px 11px; }
+.tile-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 2px 7px;
+  max-width: 100%;
+}
+.tiles .tile-head .tile-main:has(.tile-glyph) { flex-direction: row; gap: 6px; }
+.tiles .tile:has(.tile-head) .tile-glyph { width: 1.15em; height: 1.15em; }
+.tile-head .tile-main, .tile-head .tile-note { white-space: normal; line-height: 1.2; }
+.tile-head .tile-note::before { content: "·"; margin-right: 7px; color: var(--muted); text-shadow: none; }
+.tiles .tile:has(.tile-head) .tile-full { align-self: stretch; margin-top: 7px; padding-top: 7px; }
+@media (prefers-reduced-motion: reduce) {
+  .tile-main:has(.tile-glyph) .tile-glyph { animation: none; }
+}
+/* Symbol tiles arrive once, when scrolled to: each tile rises in a beat
+   after its neighbour, then its gold hairline draws out from the centre
+   and the meaning fades up under it. Only transform and opacity move,
+   and only once, so the phone stays smooth. Tiles opened by "All 9"
+   rise in the same way (shown again = animation starts again). */
+@media (prefers-reduced-motion: no-preference) {
+  .tiles-wait .tile:has(.tile-glyph) { opacity: 0; }
+  .tiles-seen .tile:has(.tile-glyph) {
+    animation: tile-rise .55s cubic-bezier(.2, .7, .3, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+  .tiles-wait .tile:has(.tile-glyph) .tile-full { position: relative; border-top-color: transparent; }
+  .tiles-wait .tile:has(.tile-glyph) .tile-full::before {
+    content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 1px;
+    background: rgba(201, 169, 110, .3);
+    transform: scaleX(0);
+  }
+  .tiles-seen .tile:has(.tile-glyph) .tile-full {
+    animation: tile-words .6s ease-out both;
+    animation-delay: calc(var(--i, 0) * 90ms + 280ms);
+  }
+  .tiles-seen .tile:has(.tile-glyph) .tile-full::before {
+    animation: tile-line .7s cubic-bezier(.2, .7, .3, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 220ms);
+  }
+}
+@keyframes tile-rise { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes tile-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes tile-words { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+/* ── Themes as an orbit (orbitSection) ──
+   The strongest theme at the centre; the others go slowly round it on a
+   circle. Each rides two
+   sine-eased movers, side to side and up and down, a quarter-turn apart,
+   so it stays upright (--rx and --ry are kept as one). Only transform and opacity move; it all pauses
+   off screen and while a theme is lit. */
+.orbit-part { container-type: inline-size; }
+.orbit {
+  --mw: clamp(72px, 22cqw, 86px);   /* a theme's width on the ring */
+  --rx: min(118px, 50cqw - var(--mw) / 2 + 4px);
+  --ry: var(--rx);   /* a circle */
+  --T: 64s;
+  position: relative;
+  height: calc(2 * var(--ry) + 100px);   /* just room for a theme passing the top or bottom */
+  max-width: 420px;
+  margin: 0 auto;
+}
+.orbit.alone { height: auto; padding: 8px 0 4px; }
+/* In the reading's summary: pulled closer to what follows */
+.shared-tiles > .orbit-part { margin-bottom: 8px; border-top: 0; }   /* the overview above already draws the line */
+.orbit-ring {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(2 * var(--rx)); height: calc(2 * var(--ry));
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 169, 110, .16);
+}
+/* Four little stars on the ring, at its ends and sides */
+.orbit-ring::before {
+  content: ""; position: absolute; inset: -3px; border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(236, 174, 78, .85) 0 1.2px, transparent 1.7px) 50% 0 / 6px 6px no-repeat,
+    radial-gradient(circle, rgba(236, 174, 78, .55) 0 1px, transparent 1.5px) 0 50% / 6px 6px no-repeat,
+    radial-gradient(circle, rgba(236, 174, 78, .55) 0 1px, transparent 1.5px) 100% 50% / 6px 6px no-repeat,
+    radial-gradient(circle, rgba(236, 174, 78, .85) 0 1.2px, transparent 1.7px) 50% 100% / 6px 6px no-repeat;
+}
+.orb {
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center; gap: 2px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 10px;
+}
+.orb:focus-visible { outline: 1px solid rgba(201, 169, 110, .5); outline-offset: 4px; }
+.orb-glyph { width: 2.1rem; height: 2.1rem; display: block; margin-bottom: 3px; }
+/* Names in warm gold, glowing as strongly as the theme runs (--s, 0 to 1) */
+.orb-name {
+  font-family: var(--read); color: #ecae4e; font-size: 1rem; line-height: 1.15;
+  text-shadow: 0 0 calc(2px + 12px * var(--s, 1)) rgba(255, 180, 80, calc(.15 + .6 * var(--s, 1)));
+}
+.orb-note { font-family: var(--read); font-size: .78rem; line-height: 1.25; color: #f4efe6; }
+.orb[aria-pressed="true"] .orb-name { color: #ffd08a; }
+.orb-core {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: calc(2 * var(--rx) - var(--mw) - 14px);
+  z-index: 1;
+}
+.orbit.alone .orb-core { position: static; translate: none; width: auto; }
+/* A soft gold light behind the centre's symbol, painted once */
+.orb-core::before {
+  content: ""; position: absolute; left: 50%; top: 22px; width: 110px; height: 110px;
+  translate: -50% -50%; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, rgba(236, 174, 78, .16), transparent 65%);
+}
+.orb-core .orb-glyph { width: clamp(2.7rem, 14cqw, 3rem); height: clamp(2.7rem, 14cqw, 3rem); }
+.orb-core .orb-name { font-size: clamp(1.05rem, 5.4cqw, 1.15rem); }
+.orb-core .orb-note { font-size: clamp(.76rem, 3.6cqw, .82rem); }
+.orb-moon .orb-name { font-size: clamp(.82rem, 4.2cqw, .9rem); }
+.orb-moon .orb-glyph { width: clamp(1.8rem, 9.5cqw, 1.95rem); height: clamp(1.8rem, 9.5cqw, 1.95rem); }
+.orb-moon .orb-note { font-size: clamp(.7rem, 3.2cqw, .74rem); }
+.orbit-track, .orb-slot { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.orb-slot { left: 0; top: 0; }
+.orb-x, .orb-y { width: 0; height: 0; }
+/* x: right edge → left edge and back; y: a quarter-turn later. Sine
+   easing on each makes the pair trace the ellipse. */
+.orb-x {
+  animation: orbit-x calc(var(--T) / 2) cubic-bezier(.37, 0, .63, 1) infinite alternate;
+  animation-delay: calc((var(--p) * -1 - .25) * var(--T));
+}
+.orb-y {
+  animation: orbit-y calc(var(--T) / 2) cubic-bezier(.37, 0, .63, 1) infinite alternate;
+  animation-delay: calc(var(--p) * -1 * var(--T));
+}
+@keyframes orbit-x { from { transform: translateX(var(--rx)); } to { transform: translateX(calc(-1 * var(--rx))); } }
+@keyframes orbit-y { from { transform: translateY(calc(-1 * var(--ry))); } to { transform: translateY(var(--ry)); } }
+.orb-moon { position: absolute; left: 0; top: 0; width: var(--mw); translate: -50% -50%; }
+/* Paused off screen, and while a theme is lit (so it holds still to read) */
+.orbit-off .orb-x, .orbit-off .orb-y, .orbit-off .orb-glyph,
+.orbit:has(.orb[aria-pressed="true"]) .orb-x,
+.orbit:has(.orb[aria-pressed="true"]) .orb-y { animation-play-state: paused; }
+/* Arriving: the ring opens out, the centre fades up, then each theme
+   comes out onto the ring a beat after the last. */
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-wait .orbit-ring, .orbit-wait .orb-core, .orbit-wait .orb-moon { opacity: 0; }
+  .orbit-seen .orbit-ring { opacity: 1; animation: orbit-open .9s cubic-bezier(.2, .7, .3, 1) both; }
+  .orbit-seen .orb-core { opacity: 1; animation: tile-words .7s ease-out .2s both; }
+  .orbit-seen .orb-moon { opacity: 1; animation: orbit-out .8s cubic-bezier(.2, .7, .3, 1) both; animation-delay: calc(var(--i) * 140ms + 350ms); }
+}
+@keyframes orbit-open { from { opacity: 0; scale: .55; } to { opacity: 1; scale: 1; } }
+@keyframes orbit-out { from { opacity: 0; scale: .4; } to { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .orb-x, .orb-y, .orb-glyph { animation-play-state: paused !important; }
+}
+
+/* Each theme's symbol moves in its own way, saying what it means (a
+   sprout rising, a heart beating, scales tipping…). */
+.orb[data-theme] .orb-glyph { animation-duration: 4.2s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+.orb-slot:nth-child(2) .orb-glyph { animation-delay: -1.4s; }
+.orb-slot:nth-child(3) .orb-glyph { animation-delay: -2.8s; }
+.orb[data-theme="beginnings"] .orb-glyph { animation-name: th-sprout; }
+.orb[data-theme="intuition"] .orb-glyph { animation-name: th-sense; }
+.orb[data-theme="heart"] .orb-glyph { animation-name: th-beat; animation-duration: 2.4s; }
+.orb[data-theme="together"] .orb-glyph { animation-name: th-sway; }
+.orb[data-theme="stillness"] .orb-glyph { animation-name: th-turn-glass; animation-duration: 7s; }
+.orb[data-theme="reflection"] .orb-glyph { animation-name: th-mirror; animation-duration: 6s; }
+.orb[data-theme="change"] .orb-glyph { animation-name: th-spin; animation-duration: 9s; animation-timing-function: linear; }
+.orb[data-theme="renewal"] .orb-glyph { animation-name: th-bloom; animation-duration: 6s; }
+.orb[data-theme="truth"] .orb-glyph { animation-name: th-glint; animation-duration: 3.6s; }
+.orb[data-theme="will"] .orb-glyph { animation-name: th-flicker; animation-duration: 2.8s; }
+.orb[data-theme="structure"] .orb-glyph { animation-name: th-settle; }
+.orb[data-theme="abundance"] .orb-glyph { animation-name: th-fill; }
+.orb[data-theme="craft"] .orb-glyph { animation-name: th-strike; animation-duration: 2.6s; }
+.orb[data-theme="joy"] .orb-glyph { animation-name: th-bounce; animation-duration: 2.2s; }
+.orb[data-theme="freedom"] .orb-glyph { animation-name: th-drift; animation-duration: 5s; }
+.orb[data-theme="shadow"] .orb-glyph { animation-name: th-wane; animation-duration: 6s; }
+.orb[data-theme="balance"] .orb-glyph { animation-name: th-tip; animation-duration: 5s; }
+.orb[data-theme="choice"] .orb-glyph { animation-name: th-weigh; animation-duration: 5s; }
+.orb[data-theme="self"] .orb-glyph { animation-name: th-shine; }
+@keyframes th-sprout  { 0%, 100% { transform: translateY(3px) scale(.86); opacity: .75; } 55% { transform: translateY(-2px) scale(1.08); opacity: 1; } }
+@keyframes th-sense   { 0%, 100% { transform: scale(1); opacity: .55; } 45% { transform: scale(1.06); opacity: 1; } 60% { opacity: .85; } }
+@keyframes th-beat    { 0%, 40%, 100% { transform: scale(1); opacity: .85; } 10% { transform: scale(1.16); opacity: 1; } 22% { transform: scale(1.02); } 30% { transform: scale(1.12); opacity: 1; } }
+@keyframes th-sway    { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+@keyframes th-turn-glass { 0%, 40% { transform: rotate(0); } 55%, 90% { transform: rotate(180deg); } 100% { transform: rotate(180deg); } }
+@keyframes th-mirror  { 0%, 30% { transform: rotateY(0); } 50%, 80% { transform: rotateY(180deg); } 100% { transform: rotateY(360deg); } }
+@keyframes th-spin    { to { transform: rotate(360deg); } }
+@keyframes th-bloom   { 0%, 100% { transform: rotate(0) scale(.88); opacity: .75; } 50% { transform: rotate(72deg) scale(1.1); opacity: 1; } }
+@keyframes th-glint   { 0%, 60%, 100% { transform: scale(1) rotate(0); opacity: .75; } 72% { transform: scale(1.25) rotate(45deg); opacity: 1; } 84% { transform: scale(1) rotate(90deg); opacity: .85; } }
+@keyframes th-flicker { 0%, 100% { transform: scale(1); opacity: .85; } 20% { transform: scale(1.1, 1.14); opacity: 1; } 35% { transform: scale(.96); opacity: .8; } 55% { transform: scale(1.08, 1.12); opacity: 1; } 75% { transform: scale(.98); opacity: .9; } }
+@keyframes th-settle  { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-4px); } 48% { transform: translateY(0); } 56% { transform: translateY(-1px); } 64% { transform: translateY(0); } }
+@keyframes th-fill    { 0%, 100% { transform: scale(.9); opacity: .7; } 50% { transform: translateY(-2px) scale(1.15); opacity: 1; } }
+@keyframes th-strike  { 0%, 55%, 100% { transform: rotate(0); } 35% { transform: rotate(-22deg); } 45% { transform: rotate(10deg); } }
+@keyframes th-bounce  { 0%, 100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.1, .9); } 45% { transform: translateY(-5px) scale(.95, 1.06); } 70% { transform: translateY(0) scale(1.05, .95); } }
+@keyframes th-drift   { 0%, 100% { transform: translate(-2px, 2px) rotate(-4deg); opacity: .8; } 50% { transform: translate(3px, -3px) rotate(4deg); opacity: 1; } }
+@keyframes th-wane    { 0%, 100% { transform: rotate(-10deg); opacity: 1; } 50% { transform: rotate(10deg); opacity: .45; } }
+@keyframes th-tip     { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+@keyframes th-weigh   { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px) rotate(-6deg); } 60% { transform: translateX(3px) rotate(6deg); } }
+@keyframes th-shine   { 0%, 100% { transform: scale(.94) rotate(0); opacity: .75; } 50% { transform: scale(1.1) rotate(45deg); opacity: 1; } }
 .tile-n { font-weight: normal; font-size: 1.15em; color: var(--gold); }
-.tile-note { font-family: var(--read); font-size: .7rem; color: var(--muted); }
+.tile-note { font-family: var(--read); font-size: .78rem; color: #c3bba9; }
 .per-card .tile { padding-inline: 2px; }
 /* A tile's meaning, above it on hover (or a tap on the phone) */
 .tile-tip {
@@ -2940,7 +3608,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bar .bar-end { width: 80px; text-align: right; }
 
 /* Your reflection, at the foot of a saved reading's summary */
-.summary-part.reflection { margin-top: 26px; padding-top: 14px; border-top: 1px solid rgba(201, 169, 110, .2); }
+.summary-part.reflection { margin-top: 0; padding-top: 14px; border-top: 1px solid rgba(201, 169, 110, .2); }
 .summary-part.reflection .note-box { margin: 10px 0 0; }
 
 /* A reading's note, short, under its cards in the history */
@@ -3297,7 +3965,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .compass-name { margin: 6px 0 2px; font-family: "IM Fell English SC", var(--serif); font-size: 1.05rem; color: var(--gold); }
 .compass-pull { font-family: var(--read); font-style: italic; font-size: .72rem; color: var(--muted); }
-.compass-line { margin: 0 auto; max-width: 34ch; font-family: var(--read); font-size: .85rem; line-height: 1.45; color: var(--ink); }
+.compass-line { margin: 0; font-family: var(--read); font-size: .85rem; line-height: 1.45; color: var(--ink); }
+/* Name and words split either side of the chart, leaning in toward it. */
+.compass-row { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; gap: 10px; }
+.compass-row .compass { width: min(44vw, 280px); }
+.compass-side.left { text-align: right; }
+.compass-side.right { text-align: left; }
+.compass-side .compass-name { margin: 0 0 2px; }
+.compass-side .compass-pull { display: block; }
 @media (min-width: 900px) { .compass-name { font-size: 1.2rem; } .compass-line { font-size: .95rem; } }
 
 /* ── Choosing a card by hand (choose-card.js) ─ */
@@ -3382,3 +4057,75 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .slot-card[data-aura="defensive"]::after { animation: none; }
 }
+
+/* The card asks one question: a single line in a hairline band that
+   wraps it tightly, centred. The :is() keeps it ahead of the per-page .asks panels above. */
+:is(body, .quick-box, .card-page .col-main, .summary-page .sum-col, .summary-page .sum-asks) .asks.ask-one {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: fit-content;   /* the box hugs the question */
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 8px 18px;
+  text-align: center;
+}
+.asks.ask-one[hidden] { display: none; }
+.ask-line {
+  margin: 0;
+  font-family: var(--read);
+  font-style: italic;
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+@media (min-width: 1340px) {
+  .ask-line { font-size: 1.2rem; }
+}
+.ask-line { min-width: 0; text-wrap: balance; }
+.ask-line.ask-fitting { white-space: nowrap; overflow: hidden; flex: 1 1 auto; }
+
+/* On the card's page the question is not boxed in: one band across the
+   whole reading (both columns), after what's in the picture, a gold line
+   above and below, centred. */
+.details-body.card-page .col-main > .asks.card-ask {
+  column-span: all;
+  width: 100%;
+  justify-content: center;
+  margin: 0 0 28px;
+  padding: 12px 0;
+  border: 0;
+  border-top: 1px solid rgba(201, 169, 110, .28);
+  border-bottom: 1px solid rgba(201, 169, 110, .28);
+  border-radius: 0;
+  background: none;
+}
+
+/* Mirrors & tensions: no boxes. The pairs sit side by side, one column
+   each: one name, a gold diamond, the other name, the note under it.
+   Thin gold hairlines part the columns. */
+.mirror-axis { display: flex; justify-content: center; padding: 2px 0; }
+.mirror-row {
+  position: relative; flex: 1 1 0; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 0 8px; text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.mirror-row + .mirror-row::before {
+  content: ""; position: absolute; left: 0; top: 10%; bottom: 10%; width: 1px;
+  background: rgba(201, 169, 110, .3);
+}
+.mirror-row[data-cards] { cursor: pointer; }
+.mirror-top { font-size: .58rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.mirror-pair {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  width: 100%; font-size: 1.05rem; color: var(--ink); line-height: 1.2;
+}
+.mirror-a, .mirror-b { overflow-wrap: anywhere; }
+.mirror-gem {
+  width: 7px; height: 7px; border: 1px solid var(--gold); transform: rotate(45deg);
+  transition: background-color .2s;
+}
+.mirror-note { font-style: italic; font-size: .85rem; color: var(--muted); max-width: 100%; line-height: 1.25; margin-top: 3px; }
+.mirror-row.ki-linked .mirror-gem, .mirror-row[aria-pressed="true"] .mirror-gem, .mirror-row:hover .mirror-gem { background: var(--gold); }
+.mirror-row.ki-linked :is(.mirror-a, .mirror-b), .mirror-row[aria-pressed="true"] :is(.mirror-a, .mirror-b) { color: #f6dca6; }

@@ -1400,6 +1400,7 @@ startSky();
 
 $("backBtn").addEventListener("click", showHome);
 $("newBtn").addEventListener("click", () => readingAgain());
+$("quickBtn").addEventListener("click", () => readingAgain(true));
 $("summaryBtn").addEventListener("click", () => {
   // One card: its page, with the theme's reading, summoned as a summary is.
   if (S.n === 1) { const reading = S; summonSummary((magic) => openReadingCard(0, magic), reading.readingId || reading); return; }

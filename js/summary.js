@@ -9,25 +9,25 @@
 // links at all, the card's first (most central) keyword is used.
 
 const THEMES = {
-  beginnings: ["begin", "a new start", "spark", "seed", "potential", "opportunit", "venture", "dawn", "readiness", "preparation", "groundwork", "inspiration"],
-  intuition:  ["intuition", "inner knowing", "dream", "subconscious", "mystery", "unknown", "imagination", "insight", "perception", "recepti", "sensitiv", "listening", "inner guidance", "inner teacher", "night mind", "beneath the surface"],
-  heart:      ["love", "feelings, bonds", "feeling", "emotion", "compassion", "empathy", "romance", "connection", "union", "partnership", "attraction", "care", "kindness", "nurtur", "tender"],
-  together:   ["community", "support", "family", "together", "belonging", "team", "collaborat", "cooperat", "sharing", "shared", "lineage", "heritage", "legacy", "group", "support", "partnership", "mutual"],
-  stillness:  ["rest", "rest, patience", "pause", "patience", "calm", "serenity", "peace", "retreat", "recovery", "restoration", "waiting", "letting be", "solitude", "replenish", "pacing", "delays"],
-  reflection: ["reflection", "looking inward", "contemplation", "review", "re-evaluation", "assessment", "awareness", "discernment", "perspective", "wisdom", "questioning", "inner", "lessons"],
-  change:     ["change", "transition", "transition", "ending", "closure", "release", "moving on", "rebirth", "turning", "cycles", "sudden", "breakthrough", "revelation", "clearing", "letting go", "surrender", "liberation", "unfinished", "last step"],
-  renewal:    ["renewal", "healing, hope", "hope", "recovery", "rekindled", "restoration", "rebirth", "new dawn", "replenish", "faith", "serenity"],
-  truth:      ["truth", "clarity", "honest", "clear", "fairness", "accountab", "reason", "principles", "integrity", "insight", "revelation", "unspoken", "mental fog"],
-  will:       ["will", "courage", "determination", "ambition", "action", "courage", "boldness", "conviction", "focus", "momentum", "energy", "passion", "fire", "speed", "standing firm", "persever", "persist", "resilience", "endurance", "strength"],
-  structure:  ["structure", "stability", "security", "foundation", "discipline", "authority", "leadership", "control", "rigid", "routine", "responsibility", "boundaries", "tradition", "stewardship", "reliability", "steadiness", "conservation", "saving"],
-  abundance:  ["abundance", "giving, receiving", "wealth", "generosity", "giving", "receiving", "reward", "fulfilment", "contentment", "satisfaction", "gratitude", "enough", "pleasure", "comfort"],
-  craft:      ["skill", "steady work", "mastery", "practice", "dedication", "diligence", "study", "learning", "effort", "work", "manifestation", "resourceful", "practical", "cultivation", "follow-through", "consistency"],
-  joy:        ["joy", "celebration", "play", "pleasure", "happiness", "warmth", "vitality", "milestone", "enthusiasm", "innocence"],
-  freedom:    ["freedom", "curiosity", "independence", "free spirit", "spontaneity", "adventure", "exploration", "journey", "discovery", "expansion", "unconventional", "seeking", "curiosity"],
-  shadow:     ["attachment", "tender places", "desire", "doubt", "worry", "fear", "self-limiting", "defensive", "conflict", "grief", "heartache", "exhaustion", "weariness", "isolation", "restless", "impatience", "perfectionism", "rigid", "urgency", "friction", "hesitation"],
-  balance:    ["balance", "harmony", "moderation", "alignment", "adaptability", "flexibility", "priorities", "juggling", "integration", "wholeness", "heart and mind", "realignment"],
-  choice:     ["choice", "direction", "decision", "options", "weighing", "direction", "planning", "vision", "foresight", "intention", "discernment", "crossroad"],
-  self:       ["self-", "self-value", "confidence", "authenticity", "recognition", "visibility", "personal truth", "embodiment", "inner child", "validation"],
+  beginnings: ["begin", "a new start", "spark", "seed", "potential", "opportunit", "venture", "dawn", "readiness", "preparation", "groundwork", "inspiration", "awakening", "calling", "first steps", "new ideas", "new offers", "noticing offers", "new story", "entrepreneur", "re-entry", "re-engagement"],
+  intuition:  ["intuition", "inner knowing", "dream", "subconscious", "mystery", "unknown", "imagination", "insight", "perception", "recepti", "sensitiv", "listening", "inner guidance", "inner teacher", "night mind", "beneath the surface", "trust", "hidden knowing", "deeper meaning", "looking deeper", "messages", "memory", "memories", "spiritual", "hidden light", " flow ", "guidance"],
+  heart:      ["love", "feelings, bonds", "feeling", "emotion", "compassion", "empathy", "romance", "connection", "union", "partnership", "attraction", "care", "kindness", "nurtur", "tender", "heart", "gentle", "forgiv", "room to feel", "nostalgia", "reconcil", "making amends", "relationships", "charm", "soften"],
+  together:   ["community", "support", "family", "together", "belonging", "team", "collaborat", "cooperat", "sharing", "shared", "lineage", "heritage", "legacy", "group", "support", "partnership", "mutual", "friendship", "communication", "diplomacy", "reaching out", "asking for help", "accepting help", "debate", "diverse views", "delegation", "relationships", "respect", "roles"],
+  stillness:  ["rest", "rest, patience", "pause", "patience", "calm", "serenity", "peace", "retreat", "recovery", "restoration", "waiting", "letting be", "solitude", "replenish", "pacing", "delays", "stillness", "pausing", "slower pace", "slow ", "the present moment", "tiredness", "relief", "timing", "setting down", "simplifying", "packing light", "making space", "slowly", "things down", "before leaping"],
+  reflection: ["reflection", "looking inward", "contemplation", "review", "re-evaluation", "assessment", "awareness", "discernment", "perspective", "wisdom", "questioning", "inner", "lessons", "introspection", "looking within", "looking deeper", "memory", "memories", "nostalgia", "realism", "acknowledgement", "humility", "owning your part", "inherited beliefs", "values", "true search", "shadow as teacher", "what you carry", "what to carry", "what remains"],
+  change:     ["change", "transition", "transition", "ending", "closure", "release", "moving on", "rebirth", "turning", "cycles", "sudden", "breakthrough", "revelation", "clearing", "letting go", "surrender", "liberation", "unfinished", "last step", "transformation", "releasing the past", "loosening", "completion", "resolution", "moving forward", "continuing on", "movement", "progress", "slow turns", "slow crossing", "adjusting", "adjustments", "truer shape", "what isn't yours"],
+  renewal:    ["renewal", "healing, hope", "hope", "recovery", "rekindled", "restoration", "rebirth", "new dawn", "replenish", "faith", "serenity", "healing", "repair", "rebuilding", "easing", "wellbeing", "renewed", "the heart's spring", "growth", "acceptance", "relief"],
+  truth:      ["truth", "clarity", "honest", "clear", "fairness", "accountab", "reason", "principles", "integrity", "insight", "revelation", "unspoken", "mental fog", "communication", "finding your voice", "lost words", "lifting fog", "clarifying", "seeing through", "new information", "news", "discretion", "debate", "quick thinking", "alertness", "realism"],
+  will:       ["will", "courage", "determination", "ambition", "action", "courage", "boldness", "conviction", "focus", "momentum", "energy", "passion", "fire", "speed", "standing firm", "persever", "persist", "resilience", "endurance", "strength", "drive", "commitment", "resistance", "protection", "growth through challenge", "choosing battles", "moving forward", "movement", "progress"],
+  structure:  ["structure", "stability", "security", "foundation", "discipline", "authority", "leadership", "control", "rigid", "routine", "responsibility", "boundaries", "tradition", "stewardship", "reliability", "steadiness", "conservation", "saving", "habits", "investment", "long-term", "protection", "safe footing", "grounded", "spiritual shelter", "times of need", "steady progress", "roles"],
+  abundance:  ["abundance", "giving, receiving", "wealth", "generosity", "giving", "receiving", "reward", "fulfilment", "contentment", "satisfaction", "gratitude", "enough", "pleasure", "comfort", "investment", "worth beyond possessions", "hard to receive", "offers", "growth"],
+  craft:      ["skill", "steady work", "mastery", "practice", "dedication", "diligence", "study", "learning", "effort", "work", "manifestation", "resourceful", "practical", "cultivation", "follow-through", "consistency", "craftsmanship", "creativity", "refinement", "strategy", "delegation", "steady progress", "slow growth", "unseen progress", "clarifying the goal"],
+  joy:        ["joy", "celebration", "play", "pleasure", "happiness", "warmth", "vitality", "milestone", "enthusiasm", "innocence", "lightness", "creativity", "charm", "the heart's spring"],
+  freedom:    ["freedom", "curiosity", "independence", "free spirit", "spontaneity", "adventure", "exploration", "journey", "discovery", "expansion", "unconventional", "seeking", "curiosity", "openness", "idealism", "ideals", "future", "true search", "seeing through limits", "loosening chains", "packing light"],
+  shadow:     ["attachment", "tender places", "desire", "doubt", "worry", "fear", "self-limiting", "defensive", "conflict", "grief", "heartache", "exhaustion", "weariness", "isolation", "restless", "impatience", "perfectionism", "rigid", "urgency", "friction", "hesitation", "overwhelm", "tiredness", "holding on", "old pain", "unresolved baggage", "familiar loops", "neglected needs", "expectations", "hard to receive", "resistance", "lowering defences", "gentle facing", "shadow as teacher", "out of step", "too much or too little"],
+  balance:    ["balance", "harmony", "moderation", "alignment", "adaptability", "flexibility", "priorities", "juggling", "integration", "wholeness", "heart and mind", "realignment", "rebalancing", "middle way", "too much or too little", "adjusting", "adjustments", " flow ", "out of step"],
+  choice:     ["choice", "direction", "decision", "options", "weighing", "direction", "planning", "vision", "foresight", "intention", "discernment", "crossroad", "choosing", "strategy", "future", "timing", "clarifying the goal", "purpose", "before leaping"],
+  self:       ["self-", "self-value", "confidence", "authenticity", "recognition", "visibility", "personal truth", "embodiment", "inner child", "validation", "your needs", "your own needs", "needs count", "charisma", "charm", "values", "worth", "finding your voice", "owning your part", "growing up", "gentleness with yourself"],
 };
 
 function themesOf(keyword) {
@@ -206,7 +206,18 @@ const THEME_TEXT = {
   shadow:     ["Inner work", "tender places", "What tender place is ready to be met with kindness?"],
   balance:    ["Balance", "harmony", "What needs rebalancing?"],
   choice:     ["Choice", "direction", "Which direction feels true to you?"],
-  self:       ["Self-worth", "how you value yourself", "How could you value yourself a little more?"],
+  self:       ["Self-worth", "valuing yourself", "How could you value yourself a little more?"],
+};
+
+// Each theme's symbol, drawn in gold above its name, and given its own
+// motion in style.css ([data-theme]). ︎ keeps a symbol from turning
+// into a coloured emoji.
+const THEME_GLYPH = {
+  beginnings: "⚘", intuition: "⊙", heart: "♡", together: "⚭",
+  stillness: "⧗", reflection: "◐", change: "⟳", renewal: "❀",
+  truth: "✧", will: "✹", structure: "⌂", abundance: "⁂",
+  craft: "⚒︎", joy: "♫", freedom: "➶", shadow: "☾",
+  balance: "⚖︎", choice: "⋔", self: "◈",
 };
 
 const ELEMENT_TEXT = { Fire: "passion, will", Water: "feelings, dreams", Air: "thought, truth", Earth: "the body, work" };
@@ -228,6 +239,19 @@ const STAR_TEXT = {
   Cancer: "home and care", Leo: "heart and self-expression", Virgo: "care in the details",
   Libra: "balance and fairness", Scorpio: "depth and transformation", Sagittarius: "adventure and meaning",
   Capricorn: "ambition and discipline", Aquarius: "ideas and independence", Pisces: "dreams and compassion",
+};
+
+// The small glyph on each Symbols tile, by what kind of symbol it is.
+// (Picture symbols carry their own, in symbols.js.)
+const SYM_GLYPH = {
+  major: "❖", reversed: "⇅",
+  numbers: ["", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ", "Ⅸ", "Ⅹ"],
+  ranks: { Page: "♙", Knight: "♘", Queen: "♕", King: "♔" },
+  elements: { Fire: "🜂", Water: "🜄", Air: "🜁", Earth: "🜃" },
+  stars: { Sun: "☉", Moon: "☽", Mercury: "☿", Venus: "♀", Mars: "♂", Jupiter: "♃", Saturn: "♄",
+    Uranus: "♅", Neptune: "♆", Pluto: "♇", Aries: "♈", Taurus: "♉", Gemini: "♊", Cancer: "♋",
+    Leo: "♌", Virgo: "♍", Libra: "♎", Scorpio: "♏", Sagittarius: "♐", Capricorn: "♑",
+    Aquarius: "♒", Pisces: "♓" },
 };
 
 const isMajorCard = (card) => CARDS.indexOf(card) < 22;
@@ -313,8 +337,25 @@ function phrases(card, reversed) {
   return { g, a, c };
 }
 
-// One card read in one place of the lens.
-function placeLine(entry, place, i, label) {
+// A theme place's own question answered by its card, the way a typed
+// one-card question is: the side of the card it asks for, then what the
+// card brings. null when the question doesn't say what it wants.
+function placeAnswer(entry, question) {
+  const q = normalAsk((question || "").trim());
+  if (!q) return null;
+  const { g, a, has, k, either } = readAsk(entry, q);
+  if (!k || either) return null;
+  const out = [(ASK_LEADS[k] || ANSWER[k])(has(k)), `${cap(g)}.`];
+  // A reversed card also carries its advice, so it always points somewhere.
+  if (entry.reversed && k !== "advice" && ASK_SIDES[k] !== "advice") out.push(`${cap(a)}.`);
+  return out.join(" ");
+}
+
+// One card read in one place of the lens; with the place's question,
+// answered from the card's matching side when the question is clear.
+function placeLine(entry, place, i, label, question = "") {
+  const asked = placeAnswer(entry, question);
+  if (asked) return `${label || entry.label}: ${asked}`;
   const { g, a, c } = phrases(entry.card, entry.reversed);
   // A reversed card also carries its advice, so it always points somewhere.
   const withAdvice = (line) => (entry.reversed ? `${line.slice(0, -1)}; ${a}.` : line);
@@ -357,6 +398,14 @@ function themedReading(item, title) {
     advice: a,
     you: rev ? r.reversedYou : r.you,
   };
+  // The place's question read the way a typed question is, first.
+  const q = normalAsk((item.question || "").trim());
+  const read = q ? readAsk(item, q) : null;
+  if (read && read.k && !read.either) {
+    const k = read.k, out = [(ASK_LEADS[k] || ANSWER[k])(read.has(k)), `${cap(g)}.`];
+    if (k !== "advice" && ASK_SIDES[k] !== "advice") out.push(`${cap(a)}.`);
+    return { title: title || "The reading", text: out.join(" ") };
+  }
   const ask = `${item.label} ${item.question || ""}`;
   const hit = ASKS_FOR.find(([k, re]) => re.test(ask) && (side[k] || "").trim());
   const out = [];
@@ -390,7 +439,7 @@ const OPENERS = [
   ["message",   /(message|trying to tell me|want me to know|wants me to know|need to know|should i know|what is the (vibe|energy)|what is my energy|cards? want me to|what am i (being shown|meant to (understand|see))|what should i take from)/],
   // What pulls you toward someone or something: answered from your own side.
   ["drawn",     /(\b(drew|draws|drawing|drawn|pulled|pulls|attracts?|attracted|attraction|magnet\w*|chemistry|connection) (me|us)?\s*(to|toward|towards|in)\b|\bwhy (am|was|do|did) i (so )?(drawn|attracted|pulled|hooked)|\bwhat (is|was) (the |this |that )?(source of the )?(pull|attraction|magnetism|chemistry|connection|spark)\b)/],
-  ["others",    /^(what (does|do|did|will|would|is|are) (he|she|they|him|her|them|my (?!soul|heart|inner|deeper|higher|authentic|intuition|subconscious|gut)\w+|others|people|everyone|(?!i\b|this\b|that\b|it\b|the\b|my\b)\w+) (think|see|want|do|hiding|plan|intend|really)\b|how do (others|people|they|he|she) (see|perceive|view|feel)|what are (his|her|their) intentions|(what|how) (are|is|do|does|did|will|would) (they|he|she|their|his|her)\b)/],
+  ["others",    /^(what (does|do|did|will|would|is|are) (he|she|they|him|her|them|my (?!soul|heart|inner|deeper|higher|authentic|intuition|subconscious|gut|anger|fear|grief|sadness|jealousy|worry|anxiety|shame|guilt|feeling|mind|body|dream|need|pain)\w+|others|people|everyone|(?!i\b|this\b|that\b|it\b|the\b|my\b)\w+) (think|see|want|do|hiding|plan|intend|really)\b|how do (others|people|they|he|she) (see|perceive|view|feel)|what are (his|her|their) intentions|(what|how) (are|is|do|does|did|will|would) (they|he|she|their|his|her)\b)/],
   ["lesson",    /^(what (can|should|do|must|am) i (meant to )?learn|what (is the |is my )?lesson|what is my (weakness|shadow|wound|(spiritual |emotional )?blind spot)|what lesson|what is my (greatest )?area of growth|what do i need to unlearn|what belief)|\blesson\b|\bteach(ing)? me\b/],
   ["purpose",   /^(what is my (purpose|calling|path|soul purpose|role|mission|gift|deeper purpose)|what do i (really |truly )?want\b|what is my (spirit|power|totem) animal|what do i deserve|what makes me (happy|whole|me)|what gives me (meaning|purpose)|what am i (being called|meant to embody|growing into|becoming)|what version of myself)|\b(suits? me|aligns? with my|life'?s purpose|spiritual path|talent|hobby|what (new )?experience would|complement me|make me happ\w*|look like for me|mean to me|makes me (different|unique|special)|my (greatest )?(untapped )?potential)\b/],
   // About someone else ("this person", "my former partner", "my family"):
@@ -407,10 +456,10 @@ const OPENERS = [
   // What stands in the way: met as the card's challenge (not "should I…"
   // or "what would help…", which still ask for advice).
   ["challenge", /^(?!should i|what would (help|remove)|how (can|do|should) i).*(standing (in my way|between)|block|prevent|delay|complicat|resist|working against|\brisk|go wrong|caution|undermin|weak(est|ness)|instabilit|confus|distort|tension|distance|pull(ing)? (this|us|it|me) apart|hesitat|unresolved|difficult|dilemma|\bcost\b|\bpattern\b|repeating|feeding|reinforc|contradiction|inconvenient|vulnerable|disappoint|out of reach|taking longer|struggl|obstacle|holding (me|this|things) back|might i lose|most challenging|worst|in the way|keeping (me|things)|harder than|too much power|underestimat|overestimat|misunderstand|failing to|unwilling|not recogni|suppress|discomfort|weighing on|draining|real challenge|needs? to be confronted|ready to confront|survival|relying on|abandon|approval|missing|disrupt|mistake|breakdown|caused|bothers|reservation|insecur|uncomfortable|helpless|undeserving|shame|conflict|challenge\b)/],
-  ["future",    /^(what is (coming|ahead|next|the outcome|in store)|what will (happen|come)|what does the future|what lies ahead|where (is|could|will|might) (this|it|my \w+) (going|heading|lead)|how (will|might|could|would) (it|this|things|today|tomorrow|the \w+|this \w+) (go|turn out|end|unfold|develop|play out|affect)|what (happens|will happen|would happen|could happen) (next|if|when)|what (can|should) i (expect|anticipate|prepare for)|what (could|might|will|would) (come|change|develop|emerge|happen|surprise|become)|what might i (gain|discover|find)|what am i (approaching|likely|attracting|waiting for|about to|moving (away|toward))|what is this leading|what is (not )?ready|what is (likely|about|approaching|beginning|accelerating|developing|entering|preparing|taking shape|still (possible|unfolding)|unfolding|waiting|gaining|becoming|fading|losing|leaving|reaching|ready to|changing|the next|on the other side)|what is the (likely|potential|probable|most (likely|probable|promising)|best possible|natural|eventual|long-term|short-term|future|timing|trajectory|outlook|direction of|likelihood|significance of this timing)|what are my chances|what (unexpected )?possibilit|what phase|what is (my )?(current )?(cycle|transition)|when (will|might|does|do|is|should|can)\b|what is (within|available)|what is the universe|what is aligning|what is working in my favou?r|what opportunit|what is (still )?possible|what is the next (cycle|chapter))/],
+  ["future",    /^(what is (coming|ahead|next|the outcome|in store)|what will (happen|come)|what does the future|what lies ahead|where (is|could|will|might) (this|it|my \w+) (going|heading|lead)|how (will|might|could|would) (it|this|things|today|tomorrow|the \w+|this \w+) (go|turn out|end|unfold|develop|play out|affect)|what (happens|will happen|would happen|could happen) (next|if|when)|what (can|should) i (expect|anticipate|prepare for)|what (could|might|will|would) (come|change|develop|emerge|happen|surprise|become)|what might i (gain|discover|find)|what am i (approaching|likely|attracting|waiting for|about to|moving (away|toward))|what is this leading|what is (not )?ready|what is (likely|about|approaching|beginning|accelerating|developing|entering|preparing|taking shape|still (possible|unfolding)|unfolding|waiting|gaining|becoming|fading|losing|leaving|reaching|ready to|changing|the next|on the other side)|what is the (likely|potential|probable|most (likely|probable|promising)|best possible|natural|eventual|long-term|short-term|future|timing|trajectory|outlook|direction of|likelihood|significance of this timing)|what are my chances|what (unexpected )?possibilit|what phase|what is (my )?(current )?(cycle|transition)|when (will|might|does|do(?! i\b)|is|should|can)\b|what is (within|available)|what is the universe|what is aligning|what is working in my favou?r|what opportunit|what is (still )?possible|what is the next (cycle|chapter))/],
   // Ahead, anywhere in the question.
-  ["future",    /(lie ahead|coming my way|might occur|might i experience|about to|fortunate|surprise|attracting|moving toward|run (its|their) course|my next \w+|future partner|will i fall in love|transition|will i (meet|recognize)|where am i likely|unexpected|how might)/],
-  ["where",     /^(where (should|would|could) i|which (path|way|one|road|choice|option|direction)|what (path|way|direction) should|what is the (more meaningful )?path|where would)/],
+  ["future",    /(lie ahead|coming my way|might occur|might i experience|about to|fortunate|surprise|attracting|moving toward|run (its|their) course|my next (?!step)\w+|future partner|will i fall in love|transition|will i (meet|recognize)|where am i likely|unexpected|how might)/],
+  ["where",     /^(where (should|would) i|which (path|way|road|choice|option|direction)|which one (should|do i|would|is (best|right|better))|what (path|way|direction) should|what is the (more meaningful )?path|where would)/],
   ["feeling",   /^(everything|things|life|it all|all) (is|are|feels?|has been|seems?)\b/],
   ["feeling",   /^(how do i (really |truly )?feel|how am i (really )?feeling|what am i (really )?feeling|why do i feel|what do i feel)/],
   ["advice",    /^(should i|what should|do i need|what do i need|is it (wise|right|time|worth|okay|ok)|what would help|what is best|how can i trust)/],
@@ -483,10 +532,9 @@ const THEME_SIDES = [   // a topic's theme → the side of the card that answers
   ["change", "action"], ["freedom", "action"], ["together", "feeling"], ["stillness", "advice"], ["abundance", "advice"], ["renewal", "feeling"],
 ];
 
-function askedReading(item, question) {
-  const typed = (question || "").trim();
-  const q = normalAsk(typed);
-  if (!q) return null;
+// How a question is asked, and the side of the card that answers it.
+// Shared by typed one-card questions and the questions of a theme's places.
+function readAsk(item, q) {
   const r = item.card.inReading || {}, rev = item.reversed;
   const { g, a } = phrases(item.card, rev);
   const side = {
@@ -505,7 +553,14 @@ function askedReading(item, question) {
   const whether = !k && !either && (YES_NO.test(q) || /\byes or no\b/.test(q));
   const hello = !k && !either && GREETING.test(q);
   if (!k && !whether && !either && !hello) k = (THEME_SIDES.find(([t, s]) => askThemes.includes(t) && has(s)) || [])[1];
+  return { g, a, has, k, either, whether, hello };
+}
 
+function askedReading(item, question) {
+  const typed = (question || "").trim();
+  const q = normalAsk(typed);
+  if (!q) return null;
+  const { g, a, has, k, either, whether, hello } = readAsk(item, q);
   const out = [];
   // Said directly: the answer, the card's meaning, then its advice, with
   // no "the card sees…", "let it guide you" or notes about the card.
@@ -555,8 +610,8 @@ function oneCardParts(e) {
   const themes = [...themeSets([e])[0]];
   if (themes.length) {
     parts.push(part("Themes", themes.slice(0, 4).map((t) => ({
-      main: THEME_TEXT[t][0], note: THEME_TEXT[t][1], cards: [0],
-    })), { tiles: true }));
+      glyph: THEME_GLYPH[t], theme: t, main: THEME_TEXT[t][0], note: THEME_TEXT[t][1], cards: [0],
+    })), { orbit: true }));
   }
   const symbols = oneCardSymbols(e);
   if (symbols) parts.push(symbols);
@@ -571,32 +626,33 @@ function oneCardSymbols(e) {
   const c = e.card, the = isMajorCard(c) ? c.name : `the ${c.name}`;
   const sym = [];
   const k = numberOf(c);
-  if (isMajorCard(c)) sym.push({ main: "Major", note: "a life lesson", cards: [0],
+  if (isMajorCard(c)) sym.push({ glyph: SYM_GLYPH.major, main: "Major", note: "a life lesson", cards: [0],
     tip: `The Major Arcana are the big lessons of a life: ${the} marks a chapter for you, not a passing day.` });
   else if (c.court) {
     const r = rankOf(c);
-    sym.push({ main: r, note: RANK_TEXT[r], cards: [0], tip: `${RANK_LESSONS[r] || `The ${r}`}, here as ${the}.` });
+    sym.push({ glyph: SYM_GLYPH.ranks[r], main: r, note: RANK_TEXT[r], cards: [0], tip: `${RANK_LESSONS[r] || `The ${r}`}, here as ${the}.` });
   } else if (k >= 1 && k <= 10) {
     const how = (NUMBER_LESSONS[k] || [])[2]?.[suitName(c)];
-    sym.push({ main: ONE_WORDS[k], note: NUMBER_TEXT[k], cards: [0],
+    sym.push({ glyph: SYM_GLYPH.numbers[k], main: ONE_WORDS[k], note: NUMBER_TEXT[k], cards: [0],
       tip: `${cap(NUMBER_WORDS[k])} are ${NUMBER_TEXT[k]}${how ? `: in ${the}, ${how}` : ""}.` });
   }
   const elem = elementFor(c);
-  if (elem) sym.push({ main: elem, note: ELEMENT_TEXT[elem].split(",")[0], cards: [0],
+  if (elem) sym.push({ glyph: SYM_GLYPH.elements[elem], main: elem, note: ELEMENT_TEXT[elem].split(",")[0], cards: [0],
     tip: `${elem} is ${ELEMENT_TEXT[elem].replace(", ", " and ")}: the part of you ${the} speaks to.` });
-  starsOf(c).slice(0, 2).forEach((s) => {
+  starsOf(c).forEach((s) => {
     const what = STAR_TEXT[s];
-    sym.push({ main: s, note: "astrology", cards: [0], tip: `${s}${what ? ` stands for ${what}` : ""}.` });
+    sym.push({ glyph: SYM_GLYPH.stars[s], main: s, note: "astrology", cards: [0], tip: `${s}${what ? ` stands for ${what}` : ""}.` });
   });
-  if (e.reversed) sym.push({ main: "Reversed", note: "still forming", cards: [0],
+  if (e.reversed) sym.push({ glyph: SYM_GLYPH.reversed, main: "Reversed", note: "still forming", cards: [0],
     tip: "Reversed, this card is energy still forming, or turned inward: much of it is still taking shape in you." });
-  const pics = ((PICTURES[c.name] || {}).symbols || []).filter((x) => SYMBOLS[x]).slice(0, 5)
-    .map((x) => ({ main: cap(SYMBOLS[x].name), note: SYMBOLS[x].meaning, cards: [0],
+  const pics = ((PICTURES[c.name] || {}).symbols || []).filter((x) => SYMBOLS[x])
+    .map((x) => ({ glyph: SYMBOLS[x].glyph, main: cap(SYMBOLS[x].name), note: SYMBOLS[x].meaning, cards: [0],
       tip: (typeof SYMBOL_TIPS !== "undefined" && SYMBOL_TIPS[x]) || "" }));
-  const symbols = [...sym, ...pics].slice(0, 9);
+  // Every one: 6 shown (two calm rows), the rest behind "All 9 symbols".
+  const symbols = [...sym, ...pics];
   if (!symbols.length) return null;
-  const list = symbols.filter((t) => t.tip).map((t) => ({ place: "", head: t.main, tag: t.note, text: t.tip, cards: t.cards }));
-  return part("Symbols", symbols, { tiles: true, list, fold: 3 });
+  // Two tiles across, each with its meaning in full inside.
+  return part("Symbols", symbols, { tiles: true, show: 6, cols: 2, inside: true, side: true });
 }
 
 function patternParts(entries) {
@@ -617,9 +673,9 @@ function patternParts(entries) {
   const themes = top(themeCount, 4);
   if (themes.length) {
     parts.push(part("Themes", themes.map((t) => ({
-      n: themeCount[t], main: THEME_TEXT[t][0], note: THEME_TEXT[t][1],
+      n: themeCount[t], glyph: THEME_GLYPH[t], theme: t, main: THEME_TEXT[t][0], note: THEME_TEXT[t][1],
       cards: whichCards(entries, (e, i) => sets[i].has(t)),
-    })), { tiles: true }));
+    })), { orbit: true }));
   }
 
   // Words shared by two or more cards: whole keywords, or words inside them.
@@ -639,13 +695,15 @@ function patternParts(entries) {
   if (shown.length) {
     parts.push(part("Shared words", shown.map((w) => ({
       n: wordCount[w], main: w, cards: whichCards(entries, (e, i) => seen[i].has(w)),
+      // Its theme's symbol (momentum → Will's ✹), or a plain star.
+      ...((t) => ({ glyph: t ? THEME_GLYPH[t] : "✦", theme: t }))(themesOf(w)[0]),
     })), { tiles: true }));
   }
 
   // What's in the pictures (symbols.js).
   const pics = entries.map((e) => new Set((PICTURES[e.card.name] || {}).symbols || []));
   const symCount = tally(pics);
-  const syms = top(symCount, 6).filter((x) => SYMBOLS[x]);
+  const syms = top(symCount, Infinity).filter((x) => SYMBOLS[x]);
   // (Shown together with the symbolism below, as "Symbols".)
   // The cards a tile is found in, by name: "Death, the Two of Cups and The Sun".
   const namesOf = (idx) => {
@@ -655,7 +713,7 @@ function patternParts(entries) {
   const picTiles = syms.map((x) => {
     const cards = whichCards(entries, (e, i) => pics[i].has(x));
     return {
-      n: symCount[x], main: SYMBOLS[x].name, note: SYMBOLS[x].meaning, cards,
+      n: symCount[x], glyph: SYMBOLS[x].glyph, main: SYMBOLS[x].name, note: SYMBOLS[x].meaning, cards,
       tip: [(typeof SYMBOL_TIPS !== "undefined" && SYMBOL_TIPS[x]) || "", `In ${namesOf(cards)}.`].filter(Boolean).join(" "),
     };
   });
@@ -682,12 +740,12 @@ function patternParts(entries) {
   const majorCards = whichCards(entries, (e) => isMajorCard(e.card));
   const majors = majorCards.length;
   // Each with a tip: what it means, and where it shows in these cards.
-  if (majors >= 2 && majors >= Math.ceil(n / 2)) sym.push({ n: majors, main: "Major", note: "life lessons", cards: majorCards,
+  if (majors >= 2 && majors >= Math.ceil(n / 2)) sym.push({ n: majors, glyph: SYM_GLYPH.major, main: "Major", note: "life lessons", cards: majorCards,
     tip: `The Major Arcana are the big lessons of a life. With ${namesOf(majorCards)} here, this is a chapter for you, not a passing day.` });
-  else if (!majors && n >= 3) sym.push({ n: 0, main: "Major", note: "everyday matters", tone: "quiet",
+  else if (!majors && n >= 3) sym.push({ n: 0, glyph: SYM_GLYPH.major, main: "Major", note: "everyday matters", tone: "quiet",
     tip: "No Major Arcana: this is about your day-to-day, and much of it is in your hands." });
   const nums = tally(entries.map((e) => { const x = numberOf(e.card); return x >= 1 && x <= 10 ? [x] : []; }));
-  top(nums, 3).forEach((k) => {
+  top(nums, Infinity).forEach((k) => {
     const cards = whichCards(entries, (e) => numberOf(e.card) === +k);
     // How each suit shows the number's lesson (NUMBER_LESSONS, js/card-pages.js).
     const how = cards.map((i) => {
@@ -695,32 +753,32 @@ function patternParts(entries) {
       return s ? `in the ${c.name}, ${s}` : "";
     }).filter(Boolean);
     const lead = `${cap(NUMBER_WORDS[k])} are ${NUMBER_TEXT[k]}`;
-    sym.push({ n: nums[k], main: NUMBER_WORDS[k], note: NUMBER_TEXT[k], cards,
+    sym.push({ n: nums[k], glyph: SYM_GLYPH.numbers[k], main: NUMBER_WORDS[k], note: NUMBER_TEXT[k], cards,
       tip: how.length ? `${lead}: ${how.join("; ")}.` : `${lead}. In ${namesOf(cards)}.` });
   });
   const ranks = tally(entries.map((e) => (e.card.court ? [rankOf(e.card)] : [])));
-  top(ranks, 4).forEach((r) => {
+  top(ranks, Infinity).forEach((r) => {
     const cards = whichCards(entries, (e) => e.card.court && rankOf(e.card) === r);
-    sym.push({ n: ranks[r], main: `${r}s`, note: RANK_TEXT[r], cards,
+    sym.push({ n: ranks[r], glyph: SYM_GLYPH.ranks[r], main: `${r}s`, note: RANK_TEXT[r], cards,
       tip: `${RANK_LESSONS[r] || `The ${r}`}, here as ${namesOf(cards)}.` });
   });
   const stars = tally(entries.map((e) => starsOf(e.card)));
-  top(stars, 3).forEach((s) => {
+  top(stars, Infinity).forEach((s) => {
     const cards = whichCards(entries, (e) => starsOf(e.card).includes(s));
     const what = STAR_TEXT[s];
-    sym.push({ n: stars[s], main: s, note: "astrology", cards,
+    sym.push({ n: stars[s], glyph: SYM_GLYPH.stars[s], main: s, note: "astrology", cards,
       tip: `${s}${what ? ` stands for ${what}` : ""}. It touches ${namesOf(cards)}.` });
   });
   const revCards = whichCards(entries, (e) => e.reversed);
   const revs = revCards.length;
-  if (revs && revs >= Math.ceil(n / 2)) sym.push({ n: revs, main: "reversed", note: "still forming", cards: revCards,
+  if (revs && revs >= Math.ceil(n / 2)) sym.push({ n: revs, glyph: SYM_GLYPH.reversed, main: "reversed", note: "still forming", cards: revCards,
     tip: `Reversed cards are energy still forming, or turned inward. With ${namesOf(revCards)} reversed, much of this is still taking shape.` });
   // Symbols: what's in the pictures and the cards' symbolism, as one set of
-  // tiles, the most shared first (the sort keeps ties in order), at most 3 rows.
-  const symbols = [...picTiles, ...sym].sort((a, b) => b.n - a.n).slice(0, 9);
-  // Below the tiles, each one's meaning in full (the same words as its tip).
-  const symList = symbols.filter((t) => t.tip).map((t) => ({ place: "", head: t.main, tag: t.note, text: t.tip, cards: t.cards }));
-  if (symbols.length) parts.push(part("Symbols", symbols, { tiles: true, list: symList, fold: 3 }));
+  // tiles, the most shared first (the sort keeps ties in order): every one
+  // shared by two or more cards, 6 shown (two rows), the rest behind "All".
+  const symbols = [...picTiles, ...sym].sort((a, b) => b.n - a.n);
+  // Two tiles across, each with its meaning in full inside.
+  if (symbols.length) parts.push(part("Symbols", symbols, { tiles: true, show: 6, cols: 2, inside: true, side: true }));
   return { parts, themes, topEl, els, majors, revs };
 }
 
@@ -741,24 +799,102 @@ function facingOf(e) {
 // closed eyes, or a thing held. Each with its glyph and a brief meaning.
 // The third of each is what that gaze means, shown on hover (or a tap).
 const EYE_MARK = {
-  you:    ["◉", "at you", "The figure looks straight at you: this card speaks to you directly. Meet its eye."],
-  blind:  ["⊘", "unseeing", "Blindfolded: you can't see the whole picture yet. Trust what you sense within."],
+  you:    ["◉", "at you", "The figure looks straight at you: this card speaks to you directly. Meet its eye, and listen."],
+  blind:  ["⊘", "unseeing", "Blindfolded: you can't see the whole picture yet. For now, trust what you sense within you."],
   hidden: ["◌", "hiding", "The face is hidden: something feels too much to look at yet. You can look when you're ready."],
-  closed: ["◡", "within", "Eyes closed: rest. What you need now is found within."],
+  closed: ["◡", "within", "Eyes closed: you turn inward to rest. What you need now isn't out there; it's found within."],
 };
 // [what the eyes rest on, what that means]
 function eyesOf(e) {
   const y = (typeof EYES !== "undefined" && EYES[e.card.name]) || "";
-  return Array.isArray(y) ? y : [y, ""];
+  return Array.isArray(y) ? y : [y, ""];   // a third "up": looks up to it
 }
 // What the way a figure looks means, by where it sits in the row.
 const WAY_WHY = {
-  back:   "It looks back toward the card before: what came before still holds your attention.",
-  past:   "It looks back, out of the reading: part of you is still with the past.",
-  next:   "It looks ahead toward the next card: you're moving toward what comes next.",
-  future: "It looks ahead, out of the reading: your attention is on the future.",
+  back:   "It looks back toward the card before it: what came before still holds your attention here.",
+  past:   "It looks back, out of the reading: part of you is still with the past, and what it taught you.",
+  next:   "It looks ahead toward the next card: you're already moving toward what comes next, step by step.",
+  future: "It looks ahead, out of the reading: your attention is already on the future, and what it holds.",
   away:   "It is turned away from you: you're looking out over your own world, or leaving something behind.",
 };
+// The same in a few words, for after what the eyes rest on, so every
+// card's gaze text runs about the same length.
+const WAY_SHORT = {
+  back:   "It looks back to what came.",
+  past:   "It looks to the past.",
+  next:   "It looks to what's next.",
+  future: "It looks to the future.",
+  away:   "It turns away.",
+};
+
+// One card's gaze as a little picture: the card, the figure's eye, and a
+// moving dotted sightline to where it looks: out to the past or future,
+// away, toward you (a ring rippling out), or down to what it holds.
+// A blindfold, closed eyes or a hidden face show on the eye itself.
+const SIGHT_GOLD = "#c9a96e", SIGHT_DIM = "#a59c88";
+function sightSvg({ d, y, up }) {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 240 130");
+  svg.setAttribute("class", "gaze-sight");
+  svg.setAttribute("aria-hidden", "true");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const add = (tag, at, parent = svg) => {
+    const n = document.createElementNS(NS, tag);
+    Object.entries(at).forEach(([k, v]) => n.setAttribute(k, v));
+    parent.append(n);
+    return n;
+  };
+  const anim = (node, at) => { if (!still) add("animate", { repeatCount: "indefinite", ...at }, node); };
+  const label = (x, yy, text, anchor = "middle") => {
+    add("text", { x, y: yy, "text-anchor": anchor, class: "gaze-sight-label" }).textContent = text;
+  };
+  const line = (x1, y1, x2, y2) => {
+    const l = add("line", { x1, y1, x2, y2, stroke: SIGHT_GOLD, "stroke-width": 1.2, "stroke-dasharray": "3 4", "stroke-linecap": "round" });
+    anim(l, { attributeName: "stroke-dashoffset", from: 14, to: 0, dur: "1.2s" });
+  };
+  const star = (x, yy) => add("text", { x, y: yy + 4, "text-anchor": "middle", fill: SIGHT_GOLD, "font-size": 13 }).textContent = "✧";
+  const ex = 120, ey = 36;   // the eye
+  add("rect", { x: 90, y: 6, width: 60, height: 96, rx: 3, fill: "none", stroke: SIGHT_GOLD, "stroke-opacity": .8 });
+  const thing = y && !EYE_MARK[y];
+  // Where the figure faces.
+  if (d === "left" || d === "right") {
+    const s = d === "left" ? -1 : 1;
+    line(ex + s * 12, ey, ex + s * 82, ey);
+    star(ex + s * 92, ey);
+    label(s < 0 ? 2 : 238, ey + 26, d === "left" ? "the past" : "the future", s < 0 ? "start" : "end");
+  } else if (d === "back") {
+    line(ex + 8, ey - 8, 200, 4);
+    label(208, 24, "away", "end");
+  }
+  // What the eyes rest on.
+  if (y === "you") {
+    const r = add("circle", { cx: ex, cy: ey, r: 7, fill: "none", stroke: SIGHT_GOLD });
+    anim(r, { attributeName: "r", values: "10;40", dur: "2.2s" });
+    anim(r, { attributeName: "opacity", values: "1;0", dur: "2.2s" });
+    label(ex, 124, "you");
+  } else if (thing && up) {
+    // Looking up to it: the line rises above the card, the name beside it.
+    line(ex + 6, ey - 6, ex + 46, 6);
+    star(ex + 52, 4);
+    label(238, 28, y, "end");
+  } else if (thing) {
+    const s = d === "right" ? -1 : 1;   // down the side the figure doesn't face
+    line(ex + s * 10, ey + 10, ex + s * 50, 100);
+    star(ex + s * 56, 106);
+    label(ex + s * 56, 126, y);
+  } else if (y) {
+    label(ex, 124, EYE_MARK[y][1]);
+  }
+  // The eye: a blindfold, closed lid or hidden face, or an open eye.
+  let eye;
+  if (y === "blind") eye = add("line", { x1: ex - 16, y1: ey, x2: ex + 16, y2: ey, stroke: SIGHT_GOLD, "stroke-width": 4.5, "stroke-linecap": "round" });
+  else if (y === "closed") eye = add("path", { d: `M${ex - 10} ${ey - 1}q10 10 20 0`, fill: "none", stroke: SIGHT_GOLD, "stroke-width": 2.4, "stroke-linecap": "round" });
+  else if (y === "hidden") eye = add("circle", { cx: ex, cy: ey, r: 9, fill: "none", stroke: SIGHT_GOLD, "stroke-width": 1.6, "stroke-dasharray": "3 3" });
+  else eye = add("circle", { cx: ex, cy: ey, r: 5.5, fill: SIGHT_GOLD });
+  if (y === "blind" || y === "closed" || y === "hidden") anim(eye, { attributeName: "opacity", values: "1;.4;1", dur: "3s" });
+  return svg;
+}
 
 function gazePart(entries, nameOf) {
   const n = entries.length;
@@ -778,7 +914,10 @@ function gazePart(entries, nameOf) {
       top: nameOf(i),
       main: arrow || (mark ? mark[0] : y ? "↓" : "·"),
       note: mark ? mark[1] : y || way,
-      tip: [mark ? mark[2] : yWhy, WAY_WHY[w]].filter(Boolean).join(" "),
+      tip: (mark ? mark[2] : yWhy) && w
+        ? `${mark ? mark[2] : yWhy} ${WAY_SHORT[w]}`
+        : (mark ? mark[2] : yWhy) || WAY_WHY[w] || "",
+      sight: { d, y, up: seen[i][2] === "up" },
       tone: d || y ? "" : "quiet",
       cards: d === "left" && i ? [i - 1, i] : d === "right" && i < n - 1 ? [i, i + 1] : [i],
     };
@@ -794,14 +933,18 @@ function gazePart(entries, nameOf) {
   // Each card's gaze, with what it means (the same words as its tile's tip).
   tiles.forEach((t, i) => {
     if (!t.tip) return;
-    list.push({ place: t.top, head: cardName(i), tag: `${t.main} ${t.note}`.trim(), text: t.tip, cards: t.cards });
+    list.push({ place: t.top, head: cardName(i), text: t.tip, sight: t.sight, cards: t.cards });
   });
   for (let i = 0; i < n - 1; i++) {
     const place = `${nameOf(i)} & ${nameOf(i + 1)}`, both = `${cardName(i)} and ${cardName(i + 1)}`;
     if (f[i] === "right" && f[i + 1] === "left") list.push({ place, head: "Face to face", tag: "→ ←", text: `${both} look at each other: read them together.`, cards: [i, i + 1] });
     if (f[i] === "left" && f[i + 1] === "right") list.push({ place, head: "Back to back", tag: "← →", text: `${both} look away from each other: not yet speaking.`, cards: [i, i + 1] });
   }
-  return part("Gaze", tiles, { tiles: true, perCard: true, list });
+  // One card: its tile shows its meaning in full (no list). More cards:
+  // each card framed as on its own page (its sightline picture, then what
+  // that means), then the lines about pairs and the whole row.
+  if (n === 1) return part("Gaze", tiles, { tiles: true, perCard: true, inside: true, cls: "gaze-one" });
+  return part("Gaze", list, { cls: "gaze-many" });
 }
 
 // Cards that mirror each other: the same force seen from two sides.
@@ -916,8 +1059,8 @@ function summaryQuestions(entries, lens) {
     const word = (e) => (filled(keywordsFor(e.card, e.reversed)).find((k) => linkTagsOf(k).includes(tag)) || "").toLowerCase();
     const [w1, w2] = [word(entries[i]), word(entries[j])];
     const idx = whichCards(entries, (e) => {
-      const { ideas, nuances } = ideasFor(e.card, e.reversed);
-      return [...filled(keywordsFor(e.card, e.reversed)), ...ideas, ...nuances].some((x) => linkTagsOf(x).includes(tag));
+      const { ideas } = ideasFor(e.card, e.reversed);
+      return [...filled(keywordsFor(e.card, e.reversed)), ...ideas].some((x) => linkTagsOf(x).includes(tag));
     });
     const q = w1 && w2 && w1 !== w2
       ? `${cap(w1)} and ${w2}: ${lower(LINK_TEXT[tag][1])}`
@@ -983,22 +1126,22 @@ function summaryQuestions(entries, lens) {
   // plus one for this card's own connecting ideas. A question that touches
   // no other card scores low and rarely makes the cut.
   const rich = entries.map((e) => {
-    const { ideas, nuances } = ideasFor(e.card, e.reversed);
+    const { ideas } = ideasFor(e.card, e.reversed);
     const { g, a, c } = phrases(e.card, e.reversed);
-    return new Set([...filled(keywordsFor(e.card, e.reversed)), ...ideas, ...nuances, g, a, c].flatMap(themesOf));
+    return new Set([...filled(keywordsFor(e.card, e.reversed)), ...ideas, g, a, c].flatMap(themesOf));
   });
   entries.forEach((e, i) => {
     const mine = new Set(linked[i].flatMap(themesOf));
-    filled(questionsFor(e.card, e.reversed)).forEach((q) => {
+    filled(questionsFor(e.card, e.reversed)).slice(0, 1).forEach((q) => {   // each card asks one question
       const ts = themesOf(q);
       const others = rich.map((r, j) => j).filter((j) => j !== i && ts.some((t) => rich[j].has(t)));
       whole.push({ q, score: others.length * 2 + (ts.some((t) => mine.has(t)) ? 1 : 0), card: i, idx: [i, ...others] });
     });
   });
 
-  // The strongest few, one list: a question whose themes were already
+  // The strongest two, one list: a question whose themes were already
   // asked about drops back, and each card gives at most one of its own.
-  const count = Math.min(Math.max(3, n + 1), 5);
+  const count = 2;
   const pool = whole.map((w, k) => ({ ...w, k, ts: themesOf(w.q) }));
   const picked = [], seen = new Set(), cardsUsed = new Set(), covered = new Set();
   while (picked.length < count) {
@@ -1017,30 +1160,33 @@ function summaryQuestions(entries, lens) {
   // The most relevant on top: the question that runs through the most
   // cards first (its pips), the stronger score breaking a tie.
   picked.sort((x, y) => y.idx.length - x.idx.length || y.score - x.score);
-  return picked.map((w) => ({ q: w.q, idx: w.idx, n }));
+  // Each question says what it asks straight away, without first naming
+  // its theme ("Healing: what in you…?" reads "What in you…?").
+  const plain = (q) => cap(q.replace(/^[^:?]{1,48}:\s+/, ""));
+  return picked.map((w) => ({ q: plain(w.q), idx: w.idx, n }));
 }
-// The questions, in one box: for one card, its own; for a spread, the
-// strongest of the reading's and the cards' questions together.
+// The questions, in one box: for one card, its single one; for a spread,
+// the two most related of the reading's and the cards' questions together.
 function fillSummaryAsks(box, entries, lens) {
-  const one = entries.length === 1;
-  const e = entries[0];
-  const qs = one ? filled(questionsFor(e.card, e.reversed)).slice(0, 3) : summaryQuestions(entries, lens);
+  // One card: its single question, on one line, as on its page.
+  if (entries.length === 1) return fillQuestions(box, questionsFor(entries[0].card, entries[0].reversed));
+  box.classList.remove("ask-one");
+  const qs = summaryQuestions(entries, lens);
   box.innerHTML = "";
   box.hidden = !qs.length;
   const ul = el("ul");
-  // A question raised by certain cards: five pips above it, a scale of how
-  // strongly it runs through the spread, from one (a little) to five (it
-  // fills the spread): the share of the cards that raised it, out of five.
-  qs.forEach((q) => {
-    if (typeof q === "string") return ul.append(el("li", "", q));
+  // Each question numbered in small Roman numerals (i., ii., …) in gold.
+  const ROMAN = ["i", "ii", "iii", "iv", "v"];
+  qs.forEach((q, k) => {
     const li = el("li");
-    const level = Math.min(5, Math.max(1, Math.round((5 * q.idx.length) / q.n)));
-    const pips = el("span", "ask-pips", Array.from({ length: 5 }, (_, i) => (i < level ? "●" : "○")).join("​"));
-    pips.setAttribute("aria-label", `strength ${level} of 5`);
-    li.append(pips, q.q);
+    li.append(el("span", "ask-num", `${ROMAN[k] || k + 1}.`), typeof q === "string" ? q : q.q);
     ul.append(li);
   });
-  box.append(el("p", "asks-title", one ? "The card asks" : "The reading asks"), ul);
+  // The title between two small ornaments: ─ ✦ ─  The reading asks  ─ ✦ ─
+  const title = el("p", "asks-title");
+  const orn = () => { const o = el("span", "asks-orn", "─ ✦ ─"); o.setAttribute("aria-hidden", "true"); return o; };
+  title.append(orn(), el("span", "", "The reading asks"), orn());
+  box.append(title, ul);
 }
 
 // Buttons that belong together stay one line each, all at the same size:
@@ -1082,7 +1228,7 @@ function threadable(node, cards, head) {
 
 function listItems(items) {
   const ul = el("ul");
-  items.forEach(({ head, place, tag, text, ideas, sub, cards }) => {
+  items.forEach(({ head, place, tag, text, ideas, sub, sight, cards }) => {
     const li = el("li");
     threadable(li, cards, head);
     // A stacked entry (it carries a place): one heading line, left-aligned,
@@ -1095,6 +1241,8 @@ function listItems(items) {
       top.append(el("strong", "", head));
       if (tag) top.append(el("span", "stack-tag", tag));
       li.append(top);
+      // A card's gaze: framed as on its page, its sightline picture first.
+      if (sight) { li.classList.add("gaze-entry"); li.append(sightSvg(sight)); }
       if (text) li.append(el("p", "stack-text", text));
       ul.append(li);
       return;
@@ -1104,19 +1252,36 @@ function listItems(items) {
     const entry = Array.isArray(ideas);
     let body = li;
     if (entry) {
+      // Its turn in the wave (the name, its gold words and the hairline
+      // glint all take it from here).
+      li.style.setProperty("--i", ul.querySelectorAll(".card-entry").length);
       li.classList.add("card-entry");
       body = el("div", "entry-body");
+      warmWhenSeen(ul);
     }
     if (head) {
       const name = el("strong");
       if (entry) {
         const m = head.match(/^(.+? of|The) (.+)$/);
-        if (m) name.append(m[1], el("br"), el("span", "nowrap", m[2])); else name.textContent = head;
+        // "The" and "of" in white, the rest of the name in gold.
+        const first = !m ? [] : m[1] === "The" ? [el("span", "name-small", "The")]
+          : [m[1].slice(0, -3) + " ", el("span", "name-small", "of")];
+        if (m) name.append(...first, el("br"), el("span", "nowrap", m[2])); else name.textContent = head;
       } else name.textContent = head;
       li.append(name);
     }
     if (entry) li.append(body);
-    if (text) body.append(el("span", "", text));
+    if (text && entry) {
+      // The card's line: its first half gold, warming in a wave like the
+      // key ideas on the card page (same split, ideaLead).
+      const [lead, rest] = ideaLead(text);
+      const line = el("span", "entry-line");
+      if (lead) {
+        line.append(el("span", "entry-lead", lead), rest ? " " : "");
+      }
+      line.append(rest);
+      body.append(line);
+    } else if (text) body.append(el("span", "", text));
     // ideas: the card's key ideas that connect to the rest of the reading
     // (Plain strings, or { x, cards, head }: an idea that links to another
     // card; tapping it draws the thread between the two cards.)
@@ -1130,48 +1295,168 @@ function listItems(items) {
       body.append(box);
     }
     if (sub) body.append(el("em", "summary-q", sub));
+    // A thin rail over the hairline, for the glint that runs down it.
+    if (entry) {
+      const rail = el("i", "entry-rail");
+      rail.setAttribute("aria-hidden", "true");
+      body.append(rail);
+    }
     ul.append(li);
   });
   return ul;
 }
 
-function listSection(title, items) {
-  const sec = el("section", "summary-part");
-  sec.append(el("p", "asks-title", title), listItems(items));
+// The gold half sentences start their warm wave once the list is scrolled to.
+function warmWhenSeen(ul) {
+  if (ul.dataset.warm) return;
+  ul.dataset.warm = "1";
+  if (!("IntersectionObserver" in window)) { ul.classList.add("ki-seen"); return; }
+  const io = new IntersectionObserver((seen) => {
+    if (!seen.some((e) => e.isIntersecting)) return;
+    ul.classList.add("ki-seen");
+    io.disconnect();
+  }, { threshold: 0.3 });
+  io.observe(ul);
+}
+
+function listSection(title, items, cls) {
+  const sec = el("section", `summary-part${cls ? ` ${cls}` : ""}`);
+  sec.append(el("p", "asks-title", title));
+  // The cards' gazes side by side in one row (three in view, the rest a
+  // sideways scroll), then the lines about pairs and the whole row.
+  const row = items.filter((t) => t.sight), rest = items.filter((t) => !t.sight);
+  if (row.length) {
+    const ul = listItems(row);
+    ul.classList.add("gaze-row");
+    sec.append(ul);
+  }
+  if (rest.length) sec.append(listItems(rest));
   return sec;
+}
+
+// A symbol, drawn on a small canvas so every one comes out the same size
+// and in the very middle, whatever font it comes from: it is measured by
+// its ink (not the font's box), scaled so its longer side fills the same
+// share of the square, and centred on that ink. The Noto symbol fonts
+// (index.html) give the phone and the computer the same shapes.
+const GLYPH_FONT = '"Noto Sans Symbols", "Noto Sans Symbols 2", "Noto Sans Math", "Segoe UI Symbol", "Apple Symbols", serif';
+const GLYPH_PX = 120;    // the canvas's own pixels (sharp at 3× on a phone)
+const GLYPH_FILL = .5;   // the ink's longer side, as a share of the square
+// glow (0 to 1): a warm halo drawn into the canvas once, so it costs
+// nothing as the symbol moves.
+function glyphCanvas(ch, glow = 0) {
+  const c = el("canvas", "glyph-canvas");
+  c.width = c.height = GLYPH_PX;
+  const draw = () => {
+    const x = c.getContext("2d");
+    x.font = `100px ${GLYPH_FONT}`;
+    const m = x.measureText(ch);
+    const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+    const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    if (!w || !h) return;
+    const s = Math.min(GLYPH_FILL * GLYPH_PX / Math.max(w, h), 3);
+    const mid = GLYPH_PX / 2;
+    x.clearRect(0, 0, GLYPH_PX, GLYPH_PX);
+    x.fillStyle = "#c9a96e";
+    if (glow) { x.shadowColor = `rgba(255, 190, 90, ${.35 + .55 * glow})`; x.shadowBlur = 4 + 18 * glow; }
+    x.setTransform(s, 0, 0, s,
+      mid - s * (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2,
+      mid + s * (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+    x.fillText(ch, 0, 0);
+  };
+  document.fonts.load(`100px ${GLYPH_FONT}`, ch).then(draw, draw);
+  return c;
 }
 
 // A section from part(): small tiles in a grid (one per card, lined up
 // like the row of cards, when perCard), or plain list lines.
 function partSection(p, cardCols) {
   if (p.compass) return compassSection(p);
-  if (!p.tiles) return listSection(p.title, p.items);
-  const sec = el("section", "summary-part tile-part");
+  if (p.orbit) return orbitSection(p);
+  if (p.mirror) return mirrorSection(p);
+  if (!p.tiles) return listSection(p.title, p.items, p.cls);
+  const sec = el("section", `summary-part tile-part${p.cls ? ` ${p.cls}` : ""}`);
   sec.append(el("p", "asks-title", p.title));
   // Per card: one column per card, like the row of cards. Otherwise tiles
   // share the full width in balanced rows (1, 2, 3 across; 4 → 2 + 2,
   // 5 → 3 + 2); a fixed count (the four elements) sets its own columns.
   // wrap: a tile's lines may wrap (for longer pairs like card names).
   const grid = el("div", `tiles${p.perCard ? " per-card" : p.cols ? " wide" : ""}${p.wrap ? " wrap" : ""}`);
-  const k = p.items.length;
   if (p.perCard) grid.style.setProperty("--cols", cardCols);
-  else grid.style.setProperty("--per", p.cols || (k <= 3 ? k : Math.ceil(k / Math.ceil(k / 3))));
+  const tiles = [];
+  // Lays out the first k tiles (the rest hidden). A short last row
+  // (5 → 3 + 2) stretches to the full width: the grid gets per × left
+  // columns, each tile spans `left` of them, the last row's `per`.
+  const layout = (k) => {
+    tiles.forEach((tile, i) => (tile.hidden = i >= k));
+    if (p.perCard) return;
+    const per = p.cols || (k <= 3 ? k : Math.ceil(k / Math.ceil(k / 3)));
+    const left = k % per;
+    grid.style.setProperty("--per", per);
+    grid.style.gridTemplateColumns = left ? `repeat(${per * left}, minmax(0, 1fr))` : "";
+    tiles.forEach((tile, i) => (tile.style.gridColumn = left ? `span ${i >= k - left ? per : left}` : ""));
+  };
   p.items.forEach((t) => {
     const tile = el("div", `tile${t.tone ? ` ${t.tone}` : ""}`);
+    tiles.push(tile);
     if (t.top) tile.append(el("span", "tile-top", t.top));
-    tile.append(el("span", "tile-main", t.n != null ? cap(String(t.main)) : t.main));
+    const main = el("span", "tile-main", t.n != null ? cap(String(t.main)) : t.main);
+    // Its glyph, above the word: a symbol, never a coloured emoji (︎).
+    if (t.glyph) {
+      const g = el("span", "tile-glyph");
+      g.append(glyphCanvas(t.glyph));
+      g.setAttribute("aria-hidden", "true");
+      main.prepend(g);
+    }
+    tile.append(main);
     // The count as pips, one for each card it is found in (a ring for none).
-    if (t.n != null) {
+    // (Not on Symbols tiles, which keep to the symbol and its word.)
+    if (t.n != null && !p.side) {
       const pips = el("span", "tile-pips", t.n ? Array(t.n).fill("●").join("\u200b") : "○");
       pips.setAttribute("aria-label", `in ${t.n} card${t.n === 1 ? "" : "s"}`);
       tile.append(pips);
     }
     if (t.note) tile.append(el("span", "tile-note", t.note));
-    if (t.tip) { tile.dataset.tip = t.tip; tile.setAttribute("aria-description", t.tip); }
+    // side: glyph, name, pips and word sit together on the left, and the
+    // meaning wraps around them, from beside them to under them.
+    if (p.side) {
+      const head = el("div", "tile-head");
+      head.append(...[...tile.children]);
+      tile.append(head);
+    }
+    // inside: the tip shows in full inside the tile, not in a bubble.
+    if (t.sight && p.inside) tile.prepend(sightSvg(t.sight));
+    if (t.tip && p.inside) tile.append(el("span", "tile-full", t.tip));
+    else if (t.tip) { tile.dataset.tip = t.tip; tile.setAttribute("aria-description", t.tip); }
     threadable(tile, t.cards, [t.top, t.n, t.main].filter((x) => x != null && x !== "").join(" "));
     grid.append(tile);
   });
   sec.append(grid);
+  // The tiles wait, then rise in one by one when the grid scrolls into view.
+  tiles.forEach((tile, i) => tile.style.setProperty("--i", i % 6));
+  grid.classList.add("tiles-wait");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((seen) => {
+      if (!seen.some((e) => e.isIntersecting)) return;
+      grid.classList.add("tiles-seen");
+      io.disconnect();
+    }, { threshold: 0.15 });
+    io.observe(grid);
+  } else grid.classList.add("tiles-seen");
+  // show: only the first few tiles, the rest behind "All 9 symbols".
+  const show = p.show && p.items.length > p.show ? p.show : p.items.length;
+  layout(show);
+  if (show < p.items.length) {
+    const more = el("button", "link small gold list-more tiles-more");
+    const set = (open) => {
+      layout(open ? p.items.length : show);
+      more.textContent = open ? "Fewer ▴" : `All ${p.items.length} ${p.title.toLowerCase()} ▾`;
+      more.setAttribute("aria-expanded", open);
+    };
+    more.addEventListener("click", () => { set(more.getAttribute("aria-expanded") !== "true"); placeAsksSoon(); });
+    set(false);
+    sec.append(more);
+  }
   if (p.legend) sec.append(el("p", "tile-legend", p.legend));
   if (p.list && p.list.length) {
     const ul = listItems(p.list);
@@ -1222,6 +1507,91 @@ function compassReading(items) {
   const off = (a) => Math.abs(((deg - a + 540) % 360) - 180);
   const best = COMPASS_READS.reduce((a, b) => (off(b.at) < off(a.at) ? b : a));
   return { x, y, r, ...best, pull: r > 0.55 ? "a strong pull" : "a gentle pull" };
+}
+
+// Themes as an orbit: the strongest theme at the centre, the others on a
+// faint circle, slowly going round it. Every theme
+// keeps its symbol and its own motion (style.css, .orb[data-theme]); tap
+// one to light its cards. Rises in when scrolled to, and the turning
+// pauses off screen or while a theme is lit, so the phone stays smooth.
+// Mirrors & tensions, with no boxes: the pairs sit side by side, one
+// column each: one name, a small diamond, the other name, the note under it.
+function mirrorSection(p) {
+  const sec = el("section", "summary-part mirror-part");
+  sec.append(el("p", "asks-title", p.title));
+  const axis = el("div", "mirror-axis");
+  p.items.forEach((t) => {
+    const row = el("div", "mirror-row");
+    if (t.top) row.append(el("span", "mirror-top", t.top));
+    const [a, b = ""] = String(t.main).split(/\s*↔\s*/);
+    const pair = el("div", "mirror-pair");
+    const gem = el("span", "mirror-gem");
+    gem.setAttribute("aria-label", "against");
+    pair.append(el("span", "mirror-a", a), gem, el("span", "mirror-b", b));
+    row.append(pair);
+    if (t.note) row.append(el("span", "mirror-note", t.note));
+    threadable(row, t.cards, [t.top, t.main].filter(Boolean).join(" "));
+    axis.append(row);
+  });
+  sec.append(axis);
+  return sec;
+}
+
+function orbitSection(p) {
+  const sec = el("section", "summary-part orbit-part");
+  sec.append(el("p", "asks-title", p.title));
+  const orbit = el("div", `orbit${p.items.length > 1 ? "" : " alone"}`);
+  // How strongly each runs through the spread (its cards, against the
+  // strongest), shown as how brightly its name and symbol glow.
+  const most = Math.max(1, ...p.items.map((t) => t.n || 0));
+  const orb = (t, cls) => {
+    const o = el("div", `orb ${cls}`);
+    if (t.theme) o.dataset.theme = t.theme;
+    const glow = t.n ? t.n / most : 1;
+    o.style.setProperty("--s", glow.toFixed(2));
+    if (t.glyph) {
+      const g = el("span", "orb-glyph");
+      g.append(glyphCanvas(t.glyph, glow));
+      g.setAttribute("aria-hidden", "true");
+      o.append(g);
+    }
+    const name = el("span", "orb-name", t.main);
+    if (t.n != null) name.setAttribute("aria-label", `${t.main}, in ${t.n} card${t.n === 1 ? "" : "s"}`);
+    o.append(name);
+    if (t.note) o.append(el("span", "orb-note", t.note));
+    threadable(o, t.cards, [t.n, t.main].filter((x) => x != null).join(" "));
+    return o;
+  };
+  const [core, ...moons] = p.items;
+  if (moons.length) orbit.append(el("div", "orbit-ring"));
+  orbit.append(orb(core, "orb-core"));
+  if (moons.length) {
+    const track = el("div", "orbit-track");
+    // Each theme rides two movers, side to side and up and down, a
+    // quarter-turn apart: together a circle, the theme upright.
+    // --p spaces them evenly around it.
+    moons.forEach((t, i) => {
+      const slot = el("div", "orb-slot");
+      slot.style.setProperty("--p", i / moons.length);
+      slot.style.setProperty("--i", i + 1);
+      const x = el("div", "orb-x"), y = el("div", "orb-y");
+      y.append(orb(t, "orb-moon"));
+      x.append(y);
+      slot.append(x);
+      track.append(slot);
+    });
+    orbit.append(track);
+  }
+  sec.append(orbit);
+  orbit.classList.add("orbit-wait");
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((seen) => {
+      const on = seen.some((e) => e.isIntersecting);
+      if (on) orbit.classList.add("orbit-seen");
+      orbit.classList.toggle("orbit-off", !on);
+    }, { threshold: 0.1 }).observe(orbit);
+  } else orbit.classList.add("orbit-seen");
+  return sec;
 }
 
 function compassSection(p) {
@@ -1307,11 +1677,27 @@ function compassSection(p) {
   }
   s("polygon", { points: pts.join(" "), class: "c-starshape" }, star);
 
-  sec.append(svg);
+  // The words sit on both sides of the chart: the name and the start of
+  // the line on the left, the rest on the right, split so both sides hold
+  // about the same amount (the name counts a little more, being larger).
+  const words = read.line.split(" ");
+  const nameLen = (read.name.length + (read.pull ? read.pull.length * 0.7 : 0)) * 1.2;
+  const total = nameLen + read.line.length;
+  let cut = 0, best = Infinity;
+  for (let i = 0; i <= words.length; i++) {
+    const left = nameLen + words.slice(0, i).join(" ").length;
+    const diff = Math.abs(total - 2 * left);
+    if (diff < best) { best = diff; cut = i; }
+  }
+  const leftSide = el("div", "compass-side left");
   const name = el("p", "compass-name", read.name);
   if (read.pull) name.append(el("span", "compass-pull", ` · ${read.pull}`));
-  sec.append(name, el("p", "compass-line", read.line));
-  sec.append(el("p", "tile-legend", "Each card pulls the star toward its element. Tap a sign to see its cards."));
+  leftSide.append(name, el("p", "compass-line", words.slice(0, cut).join(" ")));
+  const rightSide = el("div", "compass-side right");
+  rightSide.append(el("p", "compass-line", words.slice(cut).join(" ")));
+  const row = el("div", "compass-row");
+  row.append(leftSide, svg, rightSide);
+  sec.append(row);
   return sec;
 }
 
@@ -1513,8 +1899,8 @@ function linkWeight(t) {
     let sides = 0;
     CARDS.forEach((c) => [false, true].forEach((rev) => {
       sides++;
-      const { ideas, nuances } = ideasFor(c, rev);
-      new Set([...filled(keywordsFor(c, rev)), ...ideas, ...nuances].flatMap(linkTagsOf)).forEach((x) => { seen[x] = (seen[x] || 0) + 1; });
+      const { ideas } = ideasFor(c, rev);
+      new Set([...filled(keywordsFor(c, rev)), ...ideas].flatMap(linkTagsOf)).forEach((x) => { seen[x] = (seen[x] || 0) + 1; });
     }));
     linkWeights = Object.fromEntries(Object.keys(LINK_TAGS).map((x) => [x, Math.log2(sides / (seen[x] || 1))]));
   }
@@ -1599,8 +1985,7 @@ const MIN_LINK = 2;
 // For each card, the key ideas (of the side it fell on) that speak most to
 // the other cards: an idea scores for each tag it shares with another card's
 // keywords and ideas (rare tags far more than common ones), and more when it
-// names one of that card's keywords outright. The warm ideas win ties over
-// the nuances. One card alone simply shows its first few ideas.
+// names one of that card's keywords outright. One card alone simply shows its first few ideas.
 // withLinks: each idea as { x, with, tag, score }, `with` the place of the
 // card it speaks to most and `tag` what they share (null when only a
 // keyword joins them); ideas that link to no card strongly enough are left out.
@@ -1619,11 +2004,11 @@ const lacksOn = (x, tag) => {
 };
 
 function connectedIdeas(entries, per = 2, withLinks = false) {
-  const linesOf = (e) => { const { ideas, nuances } = ideasFor(e.card, e.reversed); return { ideas, nuances }; };
+  const linesOf = (e) => ideasFor(e.card, e.reversed);
   const profile = entries.map((e) => {
     const words = filled(keywordsFor(e.card, e.reversed)).map((w) => w.toLowerCase());
-    const { ideas, nuances } = linesOf(e);
-    const all = [...words, ...ideas, ...nuances];
+    const { ideas } = linesOf(e);
+    const all = [...words, ...ideas];
     return { words, tags: new Set(all.flatMap(linkTagsOf)), lines: all };
   });
   // Whether idea x meets card j on `tag` from the opposite side: every line
@@ -1635,9 +2020,9 @@ function connectedIdeas(entries, per = 2, withLinks = false) {
     return on.length > 0 && on.every((l) => lacksOn(l, tag) !== mine);
   };
   return entries.map((e, i) => {
-    const { ideas, nuances } = linesOf(e);
+    const { ideas } = linesOf(e);
     if (entries.length === 1) return ideas.slice(0, 3).map((x) => (withLinks ? { x, with: null } : x));
-    const scored = [...ideas.map((x) => [x, 0.5]), ...nuances.map((x) => [x, 0])].map(([x, bonus], k) => {
+    const scored = ideas.map((x, k) => {
       const low = x.toLowerCase(), mine = linkTagsOf(x);
       // How much this idea speaks to each other card; the strongest is its link.
       // tag: the rarest tag the two share, which names what joins them.
@@ -1649,7 +2034,7 @@ function connectedIdeas(entries, per = 2, withLinks = false) {
                 + o.words.filter((w) => w.length > 3 && low.includes(w)).length * 3;
         if (s > bestScore) { bestScore = s; best = j; tag = shared[0] || null; }
       });
-      return { x, raw: bestScore, score: bestScore + (bestScore ? bonus : 0), k, with: best, tag };
+      return { x, raw: bestScore, score: bestScore, k, with: best, tag };
     });
     const linked = scored.filter((s) => s.raw >= MIN_LINK).sort((a, b) => b.score - a.score || a.k - b.k);
     // tension: the two cards meet on the tag from opposite sides (one has it, one lacks it);
@@ -1668,8 +2053,8 @@ function connectedIdeas(entries, per = 2, withLinks = false) {
 function strongestPair(entries) {
   if (typeof PAIR_LINES === "undefined" || entries.length < 2) return null;
   const tags = entries.map((e) => {
-    const { ideas, nuances } = ideasFor(e.card, e.reversed);
-    return new Set([...filled(keywordsFor(e.card, e.reversed)), ...ideas, ...nuances].flatMap(linkTagsOf));
+    const { ideas } = ideasFor(e.card, e.reversed);
+    return new Set([...filled(keywordsFor(e.card, e.reversed)), ...ideas].flatMap(linkTagsOf));
   });
   let best = null;
   entries.forEach((a, i) => entries.forEach((b, j) => {
@@ -1708,7 +2093,7 @@ function readingOverview(entries, pair) {
     : `It begins with ${g(entries[0])} and leads toward ${g(entries[n - 1]).replace(/,$/, "")}.`);
   if (pair) out.push(`${pair.text.replace(/\s*$/, "")}`.replace(/([^.!?])$/, "$1."));
   if (majors >= Math.ceil(n / 2) && majors >= 2) out.push("With so many Major cards, this is a lesson for you, not a passing moment.");
-  else if (revs >= Math.ceil(n / 2) && revs >= 2) out.push("Several cards are reversed: much of this is still forming in you.");
+  // (Reversed cards: the symbolism already says they are still forming.)
   else if (topEl && els[topEl] >= 2 && els[topEl] > n / 2) out.push(`${topEl} leads, so look first to ${lower(ELEMENT_TEXT[topEl].replace(", ", " and "))}.`);
   return out.join(" ");
 }
@@ -1854,7 +2239,7 @@ function openSummary(entries, title, magic = false, named = null) {
   lensBox.setAttribute("aria-label", "Read it as");
   // The page's layout, top to bottom (side by side on a wide screen):
   //   left:  the reading (shared words right under its title), themes
-  //   right: symbols, gaze, mirrors & tensions, elements
+  //   right: symbols, mirrors & tensions, gaze, elements
   //   below: what the reading asks (one list)
   // Slots marked "lens" are refilled when the lens changes.
   const leftCol = el("div", "sum-col"), rightCol = el("div", "sum-col");
@@ -1865,12 +2250,19 @@ function openSummary(entries, title, magic = false, named = null) {
   // The patterns that don't depend on the lens, by their titles.
   const patterns = {};
   patternParts(entries).parts.forEach((p) => (patterns[p.title] = p));
-  // The Themes and the shared words, as one set of tiles (no title of
-  // their own) under the reading's overview: the themes first. A fresh
-  // copy each time the reading is redrawn.
+  // The Themes as an orbit, then the shared words as tiles (no titles of
+  // their own), under the reading's overview. A fresh copy each time the
+  // reading is redrawn.
   const sharedTiles = () => {
-    const items = ["Themes", "Shared words"].flatMap((t) => (patterns[t] ? patterns[t].items : []));
-    return items.length ? partSection(part("", items, { tiles: true }), cardCols).querySelector(".tiles") : null;
+    const themes = patterns["Themes"] ? patterns["Themes"].items : [];
+    const words = patterns["Shared words"] ? patterns["Shared words"].items : [];
+    if (!themes.length && !words.length) return null;
+    // The shared words ride the same ring as the themes, no boxes.
+    const box = el("div", "shared-tiles");
+    const orbit = orbitSection(part("", [...themes, ...words], { orbit: true }));
+    orbit.querySelector(".asks-title").remove();
+    box.append(orbit);
+    return box;
   };
   // The strongest written pair, under the reading's title: the two cards'
   // names in gold, then their line. Tap to light the two cards up.
@@ -1915,7 +2307,7 @@ function openSummary(entries, title, magic = false, named = null) {
       if (p && p.items.length) slot.append(partSection(p, cardCols));
     };
     fill(gazeSlot, gazePart(entries, nameOf));
-    fill(mirrorSlot, part("Mirrors & tensions", mirrorItems(entries, nameOf), { tiles: true, wrap: true }));
+    fill(mirrorSlot, part("Mirrors & tensions", mirrorItems(entries, nameOf), { mirror: true }));
     fillSummaryAsks(asks, entries, lens);
     lensPart.innerHTML = "";
     if (lens) {
@@ -1923,7 +2315,7 @@ function openSummary(entries, title, magic = false, named = null) {
       const sec = listSection("The reading", entries.map((e, i) => ({
         head: placeName(lens, i, e),
         // The place is already the heading, so drop the line's own "Ahead: " lead-in.
-        text: (() => { const t = placeLine(e, lens.places[i], i, placeName(lens, i, e)).replace(/^[^:]+:\s*/, ""); return t.charAt(0).toUpperCase() + t.slice(1); })(),
+        text: (() => { const t = placeLine(e, lens.places[i], i, placeName(lens, i, e), lens.own ? lens.questions[i] : "").replace(/^[^:]+:\s*/, ""); return t.charAt(0).toUpperCase() + t.slice(1); })(),
         ideas: linked[i],
         sub: lens.own ? lens.questions[i] || "" : "",
         cards: [i],
@@ -2000,18 +2392,20 @@ function openSummary(entries, title, magic = false, named = null) {
   const sectionOf = (title) => patterns[title] && partSection(patterns[title], cardCols);
   const put = (col, ...xs) => xs.forEach((x) => x && col.append(x));
   put(leftCol, lensPart);   // (the Themes are in the reading, beside the shared words)
-  put(rightCol, sectionOf("Symbols"), gazeSlot, mirrorSlot, sectionOf("Elements"));
+  put(rightCol, sectionOf("Symbols"), mirrorSlot, gazeSlot, sectionOf("Elements"));
   const asksRow = el("div", "sum-asks");
   asksRow.append(asks);
   main.append(leftCol, rightCol, asksRow);
   if (named) main.append(reflectionPart(named.id));
   // LAYOUT RULE: no empty space under the shorter column on a wide screen.
-  // The question box goes under a clearly shorter column, else full width
-  // below both. On a phone it stays below.
+  // The question box always sits in one column, under the shorter one
+  // (never full width). On a phone it stays below.
   const wide = matchMedia("(min-width: 1340px)");
   placeAsks = () => {
+    // Measure the panels at their own heights: the small fill (below) is off while they're moved.
+    main.classList.remove("sum-fill");
     asksRow.append(asks);
-    rightCol.insertBefore(gazeSlot, mirrorSlot);
+    mirrorSlot.after(gazeSlot);   // (back in its place, under Mirrors & tensions)
     if (!wide.matches) return;
     // (The columns stretch to the same height, so measure what's in them.)
     const filled = (col) => Math.max(0, ...[...col.children].map((c) => c.getBoundingClientRect().bottom));
@@ -2020,9 +2414,15 @@ function openSummary(entries, title, magic = false, named = null) {
     // a tall gap under the shorter one.
     const g = gazeSlot.getBoundingClientRect().height, L = filled(leftCol), R = filled(rightCol);
     if (Math.abs(L + g - (R - g)) < Math.abs(L - R)) leftCol.append(gazeSlot);
-    if (asks.hidden) return;
-    const l = filled(leftCol), r = filled(rightCol);
-    if (Math.abs(l - r) > 120) (l < r ? leftCol : rightCol).append(asks);
+    if (!asks.hidden) {
+      const l = filled(leftCol), r = filled(rightCol);
+      (l <= r ? leftCol : rightCol).append(asks);
+    }
+    // Only a small gap left under the reading's column: its card rows
+    // spread a little to close it. A bigger one is left alone (panels
+    // moving evens the columns, not one stretched panel).
+    const gap = filled(rightCol) - filled(leftCol);
+    if (gap > 0 && gap <= 140) main.classList.add("sum-fill");
   };
   wide.addEventListener("change", placeAsks);
   placeAsksSoon = () => requestAnimationFrame(placeAsks);
@@ -2153,7 +2553,10 @@ function vanishWithMagic(sheet) {
   sheet.style.setProperty("--unmake", `${Math.round((BACK_FX.fly + BACK_FX.burn) / k)}ms`);
   sheet.classList.add("unmaking");
   // (each card goes whole, picture and labels, as one piece)
-  const pieces = [...summaryParts(sheet).filter((p) => !p.closest(".related-card")), ...sheet.querySelectorAll(".related-card, .details-card")];
+  // (and a golden thread drawn between the cards, and the strip at the
+  // bottom that shows it, burn as pieces too: else they hang on till the end)
+  const pieces = [...summaryParts(sheet).filter((p) => !p.closest(".related-card")),
+    ...sheet.querySelectorAll(".related-card, .details-card, .thread-svg, .thread-strip:not([hidden])")];
   const { end } = burnFronts(pieces, C, { mode: "burn", fly: BACK_FX.fly / k, build: BACK_FX.burn / k, z: ++Z });
   const onTable = S && !$("table").hidden;
   return new Promise((done) => setTimeout(() => {
