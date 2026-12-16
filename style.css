@@ -186,7 +186,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   margin: 0;
   font-family: "IM Fell English SC", var(--serif);
   font-weight: normal;
-  font-size: clamp(1.75rem, 7.6vw, 2.3rem);
+  font-size: clamp(2.2rem, 9.4vw, 3rem);
   line-height: 1.05;
   letter-spacing: .26em;
   padding-left: .26em;   /* (so the spacing after the last letter doesn't push it off centre) */
@@ -200,7 +200,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   color: transparent;
   filter: drop-shadow(0 0 calc(var(--day, 0) * 6px) rgba(255, 255, 255, calc(var(--day, 0) * .7)));
 }
-.bear-stars { width: 124px; height: 43px; overflow: visible; margin-bottom: 4px; }
+.bear-stars { width: 160px; height: 56px; overflow: visible; margin-bottom: 4px; }
 .bear-line { fill: none; stroke: var(--title-line); stroke-width: .7; }
 .bear-stars circle {
   fill: color-mix(in srgb, #fff3d6 calc(100% - var(--day, 0) * 100%), var(--title-ink));
@@ -211,9 +211,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bear-stars circle.heart { fill: color-mix(in srgb, #ffd9a8 calc(100% - var(--day, 0) * 100%), var(--title-ink)); animation: none; }
 @keyframes bear-twinkle { 50% { opacity: .45; } }
 .title-star { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
-.title-star i { width: 64px; height: 1px; background: linear-gradient(90deg, transparent, var(--title-line)); }
+.title-star i { width: 84px; height: 1px; background: linear-gradient(90deg, transparent, var(--title-line)); }
 .title-star i:last-child { transform: scaleX(-1); }
-.title-star svg { width: 12px; height: 12px; fill: color-mix(in srgb, #e7cf9a calc(100% - var(--day, 0) * 100%), var(--title-ink)); }
+.title-star svg { width: 15px; height: 15px; fill: color-mix(in srgb, #e7cf9a calc(100% - var(--day, 0) * 100%), var(--title-ink)); }
 @media (prefers-reduced-motion: reduce) { .bear-stars circle { animation: none; } }
 .home-sub { margin: 4px 0 10px; text-align: center; color: var(--muted); font-style: italic; }
 
