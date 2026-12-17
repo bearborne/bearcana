@@ -2154,6 +2154,264 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .glime3::before { background-image: var(--echo-4); animation: spark-c calc(5.1s * var(--gs, 1)) linear calc(var(--d4, 0s) + .6s) infinite; }
 .glime3::after  { background-image: var(--echo-5); animation: spark-b calc(7.9s * var(--gs, 1)) linear calc(var(--d5, 0s) + .5s) infinite; }
 
+/* The bear's gold lines glow (js/glimmer.js). The haze, with the lines a
+   little lit, breathes in and out, slow and uneven like candlelight. */
+.glimb, .glims, .glims > i { position: absolute; inset: 0; pointer-events: none; }
+.glimb {
+  background: var(--bear-lines, none) center / cover no-repeat, var(--bear-glow, none) center / cover no-repeat;
+  opacity: 0;
+  /* each card picks its own pulse (--bk), pace (--bt) and start (--db) */
+  animation: var(--bk, bear-glow) var(--bt, 8s) ease-in-out var(--db, 0s) infinite;
+}
+/* candlelight: rises, wavers, rises again */
+@keyframes bear-glow {
+  0%, 100% { opacity: .2; }
+  35%      { opacity: .75; }
+  55%      { opacity: .55; }
+  70%      { opacity: .8; }
+}
+/* a slow, deep breath */
+@keyframes bear-breath {
+  0%, 100% { opacity: .12; }
+  50%      { opacity: .7; }
+}
+/* quiet, with a sudden flare that slowly sinks back */
+@keyframes bear-flare {
+  0%, 40%, 100% { opacity: .2; }
+  46%           { opacity: .95; }
+  52%           { opacity: .6; }
+  58%           { opacity: .85; }
+  80%           { opacity: .3; }
+}
+/* a gentle flicker, never quite still */
+@keyframes bear-flicker {
+  0%, 100% { opacity: .35; }
+  12%      { opacity: .55; }
+  20%      { opacity: .4; }
+  38%      { opacity: .7; }
+  47%      { opacity: .5; }
+  63%      { opacity: .75; }
+  78%      { opacity: .45; }
+  88%      { opacity: .6; }
+}
+/* Now and then a slanted band of light runs across the bear, lighting the
+   lines as it passes. The band slides one way while the picture inside it
+   slides back, so the lines stay put; the band's soft edges are a still
+   mask that moves with it. */
+/* Each card picks the band's slant (--sa), width (--sw), pace (--st),
+   direction (--sd) and whether it passes once or twice (--sk, and --skb
+   for the picture sliding back inside it). */
+.glims {
+  --band: linear-gradient(var(--sa, 115deg), transparent calc(50% - var(--sw, 18%)), #000 47%, #000 53%, transparent calc(50% + var(--sw, 18%)));
+  -webkit-mask-image: var(--band);
+  mask-image: var(--band);
+  transform: translateX(-100%);
+  animation: var(--sk, bear-sweep) var(--st, 11s) var(--dsh, 0s) infinite var(--sd, normal);
+}
+.glims > i {
+  background: var(--bear-lines, none) center / cover no-repeat, var(--bear-glow, none) center / cover no-repeat;
+  transform: translateX(100%);
+  animation: var(--skb, bear-sweep-back) var(--st, 11s) var(--dsh, 0s) infinite var(--sd, normal);
+}
+@keyframes bear-sweep {
+  0%       { transform: translateX(-100%); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  24%, 100% { transform: translateX(100%); }
+}
+@keyframes bear-sweep-back {
+  0%       { transform: translateX(100%); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  24%, 100% { transform: translateX(-100%); }
+}
+/* two passes close together, the second quicker */
+@keyframes bear-twice {
+  0%           { transform: translateX(-100%); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  20%          { transform: translateX(100%); }
+  20.01%, 27%  { transform: translateX(-100%); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  39%, 100%    { transform: translateX(100%); }
+}
+@keyframes bear-twice-back {
+  0%           { transform: translateX(100%); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  20%          { transform: translateX(-100%); }
+  20.01%, 27%  { transform: translateX(100%); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  39%, 100%    { transform: translateX(-100%); }
+}
+
+/* Now and then the bear vanishes and forms again (js/glimmer.js). Each card
+   on its own long beat (--vt) and start (--dv); in one beat:
+     the bear's glow swells (.glimf), and gold dust rises off its lines
+     (.glimd) as the card back without the bear fades in over it (.glimv);
+     a moment empty; then the dust falls back in, the glow gathers, and the
+     bear is there again. Only opacity and sliding move. */
+.glimv, .glimf, .glimd { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.glimv { background: var(--card-bare, none) center / cover no-repeat;
+         animation: bear-veil var(--vt, 50s) ease-in-out var(--dv, 0s) infinite; }
+.glimf { background: var(--bear-lines, none) center / cover no-repeat, var(--bear-glow, none) center / cover no-repeat;
+         animation: bear-swell var(--vt, 50s) ease-in-out var(--dv, 0s) infinite; }
+.glimd { background: var(--bear-dust, none) center / cover no-repeat;
+         animation: bear-dust var(--vt, 50s) ease-in-out var(--dv, 0s) infinite; }
+@keyframes bear-veil {
+  0%, 3%, 17%, 100% { opacity: 0; }
+  7%, 12%           { opacity: 1; }
+}
+@keyframes bear-swell {
+  0%, 9%, 12%, 18%, 100% { opacity: 0; }
+  3%                     { opacity: .95; }
+  6%                     { opacity: .45; }
+  15%                    { opacity: .9; }
+}
+@keyframes bear-dust {
+  0%, 2%   { opacity: 0; transform: none; }
+  5%       { opacity: 1; transform: translateY(-1%); }
+  10%      { opacity: 0; transform: translateY(-5%) scale(1.04); }
+  10.5%    { opacity: 0; transform: translateY(4%) scale(1.04); }
+  14%      { opacity: 1; transform: translateY(.5%); }
+  17%, 100% { opacity: 0; transform: none; }
+}
+
+/* The two constellations, over and under the bear, fade out and back in,
+   each on its own beat (js/glimmer.js): the card back with no stars, cut to
+   just around one constellation's stars by a still mask, fades over them.
+   Raised over the glints, so a faded star doesn't still twinkle. */
+.glimc {
+  position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0;
+  background: var(--stars-bare, none) center / cover no-repeat;
+  -webkit-mask: center / cover no-repeat; mask: center / cover no-repeat;
+}
+.glimc.c0 { -webkit-mask-image: var(--stars-cut-0, none); mask-image: var(--stars-cut-0, none);
+            animation: var(--ck0, cons-out) var(--ct0, 30s) ease-in-out var(--dc0, 0s) infinite; }
+.glimc.c1 { -webkit-mask-image: var(--stars-cut-1, none); mask-image: var(--stars-cut-1, none);
+            animation: var(--ck1, cons-out) var(--ct1, 30s) ease-in-out var(--dc1, 0s) infinite; }
+/* fades right out, rests, comes back */
+@keyframes cons-out {
+  0%, 55%, 100% { opacity: 0; }
+  66%, 76%      { opacity: 1; }
+}
+/* only dims, twice, like passing cloud */
+@keyframes cons-dim {
+  0%, 50%, 100% { opacity: 0; }
+  58%           { opacity: .75; }
+  64%           { opacity: .3; }
+  72%           { opacity: .8; }
+  82%           { opacity: 0; }
+}
+
+/* Constellation lines (js/glimmer.js): fine gold lines draw from star to
+   star, left to right, hold a moment, then fade; on the same beat as their
+   constellation's fading (--ct0/--dc0, --ct1/--dc1), early in it, while the
+   stars are all there. The drawing in: a window slides in from the left
+   while the lines inside it slide back, so the lines stay put and appear
+   left to right; the window's soft leading edge is a still mask. */
+.glimL, .glimL > i { position: absolute; inset: 0; pointer-events: none; }
+.glimL {
+  opacity: 0;
+  -webkit-mask-image: linear-gradient(to right, #000 86%, transparent);
+  mask-image: linear-gradient(to right, #000 86%, transparent);
+}
+.glimL.l0 { animation: cons-draw var(--ct0, 30s) var(--dc0, 0s) infinite; }
+.glimL.l1 { animation: cons-draw var(--ct1, 30s) var(--dc1, 0s) infinite; }
+.glimL.l0 > i { background: var(--cons-lines-0, none) center / cover no-repeat;
+                animation: cons-draw-back var(--ct0, 30s) var(--dc0, 0s) infinite; }
+.glimL.l1 > i { background: var(--cons-lines-1, none) center / cover no-repeat;
+                animation: cons-draw-back var(--ct1, 30s) var(--dc1, 0s) infinite; }
+@keyframes cons-draw {
+  0%, 10%   { opacity: 1; transform: translateX(-100%); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  24%       { opacity: 1; transform: none; }
+  34%       { opacity: 1; transform: none; }
+  44%, 100% { opacity: 0; transform: none; }
+}
+@keyframes cons-draw-back {
+  0%, 10%   { transform: translateX(100%); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  24%, 100% { transform: none; }
+}
+
+/* The bear's nose breathes (js/glimmer.js): its glow slowly brightens and
+   dims, like a sleeper's breath, slower out than in. */
+.glimn {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: var(--bear-nose, none) center / cover no-repeat;
+  animation: bear-nose var(--nt, 5.5s) var(--dn, 0s) infinite;
+}
+@keyframes bear-nose {
+  0%   { opacity: .08; animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  40%  { opacity: .8;  animation-timing-function: cubic-bezier(.3, 0, .5, 1); }
+  100% { opacity: .08; }
+}
+
+/* Floating dust (js/glimmer.js): gold motes drifting slowly up the card at
+   two depths. Each layer is twice the card's height with its picture
+   repeated, and slides up by half, so the drift loops without a seam. The
+   whole layer also brightens and dims a little, so the motes shimmer. */
+.glimp {
+  position: absolute; left: 0; top: 0; width: 100%; height: 200%; pointer-events: none;
+  background: center top / 100% 50% repeat-y;
+}
+.glimp.p0 { background-image: var(--dust-0, none);
+            animation: dust-up var(--pt0, 85s) linear var(--dp0, 0s) infinite, dust-shimmer 7s ease-in-out var(--dp0, 0s) infinite; }
+.glimp.p1 { background-image: var(--dust-1, none);
+            animation: dust-up var(--pt1, 50s) linear var(--dp1, 0s) infinite, dust-shimmer 5s ease-in-out var(--dp1, 0s) infinite; }
+@keyframes dust-up {
+  from { transform: none; }
+  to   { transform: translateY(-50%); }
+}
+@keyframes dust-shimmer {
+  0%, 100% { opacity: .45; }
+  50%      { opacity: 1; }
+}
+
+/* A spark running round the gold frame (js/glimmer.js), now and then, with
+   a short fading trail. .glimF is the frame line's own box; in it, each
+   .fx slides sideways by the box's width and its .fy up and down by its
+   height, so the spark at their corner follows the frame by sliding alone.
+   The trail is the same spark, smaller and fainter, a moment behind. The
+   whole lap fades in and out on its own longer beat, so the spark comes
+   and goes somewhere along the frame. */
+.glimF {
+  position: absolute; left: 2.65%; right: 2.65%; top: 1.75%; bottom: 1.75%; pointer-events: none;
+  opacity: 0;
+  animation: frame-show var(--ft, 30s) ease-in-out var(--dft, 0s) infinite;
+}
+.glimF .fx, .glimF .fy { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.glimF .fx { animation: frame-x var(--fl, 8s) linear var(--dfl, 0s) infinite var(--fd, normal); }
+.glimF .fy { animation: frame-y var(--fl, 8s) linear var(--dfl, 0s) infinite var(--fd, normal); }
+.glimF .t1, .glimF .t1 .fy { animation-delay: calc(var(--dfl, 0s) + .07s); }
+.glimF .t2, .glimF .t2 .fy { animation-delay: calc(var(--dfl, 0s) + .14s); }
+.glimF .t3, .glimF .t3 .fy { animation-delay: calc(var(--dfl, 0s) + .21s); }
+.glimF .fy > i {
+  position: absolute; left: 0; top: 0; width: 10%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #fff8e0 0, #ffe29a 16%, rgba(240, 196, 100, .4) 38%, rgba(240, 196, 100, 0) 68%);
+}
+.glimF .t1 .fy > i { width: 7.5%; opacity: .7; }
+.glimF .t2 .fy > i { width: 5.5%; opacity: .45; }
+.glimF .t3 .fy > i { width: 4%;   opacity: .25; }
+/* the frame's sides by their share of the way round: top 18%, right to 50% */
+@keyframes frame-x {
+  0%, 100% { transform: none; }
+  18.08%, 50% { transform: translateX(100%); }
+  68.08%   { transform: none; }
+}
+@keyframes frame-y {
+  0%, 18.08%, 100% { transform: none; }
+  50%, 68.08%      { transform: translateY(100%); }
+}
+@keyframes frame-show {
+  0%, 46%, 100% { opacity: 0; }
+  6%, 38%       { opacity: 1; }
+}
+
+/* The fan's wave of light (js/glimmer.js): on the home screen, now and then
+   a light passes through the floating cards one after another, each card's
+   bear and stars flaring as it reaches them. */
+.glimq {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: var(--glint-all) center / cover no-repeat,
+              var(--bear-lines, none) center / cover no-repeat, var(--bear-glow, none) center / cover no-repeat;
+}
+.glim.waving > .glimq { animation: fan-wave 1.6s ease-out var(--wd, 0s) both; }
+@keyframes fan-wave {
+  0%   { opacity: 0; }
+  28%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 /* Wake: the card under the pointer, or under a finger, sparkles more. */
 .glimw {
   background: var(--glint-all) center / cover no-repeat;
