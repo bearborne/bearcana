@@ -84,16 +84,19 @@ const STAR_GROUP = [0, 3, 1, 4, 2, 5, 3, 0, 4, 1, 5, 2, 0, 3, 1, 4, 2, 5];
   const lineDefs = `<defs><filter id="lg" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">`
     + `<feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/>`
     + `<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
-  // Floating dust (.glimp in style.css): gold motes drifting slowly up, at
+  // Floating dust (.glimp in style.css): gold motes drifting slowly down, at
   // two depths, far (small, faint, slow) and near (bigger, brighter).
   // Each picture repeats top to bottom, so the drift loops without a seam;
   // motes keep clear of the picture's top and bottom edge for that.
   const moteDefs = `<defs><radialGradient id="m"><stop offset="0" stop-color="#fff0c4"/>`
     + `<stop offset=".2" stop-color="#ffe39a"/><stop offset=".5" stop-color="#f0c766" stop-opacity=".45"/><stop offset="1" stop-color="#d9a040" stop-opacity="0"/></radialGradient></defs>`;
-  [[20, 7, 11, 0.7], [11, 12, 19, 1]].forEach(([n, r0, r1, op], k) => {
+  // One mote per cell of a grid, placed at random inside its cell, so they
+  // spread evenly over the whole card instead of clumping.
+  [[5, 7, 7, 11, 0.7], [3, 5, 12, 19, 1]].forEach(([cols, rows, r0, r1, op], k) => {
     let m = "";
-    for (let i = 0; i < n; i++) {
-      const x = 20 + Math.random() * (W - 40), y = 30 + Math.random() * (H - 60);
+    const cw = (W - 40) / cols, ch = (H - 60) / rows;
+    for (let i = 0; i < cols * rows; i++) {
+      const x = 20 + (i % cols + Math.random()) * cw, y = 30 + (Math.floor(i / cols) + Math.random()) * ch;
       const r = r0 + Math.random() * (r1 - r0);
       m += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="url(#m)" opacity="${(op * (0.5 + Math.random() * 0.5)).toFixed(2)}"/>`;
     }
@@ -113,13 +116,11 @@ const STAR_GROUP = [0, 3, 1, 4, 2, 5, 3, 0, 4, 1, 5, 2, 0, 3, 1, 4, 2, 5];
   });
 }
 
-// The bear's gold lines glow: copies of just the bear, taken from
-// card-back-art.svg once and blurred once into two still pictures, laid
-// over the card back (see .glimb and .glims in style.css):
-//   --bear-glow   a warm gold haze, three blurs deep, from close to wide
-//   --bear-lines  the lines lit up pale gold, with a fine bright edge
-// The haze breathes in and out; now and then a band of light runs across
-// the lines. Only opacity and sliding move, so phones stay smooth.
+// The bear's lines lit up: a copy of just the bear, taken from
+// card-back-art.svg once and filtered once into a still picture,
+// --bear-lines (pale gold, with a fine bright edge), used by the band of
+// light (.glims).
+// Only opacity and sliding move, so phones stay smooth.
 fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
   const doc = new DOMParser().parseFromString(text, "image/svg+xml");
   const svg = doc.documentElement;
@@ -129,14 +130,6 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
   if (!bear || !defs) return;
   const out = new XMLSerializer();
   const area = `filterUnits="userSpaceOnUse" x="0" y="0" width="784" height="1358"`;
-  // Warm gold, and the alpha raised, so the haze reads on the dark card.
-  const warm = (inp, a, res) => `<feColorMatrix in="${inp}" values="0 0 0 0 1  0 0 0 0 .78  0 0 0 0 .4  0 0 0 ${a} 0" result="${res}"/>`;
-  const haze = `<filter id="bhaze" ${area}>`
-    + `<feGaussianBlur in="SourceAlpha" stdDeviation="3" result="b1"/>`
-    + `<feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b2"/>`
-    + `<feGaussianBlur in="SourceAlpha" stdDeviation="22" result="b3"/>`
-    + warm("b1", 1.1, "c1") + warm("b2", 1.6, "c2") + warm("b3", 1.9, "c3")
-    + `<feMerge><feMergeNode in="c3"/><feMergeNode in="c2"/><feMergeNode in="c1"/></feMerge></filter>`;
   // The lines themselves in pale gold light, a soft edge under a sharp core.
   const lit = `<filter id="blit" ${area}>`
     + `<feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="e"/>`
@@ -145,91 +138,84 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
     + `<feMerge><feMergeNode in="edge"/><feMergeNode in="core"/></feMerge></filter>`;
   const pic = (f) => `url("data:image/svg+xml,${encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 1358">`
-    + out.serializeToString(defs).replace("</defs>", `${haze}${lit}</defs>`)
+    + out.serializeToString(defs).replace("</defs>", `${lit}</defs>`)
     + `<g filter="url(#${f})">${out.serializeToString(bear)}</g></svg>`)}")`;
   const root = document.documentElement.style;
-  root.setProperty("--bear-glow", pic("bhaze"));
   root.setProperty("--bear-lines", pic("blit"));
 
-  // The bear's nose breathes (.glimn in style.css): a glow of just the
-  // nose. A copy of the bear with everything but the nose taken out, so it
-  // keeps the bear's own placing.
-  const noseBear = bear.cloneNode(true);
-  let keep = noseBear.querySelector('g[fill="url(#gilt-2)"]');
-  if (keep) {
-    for (; keep !== noseBear; keep = keep.parentNode)
-      [...keep.parentNode.children].forEach((sib) => sib !== keep && sib.remove());
-    const nose = `<filter id="bnose" ${area}>`
-      + `<feGaussianBlur in="SourceAlpha" stdDeviation="5" result="n1"/>`
-      + `<feGaussianBlur in="SourceAlpha" stdDeviation="16" result="n2"/>`
-      + warm("n1", 1.5, "m1") + warm("n2", 2.2, "m2")
-      + `<feColorMatrix in="SourceAlpha" values="0 0 0 0 1  0 0 0 0 .93  0 0 0 0 .72  0 0 0 .9 0" result="core"/>`
-      + `<feMerge><feMergeNode in="m2"/><feMergeNode in="m1"/><feMergeNode in="core"/></feMerge></filter>`;
-    root.setProperty("--bear-nose", `url("data:image/svg+xml,${encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 1358">`
-      + out.serializeToString(defs).replace("</defs>", `${nose}</defs>`)
-      + `<g filter="url(#bnose)">${out.serializeToString(noseBear)}</g></svg>`)}")`);
+  // Now and then the bear draws in and fades out again, like a
+  // constellation, over the empty sky (card-back-sky.svg). For that:
+  // the bear cut into four pieces, head first, each its own picture
+  // (.glimk), so its lines go out and are traced back in piece by piece...
+  // ...and its stars (.glimz): sparks sitting on its lines, in two groups,
+  // that light up before the bear goes and stay a moment after.
+  // The drawing is measured once, out of sight.
+  const probe = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  probe.setAttribute("viewBox", "0 0 784 1358");
+  probe.setAttribute("style", "position:fixed;left:-9999px;top:0;width:784px;height:1358px;visibility:hidden");
+  probe.innerHTML = out.serializeToString(bear);
+  document.body.append(probe);
+  const paths = [...probe.querySelectorAll("path")];
+  const info = [];
+  try {
+    paths.forEach((p, i) => {
+      if (p.getAttribute("opacity") === "0") return;
+      const len = p.getTotalLength(), m = p.getCTM();
+      const at = (l) => { const q = p.getPointAtLength(l); return [m.a * q.x + m.c * q.y + m.e, m.b * q.x + m.d * q.y + m.f]; };
+      // a star at each end and about every 150 units along the line
+      const n = Math.max(1, Math.round(len * Math.hypot(m.a, m.b) / 150));
+      const pts = Array.from({ length: n + 1 }, (_, j) => at(len * j / n));
+      info.push({ i, y: at(len / 2)[1], pts });
+    });
+  } catch {}
+  probe.remove();
+  if (info.length >= 4) {
+  info.sort((a, b) => a.y - b.y);
+  const bearOnly = (keep) => {
+    const c = svg.cloneNode(true);
+    const cb = [...c.children][[...svg.children].indexOf(bear)];
+    [...c.children].forEach((el) => { if (el !== cb && el.tagName !== "defs") el.remove(); });
+    [...cb.querySelectorAll("path")].forEach((p, i) => { if (!keep.has(i)) p.remove(); });
+    return `url("data:image/svg+xml,${encodeURIComponent(out.serializeToString(c))}")`;
+  };
+  for (let k = 0; k < 4; k++) {
+    const part = info.slice(Math.round(k * info.length / 4), Math.round((k + 1) * info.length / 4));
+    root.setProperty(`--bear-part-${k}`, bearOnly(new Set(part.map((d) => d.i))));
+  }
+  // the stars, two close together merged into one
+  const stars = [];
+  info.flatMap((d) => d.pts).forEach((p) => {
+    if (!stars.some((s) => Math.hypot(s[0] - p[0], s[1] - p[1]) < 45)) stars.push(p);
+  });
+  const spark = ([x, y]) => {
+    const s = 0.7 + Math.random() * 0.6;
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(16 * s).toFixed(1)}" fill="url(#z)"/>`
+      + `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(s * 1.4).toFixed(2)})" fill="#fff4d2" d="M0,-9 Q1,-1 9,0 Q1,1 0,9 Q-1,1 -9,0 Q-1,-1 0,-9Z"/>`;
+  };
+  [0, 1].forEach((k) => {
+    root.setProperty(`--bear-stars-${k}`, `url("data:image/svg+xml,${encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 1358"><defs>`
+      + `<radialGradient id="z"><stop offset="0" stop-color="#fff0c4"/><stop offset=".3" stop-color="#f0c766" stop-opacity=".55"/><stop offset="1" stop-color="#d9a040" stop-opacity="0"/></radialGradient>`
+      + `</defs>${stars.filter((_, i) => i % 2 === k).map(spark).join("")}</svg>`)}")`);
+  });
   }
 
-  // Now and then the bear vanishes in gold dust and forms again (.glimv in
-  // style.css). For that: the card back without the bear, laid over it...
-  const bare = svg.cloneNode(true);
-  const bareBear = [...bare.children][[...svg.children].indexOf(bear)];
-  bareBear.remove();
-  bare.querySelector('use[href="#art"]')?.remove();
-  root.setProperty("--card-bare", `url("data:image/svg+xml,${encodeURIComponent(out.serializeToString(bare))}")`);
-
-  // The two constellations, over and under the bear, fade out and in on
-  // their own (.glimc in style.css): the card back with neither bear nor
-  // stars, cut to just around each constellation's stars.
+  // The two constellations, over and under the bear, come and go on their
+  // own (.glimS and .glimc in style.css): each one's stars alone, as a
+  // picture, and a mask cut to just around them.
   const cons = [["gold-stars", "star-1-2"], ["gold-stars-2", "star-1-2-2"]]
     .map((ids) => ids.map((id) => svg.querySelector(`#${id}`)).filter(Boolean));
   if (cons.every((c) => c.length)) {
-    const empty = bare.cloneNode(true);
-    cons.flat().forEach((el) => empty.querySelector(`#${el.id}`)?.remove());
-    root.setProperty("--stars-bare", `url("data:image/svg+xml,${encodeURIComponent(out.serializeToString(empty))}")`);
     cons.forEach((els, k) => {
+      root.setProperty(`--cons-stars-${k}`, `url("data:image/svg+xml,${encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 1358">${out.serializeToString(defs)}`
+        + `${els.map((el) => out.serializeToString(el)).join("")}</svg>`)}")`);
       const cut = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 1358"><defs>`
         + `<filter id="d" ${area}><feMorphology in="SourceAlpha" operator="dilate" radius="12"/><feGaussianBlur stdDeviation="5"/></filter>`
         + `</defs><g filter="url(#d)">${els.map((el) => out.serializeToString(el)).join("")}</g></svg>`;
       root.setProperty(`--stars-cut-${k}`, `url("data:image/svg+xml,${encodeURIComponent(cut)}")`);
     });
   }
-
-  // ...and the dust: motes taken from points along the bear's own lines, so
-  // they rise off the drawing. The drawing is measured once, out of sight.
-  const probe = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  probe.setAttribute("viewBox", "0 0 784 1358");
-  probe.setAttribute("style", "position:fixed;left:-9999px;top:0;width:784px;height:1358px;visibility:hidden");
-  probe.innerHTML = out.serializeToString(bear);
-  document.body.append(probe);
-  const pts = [];
-  try {
-    const lines = [...probe.querySelectorAll("path")].filter((p) => p.getAttribute("opacity") !== "0");
-    const lens = lines.map((p) => p.getTotalLength());
-    const total = lens.reduce((a, b) => a + b, 0);
-    for (let n = 0; n < 90 && total > 0; n++) {
-      let at = Math.random() * total, k = 0;
-      while (at > lens[k]) at -= lens[k++];
-      const p = lines[k].getPointAtLength(at), m = lines[k].getCTM();
-      pts.push([m.a * p.x + m.c * p.y + m.e, m.b * p.x + m.d * p.y + m.f]);
-    }
-  } catch {}
-  probe.remove();
-  if (!pts.length) return;
-  const mote = ([x, y], i) => {
-    const s = 0.5 + Math.random();
-    // drift a little off the line, so it reads as dust, not a dotted copy
-    x += (Math.random() - 0.5) * 30; y += (Math.random() - 0.5) * 30;
-    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(9 * s).toFixed(1)}" fill="url(#m)"/>`
-      + (i % 5 === 0
-        ? `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(s * 1.3).toFixed(2)})" fill="#fff4d2" d="M0,-9 Q1,-1 9,0 Q1,1 0,9 Q-1,1 -9,0 Q-1,-1 0,-9Z"/>`
-        : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.6 * s).toFixed(1)}" fill="#fff1c4"/>`);
-  };
-  const dust = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 1358"><defs>`
-    + `<radialGradient id="m"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".9"/><stop offset=".4" stop-color="#e8b44e" stop-opacity=".35"/><stop offset="1" stop-color="#d9a040" stop-opacity="0"/></radialGradient>`
-    + `</defs>${pts.map(mote).join("")}</svg>`;
-  root.setProperty("--bear-dust", `url("data:image/svg+xml,${encodeURIComponent(dust)}")`);
 }).catch(() => {});
 
 // Every card back, now and later, gets its sparkle layer.
@@ -240,17 +226,19 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
     const g = document.createElement("i");
     g.className = "glim";
     g.setAttribute("aria-hidden", "true");
-    // glimb: bear glow · glims: its band of light · glim2/3: groups 2–5 ·
+    // glims: a band of light across the bear · glim2/3: groups 2–5 ·
     // glime1–3: the six echoes · glimw: wake
-    // glimv/glimf/glimd: the bear vanishing (veil, flash of light, dust)
-    for (const k of ["glimb", "glims", "glimv", "glimf", "glimd", "glim2", "glim3", "glime1", "glime2", "glime3", "glimw"]) {
+    // glimS: the two constellations' stars, under the glints · glimk: the
+    // bear's four pieces going out and coming back · glimz: its stars
+    for (const k of ["glimS s0", "glimS s1", "glims", "glimk k0", "glimk k1", "glimk k2", "glimk k3", "glimz z0", "glimz z1",
+      "glim2", "glim3", "glime1", "glime2", "glime3", "glimw"]) {
       const l = document.createElement("i");
       l.className = k;
       if (k === "glims") l.append(document.createElement("i"));
       g.append(l);
     }
-    // glimn: the nose breathing · glimp: floating dust, far and near
-    for (const k of ["glimn", "glimp p0", "glimp p1"]) {
+    // glimp: floating dust, far and near
+    for (const k of ["glimp p0", "glimp p1"]) {
       const l = document.createElement("i");
       l.className = k;
       g.append(l);
@@ -266,10 +254,6 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
       fy.append(dot); fx.append(fy); frame.append(fx);
     }
     g.append(frame);
-    // glimq: the fan's wave of light passing through this card
-    const q = document.createElement("i");
-    q.className = "glimq";
-    g.append(q);
     // glimL: the two constellations' lines drawing in (a band and the lines
     // inside it, sliding opposite ways)
     for (const k of ["glimL l0", "glimL l1"]) {
@@ -288,12 +272,8 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
     g.style.setProperty("--gs", R(0.8, 1.25));
     // The bear's glow, its own on every card: one of four pulses at its own
     // pace, and a band of light at its own slant, width, pace and way.
-    const pick = (list) => list[Math.floor(Math.random() * list.length)];
     const twice = Math.random() < 0.3;
     const glow = {
-      "--bk": pick(["bear-glow", "bear-breath", "bear-flare", "bear-flicker"]),
-      "--bt": `${R(6, 11)}s`,
-      "--db": `${R(-11, 0)}s`,
       "--sk": twice ? "bear-twice" : "bear-sweep",
       "--skb": twice ? "bear-twice-back" : "bear-sweep-back",
       "--st": `${R(8, 16)}s`,
@@ -301,20 +281,17 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
       "--sd": Math.random() < 0.4 ? "reverse" : "normal",
       "--sa": `${R(100, 140)}deg`,
       "--sw": `${R(12, 24)}%`,
-      // the bear vanishing: rarely, each card on its own long beat
-      "--vt": `${R(35, 75)}s`,
-      "--dv": `${R(-75, -5)}s`,
-      // each constellation fading: its own beat, start, and whether it goes
-      // right out or only dims
-      "--ck0": pick(["cons-out", "cons-out", "cons-dim"]),
-      "--ct0": `${R(18, 40)}s`,
-      "--dc0": `${R(-40, 0)}s`,
-      "--ck1": pick(["cons-out", "cons-out", "cons-dim"]),
-      "--ct1": `${R(18, 40)}s`,
-      "--dc1": `${R(-40, 0)}s`,
-      // the nose: a sleeper's slow breath, each bear its own
-      "--nt": `${R(4.5, 6.5)}s`,
-      "--dn": `${R(-6.5, 0)}s`,
+      // the bear now and then drawing in and fading out, each card on its
+      // own beat. The wait is always ahead, never part-way through, so
+      // every card starts empty, and its bear only comes later.
+      "--vt": `${R(35, 55)}s`,
+      "--dv": `${R(0.5, 6)}s`,
+      // each constellation now and then showing: its own beat and wait,
+      // always ahead, so it starts hidden
+      "--ct0": `${R(30, 50)}s`,
+      "--dc0": `${R(2, 30)}s`,
+      "--ct1": `${R(30, 50)}s`,
+      "--dc1": `${R(2, 30)}s`,
       // the dust: each card's own drift and start
       "--pt0": `${R(70, 100)}s`,
       "--dp0": `${R(-100, 0)}s`,
@@ -327,6 +304,14 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
       "--ft": `${R(20, 38)}s`,
       "--dft": `${R(-38, 0)}s`,
     };
+    // On the home screen's fan, the bears come in right to left: the
+    // rightmost card first, each one to its left a little later.
+    const fd = c.closest(".fd-card");
+    if (fd && fd.parentNode) {
+      const cards = [...fd.parentNode.children].filter((e) => e.classList.contains("fd-card"));
+      const fromRight = cards.length - 1 - cards.indexOf(fd);
+      glow["--dv"] = `${(0.5 + fromRight * 1.2 + Math.random() * 0.3).toFixed(2)}s`;
+    }
     for (const k in glow) g.style.setProperty(k, glow[k]);
     c.append(g);
   };
@@ -338,30 +323,4 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
       if (n.firstElementChild) n.querySelectorAll(".cback").forEach(dress);
     }
   }).observe(document.body, { childList: true, subtree: true });
-}
-
-// The fan's wave of light: on the home screen, every so often, a light
-// passes through the floating cards left to right, each card flaring a
-// moment after the one before (.glim.waving in style.css). Rests while the
-// home screen can't be seen.
-{
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const wave = () => {
-    const box = document.getElementById("floatDeck");
-    const seen = box && box.getClientRects().length && !document.hidden && !still.matches
-      && !(typeof sheetCovers === "function" && sheetCovers());
-    if (seen) {
-      const glims = [...box.querySelectorAll(".fd-card:not(.gone) .glim")]
-        .map((g) => [g, g.getBoundingClientRect().left])
-        .sort((a, b) => a[1] - b[1]);
-      glims.forEach(([g], i) => {
-        g.classList.remove("waving");
-        g.style.setProperty("--wd", `${(i * 0.16).toFixed(2)}s`);
-      });
-      requestAnimationFrame(() => glims.forEach(([g]) => g.classList.add("waving")));
-      setTimeout(() => glims.forEach(([g]) => g.classList.remove("waving")), 1600 + glims.length * 160 + 100);
-    }
-    setTimeout(wave, 12000 + Math.random() * 10000);
-  };
-  setTimeout(wave, 5000 + Math.random() * 4000);
 }

@@ -1021,7 +1021,7 @@ function cardBackArt() {
       done({ img, px, GW, GH });
     };
     img.onerror = () => done({ img: null, px: null, GW: 1, GH: 1 });
-    img.src = "card-back-art.svg";
+    img.src = typeof BACK_ART === "string" ? BACK_ART : "card-back-sky.svg";
   });
   return backArt;
 }

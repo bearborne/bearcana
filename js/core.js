@@ -57,6 +57,10 @@ function sheetCovers() {
 // flight, that was every frame, for every card. So it's drawn once, as a
 // plain picture as sharp as the biggest card back on this screen needs, and
 // every card back uses that. (Until it's ready, the drawing itself shows.)
+// It's the empty sky (card-back-sky.svg): the bear and the constellations
+// come and go over it (js/glimmer.js). With motion turned down nothing comes
+// and goes, so there it's the whole drawing.
+const BACK_ART = matchMedia("(prefers-reduced-motion: reduce)").matches ? "card-back-art.svg" : "card-back-sky.svg";
 {
   const art = new Image();
   art.onload = () => {
@@ -71,7 +75,7 @@ function sheetCovers() {
       c.toBlob((b) => b && document.documentElement.style.setProperty("--card-back", `url("${URL.createObjectURL(b)}")`));
     } catch {}
   };
-  art.src = "card-back-art.svg";
+  art.src = BACK_ART;
 }
 
 const DECK_LOOK = 10;   // how many card backs make up the deck pile
