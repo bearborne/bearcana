@@ -17,7 +17,7 @@ Home screen: bigger Bearcana title, "Choose a spread" removed, Sky now button wi
 
 Card back magic (da9ecac on `feature/icon-editor`, not pushed) + uncommitted: card backs now start as empty sky (`card-back-sky.svg`); the bear and each constellation come and go on their own beats; dust falls downward, half as much. All in `js/glimmer.js` + `.glim*` in style.css. Not tried on a phone.
 
-Bear constellation (not committed): the bear now goes out like a constellation — stars light up on its lines, the lines go out piece by piece (head first), stars fade, then stars return and the lines are traced back in. `.glimv/.glimk/.glimz` in style.css, built in `js/glimmer.js`. Nose glow removed; nose made slimmer (about 22% narrower, 14% shorter). Cache bumped to tarot-v159. Not tried on a phone.
+Bear constellation (committed and pushed in 3601c87): the bear now goes out like a constellation — stars light up on its lines, the lines go out piece by piece (head first), stars fade, then stars return and the lines are traced back in. `.glimv/.glimk/.glimz` in style.css, built in `js/glimmer.js`. Nose glow removed; nose made slimmer (about 22% narrower, 14% shorter). Cache bumped to tarot-v159. Not tried on a phone.
 
 ## Next
 - Check the card back magic is smooth on the real phone
