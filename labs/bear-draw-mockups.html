@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bear Drawing Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Literata:opsz,wght@7..72,400&display=swap">
+<style>
+  /* The bear drawing itself in, five ways, on the real bear lines.
+     A is how it is now. These are looks only: run by script, not yet
+     made phone-smooth. */
+  :root { --bg: #15131c; --ink: #e9e2d3; --muted: #a79f8f; --gold: #c9a96e; --line: rgba(201, 169, 110, .28); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Literata, Georgia, serif; }
+  h1 { margin: 18px 0 4px; text-align: center; font: 400 1.5rem "IM Fell English SC", serif; color: var(--gold); letter-spacing: .05em; }
+  .sub { margin: 0 0 6px; text-align: center; color: var(--muted); font-size: .85rem; }
+  .bar { display: flex; justify-content: center; gap: 10px; margin: 0 0 16px; }
+  .bar button { background: none; border: 1px solid var(--line); color: var(--gold); border-radius: 999px; padding: 5px 16px; font: 400 .95rem "IM Fell English SC", serif; cursor: pointer; }
+  .bar button:hover { border-color: var(--gold); }
+  .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; max-width: 1400px; margin: 0 auto; padding: 0 14px 40px; }
+  .opt { width: 230px; text-align: center; }
+  .opt h2 { margin: 10px 0 0; font: 400 1.1rem "IM Fell English SC", serif; color: var(--gold); letter-spacing: .04em; }
+  .opt p { margin: 3px 0 0; font-size: .8rem; color: var(--muted); line-height: 1.4; }
+  .card {
+    position: relative; width: 230px; height: 398px; border-radius: 11px; overflow: hidden;
+    background: #241a2e url("../card-back-sky.svg") center / cover no-repeat;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, .5);
+  }
+  .card svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+<h1>The bear drawing itself in</h1>
+<p class="sub">All on the same beat. A is how it is now. F is C drawn with B's comet pen, with three moon noses.</p>
+<div class="bar"><button id="replay">Replay</button><button id="slow">Half speed: off</button></div>
+<div class="grid" id="grid"></div>
+
+<script>
+const OPTS = [
+  ["A", "Now", "Each line slides in and fades up, one after another."],
+  ["B", "Comet pen", "A bright spark draws each line, a hot glow behind it that cools to gold, sparks falling from the tip."],
+  ["C", "Stars, then threads", "The bear's stars twinkle in first. Fine threads of light join them, star to star, and the gold settles in behind."],
+  ["D", "Stardust gathers", "Gold dust drifts in from the sky and settles along the lines, and where it lands, the line lights up."],
+  ["E", "Glow bloom", "Each line comes in as a soft wide glow that narrows into a fine line. Once whole, a ripple of light runs through the bear."],
+  ["F1", "C + B · full moon", "Stars first, then a comet pen draws the threads between them. The nose rises last as a glowing full moon."],
+  ["F2", "C + B · crescent", "The same, with the nose a crescent moon, its dark side faintly there."],
+  ["F3", "C + B · half moon", "The same, with the nose a half-lit moon."],
+];
+const NS = "http://www.w3.org/2000/svg";
+const T = 13, DRAW_END = 7, HOLD_END = 10, FADE_END = 11.5;
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => { x = clamp(x); return x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2; };
+const easeOut = (x) => 1 - (1 - clamp(x)) ** 3;
+let speed = 1, t0 = performance.now();
+
+const grid = document.getElementById("grid");
+document.getElementById("replay").onclick = () => { t0 = performance.now(); };
+document.getElementById("slow").onclick = (e) => {
+  const now = (performance.now() - t0) * speed;
+  speed = speed === 1 ? 0.5 : 1;
+  t0 = performance.now() - now / speed;
+  e.target.textContent = `Half speed: ${speed === 1 ? "off" : "on"}`;
+};
+
+(async () => {
+  const text = await (await fetch("../card-back-art.svg")).text();
+  const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+  const src = doc.documentElement;
+  let bear = doc.querySelector('[stroke="url(#gilt-2)"]');
+  while (bear.parentNode !== src) bear = bear.parentNode;
+  const ser = new XMLSerializer();
+  const defsTxt = ser.serializeToString(src.querySelector("defs"));
+  const bearTxt = ser.serializeToString(bear);
+  const extra = `<defs>
+    <filter id="b2" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1200" height="1800"><feGaussianBlur stdDeviation="2.5"/></filter>
+    <filter id="b5" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1200" height="1800"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="b10" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1200" height="1800"><feGaussianBlur stdDeviation="11"/></filter>
+    <radialGradient id="halo"><stop offset="0" stop-color="#fff8e2"/><stop offset=".25" stop-color="#ffe3a0" stop-opacity=".7"/><stop offset="1" stop-color="#e8b44e" stop-opacity="0"/></radialGradient>
+    <radialGradient id="moonG" cx=".4" cy=".36" r=".7"><stop offset="0" stop-color="#fffcef"/><stop offset=".55" stop-color="#f6e2a8"/><stop offset="1" stop-color="#d9b267"/></radialGradient>
+    <radialGradient id="mote"><stop offset="0" stop-color="#fff3cf"/><stop offset=".35" stop-color="#f3cf78" stop-opacity=".7"/><stop offset="1" stop-color="#d9a040" stop-opacity="0"/></radialGradient>
+  </defs>`;
+
+  // One card per option, each with its own copy of the bear.
+  const cards = OPTS.map(([k, name, about]) => {
+    const o = document.createElement("div");
+    o.className = "opt";
+    o.innerHTML = `<div class="card"><svg viewBox="0 0 784 1358" preserveAspectRatio="xMidYMid slice">${extra}${defsTxt}<g class="bear">${bearTxt}</g><g class="over"></g></svg></div><h2>${k} · ${name}</h2><p>${about}</p>`;
+    grid.append(o);
+    const svg = o.querySelector("svg");
+    const paths = [...svg.querySelectorAll("g.bear path")].filter((p) => p.getAttribute("opacity") !== "0");
+    if (k[0] === "F") o.querySelector("h2").style.color = "#f3dc9c";
+    return { k, svg, paths, over: svg.querySelector("g.over"), bearG: svg.querySelector("g.bear") };
+  });
+
+  // Measure the lines once (in the drawing's own units), and put them in
+  // pen order: the head's outline first from the left jaw, then each next
+  // line from wherever the pen stopped.
+  const s0 = cards[0].svg;
+  const toView = (p, l) => {
+    const q = p.getPointAtLength(l);
+    const m = s0.getScreenCTM().inverse().multiply(p.getScreenCTM());
+    const r = new DOMPoint(q.x, q.y).matrixTransform(m);
+    return [r.x, r.y];
+  };
+  const info = cards[0].paths.map((p, i) => {
+    const len = p.getTotalLength();
+    const pts = Array.from({ length: 81 }, (_, j) => toView(p, (len * j) / 80));
+    let L = 0;
+    for (let j = 1; j < pts.length; j++) L += Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]);
+    return { i, pts, L, a: pts[0], b: pts[80], filled: getComputedStyle(p).stroke === "none" };
+  });
+  const left = new Map(info.map((d) => [d.i, d]));
+  const first = info.reduce((m, d) => (d.L > m.L ? d : m));
+  let pen = first.a[0] < first.b[0] ? first.a : first.b;
+  const order = [];
+  while (left.size) {
+    let best = null, bd = Infinity, rev = false;
+    for (const d of left.values()) for (const [p, r] of [[d.a, false], [d.b, true]]) {
+      const q = Math.hypot(p[0] - pen[0], p[1] - pen[1]);
+      if (q < bd) { bd = q; best = d; rev = r; }
+    }
+    left.delete(best.i);
+    order.push({ d: best, rev, lift: bd });
+    pen = rev ? best.a : best.b;
+  }
+  const total = order.reduce((s, o) => s + o.d.L, 0);
+  let t = 0;
+  const raw = order.map((o, n) => {
+    if (n) t += 0.15 + o.lift / 4000;
+    const d = Math.max(0.9, (o.d.L / total) * 7);
+    const r = [t, d];
+    t += d;
+    return r;
+  });
+  // Starts from 0.3 s to 5.3 s, each line longer than its turn (overlap).
+  order.forEach((o, n) => {
+    const [a, d] = raw[n];
+    o.s = 0.3 + (a / t) * 5;
+    o.dur = Math.min((d / t) * 5 * 2.5, DRAW_END - o.s);
+    // the line's points in drawing order (reversed if drawn from its end)
+    o.pts = o.rev ? [...o.d.pts].reverse() : o.d.pts;
+  });
+  const at = (o, k) => {
+    const f = clamp(k) * 80, j = Math.min(79, Math.floor(f)), u = f - j;
+    const [x1, y1] = o.pts[j], [x2, y2] = o.pts[j + 1];
+    return [x1 + (x2 - x1) * u, y1 + (y2 - y1) * u];
+  };
+  // reveal k (0..1) of a line, from its pen start
+  const reveal = (p, o, k) => {
+    if (o.d.filled) { p.style.opacity = k; return; }
+    p.style.strokeDashoffset = (o.rev ? -1 : 1) * (1 - k) * 1.02;
+  };
+  const dashSeg = (p, o, k, len) => {   // a short bright piece ending at k
+    const a = o.rev ? 1 - k : k - len;
+    p.style.strokeDasharray = `${len} 3`;
+    p.style.strokeDashoffset = -a;
+  };
+  const el = (tag, attrs, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.append(e);
+    return e;
+  };
+  const sparkShape = (parent, r) => {
+    const g = el("g", {}, parent);
+    el("circle", { r: r * 2.2, fill: "url(#halo)" }, g);
+    el("path", { fill: "#fff8e6", d: `M0,${-r * 1.6} Q${r * .16},${-r * .16} ${r * 1.6},0 Q${r * .16},${r * .16} 0,${r * 1.6} Q${-r * .16},${r * .16} ${-r * 1.6},0 Q${-r * .16},${-r * .16} 0,${-r * 1.6}Z` }, g);
+    return g;
+  };
+
+  // Every card's lines dashed so they can be revealed.
+  const byCard = cards.map((c) => {
+    const lines = order.map((o) => {
+      const p = c.paths[o.d.i];
+      p.setAttribute("pathLength", "1");
+      p.style.strokeDasharray = "1 3";
+      if (o.d.filled) p.style.opacity = 0;
+      return p;
+    });
+    const copy = (p, stroke, width, filter) => {
+      const q = p.cloneNode();
+      q.removeAttribute("opacity");
+      q.setAttribute("stroke", stroke);
+      q.setAttribute("stroke-width", width);
+      q.setAttribute("fill", "none");
+      if (filter) q.setAttribute("filter", `url(#${filter})`);
+      p.after(q);
+      return q;
+    };
+    return { c, lines, copy };
+  });
+
+  // ── per option setup and frame ──
+  const setups = {
+    A() {},
+    B(st) {   // comet pen
+      st.hot = st.lines.map((p, n) => order[n].d.filled ? null : st.copy(p, "#fff1c8", 9, "b5"));
+      st.core = st.lines.map((p, n) => order[n].d.filled ? null : st.copy(p, "#fffaf0", 3, null));
+      st.tips = order.map(() => { const g = sparkShape(st.c.over, 14); g.style.opacity = 0; return g; });
+      st.motes = [];
+    },
+    C(st) {   // stars, then threads
+      st.thread = st.lines.map((p, n) => order[n].d.filled ? null : st.copy(p, "#fffbe8", 1.4, null));
+      st.stars = [];
+      order.forEach((o, n) => {
+        const cnt = Math.max(2, Math.round(o.d.L / 120));
+        for (let j = 0; j <= cnt; j++) {
+          const u = j / cnt, [x, y] = at(o, u);
+          if (st.stars.some((s) => Math.hypot(s.x - x, s.y - y) < 40)) continue;
+          const g = el("g", { transform: `translate(${x} ${y})` }, st.c.over);
+          const inner = sparkShape(g, 7 + Math.random() * 5);
+          st.stars.push({ x, y, g: inner, n, u, born: 0.3 + Math.random() * 1.8, ph: Math.random() * 6 });
+        }
+      });
+    },
+    D(st) {   // stardust gathers
+      st.dust = [];
+      order.forEach((o, n) => {
+        const cnt = Math.max(3, Math.round(o.d.L / 16));
+        for (let j = 0; j <= cnt; j++) {
+          const u = j / cnt, [x, y] = at(o, u);
+          const ang = Math.random() * Math.PI * 2, rad = 380 + Math.random() * 420;
+          const sx = 392 + Math.cos(ang) * rad, sy = 679 + Math.sin(ang) * rad * 1.2;
+          const e = el("circle", { r: 4 + Math.random() * 5, fill: "url(#mote)" }, st.c.over);
+          e.style.opacity = 0;
+          const arrive = o.s + o.dur * ease(u) + 0.2;
+          st.dust.push({ e, x, y, sx, sy, cx: (sx + x) / 2 + (Math.random() - .5) * 400, cy: (sy + y) / 2 + (Math.random() - .5) * 400, arrive, fly: 1.4 + Math.random() * 0.9 });
+        }
+      });
+    },
+    E(st) {   // glow bloom
+      st.halo = st.lines.map((p, n) => order[n].d.filled ? null : st.copy(p, "#ffd98a", 22, "b10"));
+      st.pulse = st.lines.map((p, n) => order[n].d.filled ? null : st.copy(p, "#fff6dc", 5, "b2"));
+      st.pulse.forEach((q) => q && (q.style.opacity = 0));
+    },
+  };
+
+  const frame = {
+    A(st, t) {
+      order.forEach((o, n) => {
+        const k = ease((t - o.s) / o.dur);
+        reveal(st.lines[n], o, k);
+        if (!o.d.filled) st.lines[n].style.opacity = k;
+      });
+    },
+    B(st, t, dt) {
+      order.forEach((o, n) => {
+        const raw = (t - o.s) / o.dur, k = ease(raw);
+        reveal(st.lines[n], o, k);
+        const tip = st.tips[n];
+        const drawing = raw > 0 && raw < 1;
+        const after = clamp((t - o.s - o.dur) / 0.9);
+        if (st.hot[n]) {
+          dashSeg(st.hot[n], o, k, 0.22);
+          st.hot[n].style.opacity = raw <= 0 ? 0 : 1 - after;
+          dashSeg(st.core[n], o, k, 0.07);
+          st.core[n].style.opacity = raw <= 0 ? 0 : 1 - after;
+        }
+        if (drawing && !o.d.filled) {
+          const [x, y] = at(o, k);
+          tip.setAttribute("transform", `translate(${x} ${y}) rotate(${t * 90}) scale(${0.85 + Math.random() * 0.35})`);
+          tip.style.opacity = Math.min(1, raw * 6, (1 - raw) * 6);
+          if (Math.random() < dt * 40) {
+            const m = el("circle", { r: 2 + Math.random() * 3.5, fill: "url(#mote)", cx: x, cy: y }, st.c.over);
+            st.motes.push({ m, x, y, vx: (Math.random() - .5) * 50, vy: 20 + Math.random() * 60, life: 0, max: 0.8 + Math.random() * 0.8 });
+          }
+        } else tip.style.opacity = 0;
+      });
+      st.motes = st.motes.filter((p) => {
+        p.life += dt;
+        if (p.life > p.max) { p.m.remove(); return false; }
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        p.m.setAttribute("cx", p.x); p.m.setAttribute("cy", p.y);
+        p.m.style.opacity = 1 - p.life / p.max;
+        return true;
+      });
+    },
+    C(st, t) {
+      const lag = 1.9;   // the threads start once the stars are in
+      order.forEach((o, n) => {
+        const s = o.s * 0.85 + lag, raw = (t - s) / o.dur, k = ease(raw);
+        if (st.thread[n]) {
+          reveal(st.thread[n], o, k);
+          st.thread[n].style.opacity = raw <= 0 ? 0 : 1 - 0.65 * clamp((t - s - o.dur) / 1.2);
+          reveal(st.lines[n], o, 1);
+          st.lines[n].style.opacity = ease((t - s - o.dur * 0.4) / 1.4);
+        } else st.lines[n].style.opacity = ease((t - s) / 1.2);
+      });
+      st.stars.forEach((s) => {
+        const o = order[s.n], passT = o.s * 0.85 + lag + o.dur * s.u;
+        const born = ease((t - s.born) / 0.5);
+        const twinkle = 0.65 + 0.35 * Math.sin(t * 3 + s.ph);
+        const flare = Math.max(0, 1 - Math.abs(t - passT) / 0.45);
+        const settle = 1 - 0.55 * clamp((t - passT - 0.5) / 1.5);
+        s.g.style.opacity = born * twinkle * settle + flare * 0.6;
+        s.g.setAttribute("transform", `scale(${(0.6 + born * 0.4) * (1 + flare * 0.9)})`);
+      });
+    },
+    D(st, t) {
+      order.forEach((o, n) => {
+        const k = ease((t - o.s - 0.35) / o.dur);
+        reveal(st.lines[n], o, k);
+        if (!o.d.filled) st.lines[n].style.opacity = k;
+      });
+      st.dust.forEach((d) => {
+        const f = (t - (d.arrive - d.fly)) / d.fly;
+        if (f <= 0) { d.e.style.opacity = 0; return; }
+        const u = easeOut(f), v = 1 - u;
+        const x = v * v * d.sx + 2 * v * u * d.cx + u * u * d.x, y = v * v * d.sy + 2 * v * u * d.cy + u * u * d.y;
+        d.e.setAttribute("cx", x); d.e.setAttribute("cy", y);
+        const landed = clamp((t - d.arrive) / 1.2);
+        d.e.style.opacity = Math.min(1, f * 3) * (1 - landed * 0.85) + (f >= 1 && landed < .25 ? 0.4 : 0);
+      });
+    },
+    E(st, t) {
+      order.forEach((o, n) => {
+        const raw = (t - o.s) / o.dur, k = ease(raw);
+        reveal(st.lines[n], o, k);
+        if (!o.d.filled) st.lines[n].style.opacity = clamp(raw * 1.5);
+        if (st.halo[n]) {
+          reveal(st.halo[n], o, k);
+          st.halo[n].style.opacity = raw <= 0 ? 0 : 0.95 - 0.8 * clamp((t - o.s - o.dur) / 1.6);
+          st.halo[n].setAttribute("stroke-width", 22 - 12 * clamp((t - o.s - o.dur * 0.6) / 1.6));
+          // the ripple: a soft bright piece running along every line, the
+          // head first, once the whole bear is in
+          const ps = DRAW_END + 0.2 + n * 0.07, pr = (t - ps) / 1.3;
+          if (pr > 0 && pr < 1.25) {
+            dashSeg(st.pulse[n], o, ease(pr) * 1.2, 0.2);
+            st.pulse[n].style.opacity = Math.min(1, pr * 5, (1.25 - pr) * 5);
+          } else st.pulse[n].style.opacity = 0;
+        }
+      });
+    },
+  };
+
+  // F: C's stars, threads drawn by B's comet pen, and a moon for a nose.
+  const noseO = order.find((o) => o.d.filled);
+  const nb = noseO.d.pts.reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [1e9, 1e9, -1e9, -1e9]);
+  const moonAt = [(nb[0] + nb[2]) / 2, (nb[1] + nb[3]) / 2], moonR = Math.max(nb[2] - nb[0], nb[3] - nb[1]) * 0.5;
+  setups.F = (st) => {
+    setups.B(st);
+    setups.C(st);
+    const kind = st.c.k[1], r = moonR, id = `m${st.c.k}`;
+    const g = el("g", { transform: `translate(${moonAt[0]} ${moonAt[1]})` }, st.c.over);
+    st.moonHalo = el("circle", { r: r * 3.2, fill: "url(#halo)" }, g);
+    st.moonIn = el("g", {}, g);
+    if (kind === "1") {   // full moon, a few soft seas on it
+      el("circle", { r, fill: "url(#moonG)" }, st.moonIn);
+      [[-.3, -.15, .28], [.25, .2, .22], [.05, -.42, .14], [-.2, .38, .12]].forEach(([x, y, q]) =>
+        el("circle", { cx: x * r, cy: y * r, r: q * r, fill: "#c9a160", opacity: .3 }, st.moonIn));
+    } else if (kind === "2") {   // crescent, the dark side faint
+      const m = el("mask", { id }, el("defs", {}, st.moonIn));
+      el("circle", { r, fill: "#fff" }, m);
+      el("circle", { cx: r * .48, cy: -r * .22, r: r * .9, fill: "#000" }, m);
+      el("circle", { r, fill: "#f3dc9c", opacity: .12 }, st.moonIn);
+      el("circle", { r, fill: "url(#moonG)", mask: `url(#${id})` }, st.moonIn);
+    } else {   // half moon, a touch past half
+      el("circle", { r, fill: "#f3dc9c", opacity: .12 }, st.moonIn);
+      el("path", { fill: "url(#moonG)", d: `M0,${-r} A${r},${r} 0 0 1 0,${r} A${r * .3},${r} 0 0 1 0,${-r}Z`, transform: "rotate(-20)" }, st.moonIn);
+    }
+    el("circle", { r, fill: "none", stroke: "#fff3cf", "stroke-width": 1.4, opacity: .5 }, st.moonIn);
+    st.moon = g;
+  };
+  frame.F = (st, t, dt) => {
+    const lag = 1.9;
+    order.forEach((o, n) => {
+      const s = o.s * 0.85 + lag, raw = (t - s) / o.dur, k = ease(raw);
+      if (o.d.filled) {   // the moon rises
+        st.lines[n].style.opacity = 0;
+        const m = clamp((t - s) / 1.6);
+        st.moon.style.opacity = ease(m);
+        st.moonIn.setAttribute("transform", `scale(${0.55 + 0.45 * easeOut(m)})`);
+        st.moonHalo.style.opacity = ease(m) * (0.45 + 0.15 * Math.sin(t * 2)) + Math.max(0, 1 - Math.abs(t - s - 0.8) / 0.8) * 0.6;
+        return;
+      }
+      reveal(st.thread[n], o, k);
+      st.thread[n].style.opacity = raw <= 0 ? 0 : 1 - 0.92 * clamp((t - s - o.dur) / 1.6);
+      reveal(st.lines[n], o, 1);
+      st.lines[n].style.opacity = ease((t - s - o.dur * 0.4) / 1.4);
+      const after = clamp((t - s - o.dur) / 0.9);
+      dashSeg(st.hot[n], o, k, 0.22);
+      st.hot[n].style.opacity = raw <= 0 ? 0 : 1 - after;
+      dashSeg(st.core[n], o, k, 0.07);
+      st.core[n].style.opacity = raw <= 0 ? 0 : 1 - after;
+      const tip = st.tips[n];
+      if (raw > 0 && raw < 1) {
+        const [x, y] = at(o, k);
+        tip.setAttribute("transform", `translate(${x} ${y}) rotate(${t * 90}) scale(${0.85 + Math.random() * 0.35})`);
+        tip.style.opacity = Math.min(1, raw * 6, (1 - raw) * 6);
+        if (Math.random() < dt * 40) {
+          const m = el("circle", { r: 2 + Math.random() * 3.5, fill: "url(#mote)", cx: x, cy: y }, st.c.over);
+          st.motes.push({ m, x, y, vx: (Math.random() - .5) * 50, vy: 20 + Math.random() * 60, life: 0, max: 0.8 + Math.random() * 0.8 });
+        }
+      } else tip.style.opacity = 0;
+    });
+    st.stars.forEach((s) => {
+      const o = order[s.n];
+      if (o.d.filled) { s.g.style.opacity = 0; return; }
+      const passT = o.s * 0.85 + lag + o.dur * ease(s.u);
+      const born = ease((t - s.born) / 0.5);
+      const twinkle = 0.65 + 0.35 * Math.sin(t * 3 + s.ph);
+      const flare = Math.max(0, 1 - Math.abs(t - passT) / 0.45);
+      const settle = 1 - 0.55 * clamp((t - passT - 0.5) / 1.5);
+      s.g.style.opacity = born * twinkle * settle + flare * 0.6;
+      s.g.setAttribute("transform", `scale(${(0.6 + born * 0.4) * (1 + flare * 0.9)})`);
+    });
+    st.motes = st.motes.filter((p) => {
+      p.life += dt;
+      if (p.life > p.max) { p.m.remove(); return false; }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.m.setAttribute("cx", p.x); p.m.setAttribute("cy", p.y);
+      p.m.style.opacity = 1 - p.life / p.max;
+      return true;
+    });
+  };
+  const states = byCard.map((st) => { setups[st.c.k[0]](st); return st; });
+
+  let last = performance.now();
+  const loop = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000) * speed;
+    last = now;
+    const t = (((now - t0) / 1000) * speed) % T;
+    const fade = 1 - clamp((t - HOLD_END) / (FADE_END - HOLD_END));
+    states.forEach((st) => {
+      frame[st.c.k[0]](st, t, dt);
+      st.c.bearG.style.opacity = fade;
+      st.c.over.style.opacity = fade;
+    });
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

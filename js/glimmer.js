@@ -121,6 +121,12 @@ const STAR_GROUP = [0, 3, 1, 4, 2, 5, 3, 0, 4, 1, 5, 2, 0, 3, 1, 4, 2, 5];
 // --bear-lines (pale gold, with a fine bright edge), used by the band of
 // light (.glims).
 // Only opacity and sliding move, so phones stay smooth.
+// The bear's drawing, once built (below), and how each card gets its own copy.
+let BEAR_DRAW = null, bearDrawN = 0;
+const whenIdle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 800));
+const fillBearDraw = (el) => {
+  if (BEAR_DRAW && !el.firstChild) el.innerHTML = BEAR_DRAW.replace(/__K/g, `_${++bearDrawN}`);
+};
 fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
   const doc = new DOMParser().parseFromString(text, "image/svg+xml");
   const svg = doc.documentElement;
@@ -144,11 +150,8 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
   root.setProperty("--bear-lines", pic("blit"));
 
   // Now and then the bear draws in and fades out again, like a
-  // constellation, over the empty sky (card-back-sky.svg). For that:
-  // the bear cut into four pieces, head first, each its own picture
-  // (.glimk), so its lines go out and are traced back in piece by piece...
-  // ...and its stars (.glimz): sparks sitting on its lines, in two groups,
-  // that light up before the bear goes and stay a moment after.
+  // constellation, over the empty sky (card-back-sky.svg): its stars
+  // first, then threads of light between them (.glimd, below).
   // The drawing is measured once, out of sight.
   const probe = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   probe.setAttribute("viewBox", "0 0 784 1358");
@@ -165,43 +168,167 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
       // a star at each end and about every 150 units along the line
       const n = Math.max(1, Math.round(len * Math.hypot(m.a, m.b) / 150));
       const pts = Array.from({ length: n + 1 }, (_, j) => at(len * j / n));
-      info.push({ i, y: at(len / 2)[1], pts });
+      info.push({ i, y: at(len / 2)[1], pts, a: pts[0], b: pts[n], L: len * Math.hypot(m.a, m.b), fill: getComputedStyle(p).stroke === "none" });
     });
   } catch {}
   probe.remove();
   if (info.length >= 4) {
-  info.sort((a, b) => a.y - b.y);
-  const bearOnly = (keep) => {
-    const c = svg.cloneNode(true);
-    const cb = [...c.children][[...svg.children].indexOf(bear)];
-    [...c.children].forEach((el) => { if (el !== cb && el.tagName !== "defs") el.remove(); });
-    [...cb.querySelectorAll("path")].forEach((p, i) => { if (!keep.has(i)) p.remove(); });
-    return `url("data:image/svg+xml,${encodeURIComponent(out.serializeToString(c))}")`;
-  };
-  for (let k = 0; k < 4; k++) {
-    const part = info.slice(Math.round(k * info.length / 4), Math.round((k + 1) * info.length / 4));
-    root.setProperty(`--bear-part-${k}`, bearOnly(new Set(part.map((d) => d.i))));
+  // The bear drawn in like a constellation (.glimd): its stars twinkle
+  // in, then threads of light are traced between them, one line after
+  // another as by a pen: first the head's outline in one stroke from the
+  // left jaw, then each next line from wherever the pen stopped. The gold
+  // settles in behind (the nose too, now an outline). A filled shape, if
+  // one is ever added, fades in at its turn instead.
+  // Every card holds its own copy of the bear as a drawing; lines and
+  // threads are dashes that slide along them. Each line, thread and star
+  // has its own @keyframes (bdN, btN, bsN), all on the card's beat
+  // (--vt, --dv).
+  const left = new Map(info.map((d) => [d.i, d]));
+  const first = info.reduce((m, d) => (d.L > m.L ? d : m));
+  let pen = first.a[0] < first.b[0] ? first.a : first.b;
+  const order = [];
+  while (left.size) {
+    let best = null, bd = Infinity, rev = false;
+    for (const d of left.values()) for (const [p, r] of [[d.a, false], [d.b, true]]) {
+      const q = Math.hypot(p[0] - pen[0], p[1] - pen[1]);
+      if (q < bd) { bd = q; best = d; rev = r; }
+    }
+    left.delete(best.i);
+    order.push({ d: best, rev, lift: bd });
+    pen = rev ? best.a : best.b;
   }
-  // the stars, two close together merged into one
-  const stars = [];
-  info.flatMap((d) => d.pts).forEach((p) => {
-    if (!stars.some((s) => Math.hypot(s[0] - p[0], s[1] - p[1]) < 45)) stars.push(p);
+  const total = order.reduce((s, o) => s + o.d.L, 0);
+  const filled = new Set(info.filter((d) => d.fill).map((d) => d.i));   // (none today)
+  // The beat, in % of --vt:
+  //   2–7     the bear's stars twinkle in, here and there
+  //   7.5–22  fine threads of light run along its lines, star to star, as
+  //           by a pen, each slower than its turn so they overlap; each
+  //           star flares as its thread reaches it
+  //   …–25    the gold lines settle in behind the threads, which fade
+  //   25–37   the bear whole (the band of light and the two constellations
+  //           come then: style.css)
+  //   37–44   the lines run out the way they came, each star flaring as
+  //           its line leaves it
+  //   44–47   the stars fade; empty sky until next time
+  // The pen's own time first: each line's length, a short lift between
+  // lines; then fitted to the beat.
+  const slots = [];
+  let t = 0;
+  order.forEach((o, n) => {
+    if (n) t += 0.15 + o.lift / 4000;
+    const d = Math.max(0.9, (o.d.L / total) * 7);
+    slots.push([t, d]);
+    t += d;
   });
-  const spark = ([x, y]) => {
-    const s = 0.7 + Math.random() * 0.6;
-    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(16 * s).toFixed(1)}" fill="url(#z)"/>`
-      + `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(s * 1.4).toFixed(2)})" fill="#fff4d2" d="M0,-9 Q1,-1 9,0 Q1,1 0,9 Q-1,1 -9,0 Q-1,-1 0,-9Z"/>`;
+  const fit = (a, b) => slots.map(([s0, d]) => [a + (s0 / t) * (b - a), (d / t) * (b - a)]);
+  const ins = fit(7.5, 18).map(([a, d]) => [a, Math.min(d * 2.5, 22 - a)]), outs = fit(37, 44);
+  const p2 = (v) => +v.toFixed(2);
+  const OFF = 1.02;
+  // @keyframes from [%, style] steps, each kept after the one before
+  const kf = (name, steps) => {
+    let last = -1;
+    return `@keyframes ${name} { ${steps.map(([p, css]) => {
+      const q = Math.min(100, Math.max(p2(p), p2(last + 0.05)));
+      last = q;
+      return `${q}% { ${css} }`;
+    }).join(" ")} }`;
   };
-  [0, 1].forEach((k) => {
-    root.setProperty(`--bear-stars-${k}`, `url("data:image/svg+xml,${encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 1358"><defs>`
-      + `<radialGradient id="z"><stop offset="0" stop-color="#fff0c4"/><stop offset=".3" stop-color="#f0c766" stop-opacity=".55"/><stop offset="1" stop-color="#d9a040" stop-opacity="0"/></radialGradient>`
-      + `</defs>${stars.filter((_, i) => i % 2 === k).map(spark).join("")}</svg>`)}")`);
+  const frames = [];
+  order.forEach((o, n) => {
+    const from = o.rev ? -OFF : OFF, [i0, id] = ins[n], [u0, ud] = outs[n];
+    const g0 = i0 + id * 0.4, g1 = Math.min(g0 + 3, 25);
+    if (filled.has(o.d.i)) {
+      frames.push(kf(`bd${n}`, [[0, "opacity: 0"], [g0, "opacity: 0"], [g1, "opacity: 1"],
+        [u0, "opacity: 1"], [u0 + ud, "opacity: 0"], [100, "opacity: 0"]]));
+      return;
+    }
+    const on = "opacity: 1; stroke-dashoffset: 0", gone = `opacity: 0; stroke-dashoffset: ${-from}`;
+    // the gold line: fades in behind its thread, runs out at the end
+    frames.push(kf(`bd${n}`, [[0, "opacity: 0; stroke-dashoffset: 0"], [g0, "opacity: 0; stroke-dashoffset: 0"],
+      [g1, on], [u0, on], [u0 + ud, gone], [100, gone]]));
+    // its thread of light: drawn as by a pen, then fading to a trace
+    const trace = "opacity: .12; stroke-dashoffset: 0";
+    frames.push(kf(`bt${n}`, [[0, `opacity: 1; stroke-dashoffset: ${from}`], [i0, `opacity: 1; stroke-dashoffset: ${from}`],
+      [i0 + id, on], [Math.min(g1 + 1.5, 36), trace], [u0, trace], [u0 + ud, gone], [100, gone]]));
   });
+  // The stars: about every 150 units along each line, two close together
+  // merged into one. Each knows its line and how far along it sits, so it
+  // flares as the thread reaches it.
+  const starList = [];
+  order.forEach((o, n) => {
+    if (filled.has(o.d.i)) return;
+    const pts = o.rev ? [...o.d.pts].reverse() : o.d.pts;
+    pts.forEach((p, j) => {
+      if (starList.some((s) => Math.hypot(s.p[0] - p[0], s.p[1] - p[1]) < 45)) return;
+      starList.push({ p, n, u: pts.length > 1 ? j / (pts.length - 1) : 0 });
+    });
+  });
+  // when the pen (eased in and out) is a share u along its line
+  const when = (u) => (u < 0.5 ? Math.sqrt(u / 2) : 1 - Math.sqrt((1 - u) / 2));
+  const starSvg = starList.map((s, k) => {
+    const [i0, id] = ins[s.n], [u0, ud] = outs[s.n];
+    const pass = i0 + id * when(s.u), leave = u0 + ud * when(s.u);
+    const born = 2 + Math.random() * 5;
+    const sc = (o, z) => `opacity: ${o}; transform: scale(${z})`;
+    frames.push(kf(`bs${k}`, [[0, sc(0, 0.5)], [born, sc(0, 0.5)], [born + 1.2, sc(0.8, 1)],
+      [pass - 1, sc(0.7, 1)], [pass, sc(1, 1.8)], [pass + 1.5, sc(0.8, 1)], [pass + 4, sc(0.45, 0.9)],
+      [leave - 1, sc(0.45, 0.9)], [leave, sc(1, 1.4)], [45, sc(0.7, 1)], [47.5, sc(0, 0.5)], [100, sc(0, 0.5)]]));
+    const r = 7 + Math.random() * 5, [x, y] = s.p, a = r * 1.6, w = r * 0.16;
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="bs" style="animation-name: bs${k}">`
+      + `<circle r="${(r * 2.2).toFixed(1)}" fill="url(#bsh)"/>`
+      + `<path fill="#fff8e6" d="M0,${-a} Q${w},${-w} ${a},0 Q${w},${w} 0,${a} Q${-w},${w} ${-a},0 Q${-w},${-w} 0,${-a}Z"/></g></g>`;
+  }).join("");
+  const st = document.createElement("style");
+  st.textContent = frames.join("\n");
+  document.head.append(st);
+  // the drawing: just the bear and what it uses from <defs>, each line
+  // with its thread over it, the stars on top; every id marked __K, to be
+  // made each card's own (fillBearDraw)
+  const c = svg.cloneNode(true);
+  const cb = [...c.children][[...svg.children].indexOf(bear)];
+  [...c.children].forEach((el) => { if (el !== cb && el.tagName !== "defs") el.remove(); });
+  const keepAt = new Map(order.map((o, n) => [o.d.i, n]));
+  [...cb.querySelectorAll("path")].forEach((p, i) => {
+    if (!keepAt.has(i)) { p.remove(); return; }
+    const n = keepAt.get(i);
+    p.setAttribute("pathLength", "1");
+    p.setAttribute("class", "bl");
+    p.setAttribute("style", `animation-name: bd${n}`);
+    if (filled.has(i)) return;
+    const th = p.cloneNode();
+    th.removeAttribute("opacity");
+    th.setAttribute("class", "bt");
+    th.setAttribute("stroke", "#fffbe8");
+    th.setAttribute("stroke-width", "1.5");
+    th.setAttribute("fill", "none");
+    th.setAttribute("style", `animation-name: bt${n}`);
+    p.after(th);
+  });
+  const cdefs = c.querySelector("defs");
+  if (cdefs) {
+    const used = new Set();
+    let text = out.serializeToString(cb), grew = true;
+    while (grew) {
+      grew = false;
+      for (const [, id] of text.matchAll(/(?:url\(#|href="#)([^)"]+)/g)) if (!used.has(id)) { used.add(id); grew = true; }
+      text = [...cdefs.children].filter((e) => used.has(e.id)).map((e) => out.serializeToString(e)).join("");
+    }
+    [...cdefs.children].forEach((e) => { if (!used.has(e.id)) e.remove(); });
+  }
+  c.removeAttribute("width"); c.removeAttribute("height");
+  c.setAttribute("preserveAspectRatio", "xMidYMid slice");
+  let draw = out.serializeToString(c).replace(/<\/svg>\s*$/, `<defs><radialGradient id="bsh">`
+    + `<stop offset="0" stop-color="#fff4d2" stop-opacity=".9"/><stop offset=".3" stop-color="#f0c766" stop-opacity=".45"/>`
+    + `<stop offset="1" stop-color="#d9a040" stop-opacity="0"/></radialGradient></defs>${starSvg}</svg>`);
+  for (const [, id] of draw.matchAll(/ id="([^"]+)"/g)) {
+    draw = draw.split(`id="${id}"`).join(`id="${id}__K"`).split(`url(#${id})`).join(`url(#${id}__K)`).split(`href="#${id}"`).join(`href="#${id}__K"`);
+  }
+  BEAR_DRAW = draw;
+  document.querySelectorAll(".glimd").forEach(fillBearDraw);
   }
 
-  // The two constellations, over and under the bear, come and go on their
-  // own (.glimS and .glimc in style.css): each one's stars alone, as a
+  // The two constellations, over and under the bear, come and go with the
+  // bear (.glimS and .glimc in style.css): each one's stars alone, as a
   // picture, and a mask cut to just around them.
   const cons = [["gold-stars", "star-1-2"], ["gold-stars-2", "star-1-2-2"]]
     .map((ids) => ids.map((id) => svg.querySelector(`#${id}`)).filter(Boolean));
@@ -223,22 +350,37 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
   const R = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
   const dress = (c) => {
     if (c.querySelector(":scope > .glim")) return;
+    // The fan's cards lie over each other, so most of each is hidden: only
+    // every other one gets glints, and none of them dust or the frame
+    // spark. (All of it on every fan card kept ~600 animations running
+    // and made picking lag.)
+    const fan = c.matches(".fan-card");
+    if (fan && +c.style.getPropertyValue("--i") % 2 === 0) return;
     const g = document.createElement("i");
     g.className = "glim";
     g.setAttribute("aria-hidden", "true");
     // glims: a band of light across the bear · glim2/3: groups 2–5 ·
     // glime1–3: the six echoes · glimw: wake
-    // glimS: the two constellations' stars, under the glints · glimk: the
-    // bear's four pieces going out and coming back · glimz: its stars
-    for (const k of ["glimS s0", "glimS s1", "glims", "glimk k0", "glimk k1", "glimk k2", "glimk k3", "glimz z0", "glimz z1",
+    // glimS: the two constellations' stars, under the glints · glimd: the
+    // bear drawn in and out, stars, threads and lines
+    // The deck, the fan you pick from and the card flying out of it stay
+    // empty sky with only their glints: no bear, no constellations (the
+    // flyer is a copy of a fan card, and it must stay light to move).
+    const plain = c.matches(".fan-card, .deck .cback, .flyer");
+    for (const k of ["glimS s0", "glimS s1", "glims", "glimd",
       "glim2", "glim3", "glime1", "glime2", "glime3", "glimw"]) {
+      if (plain && /^glim[sSd]\b/.test(k)) continue;
       const l = document.createElement("i");
       l.className = k;
       if (k === "glims") l.append(document.createElement("i"));
+      // the bear's drawing is big: it goes in once the page is idle, so a
+      // card being picked or laid down never waits for it (the card starts
+      // as empty sky either way)
+      if (k === "glimd") whenIdle(() => fillBearDraw(l));
       g.append(l);
     }
     // glimp: floating dust, far and near
-    for (const k of ["glimp p0", "glimp p1"]) {
+    for (const k of fan ? [] : ["glimp p0", "glimp p1"]) {
       const l = document.createElement("i");
       l.className = k;
       g.append(l);
@@ -253,17 +395,17 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
       fx.className = `fx t${t}`; fy.className = "fy";
       fy.append(dot); fx.append(fy); frame.append(fx);
     }
-    g.append(frame);
+    if (!fan) g.append(frame);
     // glimL: the two constellations' lines drawing in (a band and the lines
     // inside it, sliding opposite ways)
-    for (const k of ["glimL l0", "glimL l1"]) {
+    for (const k of plain ? [] : ["glimL l0", "glimL l1"]) {
       const l = document.createElement("i");
       l.className = k;
       l.append(document.createElement("i"));
       g.append(l);
     }
     // glimc: the two constellations fading (over everything, glints too)
-    for (const k of ["glimc c0", "glimc c1"]) {
+    for (const k of plain ? [] : ["glimc c0", "glimc c1"]) {
       const l = document.createElement("i");
       l.className = k;
       g.append(l);
@@ -286,12 +428,6 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
       // every card starts empty, and its bear only comes later.
       "--vt": `${R(35, 55)}s`,
       "--dv": `${R(0.5, 6)}s`,
-      // each constellation now and then showing: its own beat and wait,
-      // always ahead, so it starts hidden
-      "--ct0": `${R(30, 50)}s`,
-      "--dc0": `${R(2, 30)}s`,
-      "--ct1": `${R(30, 50)}s`,
-      "--dc1": `${R(2, 30)}s`,
       // the dust: each card's own drift and start
       "--pt0": `${R(70, 100)}s`,
       "--dp0": `${R(-100, 0)}s`,

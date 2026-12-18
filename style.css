@@ -760,15 +760,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Once the fan has opened (see fanOut, in js/table.js), while it waits for
    a pick: a small star glides along the card tips, and each card's edge
    lights with a thin gold rim as the star passes over it. Then a long rest.
-   (Only opacity and transform move: the rim is a layer of its own over the
-   card that only fades, and the star is one layer that only turns.) */
+   (The star is one layer that only turns. The rim fades by its own
+   brightness, --rim, not by opacity: a fading layer on every card made
+   each card a turned picture of itself, and their edges went soft.) */
+@property --rim { syntax: "<number>"; inherits: false; initial-value: 0; }
 .fan-card::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 7px;
-  box-shadow: inset 0 0 0 1px rgba(255, 226, 160, .95), 0 0 3px rgba(255, 214, 130, .5);
-  opacity: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 226, 160, calc(.95 * var(--rim))), 0 0 3px rgba(255, 214, 130, calc(.5 * var(--rim)));
   pointer-events: none;
 }
 /* The star moves at an even pace, reaching card i at i × --step, so each
@@ -776,8 +777,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
    180ms in), and fades behind the star as it moves on. */
 .fan.ready .fan-card::after { animation: fan-rim 6s linear infinite; animation-delay: calc(var(--i) * var(--step, 95ms) - 180ms); }
 @keyframes fan-rim {
-  0%, 15%, 100% { opacity: 0; }
-  3%            { opacity: 1; }
+  0%, 15%, 100% { --rim: 0; }
+  3%            { --rim: 1; }
 }
 /* The star: it turns about the fan's own centre, so it keeps to the tips. */
 .fan.ready::before {
@@ -851,6 +852,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #newBtn { position: relative; padding: 9px 22px; font-size: .95rem; background: #15131c; }
 /* Quick reading: the smallest of the three, just under New reading */
 #quickBtn { position: relative; padding: 7px 18px; font-size: .85rem; background: #15131c; }
+/* On a computer screen the three are smaller (the phone keeps its size) */
+@media (min-width: 768px) and (hover: hover) {
+  .end-actions { gap: 7px; }
+  .end-actions .summary-btn { padding: 8px 18px; font-size: .88rem; }
+  #newBtn { padding: 6px 15px; font-size: .8rem; }
+  #quickBtn { padding: 5px 13px; font-size: .74rem; }
+}
 /* Holding a finger on the deck is a quick reading, not the phone's own menu */
 #deck, #fan { -webkit-touch-callout: none; }
 
@@ -2177,22 +2185,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
   animation: var(--skb, bear-sweep-back) var(--st, 11s) var(--dsh, 0s) infinite var(--sd, normal);
 }
 @keyframes bear-sweep {
-  0%       { transform: translateX(-100%); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  0%       { transform: translateX(-100%); animation-timing-function: cubic-bezier(.35, 0, .45, 1); }
   24%, 100% { transform: translateX(100%); }
 }
 @keyframes bear-sweep-back {
-  0%       { transform: translateX(100%); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  0%       { transform: translateX(100%); animation-timing-function: cubic-bezier(.35, 0, .45, 1); }
   24%, 100% { transform: translateX(-100%); }
 }
 /* two passes close together, the second quicker */
 @keyframes bear-twice {
-  0%           { transform: translateX(-100%); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  0%           { transform: translateX(-100%); animation-timing-function: cubic-bezier(.35, 0, .45, 1); }
   20%          { transform: translateX(100%); }
   20.01%, 27%  { transform: translateX(-100%); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
   39%, 100%    { transform: translateX(100%); }
 }
 @keyframes bear-twice-back {
-  0%           { transform: translateX(100%); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  0%           { transform: translateX(100%); animation-timing-function: cubic-bezier(.35, 0, .45, 1); }
   20%          { transform: translateX(-100%); }
   20.01%, 27%  { transform: translateX(100%); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
   39%, 100%    { transform: translateX(-100%); }
@@ -2201,45 +2209,25 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* The bear is mostly not there: every card back is the empty sky
    (card-back-sky.svg), and only now and then does the bear appear like a
    constellation (js/glimmer.js), each card on its own beat (--vt) and
-   wait (--dv):
-     stars light up along the bear's lines (.glimz);
-     the bear's four pieces (.glimk) are traced in one by one, head first,
-     and hold a while, the stars fading, the band of light free to pass;
-     the stars come back, the pieces go out one by one, the stars fade,
-     and the sky stays empty until next time.
+   wait (--dv): its stars twinkle in; fine threads of light are drawn
+   between them as by a pen, each star flaring as its thread reaches it;
+   the gold lines settle in behind; the bear holds a while, the band of
+   light free to pass; the lines run out the way they came, the stars
+   fade, and the sky stays empty until next time.
    The wait before the first beat shows the start (backwards fill), so the
-   card is empty from the first moment. Only opacity moves, so phones stay
-   smooth. */
-.glimk, .glimz { position: absolute; inset: 0; pointer-events: none; opacity: 0;
-  background: center / cover no-repeat; animation: var(--vt, 40s) var(--dv, 0s) infinite backwards; }
-.glimk.k0 { background-image: var(--bear-part-0, none);   animation-name: bear-k0; }
-.glimk.k1 { background-image: var(--bear-part-1, none);   animation-name: bear-k1; }
-.glimk.k2 { background-image: var(--bear-part-2, none);   animation-name: bear-k2; }
-.glimk.k3 { background-image: var(--bear-part-3, none);   animation-name: bear-k3; }
-.glimz.z0 { background-image: var(--bear-stars-0, none);  animation-name: bear-z0; }
-.glimz.z1 { background-image: var(--bear-stars-1, none);  animation-name: bear-z1; }
-/* each piece: traced in, holds, goes out */
-@keyframes bear-k0 { 0%, 4%,  34%, 100% { opacity: 0; } 7%, 31%  { opacity: 1; } }
-@keyframes bear-k1 { 0%, 6%,  36%, 100% { opacity: 0; } 9%, 33%  { opacity: 1; } }
-@keyframes bear-k2 { 0%, 8%,  38%, 100% { opacity: 0; } 11%, 35% { opacity: 1; } }
-@keyframes bear-k3 { 0%, 10%, 40%, 100% { opacity: 0; } 13%, 37% { opacity: 1; } }
+   card is empty from the first moment. Lines (.bl), threads (.bt) and
+   stars (.bs) each have their own @keyframes, made in js/glimmer.js. */
+.glimd { position: absolute; inset: 0; pointer-events: none; }
+.glimd > svg { display: block; width: 100%; height: 100%; }
+.glimd .bl, .glimd .bt, .glimd .bs { animation: var(--vt, 40s) var(--dv, 0s) infinite backwards; }
+.glimd .bl, .glimd .bt { stroke-dasharray: 1 3; stroke-dashoffset: 1.02; animation-timing-function: cubic-bezier(.35, 0, .45, 1); }
+.glimd .bs { opacity: 0; transform-box: fill-box; transform-origin: center; animation-timing-function: ease-in-out; }
 /* the band of light only while the bear is all there */
-@keyframes bear-band { 0%, 13%, 31%, 100% { opacity: 0; } 15%, 29% { opacity: 1; } }
-/* the stars: twinkle in before the bear, fade once it's there; back as it goes */
-@keyframes bear-z0 {
-  0%, 1%, 18%, 27%, 44%, 100% { opacity: 0; }
-  3%   { opacity: 1; }  4% { opacity: .6; }  5%, 14% { opacity: 1; }
-  29%  { opacity: 1; }  30% { opacity: .6; } 31%, 39% { opacity: 1; }
-}
-@keyframes bear-z1 {
-  0%, 2%, 19%, 28%, 46%, 100% { opacity: 0; }
-  4%   { opacity: 1; }  5% { opacity: .5; }  6%, 15% { opacity: 1; }
-  30%  { opacity: 1; }  31% { opacity: .5; } 32%, 41% { opacity: 1; }
-}
+@keyframes bear-band { 0%, 25%, 37%, 100% { opacity: 0; } 27%, 35% { opacity: 1; } }
 
-/* The two constellations, over and under the bear, are mostly not there
-   either: each now and then fades in, holds, and fades out, on its own
-   beat (js/glimmer.js), separately from the other and from the bear.
+/* The two constellations, over and under the bear, belong to the bear:
+   on its beat (--vt, --dv), they fade in only once the bear is all there,
+   and fade out as the bear goes.
    Their stars (.glimS) sit under the glints; over everything, glints too,
    the empty sky itself (the card back's own picture, so it's there from the
    first moment), cut to just around one constellation's stars by a still
@@ -2257,19 +2245,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
   -webkit-mask: center / cover no-repeat; mask: center / cover no-repeat;
 }
 .glimc.c0 { -webkit-mask-image: var(--stars-cut-0, none); mask-image: var(--stars-cut-0, none);
-            animation: cons-show var(--ct0, 40s) ease-in-out var(--dc0, 0s) infinite backwards; }
+            animation: cons-show var(--vt, 40s) ease-in-out var(--dv, 0s) infinite backwards; }
 .glimc.c1 { -webkit-mask-image: var(--stars-cut-1, none); mask-image: var(--stars-cut-1, none);
-            animation: cons-show var(--ct1, 40s) ease-in-out var(--dc1, 0s) infinite backwards; }
-/* the cover: there, lifts off, the stars hold, back again */
+            animation: cons-show var(--vt, 40s) ease-in-out var(--dv, 0s) infinite backwards; }
+/* the cover: lifts off once the bear is all there (13%), and comes back
+   while the bear goes out (31%-40%) */
 @keyframes cons-show {
-  0%, 8%, 64%, 100% { opacity: 1; }
-  16%, 56%          { opacity: 0; }
+  0%, 25%, 44%, 100% { opacity: 1; }
+  28%, 37%           { opacity: 0; }
 }
 
 /* Constellation lines (js/glimmer.js): fine gold lines draw from star to
-   star, left to right, hold a moment, then fade; on the same beat as their
-   constellation's showing (--ct0/--dc0, --ct1/--dc1), while the
-   stars are all there. The drawing in: a window slides in from the left
+   star, left to right, hold a moment, then fade with the bear; on the
+   bear's beat (--vt, --dv), once the constellation's stars are there. The drawing in: a window slides in from the left
    while the lines inside it slide back, so the lines stay put and appear
    left to right; the window's soft leading edge is a still mask. */
 .glimL, .glimL > i { position: absolute; inset: 0; pointer-events: none; }
@@ -2278,21 +2266,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
   -webkit-mask-image: linear-gradient(to right, #000 86%, transparent);
   mask-image: linear-gradient(to right, #000 86%, transparent);
 }
-.glimL.l0 { animation: cons-draw var(--ct0, 40s) var(--dc0, 0s) infinite backwards; }
-.glimL.l1 { animation: cons-draw var(--ct1, 40s) var(--dc1, 0s) infinite backwards; }
+.glimL.l0, .glimL.l1 { animation: cons-draw var(--vt, 40s) var(--dv, 0s) infinite backwards; }
 .glimL.l0 > i { background: var(--cons-lines-0, none) center / cover no-repeat;
-                animation: cons-draw-back var(--ct0, 40s) var(--dc0, 0s) infinite backwards; }
+                animation: cons-draw-back var(--vt, 40s) var(--dv, 0s) infinite backwards; }
 .glimL.l1 > i { background: var(--cons-lines-1, none) center / cover no-repeat;
-                animation: cons-draw-back var(--ct1, 40s) var(--dc1, 0s) infinite backwards; }
+                animation: cons-draw-back var(--vt, 40s) var(--dv, 0s) infinite backwards; }
 @keyframes cons-draw {
-  0%, 18%   { opacity: 1; transform: translateX(-100%); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  32%       { opacity: 1; transform: none; }
-  42%       { opacity: 1; transform: none; }
-  52%, 100% { opacity: 0; transform: none; }
+  0%, 27%   { opacity: 1; transform: translateX(-100%); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  33%       { opacity: 1; transform: none; }
+  37%       { opacity: 1; transform: none; }
+  44%, 100% { opacity: 0; transform: none; }
 }
 @keyframes cons-draw-back {
-  0%, 18%   { transform: translateX(100%); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  32%, 100% { transform: none; }
+  0%, 27%   { transform: translateX(100%); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  33%, 100% { transform: none; }
 }
 
 /* Floating dust (js/glimmer.js): gold motes drifting slowly down the card at
@@ -2441,22 +2428,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
    to fill the screen: cards sized by the window's height, all of a
    spread in one row, a bigger fan and deck, larger names under cards. */
 @media (min-width: 900px) and (min-height: 560px) {
-  .slots-wrap { margin-top: 16px; padding-top: 88px; }
+  .slots-wrap { margin-top: 16px; padding-top: min(88px, 8vh); }
   /* room above the cards (padding) for the name that glows in when one
      is turned over, so it never runs into the header or the cards */
-  .slots { --gap: 24px; --row-gap: 18px; --text-h: 78px; --max-w: 300px; }
+  .slots { --gap: 24px; --row-gap: 18px; --text-h: min(78px, 9vh); --max-w: 300px; }
   .slot-name { margin-top: 10px; font-size: clamp(.9rem, 9cqi, 1.22rem); }
   .slot-kw { font-size: clamp(.8rem, 7.5cqi, 1rem); }
   .slot-label { font-size: .9rem; margin-top: 6px; }
 
-  .deck-area { height: 230px; --fw: 80px; --fh: 140px; }
+  .deck-area { height: min(230px, 30vh); --fw: min(80px, 12.6vh); --fh: min(140px, 22vh); }
   /* sit the fan a little higher so its tilted outer cards keep their
      corners on screen */
   .deck, .fan-card { bottom: 30px; }
   .hint { font-size: 1.1rem; }
 
   #table .bar #spreadName { font-size: 1.35rem; }
-  #table .bar .link { font-size: 1.1rem; width: auto; min-width: 80px; white-space: nowrap; }
+  #table .bar .link { font-size: .95rem; width: auto; min-width: 80px; white-space: nowrap; }
 
   /* The home screen opens up a little too. */
   .spread-list { max-width: 34rem; gap: 12px; }
@@ -3406,9 +3393,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .theme-btn {
   flex: 1;
   min-width: 0;
-  max-width: 15rem;
+  max-width: 12rem;
   margin: 0 6px;
-  padding: 5px 12px;
+  padding: 4px 10px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -3416,7 +3403,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: 999px;
   background: none;
   color: var(--gold);
-  font: italic .95rem var(--serif);
+  font: italic .85rem var(--serif);
 }
 .theme-btn.on { font-style: normal; border-color: rgba(201, 169, 110, .7); background: rgba(201, 169, 110, .1); }
 .theme-btn:disabled { border-color: transparent; background: none; }
@@ -4418,3 +4405,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mirror-note { font-style: italic; font-size: .85rem; color: var(--muted); max-width: 100%; line-height: 1.25; margin-top: 3px; }
 .mirror-row.ki-linked .mirror-gem, .mirror-row[aria-pressed="true"] .mirror-gem, .mirror-row:hover .mirror-gem { background: var(--gold); }
 .mirror-row.ki-linked :is(.mirror-a, .mirror-b), .mirror-row[aria-pressed="true"] :is(.mirror-a, .mirror-b) { color: #f6dca6; }
+
+/* Home on the spread page: a small line-drawn house instead of words. */
+#table .bar .home-icon { display: inline-flex; align-items: center; color: var(--muted); transition: color .2s; }
+#table .bar .home-icon:is(:hover, :focus-visible) { color: var(--gold); }
+#table .bar .home-icon svg { display: block; }

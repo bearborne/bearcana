@@ -17,7 +17,13 @@ Home screen: bigger Bearcana title, "Choose a spread" removed, Sky now button wi
 
 Card back magic (da9ecac on `feature/icon-editor`, not pushed) + uncommitted: card backs now start as empty sky (`card-back-sky.svg`); the bear and each constellation come and go on their own beats; dust falls downward, half as much. All in `js/glimmer.js` + `.glim*` in style.css. Not tried on a phone.
 
-Bear constellation (committed and pushed in 3601c87): the bear now goes out like a constellation — stars light up on its lines, the lines go out piece by piece (head first), stars fade, then stars return and the lines are traced back in. `.glimv/.glimk/.glimz` in style.css, built in `js/glimmer.js`. Nose glow removed; nose made slimmer (about 22% narrower, 14% shorter). Cache bumped to tarot-v159. Not tried on a phone.
+Bear constellation (pushed in 3601c87; since then, not committed: top and bottom constellations now show only once the bear is fully in and fade out with it, cache tarot-v160): the bear now goes out like a constellation — stars light up on its lines, the lines go out piece by piece (head first), stars fade, then stars return and the lines are traced back in. `.glimv/.glimk/.glimz` in style.css, built in `js/glimmer.js`. Nose glow removed; nose made slimmer (about 22% narrower, 14% shorter). Cache bumped to tarot-v159. Not tried on a phone.
+
+Spread page + card backs (not committed, cache tarot-v164): the gold star over the fan stops once the last card is picked. The deck and pick fan stay empty sky with glints only. Elsewhere the bear appears in style C from `labs/bear-draw-mockups.html`: its stars twinkle in, threads of light are drawn star to star (head outline first), each star flares as its thread reaches it, the gold settles in behind, then the band of light and side constellations (all inline SVG in `.glimd`, `js/glimmer.js` + style.css; old `.glimz` star pictures removed). Not tried on a phone. Browser zoom: Ctrl+0/− blocked by the no-zoom change, user not yet answered whether to allow it on PC.
+
+Short wide windows (not committed, cache tarot-v167): the spread table's fixed gaps and deck shrink with window height, so card slots get the room (79 → 191 px tall at 1919×604). Home link and "Add a theme" button made smaller. Home link is now a small line-drawn house icon (gold on hover).
+
+All of the above committed and pushed on `feature/icon-editor` (cache tarot-v172), plus: end-of-reading buttons (Reading summary / New reading / Quick reading) smaller on computer screens only.
 
 ## Next
 - Check the card back magic is smooth on the real phone

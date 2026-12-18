@@ -442,6 +442,7 @@ function layCard(slot, card, reversed) {
   if (S.picked === S.n) {
     S.phase = "busy";
     $("deck").hidden = true;   // (if every card was chosen by hand before the deck opened)
+    $("fan").classList.remove("ready");   // (its star stops with the last card gone)
     S.title = nameReading(S.slots.map((s) => ({ card: s.card, reversed: s.reversed }))) || S.spread.name;
     // The reading is saved now, so its theme is settled.
     $("themeBtn").disabled = true;
