@@ -356,6 +356,10 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
     // and made picking lag.)
     const fan = c.matches(".fan-card");
     if (fan && +c.style.getPropertyValue("--i") % 2 === 0) return;
+    // The deck pile's cards lie exactly under its top one: only that one
+    // shows, so only it gets glints. (Ten sets of glints on a pile that
+    // moves made the spread's cast and the fan's opening stutter.)
+    if (c.matches(".deck .cback") && c !== c.parentNode.lastElementChild) return;
     const g = document.createElement("i");
     g.className = "glim";
     g.setAttribute("aria-hidden", "true");

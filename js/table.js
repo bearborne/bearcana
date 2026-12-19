@@ -100,6 +100,7 @@ function castSpread(btn, n) {
   const list = $("spreadList");
   list.classList.add("chosen");
   btn.classList.add("pick");
+  $("home").classList.add("casting");   // (the card-of-the-day deck rests: see #home.casting)
   const fan = btn.querySelector(".spread-fan");
   const fr = fan.getBoundingClientRect(), u = fr.width / 46;   // the fan's drawing is 46 wide (see spreadFan)
   const w = 11 * u, h = 18 * u, big = 1.8;
@@ -136,6 +137,7 @@ function castSpread(btn, n) {
     fan.style.opacity = "";   // (home is hidden now: all back as it was, for next time)
     list.classList.remove("chosen");
     btn.classList.remove("pick");
+    $("home").classList.remove("casting");
     const reading = S;
     cards.forEach((c, k) => {
       const slot = reading?.slots[k];
@@ -310,7 +312,8 @@ async function fanOut() {
   const fan = $("fan");
   const pile = $("deck");
   fan.innerHTML = "";
-  fan.classList.remove("ready");
+  fan.classList.remove("ready", "flying");
+  delete fan.dataset.flights;
   // For the waiting star and rim light: how far the fan reaches each side,
   // and when the star passes over each card (see .fan.ready in style.css).
   fan.style.setProperty("--span", `${width / 2}deg`);
@@ -494,6 +497,14 @@ async function flyToSlot(slot, t, fanCard) {
   });
   document.body.append(flyer);
   fanCard.style.visibility = "hidden";
+  // The fan's glints rest while a card flies (see .fan.flying in style.css).
+  const fanEl = $("fan");
+  fanEl.dataset.flights = +(fanEl.dataset.flights || 0) + 1;
+  fanEl.classList.add("flying");
+  const rest = () => {
+    fanEl.dataset.flights = Math.max(0, +fanEl.dataset.flights - 1);
+    if (!+fanEl.dataset.flights) fanEl.classList.remove("flying");
+  };
 
   const fx = calm ? "classic" : nextPickFx();
   if (fx === "classic") {
@@ -518,6 +529,7 @@ async function flyToSlot(slot, t, fanCard) {
   }
   t.style.visibility = "";
   flyer.remove();
+  rest();
   await landed(slot, reading, fx);
 }
 

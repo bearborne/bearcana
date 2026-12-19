@@ -511,6 +511,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .spread-edge.gone { opacity: 0; }
 .spread-edge path { fill: none; stroke: rgba(255, 230, 180, .95); stroke-width: 1; }
 .spread-edge circle { fill: #fff6e2; }
+/* Casting a spread (see castSpread): the card-of-the-day deck steps back
+   too, and its glints and bear rest (they made the cast stutter). */
+#home.casting .float-deck { opacity: .3; transition: opacity .2s ease-out; }
+#home.casting .float-deck .glim { display: none; }
 /* Chosen: the other buttons step back while the chosen numeral flares. */
 .spread-list.chosen .spread-btn:not(.pick) { opacity: .3; transform: translateY(4px) scale(.96); filter: saturate(.5); }
 .spread-btn.pick { border-color: rgba(255, 220, 150, .95); box-shadow: 0 0 14px rgba(255, 200, 110, .35), inset 0 0 10px rgba(255, 200, 110, .12); }

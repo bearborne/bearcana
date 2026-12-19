@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-19: reading name (e.g. "Shining Spark") got a dark backing + black shadow so it reads easily. Pushed to main, cache tarot-v174.**
+
 **2026-12-19: `feature/icon-editor` merged into `main` and pushed (cache tarot-v173). Card back magic, new icons, home tweaks, no-zoom and the icon editor lab are all live.** Conflicts (icons, card-back-art.svg, sw.js) took the branch's newer versions.
 
 Card back stars sparkle (`js/glimmer.js`): fine white + gold glints on random beats, echo from a nearby star, card wakes on hover/touch. Preview: `labs/glimmer-lab.html`. Phone smoothness not checked. Pushed to `feature/icon-editor` with the new app icon edit (not on main yet).
