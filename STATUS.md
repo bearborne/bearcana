@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-19: tab and home-screen icon PNGs got the new outlined nose (only the nose changed). Pushed, cache tarot-v177.**
+
 **2026-12-19: pick flights smoother on PC (23 → 3 slow frames): no glints on the flying card, fan glints off from the first pick, laid cards' glints wait until every place is filled. Pushed, cache tarot-v176. Not yet tried by the user.**
 
 **2026-12-19: PC stutter in spread cast → fan → pick fixed: card-back glints were the cause. Deck pile glints only on top card, fan glints off while it sweeps or a card flies, home card-of-the-day glints off while casting. Code went out inside commit 3ae955c; cache bumped to tarot-v175 and pushed.**
