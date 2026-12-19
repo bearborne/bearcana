@@ -9,7 +9,7 @@ New `labs/icon-editor.html` (branch `feature/icon-editor`): click any piece of a
 
 Pushed (`feature/icon-editor`): multi-pick + copy/paste in the editor, and the new app icon with thin gold 4-point stars over the bear.
 
-Live on `main` (site): the card page + summary overhaul (`feature/keyword-themes`, merged 2026-12-11), the star icon + card back, and the 3 old local commits. The editor stays on `feature/icon-editor`, by choice.
+Live on `main` (site): the card page + summary overhaul (`feature/keyword-themes`, merged 2026-12-11), the star icon + card back, and the 3 old local commits. (`feature/icon-editor` deleted 2026-12-19 after merging; no new work goes there.)
 
 Browser tab icon is now `icon-tab.png` = the new bear picture the user gave (pushed to `feature/icon-editor` and GitHub `main`).
 
