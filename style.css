@@ -805,6 +805,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .fan.ready .fan-card::after, .fan.ready::before { animation: none; }
 }
+/* The fan's glints rest while it sweeps open and while a picked card flies
+   (see fanOut and flyToSlot): their layers on every moving card made both
+   stutter. */
+.fan:not(.ready) .glim, .fan.flying .glim { display: none; }
 /* The glow round a card as the fan sweeps out (see fanOut). */
 .fan-glow {
   position: absolute;
@@ -865,7 +869,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* The reading's summary */
 .summary-title { margin-bottom: 10px; }
 /* The summary's title is the reading's name: it looks like the heading, and renames on tap */
-.reading-title.summary-name { max-width: calc(100% - 2.4em); font: inherit; letter-spacing: inherit; color: inherit; text-shadow: none; }
+.reading-title.summary-name { max-width: calc(100% - 2.4em); font: inherit; letter-spacing: inherit; color: inherit; text-shadow: none; background: none; box-shadow: none; padding: 2px 0; }
 .summary-title .rename-box .rename-input.big { font-size: max(1.2rem, 16px); }
 /* LAYOUT RULE: a row of a reading's cards always shows every card, in
    even rows (--cols set by app.js), never cut off at the screen's edge.
@@ -2029,7 +2033,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-family: "IM Fell English SC", var(--read);
   font-size: 1.3rem;
   letter-spacing: .03em;
-  text-shadow: 0 0 10px rgba(255, 214, 130, .35);
+  /* dark backing so the name reads over the busy table behind it */
+  padding: 2px .5em;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .6);
+  box-shadow: 0 0 12px 6px rgba(0, 0, 0, .6);
+  text-shadow: 0 1px 3px #000, 0 0 8px #000;
 }
 .reading-title .rename-mark {
   position: absolute;
