@@ -204,12 +204,12 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
   //   7.5–22  fine threads of light run along its lines, star to star, as
   //           by a pen, each slower than its turn so they overlap; each
   //           star flares as its thread reaches it
-  //   …–25    the gold lines settle in behind the threads, which fade
+  //   …–24    the gold lines follow just behind the threads, which then fade
   //   25–37   the bear whole (the band of light and the two constellations
   //           come then: style.css)
   //   37–44   the lines run out the way they came, each star flaring as
-  //           its line leaves it
-  //   44–47   the stars fade; empty sky until next time
+  //           its line leaves it, then going out (by about 48); empty sky
+  //           until next time
   // The pen's own time first: each line's length, a short lift between
   // lines; then fitted to the beat.
   const slots = [];
@@ -236,20 +236,23 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
   const frames = [];
   order.forEach((o, n) => {
     const from = o.rev ? -OFF : OFF, [i0, id] = ins[n], [u0, ud] = outs[n];
-    const g0 = i0 + id * 0.4, g1 = Math.min(g0 + 3, 25);
+    const g0 = i0 + id * 0.4, g1 = Math.min(g0 + 3, 25);   // (filled shapes)
     if (filled.has(o.d.i)) {
       frames.push(kf(`bd${n}`, [[0, "opacity: 0"], [g0, "opacity: 0"], [g1, "opacity: 1"],
         [u0, "opacity: 1"], [u0 + ud, "opacity: 0"], [100, "opacity: 0"]]));
       return;
     }
     const on = "opacity: 1; stroke-dashoffset: 0", gone = `opacity: 0; stroke-dashoffset: ${-from}`;
-    // the gold line: fades in behind its thread, runs out at the end
-    frames.push(kf(`bd${n}`, [[0, "opacity: 0; stroke-dashoffset: 0"], [g0, "opacity: 0; stroke-dashoffset: 0"],
-      [g1, on], [u0, on], [u0 + ud, gone], [100, gone]]));
-    // its thread of light: drawn as by a pen, then fading to a trace
+    // the gold line: follows a little behind its thread, warming as it
+    // goes, so it never shows ahead of the pen; runs out at the end
+    const lag = Math.min(1.5, id * 0.2), ge = i0 + id + lag;
+    frames.push(kf(`bd${n}`, [[0, `opacity: 0; stroke-dashoffset: ${from}`], [i0 + lag, `opacity: .55; stroke-dashoffset: ${from}`],
+      [ge, on], [u0, on], [u0 + ud, gone], [100, gone]]));
+    // its thread of light: drawn as by a pen, stays bright until the
+    // gold has caught up, then fades to a trace
     const trace = "opacity: .12; stroke-dashoffset: 0";
     frames.push(kf(`bt${n}`, [[0, `opacity: 1; stroke-dashoffset: ${from}`], [i0, `opacity: 1; stroke-dashoffset: ${from}`],
-      [i0 + id, on], [Math.min(g1 + 1.5, 36), trace], [u0, trace], [u0 + ud, gone], [100, gone]]));
+      [i0 + id, on], [ge, on], [Math.min(ge + 3, 36), trace], [u0, trace], [u0 + ud, gone], [100, gone]]));
   });
   // The stars: about every 150 units along each line, two close together
   // merged into one. Each knows its line and how far along it sits, so it
@@ -268,11 +271,15 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
   const starSvg = starList.map((s, k) => {
     const [i0, id] = ins[s.n], [u0, ud] = outs[s.n];
     const pass = i0 + id * when(s.u), leave = u0 + ud * when(s.u);
-    const born = 2 + Math.random() * 5;
+    // born early enough to have settled before its thread arrives
+    const born = 2 + Math.random() * Math.max(0, Math.min(5, pass - 5));
     const sc = (o, z) => `opacity: ${o}; transform: scale(${z})`;
-    frames.push(kf(`bs${k}`, [[0, sc(0, 0.5)], [born, sc(0, 0.5)], [born + 1.2, sc(0.8, 1)],
+    // twinkles in with a small flash; flares as the thread passes; flares
+    // once more as its line leaves, then goes out: so the bear fades the
+    // way it was drawn, not all at once
+    frames.push(kf(`bs${k}`, [[0, sc(0, 0.4)], [born, sc(0, 0.4)], [born + 0.6, sc(1, 1.3)], [born + 1.8, sc(0.75, 1)],
       [pass - 1, sc(0.7, 1)], [pass, sc(1, 1.8)], [pass + 1.5, sc(0.8, 1)], [pass + 4, sc(0.45, 0.9)],
-      [leave - 1, sc(0.45, 0.9)], [leave, sc(1, 1.4)], [45, sc(0.7, 1)], [47.5, sc(0, 0.5)], [100, sc(0, 0.5)]]));
+      [leave - 1, sc(0.45, 0.9)], [leave, sc(1, 1.4)], [leave + 1.5, sc(0.6, 0.95)], [leave + 4, sc(0, 0.5)], [100, sc(0, 0.5)]]));
     const r = 7 + Math.random() * 5, [x, y] = s.p, a = r * 1.6, w = r * 0.16;
     return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="bs" style="animation-name: bs${k}">`
       + `<circle r="${(r * 2.2).toFixed(1)}" fill="url(#bsh)"/>`

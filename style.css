@@ -258,18 +258,27 @@ button { font: inherit; color: inherit; cursor: pointer; }
   cursor: pointer;   /* (only the cards answer a tap, not the space round them) */
 }
 .fd-card.lift { transform: translateY(-6px) scale(1.12); transform-origin: 50% 100%; z-index: 2; }
-/* The bob moves the card by `top`, not a transform: an animated transform
-   gives each card its own GPU layer, drawn upright and then turned to the
-   fan's angle as a picture, which left the thin gold lines stair-stepped.
-   Moved by `top`, the card is painted straight at its angle. Phones too: the
-   steps showed on them as well, and on their dense screens `top` moves in
-   fine device-pixel steps, so the bob stays smooth. */
-.fd-bob { position: relative; top: 0; width: 100%; height: 100%; animation: fd-bob 3.2s ease-in-out infinite; }
-@keyframes fd-bob { 0%, 100% { top: 0; } 50% { top: var(--bob, -6px); } }
-/* But `top` snaps to whole pixels, so a 6px bob jerks along in a few steps a
-   second. The lifted card (the card of the day) stands upright, with nothing
-   to stair-step, so it floats by transform, smoothly. */
-.fd-card.lift .fd-bob { animation-name: fd-bob-t; }
+/* The bob slides each card up and down on the graphics card, so nothing is
+   redrawn while it floats (the card backs hold a lot: the bear drawing,
+   masks, dust). A sliding layer is drawn upright and then turned as a
+   picture, which left the thin gold lines stair-stepped; so the bob layer
+   turns itself back upright (rotate by -a), and the card's angle is put
+   back inside it, on .fd-flip (`rotate: a`), where it's painted straight at
+   its angle. The two turns cancel, so the card stands as before; the layer
+   is only ever an upright picture moved straight up and down. */
+.fd-bob {
+  position: relative; width: 100%; height: 100%;
+  transform: rotate(calc(var(--a) * -1));
+  animation: fd-bob 3.2s ease-in-out infinite;
+}
+@keyframes fd-bob {
+  0%, 100% { transform: rotate(calc(var(--a) * -1)) translateY(0); }
+  50% { transform: rotate(calc(var(--a) * -1)) translateY(var(--bob, -6px)); }
+}
+.fd-bob > .fd-flip { rotate: var(--a); }
+/* The lifted card (the card of the day) stands upright: plain bob. */
+.fd-card.lift .fd-bob { transform: none; animation-name: fd-bob-t; }
+.fd-card.lift .fd-bob > .fd-flip { rotate: none; }
 @keyframes fd-bob-t { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(var(--bob, -6px)); } }
 .fd-flip {
   position: relative;
