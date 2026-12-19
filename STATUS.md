@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-19: `feature/icon-editor` merged into `main` and pushed (cache tarot-v173). Card back magic, new icons, home tweaks, no-zoom and the icon editor lab are all live.** Conflicts (icons, card-back-art.svg, sw.js) took the branch's newer versions.
+
 Card back stars sparkle (`js/glimmer.js`): fine white + gold glints on random beats, echo from a nearby star, card wakes on hover/touch. Preview: `labs/glimmer-lab.html`. Phone smoothness not checked. Pushed to `feature/icon-editor` with the new app icon edit (not on main yet).
 
 New `labs/icon-editor.html` (branch `feature/icon-editor`): click any piece of an icon.svg to move, resize, turn, recolor, hide or delete it; Save makes a dated copy in `icon-versions/`; "Use as icon" in the Saved copies list makes one the real icon (+ PNGs). Also opens card backs (card-back*.svg). Has brush, eraser and a "Click picks pieces" switch (committed). New (not committed yet): Ctrl/Shift+click in the pieces list picks several; Copy pieces (Ctrl+C) / Paste (Ctrl+V) works across editor tabs, bringing gradients along and fitting to the other icon's size. Start it with `labs/Open Icon Editor.bat` (port 8797): it lists every app's icon and saves straight back into that app's folder.
