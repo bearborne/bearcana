@@ -360,6 +360,9 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
     // shows, so only it gets glints. (Ten sets of glints on a pile that
     // moves made the spread's cast and the fan's opening stutter.)
     if (c.matches(".deck .cback") && c !== c.parentNode.lastElementChild) return;
+    // The card flying from the fan to its place moves too fast to see
+    // glints, and their layers moving with it made the flight lag.
+    if (c.matches(".flyer")) return;
     const g = document.createElement("i");
     g.className = "glim";
     g.setAttribute("aria-hidden", "true");

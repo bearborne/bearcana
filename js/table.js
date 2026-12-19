@@ -29,6 +29,7 @@ function startReading(spread, from) {
 
   const slots = $("slots");
   slots.innerHTML = "";
+  slots.classList.add("hush");   // (no glints on laid cards until all are laid: see landed)
   slots.dataset.count = Math.min(n, 5);
   layoutSlots();
   spread.positions.forEach((pos, i) => {
@@ -312,8 +313,7 @@ async function fanOut() {
   const fan = $("fan");
   const pile = $("deck");
   fan.innerHTML = "";
-  fan.classList.remove("ready", "flying");
-  delete fan.dataset.flights;
+  fan.classList.remove("ready", "picked");
   // For the waiting star and rim light: how far the fan reaches each side,
   // and when the star passes over each card (see .fan.ready in style.css).
   fan.style.setProperty("--span", `${width / 2}deg`);
@@ -497,14 +497,8 @@ async function flyToSlot(slot, t, fanCard) {
   });
   document.body.append(flyer);
   fanCard.style.visibility = "hidden";
-  // The fan's glints rest while a card flies (see .fan.flying in style.css).
-  const fanEl = $("fan");
-  fanEl.dataset.flights = +(fanEl.dataset.flights || 0) + 1;
-  fanEl.classList.add("flying");
-  const rest = () => {
-    fanEl.dataset.flights = Math.max(0, +fanEl.dataset.flights - 1);
-    if (!+fanEl.dataset.flights) fanEl.classList.remove("flying");
-  };
+  // From the first pick on, the fan's glints rest (see .fan.picked in style.css).
+  $("fan").classList.add("picked");
 
   const fx = calm ? "classic" : nextPickFx();
   if (fx === "classic") {
@@ -529,7 +523,6 @@ async function flyToSlot(slot, t, fanCard) {
   }
   t.style.visibility = "";
   flyer.remove();
-  rest();
   await landed(slot, reading, fx);
 }
 
@@ -546,6 +539,7 @@ async function landed(slot, reading, fx) {
     await gatherFan();
     if (S !== reading) return;
     S.phase = "turn";
+    $("slots").classList.remove("hush");   // every card laid: their glints wake
     refreshKeywords();   // now that every card is known
     if (S.revealed === S.n) setHint("");
     else setHint(S.n === 1 ? "Tap the card to turn it over" : "Tap a card to turn it over");

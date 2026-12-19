@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-19: pick flights smoother on PC (23 → 3 slow frames): no glints on the flying card, fan glints off from the first pick, laid cards' glints wait until every place is filled. Pushed, cache tarot-v176. Not yet tried by the user.**
+
 **2026-12-19: PC stutter in spread cast → fan → pick fixed: card-back glints were the cause. Deck pile glints only on top card, fan glints off while it sweeps or a card flies, home card-of-the-day glints off while casting. Code went out inside commit 3ae955c; cache bumped to tarot-v175 and pushed.**
 
 **2026-12-19: reading name (e.g. "Shining Spark") got a dark backing + black shadow so it reads easily. Pushed to main, cache tarot-v174.**

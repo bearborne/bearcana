@@ -809,10 +809,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .fan.ready .fan-card::after, .fan.ready::before { animation: none; }
 }
-/* The fan's glints rest while it sweeps open and while a picked card flies
-   (see fanOut and flyToSlot): their layers on every moving card made both
-   stutter. */
-.fan:not(.ready) .glim, .fan.flying .glim { display: none; }
+/* Glints rest while cards are being picked: on the fan while it sweeps open
+   and from the first pick on (see fanOut and flyToSlot), and on the cards
+   already laid in their places until every place is filled (#slots.hush,
+   see startReading and landed). Their layers made the picks lag. */
+.fan:not(.ready) .glim, .fan.picked .glim, #slots.hush .glim { display: none; }
 /* The glow round a card as the fan sweeps out (see fanOut). */
 .fan-glow {
   position: absolute;
