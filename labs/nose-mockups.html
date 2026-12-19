@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nose mockups</title>
+<style>
+  body { margin: 0; background: #1c1520; color: #e8d2a9; font: 15px Georgia, serif; }
+  .grid { display: flex; flex-wrap: wrap; gap: 14px; padding: 14px; justify-content: center; }
+  figure { margin: 0; text-align: center; }
+  svg { width: 230px; height: 240px; background: #35273a; border: 1px solid #6b5636; border-radius: 8px; display: block; }
+  figcaption { margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="grid" id="grid"></div>
+<script>
+// The bear's head from card-back-art.svg, with the nose drawn five ways.
+const NOSE_T = "translate(392 556) scale(0.78 0.86) translate(-392 -556)";
+const LINE = 3.47, NOSE_LINE = LINE / 0.82;
+// a short line from the bottom of the nose down to where the mouth lines meet
+const JOIN = `<path d="M392,593.5 L393.5,603" fill="none" stroke="url(#gilt-2)" stroke-width="${LINE}" stroke-linecap="round"/>`;
+const ways = [
+  ["1 · Now (solid)", (d) => `<path transform="${NOSE_T}" d="${d}" fill="url(#gilt-2)"/>`],
+  ["2 · Outline only", (d) => `<path transform="${NOSE_T}" d="${d}" fill="none" stroke="url(#gilt-2)" stroke-width="${NOSE_LINE}" stroke-linejoin="round"/>`],
+  ["3 · Outline + faint fill", (d) => `<path transform="${NOSE_T}" d="${d}" fill="url(#gilt-2)" fill-opacity=".28" stroke="url(#gilt-2)" stroke-width="${NOSE_LINE}" stroke-linejoin="round"/>`],
+  ["4 · Like 3, joined to mouth", (d) => ways[2][1](d) + JOIN],
+  ["5 · Smaller solid, joined", (d) => `<path transform="translate(392 568) scale(0.6) translate(-392 -568) ${NOSE_T}" d="${d}" fill="url(#gilt-2)"/>`
+    + `<path d="M392,586 L393.5,603" fill="none" stroke="url(#gilt-2)" stroke-width="${LINE}" stroke-linecap="round"/>`],
+];
+fetch("../card-back-art.svg").then((r) => r.text()).then((text) => {
+  const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+  const s = new XMLSerializer();
+  const defs = s.serializeToString(doc.querySelector("defs"));
+  const lines = s.serializeToString(doc.querySelector('g[stroke-width="3.47"]'));
+  const nose = doc.querySelector('g[fill="url(#gilt-2)"] path').getAttribute("d");
+  document.getElementById("grid").innerHTML = ways.map(([name, draw]) =>
+    `<figure><svg viewBox="300 490 190 200">${defs}${lines}${draw(nose)}</svg><figcaption>${name}</figcaption></figure>`).join("");
+});
+</script>
+</body>
+</html>

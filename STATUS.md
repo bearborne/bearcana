@@ -1,0 +1,34 @@
+# Bearcana status
+
+## Where I left off
+Card back stars sparkle (`js/glimmer.js`): fine white + gold glints on random beats, echo from a nearby star, card wakes on hover/touch. Preview: `labs/glimmer-lab.html`. Phone smoothness not checked. Pushed to `feature/icon-editor` with the new app icon edit (not on main yet).
+
+New `labs/icon-editor.html` (branch `feature/icon-editor`): click any piece of an icon.svg to move, resize, turn, recolor, hide or delete it; Save makes a dated copy in `icon-versions/`; "Use as icon" in the Saved copies list makes one the real icon (+ PNGs). Also opens card backs (card-back*.svg). Has brush, eraser and a "Click picks pieces" switch (committed). New (not committed yet): Ctrl/Shift+click in the pieces list picks several; Copy pieces (Ctrl+C) / Paste (Ctrl+V) works across editor tabs, bringing gradients along and fitting to the other icon's size. Start it with `labs/Open Icon Editor.bat` (port 8797): it lists every app's icon and saves straight back into that app's folder.
+
+Pushed (`feature/icon-editor`): multi-pick + copy/paste in the editor, and the new app icon with thin gold 4-point stars over the bear.
+
+Live on `main` (site): the card page + summary overhaul (`feature/keyword-themes`, merged 2026-12-11), the star icon + card back, and the 3 old local commits. The editor stays on `feature/icon-editor`, by choice.
+
+Browser tab icon is now `icon-tab.png` = the new bear picture the user gave (pushed to `feature/icon-editor` and GitHub `main`).
+
+No zoom anywhere in the app (pinch, double-tap, Ctrl zoom): committed on `feature/icon-editor` (b2c8a31), not pushed. Checked in phone mode, not on a real phone.
+
+Home screen: bigger Bearcana title, "Choose a spread" removed, Sky now button without the ✦ (e826764 on `feature/icon-editor`, not pushed).
+
+Card back magic (da9ecac on `feature/icon-editor`, not pushed) + uncommitted: card backs now start as empty sky (`card-back-sky.svg`); the bear and each constellation come and go on their own beats; dust falls downward, half as much. All in `js/glimmer.js` + `.glim*` in style.css. Not tried on a phone.
+
+Bear constellation (pushed in 3601c87; since then, not committed: top and bottom constellations now show only once the bear is fully in and fade out with it, cache tarot-v160): the bear now goes out like a constellation — stars light up on its lines, the lines go out piece by piece (head first), stars fade, then stars return and the lines are traced back in. `.glimv/.glimk/.glimz` in style.css, built in `js/glimmer.js`. Nose glow removed; nose made slimmer (about 22% narrower, 14% shorter). Cache bumped to tarot-v159. Not tried on a phone.
+
+Spread page + card backs (not committed, cache tarot-v164): the gold star over the fan stops once the last card is picked. The deck and pick fan stay empty sky with glints only. Elsewhere the bear appears in style C from `labs/bear-draw-mockups.html`: its stars twinkle in, threads of light are drawn star to star (head outline first), each star flares as its thread reaches it, the gold settles in behind, then the band of light and side constellations (all inline SVG in `.glimd`, `js/glimmer.js` + style.css; old `.glimz` star pictures removed). Not tried on a phone. Browser zoom: Ctrl+0/− blocked by the no-zoom change, user not yet answered whether to allow it on PC.
+
+Short wide windows (not committed, cache tarot-v167): the spread table's fixed gaps and deck shrink with window height, so card slots get the room (79 → 191 px tall at 1919×604). Home link and "Add a theme" button made smaller. Home link is now a small line-drawn house icon (gold on hover).
+
+All of the above committed and pushed on `feature/icon-editor` (cache tarot-v172), plus: end-of-reading buttons (Reading summary / New reading / Quick reading) smaller on computer screens only.
+
+## Next
+- Check the card back magic is smooth on the real phone
+- Try pinching on the real phone once no-zoom is live
+- Keep `feature/icon-editor` off main (editor is a tool, not part of the app)
+- Try the icon editor on each app's icon
+
+## Notes

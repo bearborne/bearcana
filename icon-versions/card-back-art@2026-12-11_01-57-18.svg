@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 1358" width="784" height="1358">
+  <!-- Made in labs/card-back-lab.html · settings: {"artScale":0.72,"artY":20,"lineW":7.2,"haloR":272,"haloY":499,"haloW":5.2,"halo2Gap":0,"halo2W":0,"openAt":94,"openW":0,"outerInset":17,"outerW":3.9,"outerR":30,"innerGap":24,"innerW":2.2,"innerR":25,"suitX":99,"suitY":94,"suitSize":6.75,"suitW":4.5,"vignette":0.75,"glow":0,"grain":0.1,"shine":0.3,"shineBlur":14,"sheen":0.7,"sheenAngle":35,"goldStyle":"metal","suits":"on","frame":"double","bg":"#35273a","gold":"#d6ae62","frameGold":"#d9b56f"} -->
+  <defs>
+    <linearGradient id="gilt" gradientUnits="userSpaceOnUse" x1="150" y1="300" x2="650" y2="1000"><stop offset="0" stop-color="#e8d2a9"/><stop offset=".5" stop-color="#d6ae62"/><stop offset="1" stop-color="#9a7d47"/></linearGradient>
+    <linearGradient id="giltFrame" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="784" y2="1358"><stop offset="0" stop-color="#ead6b0"/><stop offset="1" stop-color="#d9b56f"/></linearGradient>
+    <radialGradient id="vig" cx="392" cy="600" r="900" gradientUnits="userSpaceOnUse"><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>
+    <radialGradient id="glow" cx="391" cy="499" r="380" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e2c691"/><stop offset="1" stop-color="#d6ae62" stop-opacity="0"/></radialGradient>
+    <linearGradient id="metal" gradientUnits="userSpaceOnUse" x1="30.8" y1="416.5" x2="769.2" y2="933.5"><stop offset="0" stop-color="#e6cd9e"/><stop offset="0.16" stop-color="#d6ae62"/><stop offset="0.3" stop-color="#937743"/><stop offset="0.46" stop-color="#ead6af"/><stop offset="0.58" stop-color="#d7b167"/><stop offset="0.72" stop-color="#a2834a"/><stop offset="0.86" stop-color="#e4ca99"/><stop offset="1" stop-color="#b89654"/></linearGradient>
+    <linearGradient id="metalFrame" gradientUnits="userSpaceOnUse" x1="-250.2" y1="229.3" x2="1034.2" y2="1128.7"><stop offset="0" stop-color="#e8d1a6"/><stop offset="0.16" stop-color="#d9b56f"/><stop offset="0.3" stop-color="#957c4c"/><stop offset="0.46" stop-color="#ecd9b6"/><stop offset="0.58" stop-color="#dab874"/><stop offset="0.72" stop-color="#a48954"/><stop offset="0.86" stop-color="#e6cfa1"/><stop offset="1" stop-color="#bb9c5f"/></linearGradient>
+    <filter id="shine" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur in="SourceGraphic" stdDeviation="14" result="b"/><feColorMatrix in="b" values="1 0 0 0 .08  0 1 0 0 .05  0 0 1 0 0  0 0 0 0.3 0" result="g"/></filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0"/></filter>
+  </defs>
+  <!-- Drawn small (the home fan, the table), the bear's lines would come
+       out under a pixel wide and bead into steps, so they grow heavier as the
+       card gets smaller. (Media queries here go by the picture's own size.) -->
+  <style>
+    @media (max-width: 170px) { #bear { stroke-width: 9.4px } #halo circle { stroke-width: 6.5px } }
+    @media (max-width: 120px) { #bear { stroke-width: 11.5px } #halo circle { stroke-width: 8px } }
+  </style>
+  <rect id="background" width="784" height="1358" fill="#35273a"/>
+  
+  
+  
+  <!-- The glow is a blurred copy drawn underneath; the lines themselves carry
+       no filter, so they stay sharp vector lines when the card is drawn
+       small, turned or scaled (a filtered group is made into a picture first,
+       then turned, which left the bear soft and stepped on phones). -->
+  <use href="#art" filter="url(#shine)"/>
+  <use href="#frame" filter="url(#shine)"/>
+  
+  <g id="frame"><rect x="17" y="17" width="750" height="1324" rx="30" fill="none" stroke="url(#metalFrame)" stroke-width="3.9"/><rect x="41" y="41" width="702" height="1276" rx="25" fill="none" stroke="url(#metalFrame)" stroke-width="2.2"/><g fill="none" stroke="url(#metalFrame)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(99 94) scale(6.75)"><path xmlns="http://www.w3.org/2000/svg" d="M0,-4.8 L0,4.8"/><path xmlns="http://www.w3.org/2000/svg" d="M0,-2 L2,-3.6"/><path xmlns="http://www.w3.org/2000/svg" d="M0,.4 L-2,-1.2"/></g><g transform="translate(685 94) scale(6.75)"><path xmlns="http://www.w3.org/2000/svg" d="M0,-5 L1,-3.8 L1,1.4 L-1,1.4 L-1,-3.8Z"/><path xmlns="http://www.w3.org/2000/svg" d="M-3,1.6 L3,1.6"/><path xmlns="http://www.w3.org/2000/svg" d="M0,1.6 L0,4.2"/><circle xmlns="http://www.w3.org/2000/svg" cy="4.8" r=".6"/></g><g transform="translate(99 1264) scale(6.75)"><path xmlns="http://www.w3.org/2000/svg" d="M-3.6,-4.2 L3.6,-4.2 Q3.6,.6 0,.8 Q-3.6,.6 -3.6,-4.2Z"/><path xmlns="http://www.w3.org/2000/svg" d="M0,.8 L0,3.8"/><path xmlns="http://www.w3.org/2000/svg" d="M-2.6,4.4 L2.6,4.4"/></g><g transform="translate(685 1264) scale(6.75)"><circle xmlns="http://www.w3.org/2000/svg" r="4.6"/><path xmlns="http://www.w3.org/2000/svg" d="M0,-3.6 L2.12,2.91 L-3.42,-1.11 L3.42,-1.11 L-2.12,2.91Z"/></g></g></g>
+</svg>

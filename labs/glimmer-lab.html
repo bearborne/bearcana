@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star glimmer</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  html { background: #120b20; }
+  body { background: #120b20; margin: 0; padding: 24px 12px; font-family: "IM Fell English", Georgia, serif; color: var(--ink); }
+  h1 { text-align: center; color: var(--gold); font-weight: normal; font-size: 1.3rem; margin: 0 0 4px; }
+  p.sub { text-align: center; color: var(--muted); margin: 0 0 22px; font-size: .9rem; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px 22px; }
+  figure { margin: 0; text-align: center; }
+  figure .cback { width: 150px; height: 260px; margin: 0 auto 10px; }
+  figure .smalls .cback { width: 60px; height: 104px; margin: 0; }
+  figcaption { color: var(--gold); font-size: 1.05rem; letter-spacing: .03em; }
+  figcaption small { display: block; color: var(--muted); font-size: .78rem; margin-top: 3px; max-width: 150px; margin-left: auto; margin-right: auto; }
+  .toggles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 22px; }
+  .toggles label { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid rgba(201,169,110,.35); border-radius: 999px; color: var(--muted); cursor: pointer; font-size: .9rem; }
+  .toggles label:has(input:checked) { color: var(--gold); border-color: var(--gold); }
+  .toggles input { accent-color: #c9a96e; }
+  .smalls { display: flex; gap: 6px; justify-content: center; margin-top: 12px; }
+</style>
+</head>
+<body>
+  <h1>Star glimmer on the card backs</h1>
+  <p class="sub">Hover a card to wake it.</p>
+  <div class="row" id="row"></div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  // the big card, then a pile at the size cards are in the fan
+  const f = el("figure");
+  f.append(el("div", "cback"));
+  const s = el("div", "smalls");
+  for (let i = 0; i < 6; i++) s.append(el("div", "cback"));
+  f.append(s);
+  const cap = el("figcaption", "", "Sparkle");
+  cap.append(el("small", "", "Each star flashes on its own random beat"));
+  f.append(cap);
+  $("row").append(f);
+</script>
+<script src="../js/glimmer.js"></script>
+
+</body>
+</html>

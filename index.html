@@ -2,7 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <script>
+    // No zoom anywhere: iPhone Safari ignores user-scalable=no, so block pinch,
+    // double-tap and Ctrl+wheel / Ctrl +/- zoom by hand.
+    (function () {
+      var stop = function (e) { e.preventDefault(); };
+      ["gesturestart", "gesturechange", "gestureend"].forEach(function (t) { document.addEventListener(t, stop, { passive: false }); });
+      document.addEventListener("touchmove", function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+      window.addEventListener("wheel", function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+      window.addEventListener("keydown", function (e) { if ((e.ctrlKey || e.metaKey) && ["+", "=", "-", "_", "0"].indexOf(e.key) > -1) e.preventDefault(); });
+    })();
+  </script>
   <title>Bearcana</title>
 
   <!-- Makes it open full screen, like an app, from the iPhone Home Screen -->
@@ -39,12 +50,11 @@
     </header>
     <div class="float-deck" id="floatDeck"></div>
     <button class="cotd" id="cotd">Reveal card of the day</button>
-    <p class="home-sub">Choose a spread</p>
     <div class="spread-list" id="spreadList"></div>
     <div class="home-links">
       <button class="pill" id="browseBtn">Browse the cards</button>
       <button class="pill" id="historyBtn">Your history</button>
-      <button class="pill sky-link" id="skyBtn">✦ Sky now</button>
+      <button class="pill sky-link" id="skyBtn">Sky now</button>
     </div>
     <div class="options" id="options"></div>
   </section>
@@ -54,7 +64,7 @@
     <canvas class="magic" id="magic" aria-hidden="true"></canvas>
     <canvas class="magic frames" id="frames" aria-hidden="true"></canvas>
     <header class="bar">
-      <button class="link" id="backBtn">‹ Home</button>
+      <button class="link home-icon" id="backBtn" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6.5 9.8V19h4v-5h3v5h4V9.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="theme-btn" id="themeBtn" aria-haspopup="dialog">✦ Add a theme</button>
       <span class="bar-space"></span>
     </header>
@@ -213,6 +223,7 @@
   <!-- How the app works, in this order. You normally only need to edit cards.js and spreads.js. -->
   <script src="js/core.js"></script>
   <script src="js/home.js"></script>
+  <script src="js/glimmer.js"></script>
   <script src="js/table.js"></script>
   <script src="js/table-magic.js"></script>
   <script src="js/arcane-circle.js"></script>
