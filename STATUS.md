@@ -1,7 +1,7 @@
 # Bearcana status
 
 ## Where I left off
-**2026-12-19: tab and home-screen icon PNGs got the new outlined nose (only the nose changed). Pushed, cache tarot-v177.**
+**2026-12-19: tab and home-screen icon PNGs got the new outlined nose (only the nose changed). Icon links got ?v=2 so Chrome drops its old saved icon. Pushed, cache tarot-v178.**
 
 **2026-12-19: pick flights smoother on PC (23 → 3 slow frames): no glints on the flying card, fan glints off from the first pick, laid cards' glints wait until every place is filled. Pushed, cache tarot-v176. Not yet tried by the user.**
 
