@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-19: PC stutter in spread cast → fan → pick fixed: card-back glints were the cause. Deck pile glints only on top card, fan glints off while it sweeps or a card flies, home card-of-the-day glints off while casting. Code went out inside commit 3ae955c; cache bumped to tarot-v175 and pushed.**
+
 **2026-12-19: reading name (e.g. "Shining Spark") got a dark backing + black shadow so it reads easily. Pushed to main, cache tarot-v174.**
 
 **2026-12-19: `feature/icon-editor` merged into `main` and pushed (cache tarot-v173). Card back magic, new icons, home tweaks, no-zoom and the icon editor lab are all live.** Conflicts (icons, card-back-art.svg, sw.js) took the branch's newer versions.
