@@ -2281,39 +2281,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
             animation: cons-show var(--vt, 40s) ease-in-out var(--dv, 0s) infinite backwards; }
 .glimc.c1 { -webkit-mask-image: var(--stars-cut-1, none); mask-image: var(--stars-cut-1, none);
             animation: cons-show var(--vt, 40s) ease-in-out var(--dv, 0s) infinite backwards; }
-/* the cover: lifts off once the bear is all there (13%), and comes back
-   while the bear goes out (31%-40%) */
+/* the cover: lifts off as the bear comes whole, just before the pen
+   reaches the first star (so its flare shows), and comes back once the
+   pen's tail has left the last one */
 @keyframes cons-show {
-  0%, 25%, 44%, 100% { opacity: 1; }
-  28%, 37%           { opacity: 0; }
+  0%, 24%, 46%, 100% { opacity: 1; }
+  26.5%, 42%         { opacity: 0; }
 }
 
-/* Constellation lines (js/glimmer.js): fine gold lines draw from star to
-   star, left to right, hold a moment, then fade with the bear; on the
-   bear's beat (--vt, --dv), once the constellation's stars are there. The drawing in: a window slides in from the left
-   while the lines inside it slide back, so the lines stay put and appear
-   left to right; the window's soft leading edge is a still mask. */
-.glimL, .glimL > i { position: absolute; inset: 0; pointer-events: none; }
-.glimL {
-  opacity: 0;
-  -webkit-mask-image: linear-gradient(to right, #000 86%, transparent);
-  mask-image: linear-gradient(to right, #000 86%, transparent);
-}
-.glimL.l0, .glimL.l1 { animation: cons-draw var(--vt, 40s) var(--dv, 0s) infinite backwards; }
-.glimL.l0 > i { background: var(--cons-lines-0, none) center / cover no-repeat;
-                animation: cons-draw-back var(--vt, 40s) var(--dv, 0s) infinite backwards; }
-.glimL.l1 > i { background: var(--cons-lines-1, none) center / cover no-repeat;
-                animation: cons-draw-back var(--vt, 40s) var(--dv, 0s) infinite backwards; }
-@keyframes cons-draw {
-  0%, 27%   { opacity: 1; transform: translateX(-100%); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  33%       { opacity: 1; transform: none; }
-  37%       { opacity: 1; transform: none; }
-  44%, 100% { opacity: 0; transform: none; }
-}
-@keyframes cons-draw-back {
-  0%, 27%   { transform: translateX(100%); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  33%, 100% { transform: none; }
-}
+/* Constellation lines: drawn star to star by a pen inside the bear's
+   drawing (.glimd, js/glimmer.js), with the bear's own .bl/.bt classes. */
 
 /* Floating dust (js/glimmer.js): gold motes drifting slowly down the card at
    two depths. Each layer is twice the card's height with its picture

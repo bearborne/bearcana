@@ -23,6 +23,8 @@ const BACK_STARS = [
 // Which of the six groups each star is in: neighbours are kept apart, so a
 // flash never lights two stars side by side.
 const STAR_GROUP = [0, 3, 1, 4, 2, 5, 3, 0, 4, 1, 5, 2, 0, 3, 1, 4, 2, 5];
+// The two constellations' lines, star to star (filled in below).
+const CONS_SEGS = [];
 
 {
   const W = 784, H = 1358;
@@ -74,16 +76,14 @@ const STAR_GROUP = [0, 3, 1, 4, 2, 5, 3, 0, 4, 1, 5, 2, 0, 3, 1, 4, 2, 5];
   }
   root.setProperty("--glint-all", url(pos.map((_, i) => glint(i, 0.9)).join("")));
 
-  // Constellation lines (.glimL in style.css): fine gold lines from star to
-  // star, left to right, like a star map. Each line stops short of its
-  // stars, so the stars stay clear. Two pictures: over and under the bear.
+  // Constellation lines: fine gold lines from star to star, like a star
+  // map, drawn in by a pen with the bear's drawing (.glimd, below). Each
+  // line stops short of its stars, so the stars stay clear. Two chains:
+  // over and under the bear.
   const CHAINS = [
     [2, 0, 4, 6, 5, 1, 3],                      // the arch over the bear
     [14, 11, 10, 8, 16, 17, 15, 7, 9, 12, 13],  // the V under it
   ];
-  const lineDefs = `<defs><filter id="lg" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">`
-    + `<feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/>`
-    + `<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
   // Floating dust (.glimp in style.css): gold motes drifting slowly down, at
   // two depths, far (small, faint, slow) and near (bigger, brighter).
   // Each picture repeats top to bottom, so the drift loops without a seam;
@@ -103,16 +103,16 @@ const STAR_GROUP = [0, 3, 1, 4, 2, 5, 3, 0, 4, 1, 5, 2, 0, 3, 1, 4, 2, 5];
     root.setProperty(`--dust-${k}`, url(moteDefs + m));
   });
 
-  CHAINS.forEach((chain, k) => {
-    let d = "";
+  CHAINS.forEach((chain) => {
+    const segs = [];
     for (let n = 1; n < chain.length; n++) {
       const [x1, y1, r1] = pos[chain[n - 1]], [x2, y2, r2] = pos[chain[n]];
       const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len;
       const a = r1 * 0.9, b = r2 * 0.9;
-      d += `M${(x1 + ux * a).toFixed(1)},${(y1 + uy * a).toFixed(1)}L${(x2 - ux * b).toFixed(1)},${(y2 - uy * b).toFixed(1)}`;
+      segs.push({ p: [x1 + ux * a, y1 + uy * a, x2 - ux * b, y2 - uy * b], L: len - a - b,
+        s0: [x1, y1, r1], s1: [x2, y2, r2] });
     }
-    root.setProperty(`--cons-lines-${k}`, url(lineDefs
-      + `<path d="${d}" fill="none" stroke="#f3d690" stroke-width="2.2" stroke-linecap="round" stroke-opacity=".85" filter="url(#lg)"/>`));
+    CONS_SEGS.push(segs);
   });
 }
 
@@ -285,6 +285,56 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
       + `<circle r="${(r * 2.2).toFixed(1)}" fill="url(#bsh)"/>`
       + `<path fill="#fff8e6" d="M0,${-a} Q${w},${-w} ${a},0 Q${w},${w} 0,${a} Q${-w},${w} ${-a},0 Q${-w},${-w} 0,${-a}Z"/></g></g>`;
   }).join("");
+  // The two constellations, drawn by a pen once the bear is whole: star to
+  // star, the arch from the left and the V from the right, the pen easing
+  // up to speed and settling, with a soft beat at each star; each star
+  // flares as the pen reaches it. A fine white thread leads, the gold
+  // follows just behind. They go out the way they were drawn, the tail
+  // running after the pen.
+  //   arch in 26–31, V in 26.8–32.6 · out 36.5–41 and 37–42.5
+  const CONS_BEAT = [[[26, 31], [36.5, 41]], [[26.8, 32.6], [37, 42.5]]];
+  // a little steadier than the bear's pen: eased, but never stopped
+  const consWhen = (u) => 0.65 * when(u) + 0.35 * u;
+  let consSvg = "";
+  CONS_SEGS.forEach((segs0, k) => {
+    const segs = k ? [...segs0].reverse().map((g) => ({ p: [g.p[2], g.p[3], g.p[0], g.p[1]], L: g.L, s0: g.s1, s1: g.s0 })) : segs0;
+    const [[a, b], [c, d]] = CONS_BEAT[k];
+    const total = segs.reduce((s, g) => s + g.L, 0);
+    let run = 0;
+    const at = (u, [x, y]) => x + (y - x) * consWhen(u);
+    segs.forEach((g, j) => {
+      const u0 = run / total, u1 = (run + g.L) / total;
+      run += g.L;
+      const t0 = at(u0, [a, b]), t1 = at(u1, [a, b]), o0 = at(u0, [c, d]), o1 = at(u1, [c, d]);
+      const name = `c${k}_${j}`, lag = 0.45;
+      const hid = "stroke-dashoffset: 1.02", on = "opacity: 1; stroke-dashoffset: 0", gone = "opacity: 0; stroke-dashoffset: -1.02";
+      // the gold: just behind the thread, warming as it goes
+      frames.push(kf(`${name}g`, [[0, `opacity: 0; ${hid}`], [t0 + lag, `opacity: .6; ${hid}`],
+        [t1 + lag, on], [o0, on], [o1, gone], [100, gone]]));
+      // the thread: bright at the pen, fading to a trace once the gold is there
+      const trace = "opacity: .1; stroke-dashoffset: 0";
+      frames.push(kf(`${name}t`, [[0, `opacity: 1; ${hid}`], [t0, `opacity: 1; ${hid}`],
+        [t1, on], [t1 + lag + 0.3, on], [t1 + lag + 2.2, trace], [o0, trace], [o1, gone], [100, gone]]));
+      const [x1, y1, x2, y2] = g.p.map((v) => v.toFixed(1));
+      const line = `M${x1},${y1}L${x2},${y2}`;
+      consSvg += `<path class="bl" pathLength="1" d="${line}" fill="none" stroke="#f3d690" stroke-width="8" stroke-opacity=".13" stroke-linecap="round" style="animation-name: ${name}g"/>`
+        + `<path class="bl" pathLength="1" d="${line}" fill="none" stroke="#f3d690" stroke-width="2.2" stroke-opacity=".85" stroke-linecap="round" style="animation-name: ${name}g"/>`
+        + `<path class="bt" pathLength="1" d="${line}" fill="none" stroke="#fffbe8" stroke-width="1.3" stroke-linecap="round" style="animation-name: ${name}t"/>`;
+      // the star the pen sets out from (the first one only) and the one it
+      // reaches: a flare as the pen gets there, a smaller one as it leaves
+      const flare = ([x, y, r], tin, tout, m) => {
+        const sc = (o, z) => `opacity: ${o}; transform: scale(${z})`;
+        frames.push(kf(`${name}f${m}`, [[0, sc(0, 0.4)], [tin - 0.5, sc(0, 0.4)], [tin, sc(1, 1.5)], [tin + 1.8, sc(0, 0.8)],
+          [tout - 0.4, sc(0, 0.6)], [tout, sc(0.7, 1.15)], [tout + 1.5, sc(0, 0.7)], [100, sc(0, 0.7)]]));
+        const s = r * 0.9, w = s * 0.14;
+        consSvg += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="bs" style="animation-name: ${name}f${m}">`
+          + `<circle r="${(s * 2).toFixed(1)}" fill="url(#bsh)"/>`
+          + `<path fill="#fff8e6" d="M0,${-s} Q${w},${-w} ${s},0 Q${w},${w} 0,${s} Q${-w},${w} ${-s},0 Q${-w},${-w} 0,${-s}Z"/></g></g>`;
+      };
+      if (!j) flare(g.s0, t0 - 0.2, o0, 0);
+      flare(g.s1, t1, o1, 1);
+    });
+  });
   const st = document.createElement("style");
   st.textContent = frames.join("\n");
   document.head.append(st);
@@ -326,7 +376,7 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
   c.setAttribute("preserveAspectRatio", "xMidYMid slice");
   let draw = out.serializeToString(c).replace(/<\/svg>\s*$/, `<defs><radialGradient id="bsh">`
     + `<stop offset="0" stop-color="#fff4d2" stop-opacity=".9"/><stop offset=".3" stop-color="#f0c766" stop-opacity=".45"/>`
-    + `<stop offset="1" stop-color="#d9a040" stop-opacity="0"/></radialGradient></defs>${starSvg}</svg>`);
+    + `<stop offset="1" stop-color="#d9a040" stop-opacity="0"/></radialGradient></defs>${starSvg}${consSvg}</svg>`);
   for (const [, id] of draw.matchAll(/ id="([^"]+)"/g)) {
     draw = draw.split(`id="${id}"`).join(`id="${id}__K"`).split(`url(#${id})`).join(`url(#${id}__K)`).split(`href="#${id}"`).join(`href="#${id}__K"`);
   }
@@ -410,14 +460,6 @@ fetch("card-back-art.svg").then((r) => r.text()).then((text) => {
       fy.append(dot); fx.append(fy); frame.append(fx);
     }
     if (!fan) g.append(frame);
-    // glimL: the two constellations' lines drawing in (a band and the lines
-    // inside it, sliding opposite ways)
-    for (const k of plain ? [] : ["glimL l0", "glimL l1"]) {
-      const l = document.createElement("i");
-      l.className = k;
-      l.append(document.createElement("i"));
-      g.append(l);
-    }
     // glimc: the two constellations fading (over everything, glints too)
     for (const k of plain ? [] : ["glimc c0", "glimc c1"]) {
       const l = document.createElement("i");

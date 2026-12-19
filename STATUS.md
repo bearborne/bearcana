@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-20: card-back constellations now draw star to star like a pen (arch from the left, V from the right, stars flare as the pen arrives, they run out the way they came). Pushed, cache tarot-v180. Smoothness not measured; not tried on a phone.**
+
 **2026-12-20: home deck float made smooth (slid by the graphics card, cards stay sharp) and bear draw-in polished (gold follows the pen, stars fade in drawing order). Pushed, cache tarot-v179. Not tried on a phone.**
 
 **2026-12-19: tab and home-screen icon PNGs got the new outlined nose (only the nose changed). Icon links got ?v=2 so Chrome drops its old saved icon. Pushed, cache tarot-v178.**
@@ -38,6 +40,7 @@ Short wide windows (not committed, cache tarot-v167): the spread table's fixed g
 All of the above committed and pushed on `feature/icon-editor` (cache tarot-v172), plus: end-of-reading buttons (Reading summary / New reading / Quick reading) smaller on computer screens only.
 
 ## Next
+- Check the new constellation pen drawing is smooth on the real phone
 - Check the smoother home deck float and bear draw-in on the real phone
 - Check the card back magic is smooth on the real phone
 - Try pinching on the real phone once no-zoom is live
