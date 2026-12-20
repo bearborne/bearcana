@@ -271,7 +271,7 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
    the canvas .fd-form). The real cards stay drawn but unseen (.forming)
    and fade in, so nothing has to be redrawn as it ends. */
 .fd-card.forming .fd-bob { opacity: .002; }
-.fd-bob { transition: opacity .26s ease-out; }   /* (the fade in as it is made) */
+.fd-card:not(.forming) .fd-bob { transition: opacity .26s ease-out; }   /* (only the fade in as it is made: hiding is at once) */
 .fd-form { position: absolute; z-index: 3; pointer-events: none; }
 .fd-card {
   --cw: calc(var(--ch) * 54 / 92);
