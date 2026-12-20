@@ -900,9 +900,9 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 /* On a computer screen the three are smaller (the phone keeps its size) */
 @media (min-width: 768px) and (hover: hover) {
   .end-actions { gap: 7px; }
-  .end-actions .summary-btn { padding: 8px 18px; font-size: .88rem; }
-  #newBtn { padding: 6px 15px; font-size: .8rem; }
-  #quickBtn { padding: 5px 13px; font-size: .74rem; }
+  .end-actions .summary-btn { padding: 9px 21px; font-size: .97rem; }
+  #newBtn { padding: 7px 17px; font-size: .88rem; }
+  #quickBtn { padding: 6px 15px; font-size: .82rem; }
 }
 /* Holding a finger on the deck is a quick reading, not the phone's own menu */
 #deck, #fan { -webkit-touch-callout: none; }

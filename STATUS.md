@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-20: end-of-reading buttons (Reading summary / New reading / Quick reading) about 10% bigger on computer screens; phone unchanged. Cache tarot-v189, pushed.**
+
 **2026-12-20: home cards start appearing at ~0.6s instead of ~2.5s: the card-back picture is made with toDataURL (WebP) instead of toBlob (which took a second), and the deck no longer waits for a quiet moment. Cache tarot-v188, pushed (with the title, fade-in and card-reveal work). Not tried on a phone.**
 
 **2026-12-20: Bearcana title fade-in made smooth: it is drawn ahead on its own layer (opacity .002 + will-change), so the fade runs on the graphics card while the page is still loading. Cache tarot-v187, committed not pushed. Not tried on a phone.**
