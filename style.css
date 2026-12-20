@@ -136,6 +136,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
   -webkit-backface-visibility: hidden;
 }
 .tcard .cface { transform: rotateY(180deg); box-shadow: 0 4px 12px rgba(0, 0, 0, .45); }
+/* A card turning over: its back's sparkle (glints, the bear, dust, masked
+   constellations) freezes as it is, so nothing on it is painted again while
+   the card turns in 3D, and it goes once the back faces away. (It kept
+   animating through the turn, and on every turned card after, unseen:
+   the reveal stuttered.) Same for the card of the day. */
+.tcard.flipped .cback .glim, .tcard.flipped .cback .glim *,
+.tcard.flipped .cback .glim::before, .tcard.flipped .cback .glim::after,
+.tcard.flipped .cback .glim *::before, .tcard.flipped .cback .glim *::after,
+.fd-card.turned .cback .glim, .fd-card.turned .cback .glim *,
+.fd-card.turned .cback .glim::before, .fd-card.turned .cback .glim::after,
+.fd-card.turned .cback .glim *::before, .fd-card.turned .cback .glim *::after,
+#floatDeck.dawning .glim, #floatDeck.dawning .glim *,
+#floatDeck.dawning .glim::before, #floatDeck.dawning .glim::after,
+#floatDeck.dawning .glim *::before, #floatDeck.dawning .glim *::after { animation-play-state: paused !important; }
+.tcard.flipped .cback > .glim, .fd-card.turned .cback > .glim { visibility: hidden; transition: visibility 0s .3s; }
 .tcard .placeholder { font-size: clamp(.62rem, 2.6vw, .9rem); }
 
 /* Hovering a turned card: it rises a little and hums with golden energy. */
@@ -200,6 +215,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   color: transparent;
   filter: drop-shadow(0 0 calc(var(--day, 0) * 6px) rgba(255, 255, 255, calc(var(--day, 0) * .7)));
 }
+/* The title waits for its own font (js/core.js, .title-ready): shown at
+   once, it came up in a stand-in font and then changed to IM Fell. */
+html:not(.title-ready) .home-head h1 { opacity: 0; }
+html.title-fading .home-head h1 { transition: opacity .5s ease-out; }
 .bear-stars { width: 160px; height: 56px; overflow: visible; margin-bottom: 4px; }
 .bear-line { fill: none; stroke: var(--title-line); stroke-width: .7; }
 .bear-stars circle {
@@ -243,6 +262,84 @@ button { font: inherit; color: inherit; cursor: pointer; }
   width: 100%;
   margin: calc(var(--ch) * -.08) auto 0;   /* (tucked up under the title) */
   container-type: size;   /* (the keywords are sized from its height) */
+}
+/* Hidden until the card back's picture is ready, then faded in (js/core.js),
+   so the cards never stand empty while the stars load. */
+html:not(.back-ready) .float-deck { opacity: .002; will-change: opacity; }   /* (not 0: an unseen deck isn't drawn, so it was all drawn at once as the fade began, a freeze) */
+html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: opacity; }
+/* The cards are on layers of their own before and while they burst out of
+   the portal, so nothing has to be drawn as they move. */
+html:not(.back-ready) .fd-card, html.deck-entering .fd-card { will-change: transform, opacity; }
+/* The portal the cards burst out of (deckEntrance in js/home.js): a gold
+   ring flaring open round a swell of light, a dashed ring turning outside
+   it, a flash as the cards come, gold sparks; then it closes. Behind the
+   cards; the sparks in front. Only transform and opacity move. */
+.fd-portal, .fd-sparks {
+  --pd: calc(var(--ch) * .8);
+  position: absolute; left: var(--qx); top: var(--qy); width: 0; height: 0;
+  pointer-events: none;
+}
+.fd-portal { z-index: 0; }
+.fd-sparks { z-index: 3; }
+.fd-portal > i, .fd-sparks > i {
+  position: absolute; left: 0; top: 0; border-radius: 50%;
+  translate: -50% -50%;
+}
+.fdp-glow {
+  width: calc(var(--pd) * 1.7); height: calc(var(--pd) * 1.7);
+  background: radial-gradient(circle, rgba(255, 238, 200, .8) 0, rgba(240, 192, 80, .38) 24%, rgba(60, 36, 120, .32) 46%, transparent 68%);
+  animation: fdp-glow 1.8s ease-out both;
+}
+@keyframes fdp-glow {
+  0% { opacity: 0; scale: .2; }
+  22% { opacity: 1; scale: 1; }
+  55% { opacity: .9; scale: 1.05; }
+  100% { opacity: 0; scale: .5; }
+}
+.fdp-ring {
+  width: var(--pd); height: var(--pd);
+  border: 1px solid rgba(238, 206, 140, .95);
+  box-shadow: 0 0 10px rgba(240, 192, 80, .7), inset 0 0 16px rgba(240, 192, 80, .5);
+  animation: fdp-ring 1.8s cubic-bezier(.3, .8, .3, 1) both;
+}
+@keyframes fdp-ring {
+  0% { opacity: 0; scale: 0; }
+  18% { opacity: 1; scale: 1.08; }
+  28% { scale: 1; }
+  62% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: .2; }
+}
+.fdp-r2 {
+  width: calc(var(--pd) * 1.28); height: calc(var(--pd) * 1.28);
+  border: 1px dashed rgba(214, 178, 112, .6);
+  box-shadow: none;
+  animation: fdp-r2 1.8s ease-out both;
+}
+@keyframes fdp-r2 {
+  0% { opacity: 0; scale: .3; rotate: -70deg; }
+  24% { opacity: .9; scale: 1; }
+  100% { opacity: 0; scale: .45; rotate: 110deg; }
+}
+.fdp-flash {
+  width: var(--pd); height: var(--pd);
+  background: radial-gradient(circle, #fff8e6 0, rgba(255, 226, 160, .8) 28%, transparent 70%);
+  animation: fdp-flash .65s ease-out .28s both;
+}
+@keyframes fdp-flash {
+  0% { opacity: 0; scale: .3; }
+  25% { opacity: 1; }
+  100% { opacity: 0; scale: 1.7; }
+}
+.fd-sparks > i {
+  width: 3px; height: 3px;
+  background: #fff1c4;
+  box-shadow: 0 0 4px 1px rgba(240, 192, 80, .9);
+  animation: fdp-spark var(--d) cubic-bezier(.15, .7, .3, 1) var(--w) both;
+}
+@keyframes fdp-spark {
+  0% { opacity: 0; transform: translate(0, 0) scale(1.2); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(.3); }
 }
 .fd-card {
   --cw: calc(var(--ch) * 54 / 92);

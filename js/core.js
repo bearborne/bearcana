@@ -63,6 +63,33 @@ function sheetCovers() {
 const BACK_ART = matchMedia("(prefers-reduced-motion: reduce)").matches ? "card-back-art.svg" : "card-back-sky.svg";
 {
   const art = new Image();
+  // The home deck stays hidden until its card back is final, then fades in
+  // (style.css, .back-ready). Shown at once, its cards stood empty and the
+  // stars popped in; faded in at once, the fade stuttered, because the page
+  // is busy for a second or so after it opens. So it waits for the sharp
+  // picture below, the page's load and a quiet moment. (If the picture never
+  // comes, the deck shows anyway after a while.)
+  let shown = false;
+  const show = () => {
+    if (shown) return;
+    shown = true;
+    const h = document.documentElement.classList;
+    h.add("back-ready");
+    // the cards burst out of a portal (js/home.js); with motion turned
+    // down, or if it can't run, the deck just fades in
+    if (typeof deckEntrance === "function" && deckEntrance()) return;
+    h.add("back-fading");
+    setTimeout(() => h.remove("back-fading"), 1200);
+  };
+  const ready = () => {
+    const quiet = () => (window.requestIdleCallback
+      ? requestIdleCallback(() => requestAnimationFrame(show), { timeout: 700 })
+      : setTimeout(show, 100));
+    if (document.readyState === "complete") quiet();
+    else addEventListener("load", quiet, { once: true });
+  };
+  setTimeout(show, 3500);
+  art.onerror = ready;
   art.onload = () => {
     const h = Math.min(art.naturalHeight || 1358, Math.ceil(310 * Math.min(devicePixelRatio || 1, 2.5)));
     const w = Math.round((h * (art.naturalWidth || 784)) / (art.naturalHeight || 1358));
@@ -72,13 +99,41 @@ const BACK_ART = matchMedia("(prefers-reduced-motion: reduce)").matches ? "card-
     x.imageSmoothingQuality = "high";
     try {
       x.drawImage(art, 0, 0, w, h);
-      c.toBlob((b) => b && document.documentElement.style.setProperty("--card-back", `url("${URL.createObjectURL(b)}")`));
-    } catch {}
+      // (The new picture is decoded before the swap: swapped in undecoded,
+      // the card backs went blank for a moment, which looked like the home
+      // deck resetting just after the page opened.)
+      c.toBlob((b) => {
+        if (!b) { ready(); return; }
+        const url = URL.createObjectURL(b), pic = new Image();
+        pic.src = url;
+        pic.decode().catch(() => {}).then(() => {
+          document.documentElement.style.setProperty("--card-back", `url("${url}")`);
+          ready();
+        });
+      });
+    } catch { ready(); }
   };
   art.src = BACK_ART;
 }
 
-const DECK_LOOK = 10;   // how many card backs make up the deck pile
+// The home title waits for its font, then fades in (style.css, .title-ready),
+// so it never shows in a stand-in font first. (If the font is slow or can't
+// come, offline, the title shows anyway after a while.)
+{
+  const h = document.documentElement.classList;
+  let done = false;
+  const show = () => {
+    if (done) return;
+    done = true;
+    h.add("title-ready", "title-fading");
+    setTimeout(() => h.remove("title-fading"), 800);
+  };
+  if (document.fonts?.load) document.fonts.load('1em "IM Fell English SC"', "BEARCANA").then(show, show);
+  else show();
+  setTimeout(show, 2500);
+}
+
+const DECK_LOOK = 10;  // how many card backs make up the deck pile
 const FAN_MAX = 22;     // most cards shown in the fan to pick from
 
 let S = null;           // the reading in progress

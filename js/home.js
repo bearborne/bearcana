@@ -183,7 +183,10 @@ function syncOptions() {
   });
   buildFloatDeck();
 }
-addEventListener("pageshow", syncOptions);
+// (pageshow also fires on a fresh load, just after the deck was built;
+// building it again then restarted the cards' float, so only a page
+// restored from the back/forward cache is synced.)
+addEventListener("pageshow", (e) => { if (e.persisted) syncOptions(); });
 
 function showHome() {
   if (swapping) return;
@@ -480,6 +483,69 @@ function showCotdLabel(pick, appear = false) {
     { duration: 600, delay: 300 + letters.length * 28, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" });
   say?.animate([{ opacity: 0, filter: "blur(4px)", translate: "0 8px" }, { opacity: 1, filter: "blur(0)", translate: "0 0" }],
     { duration: 1100, delay: 700 + letters.length * 28, easing: "ease-out", fill: "backwards" });
+}
+
+// ── The home deck's entrance: out of a portal ───────────
+// Once the card backs are ready (js/core.js), a small portal opens where the
+// fan will stand: a gold ring flares open round a swell of light, a flash,
+// and the cards burst out of it, the middle one first, each turning out to
+// its place, with a spray of gold sparks; then the portal closes behind them.
+// Only transform and opacity move (no blur, no masks), so it all runs on the
+// graphics card while the page finishes waking up. Returns whether it ran.
+function deckEntrance() {
+  if (calm) return false;
+  const box = $("floatDeck");
+  const cards = [...box.children].filter((c) => c.classList.contains("fd-card") && !c.classList.contains("gone"));
+  if (!cards.length || !box.offsetWidth) return false;
+  // Measure everything first: each card's middle and the point it turns round.
+  const b = box.getBoundingClientRect();
+  const geo = cards.map((c) => {
+    const r = c.getBoundingClientRect();
+    const [ox, oy] = getComputedStyle(c).transformOrigin.split(" ").map(parseFloat);
+    return { c, cx: r.left + r.width / 2 - b.left, cy: r.top + r.height / 2 - b.top, px: c.offsetLeft + ox, py: c.offsetTop + oy };
+  });
+  const qx = geo.reduce((s, g) => s + g.cx, 0) / geo.length;
+  const qy = geo.reduce((s, g) => s + g.cy, 0) / geo.length;
+  const mid = (cards.length - 1) / 2;
+  const s0 = 0.1;
+  geo.forEach((g, i) => {
+    // Out of the portal: from tiny, in its middle, turned the other way.
+    // (The card's own turn stays put; the extra turn and the shrink are
+    // round its turning point, so the start is worked out from there.)
+    const side = Math.sign(g.cx - qx);
+    const r0 = (-side * 38 + wobble(6)) * Math.PI / 180;
+    const vx = (g.cx - g.px) * s0, vy = (g.cy - g.py) * s0;
+    const tx = qx - g.px - (vx * Math.cos(r0) - vy * Math.sin(r0));
+    const ty = qy - g.py - (vx * Math.sin(r0) + vy * Math.cos(r0));
+    g.c.animate([
+      { translate: `${tx.toFixed(1)}px ${ty.toFixed(1)}px`, rotate: `${(r0 * 180 / Math.PI).toFixed(1)}deg`, scale: s0, opacity: 0 },
+      { opacity: 1, offset: 0.2 },
+      { translate: "0px 0px", rotate: "0deg", scale: 1, opacity: 1 },
+    ], { duration: 900, delay: 300 + Math.abs(i - mid) * 85, easing: "cubic-bezier(.2,.85,.3,1.1)", fill: "backwards" });
+  });
+  // The portal (behind the cards) and its sparks (in front).
+  const at = (n) => { n.style.setProperty("--qx", `${qx.toFixed(1)}px`); n.style.setProperty("--qy", `${qy.toFixed(1)}px`); n.setAttribute("aria-hidden", "true"); return n; };
+  const portal = at(el("div", "fd-portal"));
+  ["fdp-glow", "fdp-ring", "fdp-ring fdp-r2", "fdp-flash"].forEach((k) => portal.append(el("i", k)));
+  const sparks = at(el("div", "fd-sparks"));
+  const n = LITE ? 12 : 22, reach = box.querySelector(".fd-card").offsetHeight;
+  for (let k = 0; k < n; k++) {
+    const s = el("i");
+    const ang = (k / n) * Math.PI * 2 + wobble(0.25), d = reach * (0.45 + Math.random() * 0.55);
+    s.style.setProperty("--sx", `${(Math.cos(ang) * d).toFixed(1)}px`);
+    s.style.setProperty("--sy", `${(Math.sin(ang) * d * 0.8 - reach * 0.12).toFixed(1)}px`);
+    s.style.setProperty("--w", `${(300 + Math.random() * 260).toFixed(0)}ms`);
+    s.style.setProperty("--d", `${(700 + Math.random() * 500).toFixed(0)}ms`);
+    sparks.append(s);
+  }
+  box.append(portal, sparks);   // (after the cards: elsewhere the middle card is children[2])
+  document.documentElement.classList.add("deck-entering");
+  setTimeout(() => {
+    portal.remove();
+    sparks.remove();
+    document.documentElement.classList.remove("deck-entering");
+  }, 2000);
+  return true;
 }
 
 function buildFloatDeck() {
@@ -1368,8 +1434,13 @@ async function revealCardOfTheDay() {
   label.classList.add("fade");
   mid.classList.add("lift");
   if (!calm) {
+    // (While the day breaks, the deck's card backs hold their sparkle still:
+    // they're going anyway, and their animating layers under the full-screen
+    // light made the reveal stutter.)
+    $("floatDeck").classList.add("dawning");
     dustToWords(mid, pick, performance.now());
     await dawnReveal(mid);
+    setTimeout(() => $("floatDeck").classList.remove("dawning"), DAWN_END);
   }
   mid.classList.add("turned", "revealed");
   if (!calm) cardFlare(mid.querySelector(".fd-flip > .cface"), 250);
