@@ -486,78 +486,76 @@ function showCotdLabel(pick, appear = false) {
 }
 
 // ── The home deck's entrance: out of a portal ───────────
-// Once the card backs are ready (js/core.js), a small portal opens where the
-// fan will stand: motes of light spiral in, a magic circle of gold runes
-// opens and turns round a swirl of light, a flash and a shockwave, and the
-// cards burst out of it, the middle one first, each turning out to its
-// place, with gold sparks and streaks; then the circle folds shut and a
-// star winks where it was.
-// Only transform and opacity move (no blur, no masks), so it all runs on the
-// graphics card while the page finishes waking up. Returns whether it ran.
-// The portal's drawing (one SVG, drawn once and only turned and scaled):
-// a magic circle (two gold rings with ticks and small rune marks between,
-// a hexagram inside), an outer dotted ring turning the other way, a swirl
-// of light in its heart, and the star that winks as it closes.
+// Once the card backs are ready (js/core.js), a magic circle opens where the
+// fan stands: motes of light spiral in, the circle of gold runes opens and
+// turns, and each card is made where it stands out of dust drawn from the
+// circle, the cards' crumbling (dustToWords) run backwards: a ragged line of
+// embers sweeps across it from the side nearest the circle, grains flying in
+// to meet it, the card there behind it. Then the circle folds shut and a
+// star winks. The real cards stay in place, drawn but unseen, under the
+// canvas, and fade in as each is made, so nothing is redrawn as it ends.
+// Returns whether it ran.
 const PORTAL_STAR = `<svg class="fdp-star" viewBox="-50 -50 100 100"><path fill="#fff4d6" d="M0-50C3-8 8-3 50 0C8 3 3 8 0 50C-3 8-8 3-50 0C-8-3-3-8 0-50Z"/></svg>`;
 const PORTAL_SVG = (() => {
   const G = "rgb(238, 206, 140)";
   let ticks = "", runes = "", dots = "";
   const R = ["M0-3V3M0-3L2.4-.8", "M-2-3L2 3M2-3L-2 3", "M0-3V3M-2-1H2", "M-2 3L0-3L2 3", "M0-3V3M0 0L2.4-2.4M0 0L-2.4-2.4", "M-2-3H2L-2 3H2"];
-  for (let k = 0; k < 48; k++) {
-    const a = k * 7.5;
-    ticks += `<path transform="rotate(${a})" d="M0-96V${k % 4 ? -93 : -90}"/>`;
-  }
+  for (let k = 0; k < 48; k++) ticks += `<path transform="rotate(${k * 7.5})" d="M0-96V${k % 4 ? -93 : -90}"/>`;
   for (let k = 0; k < 12; k++) runes += `<path transform="rotate(${k * 30 + 15}) translate(0 -80)" d="${R[k % R.length]}"/>`;
   for (let k = 0; k < 16; k++) dots += `<circle transform="rotate(${k * 22.5})" cy="-118" r="${k % 4 ? 1.2 : 2.2}"/>`;
   const tri = (r, a) => [0, 1, 2].map((i) => { const t = (a + i * 120) * Math.PI / 180; return `${(Math.sin(t) * r).toFixed(1)},${(-Math.cos(t) * r).toFixed(1)}`; }).join(" ");
-  const arm = "M0 0C20-6 38-26 34-58C30-30 16-12 0 0Z";
-  return `<i class="fdp-haze"></i><i class="fdp-glow"></i>`
-    + `<svg class="fdp-swirl" viewBox="-70 -70 140 140"><defs><radialGradient id="fdpArm"><stop offset="0" stop-color="#fff4d6"/><stop offset=".45" stop-color="rgb(240,192,80)" stop-opacity=".7"/><stop offset="1" stop-color="rgb(162,92,255)" stop-opacity="0"/></radialGradient></defs>`
-    + `<g fill="url(#fdpArm)">${[0, 72, 144, 216, 288].map((a) => `<path transform="rotate(${a})" d="${arm}"/>`).join("")}</g></svg>`
-    + `<svg class="fdp-circle" viewBox="-100 -100 200 200" fill="none" stroke="${G}" stroke-linecap="round">`
+  return `<svg class="fdp-circle" viewBox="-100 -100 200 200" fill="none" stroke="${G}" stroke-linecap="round">`
     + `<circle r="96" stroke-width="1.3"/><circle r="88" stroke-width=".7" stroke-opacity=".6"/><circle r="64" stroke-width=".8" stroke-opacity=".7"/>`
     + `<g stroke-width=".9" stroke-opacity=".85">${ticks}</g><g stroke-width="1.1">${runes}</g>`
     + `<g stroke-width=".7" stroke-opacity=".55"><polygon points="${tri(62, 0)}"/><polygon points="${tri(62, 60)}"/></g></svg>`
-    + `<svg class="fdp-outer" viewBox="-125 -125 250 250"><circle r="118" fill="none" stroke="${G}" stroke-width=".6" stroke-opacity=".45" stroke-dasharray="2 5"/><g fill="${G}">${dots}</g></svg>`
-    + `<i class="fdp-flash"></i><i class="fdp-wave"></i>`;
+    + `<svg class="fdp-outer" viewBox="-125 -125 250 250"><circle r="118" fill="none" stroke="${G}" stroke-width=".6" stroke-opacity=".45" stroke-dasharray="2 5"/><g fill="${G}">${dots}</g></svg>`;
 })();
+// Times (ms from the start): each card is made over `make`, the middle one
+// first; grains fly in for `fly` before the line of embers reaches them.
+// The card back as one picture, at the deck's card size, made once ahead
+// (in a quiet moment after the deck is built) and shared by every card.
+let deckPicP = null;
+function deckPic() {
+  if (!deckPicP) deckPicP = cardBackArt().then((a) => {
+    const f = document.querySelector("#floatDeck .fd-flip");
+    const w = f?.offsetWidth || 54, h = f?.offsetHeight || 92, k = PX(1.5);
+    const pic = document.createElement("canvas");
+    pic.width = Math.ceil(w * k); pic.height = Math.ceil(h * k);
+    const x = pic.getContext("2d");
+    x.scale(k, k);
+    x.beginPath();
+    x.roundRect ? x.roundRect(0, 0, w, h, 5) : x.rect(0, 0, w, h);
+    x.clip();
+    x.fillStyle = "#19102d";
+    x.fillRect(0, 0, w, h);
+    if (a?.img) x.drawImage(a.img, 0, 0, w, h);
+    return pic;
+  });
+  return deckPicP;
+}
+const FORM = { from: 520, stagger: 130, make: 850, fly: [380, 650], fade: 260, close: 2350 };
 
 function deckEntrance() {
   if (calm) return false;
   const box = $("floatDeck");
   const cards = [...box.children].filter((c) => c.classList.contains("fd-card") && !c.classList.contains("gone"));
   if (!cards.length || !box.offsetWidth) return false;
-  // Measure everything first: each card's middle and the point it turns round.
+  const TAU = Math.PI * 2;
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  const r = (a, b) => a + Math.random() * (b - a);
+  // Measure everything first.
   const b = box.getBoundingClientRect();
-  const geo = cards.map((c) => {
-    const r = c.getBoundingClientRect();
-    const [ox, oy] = getComputedStyle(c).transformOrigin.split(" ").map(parseFloat);
-    return { c, cx: r.left + r.width / 2 - b.left, cy: r.top + r.height / 2 - b.top, px: c.offsetLeft + ox, py: c.offsetTop + oy };
-  });
-  const qx = geo.reduce((s, g) => s + g.cx, 0) / geo.length;
-  const qy = geo.reduce((s, g) => s + g.cy, 0) / geo.length;
+  const flips = cards.map((c) => c.querySelector(".fd-flip"));
+  const rects = flips.map((f) => f.getBoundingClientRect());
+  const qx = rects.reduce((s, q) => s + q.left + q.width / 2, 0) / rects.length - b.left;
+  const qy = rects.reduce((s, q) => s + q.top + q.height / 2, 0) / rects.length - b.top;
   const mid = (cards.length - 1) / 2;
-  const s0 = 0.1;
-  geo.forEach((g, i) => {
-    // Out of the portal: from tiny, in its middle, turned the other way.
-    // (The card's own turn stays put; the extra turn and the shrink are
-    // round its turning point, so the start is worked out from there.)
-    const side = Math.sign(g.cx - qx);
-    const r0 = (-side * 38 + wobble(6)) * Math.PI / 180;
-    const vx = (g.cx - g.px) * s0, vy = (g.cy - g.py) * s0;
-    const tx = qx - g.px - (vx * Math.cos(r0) - vy * Math.sin(r0));
-    const ty = qy - g.py - (vx * Math.sin(r0) + vy * Math.cos(r0));
-    g.c.animate([
-      { translate: `${tx.toFixed(1)}px ${ty.toFixed(1)}px`, rotate: `${(r0 * 180 / Math.PI).toFixed(1)}deg`, scale: s0, opacity: 0 },
-      { opacity: 1, offset: 0.2 },
-      { translate: "0px 0px", rotate: "0deg", scale: 1, opacity: 1 },
-    ], { duration: 950, delay: 560 + Math.abs(i - mid) * 85, easing: "cubic-bezier(.2,.85,.3,1.1)", fill: "backwards" });
-  });
-  // The portal (behind the cards) and its sparks (in front).
+  const pd = rects[0].height * 0.95;   // (the circle's size: as --pd in style.css)
+
+  // The circle (behind the cards) and the closing star (in front).
   const at = (n) => { n.style.setProperty("--qx", `${qx.toFixed(1)}px`); n.style.setProperty("--qy", `${qy.toFixed(1)}px`); n.setAttribute("aria-hidden", "true"); return n; };
   const portal = at(el("div", "fd-portal"));
   portal.innerHTML = PORTAL_SVG;
-  // Motes of light drawn in from all round, spiralling into the circle.
   const motes = el("i", "fdp-motes");
   const nm = LITE ? 10 : 16;
   for (let k = 0; k < nm; k++) {
@@ -568,26 +566,153 @@ function deckEntrance() {
     motes.append(m);
   }
   portal.append(motes);
-  // Sparks thrown out as the cards come: round glints and quick streaks.
-  const sparks = at(el("div", "fd-sparks"));
-  const n = LITE ? 14 : 26, reach = box.querySelector(".fd-card").offsetHeight;
-  for (let k = 0; k < n; k++) {
-    const s = el("i", k % 3 ? "" : "fds-streak");
-    const ang = (k / n) * 360 + wobble(12), d = reach * (0.4 + Math.random() * 0.65);
-    s.style.setProperty("--ang", `${ang.toFixed(1)}deg`);
-    s.style.setProperty("--sd", `${d.toFixed(1)}px`);
-    s.style.setProperty("--w", `${(560 + Math.random() * 300).toFixed(0)}ms`);
-    s.style.setProperty("--d", `${(650 + Math.random() * 550).toFixed(0)}ms`);
-    sparks.append(s);
+  const front = at(el("div", "fd-sparks"));
+  front.innerHTML = PORTAL_STAR;
+
+  // The dust and the cards being made: one canvas over the deck (and a
+  // margin round it), above the cards.
+  // (only as big as the cards and the circle, and a little round them)
+  const L = Math.min(...rects.map((q) => q.left - b.left), qx - pd * 0.5) - 16;
+  const T = Math.min(...rects.map((q) => q.top - b.top), qy - pd * 0.5) - 40;
+  const Rr = Math.max(...rects.map((q) => q.right - b.left), qx + pd * 0.5) + 16;
+  const Bt = Math.max(...rects.map((q) => q.bottom - b.top), qy + pd * 0.5) + 16;
+  const W = Rr - L, H = Bt - T, k = PX(1.5);
+  const cv = el("canvas", "fd-form");
+  cv.width = Math.ceil(W * k); cv.height = Math.ceil(H * k);
+  Object.assign(cv.style, { left: `${L.toFixed(1)}px`, top: `${T.toFixed(1)}px`, width: `${W.toFixed(1)}px`, height: `${H.toFixed(1)}px` });
+  cv.setAttribute("aria-hidden", "true");
+  const x = cv.getContext("2d");
+  const C0 = { x: qx - L, y: qy - T };   // (canvas coordinates from here on)
+
+  // A soft round spot of light, stamped for every grain.
+  const spot = document.createElement("canvas");
+  spot.width = spot.height = 16;
+  {
+    const sx = spot.getContext("2d"), g = sx.createRadialGradient(8, 8, 0, 8, 8, 8);
+    g.addColorStop(0, "rgba(255, 246, 220, 1)");
+    g.addColorStop(0.35, "rgba(255, 210, 130, .6)");
+    g.addColorStop(1, "rgba(255, 170, 80, 0)");
+    sx.fillStyle = g;
+    sx.fillRect(0, 0, 16, 16);
   }
-  sparks.insertAdjacentHTML("beforeend", PORTAL_STAR);   // (the closing wink, in front of the cards)
-  box.append(portal, sparks);   // (after the cards: elsewhere the middle card is children[2])
-  document.documentElement.classList.add("deck-entering");
-  setTimeout(() => {
-    portal.remove();
-    sparks.remove();
-    document.documentElement.classList.remove("deck-entering");
-  }, 2600);
+
+  // Each card: its place, turn and picture, and the grains that make it.
+  const forms = cards.map((c, i) => {
+    const q = rects[i], f = flips[i], w = f.offsetWidth, h = f.offsetHeight;
+    const ang = (FD_ANGLES[[...box.children].indexOf(c)] ?? 0) * Math.PI / 180;
+    const co = Math.cos(ang), si = Math.sin(ang);
+    const sc = q.width / (w * Math.abs(co) + h * Math.abs(si)) || 1;
+    const cx = q.left + q.width / 2 - b.left - L, cy = q.top + q.height / 2 - b.top - T;
+    return { c, f, cx, cy, W: w * sc, H: h * sc, co, si, sc, dir: Math.sign(cx - C0.x) || 1,
+      ph: [r(0, TAU), r(0, TAU), r(0, TAU)], start: FORM.from + Math.abs(i - mid) * FORM.stagger,
+      pic: null, grains: [], shown: false, done: false };
+  });
+  // The line of embers at height ly, when it has come p of the way (card-local x).
+  const edge = (g, p, ly) => {
+    const rag = 0.075 * g.W * (Math.sin(ly * 0.09 + g.ph[0]) + 0.6 * Math.sin(ly * 0.23 + g.ph[1]) + 0.35 * Math.sin(ly * 0.53 + g.ph[2])) / 1.95;
+    return -g.dir * g.W / 2 + g.dir * (p * g.W * 1.3 - 0.15 * g.W + rag + 0.08 * g.W * (ly / g.H));
+  };
+  const toCanvas = (g, lx, ly) => ({ x: g.cx + g.co * lx - g.si * ly, y: g.cy + g.si * lx + g.co * ly });
+  let art = null;
+  deckPic().then((pic) => {
+    art = pic;
+    forms.forEach((g) => {
+      g.pic = pic;
+      // Its grains: each lands on a point of the card just as the embers
+      // reach it, having flown in from the circle along a curve.
+      const n = LITE ? 70 : 130;
+      for (let j = 0; j < n; j++) {
+        const lx = r(-g.W / 2, g.W / 2), ly = r(-g.H / 2, g.H / 2);
+        const p0 = edge(g, 0, ly), p1 = edge(g, 1, ly);
+        const land = g.start + clamp((lx - p0) / (p1 - p0)) * FORM.make;
+        const to = toCanvas(g, lx, ly);
+        const a0 = r(0, TAU), rr = r(0.15, 0.48) * pd;
+        const from = { x: C0.x + Math.cos(a0) * rr, y: C0.y + Math.sin(a0) * rr };
+        const bend = r(-0.35, 0.35);
+        const ctl = { x: (from.x + to.x) / 2 - (to.y - from.y) * bend, y: (from.y + to.y) / 2 + (to.x - from.x) * bend - r(10, 40) };
+        g.grains.push({ from, ctl, to, land, fly: r(...FORM.fly), size: r(1.6, 3.6) });
+      }
+    });
+  });
+
+  cards.forEach((c) => c.classList.add("forming"));
+  box.append(portal, cv, front);   // (after the cards: elsewhere the middle card is children[2])
+  const t0 = performance.now();
+  let ended = false, drawn = false;
+  const finish = () => {
+    if (ended) return;
+    ended = true;
+    cards.forEach((c) => c.classList.remove("forming"));
+    portal.remove(); cv.remove(); front.remove();
+  };
+  const frame = (now) => {
+    if (ended) return;
+    const t = now - t0;
+    if (t >= FORM.close + 200) { finish(); return; }
+    // (the canvas is left alone while there's nothing on it)
+    const busy = art && forms.some((g) => !g.done && t >= g.start - FORM.fly[1] - 20);
+    if (busy || drawn) {
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.clearRect(0, 0, cv.width, cv.height);
+    }
+    drawn = busy;
+    if (busy) forms.forEach((g) => {
+      if (g.done) return;
+      const p = (t - g.start) / FORM.make;
+      if (p >= 1 && !g.shown) { g.shown = true; g.c.classList.remove("forming"); }   // (the real card fades in over it)
+      if (p >= 1 + FORM.fade / FORM.make) { g.done = true; return; }
+      // The grains on their way in.
+      x.setTransform(k, 0, 0, k, 0, 0);
+      x.globalCompositeOperation = "lighter";
+      for (const q of g.grains) {
+        const f = (t - (q.land - q.fly)) / q.fly;
+        if (f <= 0 || f >= 1.15) continue;
+        const e = f >= 1 ? 1 : f * f * (3 - 2 * f), u = 1 - e;
+        const px = u * u * q.from.x + 2 * u * e * q.ctl.x + e * e * q.to.x;
+        const py = u * u * q.from.y + 2 * u * e * q.ctl.y + e * e * q.to.y;
+        x.globalAlpha = f >= 1 ? (1.15 - f) / 0.15 : Math.min(1, f * 4);
+        const s = q.size * (f >= 1 ? 1.6 : 1);
+        x.drawImage(spot, px - s, py - s, s * 2, s * 2);
+      }
+      x.globalAlpha = 1;
+      x.globalCompositeOperation = "source-over";
+      if (p <= 0) return;
+      // The card, there behind the embers.
+      const pp = Math.min(1, p), steps = 24;
+      const ys = Array.from({ length: steps + 1 }, (_, j) => -g.H / 2 - 2 + ((g.H + 4) * j) / steps);
+      x.setTransform(k * g.co, k * g.si, -k * g.si, k * g.co, k * g.cx, k * g.cy);
+      x.save();
+      x.beginPath();
+      ys.forEach((ly, j) => (j ? x.lineTo(edge(g, pp, ly), ly) : x.moveTo(edge(g, pp, ly), ly)));
+      x.lineTo(-g.dir * (g.W / 2 + 6), g.H / 2 + 2);
+      x.lineTo(-g.dir * (g.W / 2 + 6), -g.H / 2 - 2);
+      x.closePath();
+      x.clip();
+      if (p > 1) x.globalAlpha = clamp(1 - (p - 1) * FORM.make / FORM.fade);
+      x.drawImage(g.pic, -g.W / 2, -g.H / 2, g.W, g.H);
+      x.restore();
+      // The embers along the edge.
+      const glow = Math.sin(Math.PI * Math.min(1, pp * 1.1));
+      if (glow <= 0.01 || p >= 1) return;
+      x.save();
+      x.beginPath();
+      x.rect(-g.W / 2, -g.H / 2, g.W, g.H);
+      x.clip();
+      x.globalCompositeOperation = "lighter";
+      x.lineCap = x.lineJoin = "round";
+      [[6, 0.3], [2.2, 0.65], [0.9, 1]].forEach(([lw, a]) => {
+        x.strokeStyle = `rgba(255, ${lw > 2 ? 170 : 226}, ${lw > 2 ? 90 : 170}, ${(a * glow).toFixed(3)})`;
+        x.lineWidth = lw;
+        x.beginPath();
+        ys.forEach((ly, j) => (j ? x.lineTo(edge(g, pp, ly), ly) : x.moveTo(edge(g, pp, ly), ly)));
+        x.stroke();
+      });
+      x.restore();
+    });
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  setTimeout(finish, FORM.close + 600);   // (even if frames are paused)
   return true;
 }
 
@@ -610,6 +735,8 @@ function buildFloatDeck() {
     box.append(c);
   });
   box.setAttribute("role", "button");
+  // (the entrance's card picture, made ahead in a quiet moment)
+  if (!deckPicP && !calm) (window.requestIdleCallback || setTimeout)(() => deckPic(), { timeout: 400 });
   fdBusy = false;
   const pick = todaysCard();
   if (pick) {
