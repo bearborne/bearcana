@@ -270,76 +270,117 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 /* The cards are on layers of their own before and while they burst out of
    the portal, so nothing has to be drawn as they move. */
 html:not(.back-ready) .fd-card, html.deck-entering .fd-card { will-change: transform, opacity; }
-/* The portal the cards burst out of (deckEntrance in js/home.js): a gold
-   ring flaring open round a swell of light, a dashed ring turning outside
-   it, a flash as the cards come, gold sparks; then it closes. Behind the
-   cards; the sparks in front. Only transform and opacity move. */
+/* The portal the cards burst out of (deckEntrance in js/home.js): motes
+   spiral in, a magic circle of gold runes opens round a swirl of light,
+   a flash and a shockwave as the cards come, sparks and streaks; then the
+   circle folds shut and a star winks. Everything is drawn once (SVG and
+   gradients, no box-shadows or filters) and only turned, scaled and faded,
+   so it runs on the graphics card. All on one 2.4s clock. */
 .fd-portal, .fd-sparks {
-  --pd: calc(var(--ch) * .8);
+  --pd: calc(var(--ch) * .95);
   position: absolute; left: var(--qx); top: var(--qy); width: 0; height: 0;
   pointer-events: none;
 }
 .fd-portal { z-index: 0; }
 .fd-sparks { z-index: 3; }
-.fd-portal > i, .fd-sparks > i {
-  position: absolute; left: 0; top: 0; border-radius: 50%;
+.fd-portal > *, .fd-sparks > * {
+  position: absolute; left: 0; top: 0;
   translate: -50% -50%;
+  will-change: transform, opacity;
 }
+.fd-portal > i { border-radius: 50%; }
+.fdp-haze {
+  width: calc(var(--pd) * 2.6); height: calc(var(--pd) * 2.6);
+  background: radial-gradient(circle, rgba(90, 60, 170, .34) 0, rgba(60, 36, 120, .16) 40%, transparent 70%);
+  animation: fdp-haze 2.4s ease-out both;
+}
+@keyframes fdp-haze { 0% { opacity: 0; scale: .5; } 25% { opacity: 1; scale: 1; } 70% { opacity: .8; } 100% { opacity: 0; scale: 1.15; } }
 .fdp-glow {
-  width: calc(var(--pd) * 1.7); height: calc(var(--pd) * 1.7);
-  background: radial-gradient(circle, rgba(255, 238, 200, .8) 0, rgba(240, 192, 80, .38) 24%, rgba(60, 36, 120, .32) 46%, transparent 68%);
-  animation: fdp-glow 1.8s ease-out both;
+  width: calc(var(--pd) * 1.5); height: calc(var(--pd) * 1.5);
+  background: radial-gradient(circle, rgba(255, 244, 214, .85) 0, rgba(240, 192, 80, .42) 22%, rgba(162, 92, 255, .2) 45%, transparent 68%);
+  animation: fdp-glow 2.4s ease-out both;
 }
-@keyframes fdp-glow {
-  0% { opacity: 0; scale: .2; }
-  22% { opacity: 1; scale: 1; }
-  55% { opacity: .9; scale: 1.05; }
-  100% { opacity: 0; scale: .5; }
+@keyframes fdp-glow { 0% { opacity: 0; scale: .1; } 22% { opacity: 1; scale: 1; } 30% { scale: 1.12; } 70% { opacity: .75; scale: .95; } 96% { opacity: 0; scale: .2; } 100% { opacity: 0; } }
+.fdp-swirl {
+  width: calc(var(--pd) * .95); height: calc(var(--pd) * .95);
+  animation: fdp-swirl 2.4s cubic-bezier(.3, .6, .4, 1) both;
 }
-.fdp-ring {
+@keyframes fdp-swirl { 0% { opacity: 0; scale: .2; rotate: 0deg; } 18% { opacity: .95; scale: 1; } 70% { opacity: .8; scale: 1; } 94% { opacity: 0; scale: .15; rotate: -900deg; } 100% { opacity: 0; rotate: -900deg; } }
+.fdp-circle {
   width: var(--pd); height: var(--pd);
-  border: 1px solid rgba(238, 206, 140, .95);
-  box-shadow: 0 0 10px rgba(240, 192, 80, .7), inset 0 0 16px rgba(240, 192, 80, .5);
-  animation: fdp-ring 1.8s cubic-bezier(.3, .8, .3, 1) both;
+  animation: fdp-circle 2.4s cubic-bezier(.3, .75, .3, 1) both;
 }
-@keyframes fdp-ring {
-  0% { opacity: 0; scale: 0; }
-  18% { opacity: 1; scale: 1.08; }
-  28% { scale: 1; }
-  62% { opacity: 1; scale: 1; }
-  100% { opacity: 0; scale: .2; }
+@keyframes fdp-circle {
+  0%, 6% { opacity: 0; scale: .35; rotate: -80deg; }
+  20% { opacity: 1; scale: 1.06; }
+  26% { scale: 1; }
+  70% { opacity: 1; scale: 1; rotate: 40deg; }
+  94% { opacity: 0; scale: .05; rotate: 150deg; }
+  100% { opacity: 0; scale: .05; rotate: 150deg; }
 }
-.fdp-r2 {
-  width: calc(var(--pd) * 1.28); height: calc(var(--pd) * 1.28);
-  border: 1px dashed rgba(214, 178, 112, .6);
-  box-shadow: none;
-  animation: fdp-r2 1.8s ease-out both;
+.fdp-outer {
+  width: calc(var(--pd) * 1.25); height: calc(var(--pd) * 1.25);
+  animation: fdp-outer 2.4s cubic-bezier(.3, .7, .3, 1) both;
 }
-@keyframes fdp-r2 {
-  0% { opacity: 0; scale: .3; rotate: -70deg; }
-  24% { opacity: .9; scale: 1; }
-  100% { opacity: 0; scale: .45; rotate: 110deg; }
+@keyframes fdp-outer {
+  0%, 10% { opacity: 0; scale: .6; rotate: 60deg; }
+  26% { opacity: .9; scale: 1; }
+  68% { opacity: .8; scale: 1; rotate: -30deg; }
+  92% { opacity: 0; scale: .3; rotate: -110deg; }
+  100% { opacity: 0; rotate: -110deg; }
 }
 .fdp-flash {
   width: var(--pd); height: var(--pd);
-  background: radial-gradient(circle, #fff8e6 0, rgba(255, 226, 160, .8) 28%, transparent 70%);
-  animation: fdp-flash .65s ease-out .28s both;
+  background: radial-gradient(circle, #fffaf0 0, rgba(255, 230, 170, .85) 25%, rgba(240, 192, 80, .25) 50%, transparent 70%);
+  animation: fdp-flash .7s ease-out .5s both;
 }
-@keyframes fdp-flash {
-  0% { opacity: 0; scale: .3; }
-  25% { opacity: 1; }
-  100% { opacity: 0; scale: 1.7; }
+@keyframes fdp-flash { 0% { opacity: 0; scale: .3; } 22% { opacity: 1; } 100% { opacity: 0; scale: 1.9; } }
+.fdp-wave {
+  width: var(--pd); height: var(--pd);
+  border: 1.5px solid rgba(255, 236, 190, .9);
+  animation: fdp-wave .9s cubic-bezier(.1, .7, .3, 1) .52s both;
 }
+@keyframes fdp-wave { 0% { opacity: 0; scale: .5; } 10% { opacity: 1; } 100% { opacity: 0; scale: 2.8; } }
+.fd-sparks > .fdp-star {
+  width: calc(var(--pd) * .42); height: calc(var(--pd) * .42);
+  animation: fdp-star .55s ease-out 1.95s both;
+}
+@keyframes fdp-star { 0% { opacity: 0; scale: 0; rotate: -45deg; } 40% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: .1; rotate: 45deg; } }
+/* The motes: each sits on its own spoke, the spokes turn as a whole. */
+.fdp-motes {
+  width: 0; height: 0;
+  animation: fdp-spin .75s cubic-bezier(.4, 0, .7, 1) both;
+}
+@keyframes fdp-spin { from { rotate: 0deg; } to { rotate: 160deg; } }
+.fdp-motes > b {
+  position: absolute; left: 0; top: 0;
+  width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%;
+  background: radial-gradient(circle, #fff6dc 0, rgba(240, 192, 80, .8) 35%, transparent 70%);
+  rotate: var(--ang);
+  animation: fdp-mote .65s cubic-bezier(.5, 0, .9, .6) var(--w) both;
+}
+@keyframes fdp-mote {
+  0% { opacity: 0; transform: translateX(calc(var(--pd) * var(--r))) scale(.6); }
+  30% { opacity: 1; }
+  85% { opacity: 1; transform: translateX(calc(var(--pd) * .12)) scale(1.1); }
+  100% { opacity: 0; transform: translateX(0) scale(.4); }
+}
+/* The sparks: glints and streaks flying out along their own spokes. */
 .fd-sparks > i {
-  width: 3px; height: 3px;
-  background: #fff1c4;
-  box-shadow: 0 0 4px 1px rgba(240, 192, 80, .9);
+  width: 7px; height: 7px; border-radius: 50%;
+  translate: none; margin: -3.5px 0 0 -3.5px;
+  background: radial-gradient(circle, #fff6dc 0, rgba(240, 192, 80, .85) 35%, transparent 70%);
+  rotate: var(--ang);
   animation: fdp-spark var(--d) cubic-bezier(.15, .7, .3, 1) var(--w) both;
 }
+.fd-sparks > i.fds-streak {
+  width: 18px; height: 2px; margin: -1px 0 0 0; border-radius: 1px;
+  background: linear-gradient(90deg, transparent, rgba(240, 192, 80, .7) 60%, #fff6dc);
+}
 @keyframes fdp-spark {
-  0% { opacity: 0; transform: translate(0, 0) scale(1.2); }
+  0% { opacity: 0; transform: translateX(0) scale(1.3, 1); }
   12% { opacity: 1; }
-  100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(.3); }
+  100% { opacity: 0; transform: translateX(var(--sd)) scale(.3, .5); }
 }
 .fd-card {
   --cw: calc(var(--ch) * 54 / 92);

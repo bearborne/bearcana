@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-20: home portal made more magical: motes spiral in, a gold rune circle with a hexagram opens round a swirl of light, flash + shockwave as the cards burst out, sparks and streaks, then it folds shut and a star winks. Only turned/scaled/faded (no box-shadows), cache tarot-v182, committed not pushed. Frame timing not measured (pane throttled); not tried on a phone.**
+
 **2026-12-20: card reveals smoother: a turning card's back sparkle freezes, then hides once it faces away; deck sparkle holds still during the card-of-the-day dawn. Went in with commit 75cd463 (not pushed). Frame timing not measured. Open bug: reloading home after today's card is revealed throws "lineFor is not defined" (home.js loads before card-pages.js).**
 
 **2026-12-20: home page opens cleanly: cards burst out of a gold portal once the card backs are ready (no empty cards, no float reset, no blink); Bearcana title waits for its font. Committed, not pushed, cache tarot-v181. Not tried on a phone.**

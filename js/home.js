@@ -487,11 +487,41 @@ function showCotdLabel(pick, appear = false) {
 
 // ── The home deck's entrance: out of a portal ───────────
 // Once the card backs are ready (js/core.js), a small portal opens where the
-// fan will stand: a gold ring flares open round a swell of light, a flash,
-// and the cards burst out of it, the middle one first, each turning out to
-// its place, with a spray of gold sparks; then the portal closes behind them.
+// fan will stand: motes of light spiral in, a magic circle of gold runes
+// opens and turns round a swirl of light, a flash and a shockwave, and the
+// cards burst out of it, the middle one first, each turning out to its
+// place, with gold sparks and streaks; then the circle folds shut and a
+// star winks where it was.
 // Only transform and opacity move (no blur, no masks), so it all runs on the
 // graphics card while the page finishes waking up. Returns whether it ran.
+// The portal's drawing (one SVG, drawn once and only turned and scaled):
+// a magic circle (two gold rings with ticks and small rune marks between,
+// a hexagram inside), an outer dotted ring turning the other way, a swirl
+// of light in its heart, and the star that winks as it closes.
+const PORTAL_STAR = `<svg class="fdp-star" viewBox="-50 -50 100 100"><path fill="#fff4d6" d="M0-50C3-8 8-3 50 0C8 3 3 8 0 50C-3 8-8 3-50 0C-8-3-3-8 0-50Z"/></svg>`;
+const PORTAL_SVG = (() => {
+  const G = "rgb(238, 206, 140)";
+  let ticks = "", runes = "", dots = "";
+  const R = ["M0-3V3M0-3L2.4-.8", "M-2-3L2 3M2-3L-2 3", "M0-3V3M-2-1H2", "M-2 3L0-3L2 3", "M0-3V3M0 0L2.4-2.4M0 0L-2.4-2.4", "M-2-3H2L-2 3H2"];
+  for (let k = 0; k < 48; k++) {
+    const a = k * 7.5;
+    ticks += `<path transform="rotate(${a})" d="M0-96V${k % 4 ? -93 : -90}"/>`;
+  }
+  for (let k = 0; k < 12; k++) runes += `<path transform="rotate(${k * 30 + 15}) translate(0 -80)" d="${R[k % R.length]}"/>`;
+  for (let k = 0; k < 16; k++) dots += `<circle transform="rotate(${k * 22.5})" cy="-118" r="${k % 4 ? 1.2 : 2.2}"/>`;
+  const tri = (r, a) => [0, 1, 2].map((i) => { const t = (a + i * 120) * Math.PI / 180; return `${(Math.sin(t) * r).toFixed(1)},${(-Math.cos(t) * r).toFixed(1)}`; }).join(" ");
+  const arm = "M0 0C20-6 38-26 34-58C30-30 16-12 0 0Z";
+  return `<i class="fdp-haze"></i><i class="fdp-glow"></i>`
+    + `<svg class="fdp-swirl" viewBox="-70 -70 140 140"><defs><radialGradient id="fdpArm"><stop offset="0" stop-color="#fff4d6"/><stop offset=".45" stop-color="rgb(240,192,80)" stop-opacity=".7"/><stop offset="1" stop-color="rgb(162,92,255)" stop-opacity="0"/></radialGradient></defs>`
+    + `<g fill="url(#fdpArm)">${[0, 72, 144, 216, 288].map((a) => `<path transform="rotate(${a})" d="${arm}"/>`).join("")}</g></svg>`
+    + `<svg class="fdp-circle" viewBox="-100 -100 200 200" fill="none" stroke="${G}" stroke-linecap="round">`
+    + `<circle r="96" stroke-width="1.3"/><circle r="88" stroke-width=".7" stroke-opacity=".6"/><circle r="64" stroke-width=".8" stroke-opacity=".7"/>`
+    + `<g stroke-width=".9" stroke-opacity=".85">${ticks}</g><g stroke-width="1.1">${runes}</g>`
+    + `<g stroke-width=".7" stroke-opacity=".55"><polygon points="${tri(62, 0)}"/><polygon points="${tri(62, 60)}"/></g></svg>`
+    + `<svg class="fdp-outer" viewBox="-125 -125 250 250"><circle r="118" fill="none" stroke="${G}" stroke-width=".6" stroke-opacity=".45" stroke-dasharray="2 5"/><g fill="${G}">${dots}</g></svg>`
+    + `<i class="fdp-flash"></i><i class="fdp-wave"></i>`;
+})();
+
 function deckEntrance() {
   if (calm) return false;
   const box = $("floatDeck");
@@ -521,30 +551,43 @@ function deckEntrance() {
       { translate: `${tx.toFixed(1)}px ${ty.toFixed(1)}px`, rotate: `${(r0 * 180 / Math.PI).toFixed(1)}deg`, scale: s0, opacity: 0 },
       { opacity: 1, offset: 0.2 },
       { translate: "0px 0px", rotate: "0deg", scale: 1, opacity: 1 },
-    ], { duration: 900, delay: 300 + Math.abs(i - mid) * 85, easing: "cubic-bezier(.2,.85,.3,1.1)", fill: "backwards" });
+    ], { duration: 950, delay: 560 + Math.abs(i - mid) * 85, easing: "cubic-bezier(.2,.85,.3,1.1)", fill: "backwards" });
   });
   // The portal (behind the cards) and its sparks (in front).
   const at = (n) => { n.style.setProperty("--qx", `${qx.toFixed(1)}px`); n.style.setProperty("--qy", `${qy.toFixed(1)}px`); n.setAttribute("aria-hidden", "true"); return n; };
   const portal = at(el("div", "fd-portal"));
-  ["fdp-glow", "fdp-ring", "fdp-ring fdp-r2", "fdp-flash"].forEach((k) => portal.append(el("i", k)));
+  portal.innerHTML = PORTAL_SVG;
+  // Motes of light drawn in from all round, spiralling into the circle.
+  const motes = el("i", "fdp-motes");
+  const nm = LITE ? 10 : 16;
+  for (let k = 0; k < nm; k++) {
+    const m = el("b");
+    m.style.setProperty("--ang", `${((k / nm) * 360 + wobble(10)).toFixed(1)}deg`);
+    m.style.setProperty("--r", `${(1.3 + Math.random() * 0.9).toFixed(2)}`);
+    m.style.setProperty("--w", `${(Math.random() * 220).toFixed(0)}ms`);
+    motes.append(m);
+  }
+  portal.append(motes);
+  // Sparks thrown out as the cards come: round glints and quick streaks.
   const sparks = at(el("div", "fd-sparks"));
-  const n = LITE ? 12 : 22, reach = box.querySelector(".fd-card").offsetHeight;
+  const n = LITE ? 14 : 26, reach = box.querySelector(".fd-card").offsetHeight;
   for (let k = 0; k < n; k++) {
-    const s = el("i");
-    const ang = (k / n) * Math.PI * 2 + wobble(0.25), d = reach * (0.45 + Math.random() * 0.55);
-    s.style.setProperty("--sx", `${(Math.cos(ang) * d).toFixed(1)}px`);
-    s.style.setProperty("--sy", `${(Math.sin(ang) * d * 0.8 - reach * 0.12).toFixed(1)}px`);
-    s.style.setProperty("--w", `${(300 + Math.random() * 260).toFixed(0)}ms`);
-    s.style.setProperty("--d", `${(700 + Math.random() * 500).toFixed(0)}ms`);
+    const s = el("i", k % 3 ? "" : "fds-streak");
+    const ang = (k / n) * 360 + wobble(12), d = reach * (0.4 + Math.random() * 0.65);
+    s.style.setProperty("--ang", `${ang.toFixed(1)}deg`);
+    s.style.setProperty("--sd", `${d.toFixed(1)}px`);
+    s.style.setProperty("--w", `${(560 + Math.random() * 300).toFixed(0)}ms`);
+    s.style.setProperty("--d", `${(650 + Math.random() * 550).toFixed(0)}ms`);
     sparks.append(s);
   }
+  sparks.insertAdjacentHTML("beforeend", PORTAL_STAR);   // (the closing wink, in front of the cards)
   box.append(portal, sparks);   // (after the cards: elsewhere the middle card is children[2])
   document.documentElement.classList.add("deck-entering");
   setTimeout(() => {
     portal.remove();
     sparks.remove();
     document.documentElement.classList.remove("deck-entering");
-  }, 2000);
+  }, 2600);
   return true;
 }
 
