@@ -267,12 +267,10 @@ html.title-fading .home-head h1 { transition: opacity .5s ease-out; }
    so the cards never stand empty while the stars load. */
 html:not(.back-ready) .float-deck { opacity: .002; will-change: opacity; }   /* (not 0: an unseen deck isn't drawn, so it was all drawn at once as the fade began, a freeze) */
 html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: opacity; }
-/* The cards made one by one out of dust (deckEntrance in js/home.js, on
-   the canvas .fd-form). The real cards stay drawn but unseen (.forming)
-   and fade in, so nothing has to be redrawn as it ends. */
+/* The cards fading in one by one (deckEntrance in js/home.js): unseen but
+   drawn (.forming), then faded in; hiding is at once. */
 .fd-card.forming .fd-bob { opacity: .002; }
-.fd-card:not(.forming) .fd-bob { transition: opacity .26s ease-out; }   /* (only the fade in as it is made: hiding is at once) */
-.fd-form { position: absolute; z-index: 3; pointer-events: none; }
+.fd-card:not(.forming) .fd-bob { transition: opacity .5s ease-out; }
 .fd-card {
   --cw: calc(var(--ch) * 54 / 92);
   position: absolute;

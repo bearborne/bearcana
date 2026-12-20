@@ -1,7 +1,7 @@
 # Bearcana status
 
 ## Where I left off
-**2026-12-20: home portal scrapped: the home cards now appear one by one, left to right, each made from dust where it stands (crumble run backwards, ember edge). No portal, circle or star. Cache tarot-v184, committed not pushed. Not tried on a phone.**
+**2026-12-20: home portal and dust build scrapped: the home cards now just fade in one by one, left to right (opacity only, no slow frames). Cache tarot-v186, committed not pushed. Not tried on a phone.**
 
 **2026-12-20: card reveals smoother: a turning card's back sparkle freezes, then hides once it faces away; deck sparkle holds still during the card-of-the-day dawn. Went in with commit 75cd463 (not pushed). Frame timing not measured. Open bug: reloading home after today's card is revealed throws "lineFor is not defined" (home.js loads before card-pages.js).**
 

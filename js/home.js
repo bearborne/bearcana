@@ -485,193 +485,21 @@ function showCotdLabel(pick, appear = false) {
     { duration: 1100, delay: 700 + letters.length * 28, easing: "ease-out", fill: "backwards" });
 }
 
-// ── The home deck's entrance: the cards made one by one ──
-// Once the card backs are ready (js/core.js), the cards appear one by one,
-// left to right, each made where it stands out of dust: the cards'
-// crumbling (dustToWords) run backwards, a ragged line of embers sweeping
-// across it with grains drifting in to meet it, the card there behind it.
-// The real cards stay in place, drawn but unseen, under the canvas, and
-// fade in as each is made, so nothing is redrawn as it ends.
+// ── The home deck's entrance: the cards one by one ──────
+// Once the card backs are ready (js/core.js), the cards fade in one by one,
+// left to right. The cards stay in place, drawn but unseen (.forming), and
+// only their opacity changes, so it all runs on the graphics card.
 // Returns whether it ran.
-// The card back as one picture, at the deck's card size, made once ahead
-// (in a quiet moment after the deck is built) and shared by every card.
-let deckPicP = null;
-function deckPic() {
-  if (!deckPicP) deckPicP = cardBackArt().then((a) => {
-    const f = document.querySelector("#floatDeck .fd-flip");
-    const w = f?.offsetWidth || 54, h = f?.offsetHeight || 92, k = PX(1.5);
-    const pic = document.createElement("canvas");
-    pic.width = Math.ceil(w * k); pic.height = Math.ceil(h * k);
-    const x = pic.getContext("2d");
-    x.scale(k, k);
-    x.beginPath();
-    x.roundRect ? x.roundRect(0, 0, w, h, 5) : x.rect(0, 0, w, h);
-    x.clip();
-    x.fillStyle = "#19102d";
-    x.fillRect(0, 0, w, h);
-    if (a?.img) x.drawImage(a.img, 0, 0, w, h);
-    return pic;
-  });
-  return deckPicP;
-}
-const FORM = { from: 120, stagger: 240, make: 700, fly: [350, 600], fade: 260 };
-
+const ENTER = { from: 80, stagger: 200 };
 function deckEntrance() {
   if (calm) return false;
   const box = $("floatDeck");
   const cards = [...box.children].filter((c) => c.classList.contains("fd-card") && !c.classList.contains("gone"));
   if (!cards.length || !box.offsetWidth) return false;
-  const TAU = Math.PI * 2;
-  const clamp = (v) => Math.min(1, Math.max(0, v));
-  const r = (a, b) => a + Math.random() * (b - a);
-  // Measure everything first.
-  const b = box.getBoundingClientRect();
-  const flips = cards.map((c) => c.querySelector(".fd-flip"));
-  const rects = flips.map((f) => f.getBoundingClientRect());
-  // The dust and the cards being made: one canvas over the deck (and a
-  // margin round it), above the cards.
-  // (only as big as the cards, and a little round them for the dust)
-  const L = Math.min(...rects.map((q) => q.left - b.left)) - 70;
-  const T = Math.min(...rects.map((q) => q.top - b.top)) - 80;
-  const Rr = Math.max(...rects.map((q) => q.right - b.left)) + 70;
-  const Bt = Math.max(...rects.map((q) => q.bottom - b.top)) + 20;
-  const W = Rr - L, H = Bt - T, k = PX(1.5);
-  const cv = el("canvas", "fd-form");
-  cv.width = Math.ceil(W * k); cv.height = Math.ceil(H * k);
-  Object.assign(cv.style, { left: `${L.toFixed(1)}px`, top: `${T.toFixed(1)}px`, width: `${W.toFixed(1)}px`, height: `${H.toFixed(1)}px` });
-  cv.setAttribute("aria-hidden", "true");
-  const x = cv.getContext("2d");
-
-  // A soft round spot of light, stamped for every grain.
-  const spot = document.createElement("canvas");
-  spot.width = spot.height = 16;
-  {
-    const sx = spot.getContext("2d"), g = sx.createRadialGradient(8, 8, 0, 8, 8, 8);
-    g.addColorStop(0, "rgba(255, 246, 220, 1)");
-    g.addColorStop(0.35, "rgba(255, 210, 130, .6)");
-    g.addColorStop(1, "rgba(255, 170, 80, 0)");
-    sx.fillStyle = g;
-    sx.fillRect(0, 0, 16, 16);
-  }
-
-  // Each card: its place, turn and picture, and the grains that make it.
-  const forms = cards.map((c, i) => {
-    const q = rects[i], f = flips[i], w = f.offsetWidth, h = f.offsetHeight;
-    const ang = (FD_ANGLES[[...box.children].indexOf(c)] ?? 0) * Math.PI / 180;
-    const co = Math.cos(ang), si = Math.sin(ang);
-    const sc = q.width / (w * Math.abs(co) + h * Math.abs(si)) || 1;
-    const cx = q.left + q.width / 2 - b.left - L, cy = q.top + q.height / 2 - b.top - T;
-    return { c, f, cx, cy, W: w * sc, H: h * sc, co, si, sc, dir: 1,
-      ph: [r(0, TAU), r(0, TAU), r(0, TAU)], start: FORM.from + i * FORM.stagger,
-      pic: null, grains: [], shown: false, done: false };
+  cards.forEach((c, i) => {
+    c.classList.add("forming");
+    setTimeout(() => c.classList.remove("forming"), ENTER.from + i * ENTER.stagger);
   });
-  // The line of embers at height ly, when it has come p of the way (card-local x).
-  const edge = (g, p, ly) => {
-    const rag = 0.075 * g.W * (Math.sin(ly * 0.09 + g.ph[0]) + 0.6 * Math.sin(ly * 0.23 + g.ph[1]) + 0.35 * Math.sin(ly * 0.53 + g.ph[2])) / 1.95;
-    return -g.dir * g.W / 2 + g.dir * (p * g.W * 1.3 - 0.15 * g.W + rag + 0.08 * g.W * (ly / g.H));
-  };
-  const toCanvas = (g, lx, ly) => ({ x: g.cx + g.co * lx - g.si * ly, y: g.cy + g.si * lx + g.co * ly });
-  let art = null;
-  deckPic().then((pic) => {
-    art = pic;
-    forms.forEach((g) => {
-      g.pic = pic;
-      // Its grains: each lands on a point of the card just as the embers
-      // reach it, having flown in from the circle along a curve.
-      const n = LITE ? 70 : 130;
-      for (let j = 0; j < n; j++) {
-        const lx = r(-g.W / 2, g.W / 2), ly = r(-g.H / 2, g.H / 2);
-        const p0 = edge(g, 0, ly), p1 = edge(g, 1, ly);
-        const land = g.start + clamp((lx - p0) / (p1 - p0)) * FORM.make;
-        const to = toCanvas(g, lx, ly);
-        const a0 = r(-Math.PI * 0.95, -Math.PI * 0.05), rr = r(30, 70);   // (drifting in from the air above and round it)
-        const from = { x: to.x + Math.cos(a0) * rr, y: to.y + Math.sin(a0) * rr };
-        const bend = r(-0.35, 0.35);
-        const ctl = { x: (from.x + to.x) / 2 - (to.y - from.y) * bend, y: (from.y + to.y) / 2 + (to.x - from.x) * bend - r(10, 40) };
-        g.grains.push({ from, ctl, to, land, fly: r(...FORM.fly), size: r(1.6, 3.6) });
-      }
-    });
-  });
-
-  cards.forEach((c) => c.classList.add("forming"));
-  box.append(cv);   // (after the cards: elsewhere the middle card is children[2])
-  const t0 = performance.now();
-  const CLOSE = FORM.from + (cards.length - 1) * FORM.stagger + FORM.make + FORM.fade + 60;
-  let ended = false, drawn = false;
-  const finish = () => {
-    if (ended) return;
-    ended = true;
-    cards.forEach((c) => c.classList.remove("forming"));
-    cv.remove();
-  };
-  const frame = (now) => {
-    if (ended) return;
-    const t = now - t0;
-    if (t >= CLOSE) { finish(); return; }
-    // (the canvas is left alone while there's nothing on it)
-    const busy = art && forms.some((g) => !g.done && t >= g.start - FORM.fly[1] - 20);
-    if (busy || drawn) {
-      x.setTransform(1, 0, 0, 1, 0, 0);
-      x.clearRect(0, 0, cv.width, cv.height);
-    }
-    drawn = busy;
-    if (busy) forms.forEach((g) => {
-      if (g.done) return;
-      const p = (t - g.start) / FORM.make;
-      if (p >= 1 && !g.shown) { g.shown = true; g.c.classList.remove("forming"); }   // (the real card fades in over it)
-      if (p >= 1 + FORM.fade / FORM.make) { g.done = true; return; }
-      // The grains on their way in.
-      x.setTransform(k, 0, 0, k, 0, 0);
-      x.globalCompositeOperation = "lighter";
-      for (const q of g.grains) {
-        const f = (t - (q.land - q.fly)) / q.fly;
-        if (f <= 0 || f >= 1.15) continue;
-        const e = f >= 1 ? 1 : f * f * (3 - 2 * f), u = 1 - e;
-        const px = u * u * q.from.x + 2 * u * e * q.ctl.x + e * e * q.to.x;
-        const py = u * u * q.from.y + 2 * u * e * q.ctl.y + e * e * q.to.y;
-        x.globalAlpha = f >= 1 ? (1.15 - f) / 0.15 : Math.min(1, f * 4);
-        const s = q.size * (f >= 1 ? 1.6 : 1);
-        x.drawImage(spot, px - s, py - s, s * 2, s * 2);
-      }
-      x.globalAlpha = 1;
-      x.globalCompositeOperation = "source-over";
-      if (p <= 0) return;
-      // The card, there behind the embers.
-      const pp = Math.min(1, p), steps = 24;
-      const ys = Array.from({ length: steps + 1 }, (_, j) => -g.H / 2 - 2 + ((g.H + 4) * j) / steps);
-      x.setTransform(k * g.co, k * g.si, -k * g.si, k * g.co, k * g.cx, k * g.cy);
-      x.save();
-      x.beginPath();
-      ys.forEach((ly, j) => (j ? x.lineTo(edge(g, pp, ly), ly) : x.moveTo(edge(g, pp, ly), ly)));
-      x.lineTo(-g.dir * (g.W / 2 + 6), g.H / 2 + 2);
-      x.lineTo(-g.dir * (g.W / 2 + 6), -g.H / 2 - 2);
-      x.closePath();
-      x.clip();
-      if (p > 1) x.globalAlpha = clamp(1 - (p - 1) * FORM.make / FORM.fade);
-      x.drawImage(g.pic, -g.W / 2, -g.H / 2, g.W, g.H);
-      x.restore();
-      // The embers along the edge.
-      const glow = Math.sin(Math.PI * Math.min(1, pp * 1.1));
-      if (glow <= 0.01 || p >= 1) return;
-      x.save();
-      x.beginPath();
-      x.rect(-g.W / 2, -g.H / 2, g.W, g.H);
-      x.clip();
-      x.globalCompositeOperation = "lighter";
-      x.lineCap = x.lineJoin = "round";
-      [[6, 0.3], [2.2, 0.65], [0.9, 1]].forEach(([lw, a]) => {
-        x.strokeStyle = `rgba(255, ${lw > 2 ? 170 : 226}, ${lw > 2 ? 90 : 170}, ${(a * glow).toFixed(3)})`;
-        x.lineWidth = lw;
-        x.beginPath();
-        ys.forEach((ly, j) => (j ? x.lineTo(edge(g, pp, ly), ly) : x.moveTo(edge(g, pp, ly), ly)));
-        x.stroke();
-      });
-      x.restore();
-    });
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
-  setTimeout(finish, CLOSE + 400);   // (even if frames are paused)
   return true;
 }
 
@@ -694,8 +522,6 @@ function buildFloatDeck() {
     box.append(c);
   });
   box.setAttribute("role", "button");
-  // (the entrance's card picture, made ahead in a quiet moment)
-  if (!deckPicP && !calm) (window.requestIdleCallback || setTimeout)(() => deckPic(), { timeout: 400 });
   fdBusy = false;
   const pick = todaysCard();
   if (pick) {
