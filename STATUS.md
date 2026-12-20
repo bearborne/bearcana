@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-20: card reveals smoother: a turning card's back sparkle freezes, then hides once it faces away; deck sparkle holds still during the card-of-the-day dawn. Went in with commit 75cd463 (not pushed). Frame timing not measured. Open bug: reloading home after today's card is revealed throws "lineFor is not defined" (home.js loads before card-pages.js).**
+
 **2026-12-20: home page opens cleanly: cards burst out of a gold portal once the card backs are ready (no empty cards, no float reset, no blink); Bearcana title waits for its font. Committed, not pushed, cache tarot-v181. Not tried on a phone.**
 
 **2026-12-20: card-back constellations now draw star to star like a pen (arch from the left, V from the right, stars flare as the pen arrives, they run out the way they came). Pushed, cache tarot-v180. Smoothness not measured; not tried on a phone.**
