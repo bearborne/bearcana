@@ -65,10 +65,9 @@ const BACK_ART = matchMedia("(prefers-reduced-motion: reduce)").matches ? "card-
   const art = new Image();
   // The home deck stays hidden until its card back is final, then fades in
   // (style.css, .back-ready). Shown at once, its cards stood empty and the
-  // stars popped in; faded in at once, the fade stuttered, because the page
-  // is busy for a second or so after it opens. So it waits for the sharp
-  // picture below, the page's load and a quiet moment. (If the picture never
-  // comes, the deck shows anyway after a while.)
+  // stars popped in. So it waits for the sharp picture below, then the
+  // cards fade in one by one (js/home.js). (If the picture never comes, the
+  // deck shows anyway after a while.)
   let shown = false;
   const show = () => {
     if (shown) return;
@@ -82,13 +81,12 @@ const BACK_ART = matchMedia("(prefers-reduced-motion: reduce)").matches ? "card-
     setTimeout(() => h.remove("back-fading"), 1200);
   };
   const ready = () => {
-    const quiet = () => (window.requestIdleCallback
-      ? requestIdleCallback(() => requestAnimationFrame(show), { timeout: 700 })
-      : setTimeout(show, 100));
-    if (document.readyState === "complete") quiet();
-    else addEventListener("load", quiet, { once: true });
+    // (no waiting for a quiet moment any more: the cards' fade in is only
+    // opacity on layers already drawn, so it runs on the graphics card,
+    // smooth even while the page is busy; waiting made them come late)
+    requestAnimationFrame(show);
   };
-  setTimeout(show, 3500);
+  setTimeout(show, 2500);
   art.onerror = ready;
   art.onload = () => {
     const h = Math.min(art.naturalHeight || 1358, Math.ceil(310 * Math.min(devicePixelRatio || 1, 2.5)));
@@ -102,14 +100,13 @@ const BACK_ART = matchMedia("(prefers-reduced-motion: reduce)").matches ? "card-
       // (The new picture is decoded before the swap: swapped in undecoded,
       // the card backs went blank for a moment, which looked like the home
       // deck resetting just after the page opened.)
-      c.toBlob((b) => {
-        if (!b) { ready(); return; }
-        const url = URL.createObjectURL(b), pic = new Image();
-        pic.src = url;
-        pic.decode().catch(() => {}).then(() => {
-          document.documentElement.style.setProperty("--card-back", `url("${url}")`);
-          ready();
-        });
+      // (Made into a picture at once, as WebP where the browser can: toBlob
+      // waited in line behind the page's start-up and took a second.)
+      const url = c.toDataURL("image/webp", 0.95), pic = new Image();
+      pic.src = url;
+      pic.decode().catch(() => {}).then(() => {
+        document.documentElement.style.setProperty("--card-back", `url("${url}")`);
+        ready();
       });
     } catch { ready(); }
   };

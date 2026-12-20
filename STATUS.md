@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-20: home cards start appearing at ~0.6s instead of ~2.5s: the card-back picture is made with toDataURL (WebP) instead of toBlob (which took a second), and the deck no longer waits for a quiet moment. Cache tarot-v188, committed not pushed. Not tried on a phone.**
+
 **2026-12-20: Bearcana title fade-in made smooth: it is drawn ahead on its own layer (opacity .002 + will-change), so the fade runs on the graphics card while the page is still loading. Cache tarot-v187, committed not pushed. Not tried on a phone.**
 
 **2026-12-20: home portal and dust build scrapped: the home cards now just fade in one by one, left to right (opacity only, no slow frames). Cache tarot-v186, committed not pushed. Not tried on a phone.**
