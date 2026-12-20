@@ -217,8 +217,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 /* The title waits for its own font (js/core.js, .title-ready): shown at
    once, it came up in a stand-in font and then changed to IM Fell. */
-html:not(.title-ready) .home-head h1 { opacity: 0; }
-html.title-fading .home-head h1 { transition: opacity .5s ease-out; }
+html:not(.title-ready) .home-head h1 { opacity: .002; will-change: opacity; }   /* (not 0, and on a layer of its own: drawn ahead, so the fade runs on the graphics card, smooth while the page is still busy waking) */
+html.title-fading .home-head h1 { transition: opacity .5s ease-out; will-change: opacity; }
 .bear-stars { width: 160px; height: 56px; overflow: visible; margin-bottom: 4px; }
 .bear-line { fill: none; stroke: var(--title-line); stroke-width: .7; }
 .bear-stars circle {

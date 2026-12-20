@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-20: Bearcana title fade-in made smooth: it is drawn ahead on its own layer (opacity .002 + will-change), so the fade runs on the graphics card while the page is still loading. Cache tarot-v187, committed not pushed. Not tried on a phone.**
+
 **2026-12-20: home portal and dust build scrapped: the home cards now just fade in one by one, left to right (opacity only, no slow frames). Cache tarot-v186, committed not pushed. Not tried on a phone.**
 
 **2026-12-20: card reveals smoother: a turning card's back sparkle freezes, then hides once it faces away; deck sparkle holds still during the card-of-the-day dawn. Went in with commit 75cd463 (not pushed). Frame timing not measured. Open bug: reloading home after today's card is revealed throws "lineFor is not defined" (home.js loads before card-pages.js).**
