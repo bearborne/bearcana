@@ -485,33 +485,14 @@ function showCotdLabel(pick, appear = false) {
     { duration: 1100, delay: 700 + letters.length * 28, easing: "ease-out", fill: "backwards" });
 }
 
-// ── The home deck's entrance: out of a portal ───────────
-// Once the card backs are ready (js/core.js), a magic circle opens where the
-// fan stands: motes of light spiral in, the circle of gold runes opens and
-// turns, and each card is made where it stands out of dust drawn from the
-// circle, the cards' crumbling (dustToWords) run backwards: a ragged line of
-// embers sweeps across it from the side nearest the circle, grains flying in
-// to meet it, the card there behind it. Then the circle folds shut and a
-// star winks. The real cards stay in place, drawn but unseen, under the
-// canvas, and fade in as each is made, so nothing is redrawn as it ends.
+// ── The home deck's entrance: the cards made one by one ──
+// Once the card backs are ready (js/core.js), the cards appear one by one,
+// left to right, each made where it stands out of dust: the cards'
+// crumbling (dustToWords) run backwards, a ragged line of embers sweeping
+// across it with grains drifting in to meet it, the card there behind it.
+// The real cards stay in place, drawn but unseen, under the canvas, and
+// fade in as each is made, so nothing is redrawn as it ends.
 // Returns whether it ran.
-const PORTAL_STAR = `<svg class="fdp-star" viewBox="-50 -50 100 100"><path fill="#fff4d6" d="M0-50C3-8 8-3 50 0C8 3 3 8 0 50C-3 8-8 3-50 0C-8-3-3-8 0-50Z"/></svg>`;
-const PORTAL_SVG = (() => {
-  const G = "rgb(238, 206, 140)";
-  let ticks = "", runes = "", dots = "";
-  const R = ["M0-3V3M0-3L2.4-.8", "M-2-3L2 3M2-3L-2 3", "M0-3V3M-2-1H2", "M-2 3L0-3L2 3", "M0-3V3M0 0L2.4-2.4M0 0L-2.4-2.4", "M-2-3H2L-2 3H2"];
-  for (let k = 0; k < 48; k++) ticks += `<path transform="rotate(${k * 7.5})" d="M0-96V${k % 4 ? -93 : -90}"/>`;
-  for (let k = 0; k < 12; k++) runes += `<path transform="rotate(${k * 30 + 15}) translate(0 -80)" d="${R[k % R.length]}"/>`;
-  for (let k = 0; k < 16; k++) dots += `<circle transform="rotate(${k * 22.5})" cy="-118" r="${k % 4 ? 1.2 : 2.2}"/>`;
-  const tri = (r, a) => [0, 1, 2].map((i) => { const t = (a + i * 120) * Math.PI / 180; return `${(Math.sin(t) * r).toFixed(1)},${(-Math.cos(t) * r).toFixed(1)}`; }).join(" ");
-  return `<svg class="fdp-circle" viewBox="-100 -100 200 200" fill="none" stroke="${G}" stroke-linecap="round">`
-    + `<circle r="96" stroke-width="1.3"/><circle r="88" stroke-width=".7" stroke-opacity=".6"/><circle r="64" stroke-width=".8" stroke-opacity=".7"/>`
-    + `<g stroke-width=".9" stroke-opacity=".85">${ticks}</g><g stroke-width="1.1">${runes}</g>`
-    + `<g stroke-width=".7" stroke-opacity=".55"><polygon points="${tri(62, 0)}"/><polygon points="${tri(62, 60)}"/></g></svg>`
-    + `<svg class="fdp-outer" viewBox="-125 -125 250 250"><circle r="118" fill="none" stroke="${G}" stroke-width=".6" stroke-opacity=".45" stroke-dasharray="2 5"/><g fill="${G}">${dots}</g></svg>`;
-})();
-// Times (ms from the start): each card is made over `make`, the middle one
-// first; grains fly in for `fly` before the line of embers reaches them.
 // The card back as one picture, at the deck's card size, made once ahead
 // (in a quiet moment after the deck is built) and shared by every card.
 let deckPicP = null;
@@ -533,7 +514,7 @@ function deckPic() {
   });
   return deckPicP;
 }
-const FORM = { from: 520, stagger: 130, make: 850, fly: [380, 650], fade: 260, close: 2350 };
+const FORM = { from: 120, stagger: 240, make: 700, fly: [350, 600], fade: 260 };
 
 function deckEntrance() {
   if (calm) return false;
@@ -547,42 +528,19 @@ function deckEntrance() {
   const b = box.getBoundingClientRect();
   const flips = cards.map((c) => c.querySelector(".fd-flip"));
   const rects = flips.map((f) => f.getBoundingClientRect());
-  const qx = rects.reduce((s, q) => s + q.left + q.width / 2, 0) / rects.length - b.left;
-  const qy = rects.reduce((s, q) => s + q.top + q.height / 2, 0) / rects.length - b.top;
-  const mid = (cards.length - 1) / 2;
-  const pd = rects[0].height * 0.95;   // (the circle's size: as --pd in style.css)
-
-  // The circle (behind the cards) and the closing star (in front).
-  const at = (n) => { n.style.setProperty("--qx", `${qx.toFixed(1)}px`); n.style.setProperty("--qy", `${qy.toFixed(1)}px`); n.setAttribute("aria-hidden", "true"); return n; };
-  const portal = at(el("div", "fd-portal"));
-  portal.innerHTML = PORTAL_SVG;
-  const motes = el("i", "fdp-motes");
-  const nm = LITE ? 10 : 16;
-  for (let k = 0; k < nm; k++) {
-    const m = el("b");
-    m.style.setProperty("--ang", `${((k / nm) * 360 + wobble(10)).toFixed(1)}deg`);
-    m.style.setProperty("--r", `${(1.3 + Math.random() * 0.9).toFixed(2)}`);
-    m.style.setProperty("--w", `${(Math.random() * 220).toFixed(0)}ms`);
-    motes.append(m);
-  }
-  portal.append(motes);
-  const front = at(el("div", "fd-sparks"));
-  front.innerHTML = PORTAL_STAR;
-
   // The dust and the cards being made: one canvas over the deck (and a
   // margin round it), above the cards.
-  // (only as big as the cards and the circle, and a little round them)
-  const L = Math.min(...rects.map((q) => q.left - b.left), qx - pd * 0.5) - 16;
-  const T = Math.min(...rects.map((q) => q.top - b.top), qy - pd * 0.5) - 40;
-  const Rr = Math.max(...rects.map((q) => q.right - b.left), qx + pd * 0.5) + 16;
-  const Bt = Math.max(...rects.map((q) => q.bottom - b.top), qy + pd * 0.5) + 16;
+  // (only as big as the cards, and a little round them for the dust)
+  const L = Math.min(...rects.map((q) => q.left - b.left)) - 70;
+  const T = Math.min(...rects.map((q) => q.top - b.top)) - 80;
+  const Rr = Math.max(...rects.map((q) => q.right - b.left)) + 70;
+  const Bt = Math.max(...rects.map((q) => q.bottom - b.top)) + 20;
   const W = Rr - L, H = Bt - T, k = PX(1.5);
   const cv = el("canvas", "fd-form");
   cv.width = Math.ceil(W * k); cv.height = Math.ceil(H * k);
   Object.assign(cv.style, { left: `${L.toFixed(1)}px`, top: `${T.toFixed(1)}px`, width: `${W.toFixed(1)}px`, height: `${H.toFixed(1)}px` });
   cv.setAttribute("aria-hidden", "true");
   const x = cv.getContext("2d");
-  const C0 = { x: qx - L, y: qy - T };   // (canvas coordinates from here on)
 
   // A soft round spot of light, stamped for every grain.
   const spot = document.createElement("canvas");
@@ -603,8 +561,8 @@ function deckEntrance() {
     const co = Math.cos(ang), si = Math.sin(ang);
     const sc = q.width / (w * Math.abs(co) + h * Math.abs(si)) || 1;
     const cx = q.left + q.width / 2 - b.left - L, cy = q.top + q.height / 2 - b.top - T;
-    return { c, f, cx, cy, W: w * sc, H: h * sc, co, si, sc, dir: Math.sign(cx - C0.x) || 1,
-      ph: [r(0, TAU), r(0, TAU), r(0, TAU)], start: FORM.from + Math.abs(i - mid) * FORM.stagger,
+    return { c, f, cx, cy, W: w * sc, H: h * sc, co, si, sc, dir: 1,
+      ph: [r(0, TAU), r(0, TAU), r(0, TAU)], start: FORM.from + i * FORM.stagger,
       pic: null, grains: [], shown: false, done: false };
   });
   // The line of embers at height ly, when it has come p of the way (card-local x).
@@ -626,8 +584,8 @@ function deckEntrance() {
         const p0 = edge(g, 0, ly), p1 = edge(g, 1, ly);
         const land = g.start + clamp((lx - p0) / (p1 - p0)) * FORM.make;
         const to = toCanvas(g, lx, ly);
-        const a0 = r(0, TAU), rr = r(0.15, 0.48) * pd;
-        const from = { x: C0.x + Math.cos(a0) * rr, y: C0.y + Math.sin(a0) * rr };
+        const a0 = r(-Math.PI * 0.95, -Math.PI * 0.05), rr = r(30, 70);   // (drifting in from the air above and round it)
+        const from = { x: to.x + Math.cos(a0) * rr, y: to.y + Math.sin(a0) * rr };
         const bend = r(-0.35, 0.35);
         const ctl = { x: (from.x + to.x) / 2 - (to.y - from.y) * bend, y: (from.y + to.y) / 2 + (to.x - from.x) * bend - r(10, 40) };
         g.grains.push({ from, ctl, to, land, fly: r(...FORM.fly), size: r(1.6, 3.6) });
@@ -636,19 +594,20 @@ function deckEntrance() {
   });
 
   cards.forEach((c) => c.classList.add("forming"));
-  box.append(portal, cv, front);   // (after the cards: elsewhere the middle card is children[2])
+  box.append(cv);   // (after the cards: elsewhere the middle card is children[2])
   const t0 = performance.now();
+  const CLOSE = FORM.from + (cards.length - 1) * FORM.stagger + FORM.make + FORM.fade + 60;
   let ended = false, drawn = false;
   const finish = () => {
     if (ended) return;
     ended = true;
     cards.forEach((c) => c.classList.remove("forming"));
-    portal.remove(); cv.remove(); front.remove();
+    cv.remove();
   };
   const frame = (now) => {
     if (ended) return;
     const t = now - t0;
-    if (t >= FORM.close + 200) { finish(); return; }
+    if (t >= CLOSE) { finish(); return; }
     // (the canvas is left alone while there's nothing on it)
     const busy = art && forms.some((g) => !g.done && t >= g.start - FORM.fly[1] - 20);
     if (busy || drawn) {
@@ -712,7 +671,7 @@ function deckEntrance() {
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
-  setTimeout(finish, FORM.close + 600);   // (even if frames are paused)
+  setTimeout(finish, CLOSE + 400);   // (even if frames are paused)
   return true;
 }
 

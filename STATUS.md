@@ -1,7 +1,7 @@
 # Bearcana status
 
 ## Where I left off
-**2026-12-20: home portal: no light in the middle now; motes spiral in, the gold rune circle opens, and each card is made from dust where it stands (the crumble run backwards, embers sweeping across), then the circle folds shut and a star winks. End lag fixed (no layer swap or sparkle pause at the end; no long frames left). Cache tarot-v183, committed not pushed. Not tried on a phone.**
+**2026-12-20: home portal scrapped: the home cards now appear one by one, left to right, each made from dust where it stands (crumble run backwards, ember edge). No portal, circle or star. Cache tarot-v184, committed not pushed. Not tried on a phone.**
 
 **2026-12-20: card reveals smoother: a turning card's back sparkle freezes, then hides once it faces away; deck sparkle holds still during the card-of-the-day dawn. Went in with commit 75cd463 (not pushed). Frame timing not measured. Open bug: reloading home after today's card is revealed throws "lineFor is not defined" (home.js loads before card-pages.js).**
 

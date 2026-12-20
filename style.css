@@ -267,74 +267,12 @@ html.title-fading .home-head h1 { transition: opacity .5s ease-out; }
    so the cards never stand empty while the stars load. */
 html:not(.back-ready) .float-deck { opacity: .002; will-change: opacity; }   /* (not 0: an unseen deck isn't drawn, so it was all drawn at once as the fade began, a freeze) */
 html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: opacity; }
-/* The portal the cards are made out of (deckEntrance in js/home.js):
-   motes spiral in, a magic circle of gold runes opens and turns, each card
-   is made from dust where it stands (on the canvas .fd-form), then the
-   circle folds shut and a star winks. The circle is drawn once (SVG) and
-   only turned, scaled and faded. The real cards stay drawn but unseen
-   (.forming) and fade in, so nothing has to be redrawn as it ends. */
+/* The cards made one by one out of dust (deckEntrance in js/home.js, on
+   the canvas .fd-form). The real cards stay drawn but unseen (.forming)
+   and fade in, so nothing has to be redrawn as it ends. */
 .fd-card.forming .fd-bob { opacity: .002; }
 .fd-bob { transition: opacity .26s ease-out; }   /* (the fade in as it is made) */
 .fd-form { position: absolute; z-index: 3; pointer-events: none; }
-.fd-portal, .fd-sparks {
-  --pd: calc(var(--ch) * .95);
-  position: absolute; left: var(--qx); top: var(--qy); width: 0; height: 0;
-  pointer-events: none;
-}
-.fd-portal { z-index: 0; }
-.fd-sparks { z-index: 4; }
-.fd-portal > *, .fd-sparks > * {
-  position: absolute; left: 0; top: 0;
-  translate: -50% -50%;
-  will-change: transform, opacity;
-}
-.fdp-circle {
-  width: var(--pd); height: var(--pd);
-  animation: fdp-circle 2.4s cubic-bezier(.3, .75, .3, 1) both;
-}
-@keyframes fdp-circle {
-  0%, 6% { opacity: 0; scale: .35; rotate: -80deg; }
-  20% { opacity: 1; scale: 1.06; }
-  26% { scale: 1; }
-  72% { opacity: 1; scale: 1; rotate: 40deg; }
-  95% { opacity: 0; scale: .05; rotate: 150deg; }
-  100% { opacity: 0; scale: .05; rotate: 150deg; }
-}
-.fdp-outer {
-  width: calc(var(--pd) * 1.25); height: calc(var(--pd) * 1.25);
-  animation: fdp-outer 2.4s cubic-bezier(.3, .7, .3, 1) both;
-}
-@keyframes fdp-outer {
-  0%, 10% { opacity: 0; scale: .6; rotate: 60deg; }
-  26% { opacity: .9; scale: 1; }
-  70% { opacity: .8; scale: 1; rotate: -30deg; }
-  93% { opacity: 0; scale: .3; rotate: -110deg; }
-  100% { opacity: 0; rotate: -110deg; }
-}
-.fd-sparks > .fdp-star {
-  width: calc(var(--pd) * .42); height: calc(var(--pd) * .42);
-  animation: fdp-star .55s ease-out 2.05s both;
-}
-@keyframes fdp-star { 0% { opacity: 0; scale: 0; rotate: -45deg; } 40% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: .1; rotate: 45deg; } }
-/* The motes: each sits on its own spoke, the spokes turn as a whole. */
-.fdp-motes {
-  width: 0; height: 0;
-  animation: fdp-spin .75s cubic-bezier(.4, 0, .7, 1) both;
-}
-@keyframes fdp-spin { from { rotate: 0deg; } to { rotate: 160deg; } }
-.fdp-motes > b {
-  position: absolute; left: 0; top: 0;
-  width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%;
-  background: radial-gradient(circle, #fff6dc 0, rgba(240, 192, 80, .8) 35%, transparent 70%);
-  rotate: var(--ang);
-  animation: fdp-mote .65s cubic-bezier(.5, 0, .9, .6) var(--w) both;
-}
-@keyframes fdp-mote {
-  0% { opacity: 0; transform: translateX(calc(var(--pd) * var(--r))) scale(.6); }
-  30% { opacity: 1; }
-  85% { opacity: 1; transform: translateX(calc(var(--pd) * .12)) scale(1.1); }
-  100% { opacity: 0; transform: translateX(0) scale(.4); }
-}
 .fd-card {
   --cw: calc(var(--ch) * 54 / 92);
   position: absolute;
