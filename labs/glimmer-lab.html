@@ -30,6 +30,9 @@
 <script>
   const $ = (id) => document.getElementById(id);
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  // (what the app's js/core.js and js/home.js give glimmer.js)
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, LITE = matchMedia("(pointer: coarse)").matches;
+  const PX = (cap = 2) => Math.min(devicePixelRatio || 1, cap), sheetCovers = () => false;
   // the big card, then a pile at the size cards are in the fan
   const f = el("figure");
   f.append(el("div", "cback"));

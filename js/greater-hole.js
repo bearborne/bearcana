@@ -169,7 +169,7 @@ function pageColours() {
       try {
         const c = document.createElement("canvas");
         c.width = 12; c.height = 20;
-        const x = c.getContext("2d");
+        const x = c.getContext("2d", { willReadFrequently: true });   // (read back at once: kept off the graphics card)
         x.drawImage(im, 0, 0, 12, 20);
         d = x.getImageData(0, 0, 12, 20).data;
       } catch {}
@@ -537,18 +537,22 @@ function playGreatHole(snap, dpr, colours = null, cardRects = [], way = HOME_WAY
       col = mix(col, VIOLET, smooth(Math.max(0, (u - 0.45) / 0.55)));
       const al = (0.55 + 0.4 * heat) * (1 - smooth(Math.max(0, (u - 0.85) / 0.15)));
       const size = d.size * (1 - 0.35 * fall);
+      const shade = tint(col);
       // a short streak behind the fast ones
       if (u > 0.4) {
-        ctx.strokeStyle = `rgba(${col[0] | 0}, ${col[1] | 0}, ${col[2] | 0}, ${(0.45 * al).toFixed(3)})`;
+        ctx.strokeStyle = shade;
+        ctx.globalAlpha = 0.45 * al;
         ctx.lineWidth = size * 0.8;
         ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(x, y); ctx.stroke();
       }
       d.x = x; d.y = y;
-      ctx.fillStyle = `rgba(${col[0] | 0}, ${col[1] | 0}, ${col[2] | 0}, ${al.toFixed(3)})`;
+      ctx.fillStyle = shade;
+      ctx.globalAlpha = al;
       ctx.fillRect(x - size / 2, y - size / 2, size, size);
       const gl = d.glow ? Math.max(heat * 0.5, 0.3 * Math.sin(Math.PI * u)) : heat * 0.25;
       if (gl > 0.03) glows.push(x, y, size * 3 + 2, Math.min(1, gl * al));
     }
+    ctx.globalAlpha = 1;
     if (!glows.length) return;
     ctx.globalCompositeOperation = "lighter";
     for (let j = 0; j < glows.length; j += 4) {

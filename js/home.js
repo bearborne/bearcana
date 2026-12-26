@@ -425,17 +425,20 @@ function placeCotdWords() {
   // (the lifted card's middle, from the box's: the cards stand at its foot,
   // and lifting raises it 6px and grows it from its bottom edge)
   const cy = (box.clientHeight / 2 - 8 - mid.offsetHeight / 2) - (0.06 * mid.offsetHeight + 6);
+  // (Every width measured in one go, then every word placed: measuring and
+  // moving them turn by turn laid the page out again for each word.)
+  words.forEach((w) => { w.style.fontSize = ""; });
+  const wide = new Map(words.map((w) => [w, w.offsetWidth])), type = parseFloat(getComputedStyle(words[0]).fontSize);
   [-1, 1].forEach((side) => {
     const list = words.filter((w) => +w.dataset.side === side);
     list.forEach((w, k) => {
-      w.style.fontSize = "";
-      let width = w.offsetWidth;
+      let width = wide.get(w);
       const inner = half + 14;
       // A long word on a narrow screen gets a little smaller rather than overlap.
       if (inner + width > room) {
         const f = Math.max(0.7, (room - inner) / width);
-        w.style.fontSize = `${(parseFloat(getComputedStyle(w).fontSize) * f).toFixed(1)}px`;
-        width = w.offsetWidth;
+        w.style.fontSize = `${(type * f).toFixed(1)}px`;
+        width *= f;
       }
       const spare = Math.max(0, room - inner - width);
       // Every other word steps out a little further, for a zigzag.
@@ -1033,7 +1036,9 @@ function cardBackArt() {
       try {
         const c = document.createElement("canvas");
         c.width = GW; c.height = GH;
-        const x = c.getContext("2d");
+        // (read back at once: kept off the graphics card, or the whole page
+        // waits for it, up to seconds)
+        const x = c.getContext("2d", { willReadFrequently: true });
         x.fillStyle = "#19102d";
         x.fillRect(0, 0, GW, GH);
         x.drawImage(img, 0, 0, GW, GH);
@@ -1042,7 +1047,7 @@ function cardBackArt() {
       done({ img, px, GW, GH });
     };
     img.onerror = () => done({ img: null, px: null, GW: 1, GH: 1 });
-    img.src = typeof BACK_ART === "string" ? BACK_ART : "card-back-sky.svg";
+    img.src = BACK_ART;
   });
   return backArt;
 }
@@ -1107,7 +1112,7 @@ function dustToWords(mid, pick, t0) {
     x.fillRect(0, 0, g.W, g.H);
     if (art?.img) x.drawImage(art.img, 0, 0, g.W, g.H);
     g.pic = pic;
-    g.count = Math.round(Math.min(380, Math.max(160, (g.W * g.H) / 22)));
+    g.count = Math.round(Math.min(380, Math.max(160, (g.W * g.H) / 22)) * (LITE ? 0.6 : 1));
     cd.g = g;
     cd.el.classList.add("gone");   // (the picture takes its place)
   }
@@ -1195,9 +1200,13 @@ function dustToWords(mid, pick, t0) {
     words?.forEach(show);
   }
   // Where each word is this frame (they drift; measured once a frame).
+  // (All together, before anything is changed this frame; and the words that
+  // motes reached are brightened together at its end. Turn by turn, the page
+  // was laid out again for each word.)
   let rects = new Map();
+  const grown = new Set(), glows = [];
   const rectOf = (w) => {
-    if (!rects.has(w)) rects.set(w, w.el.getBoundingClientRect());
+    if (!rects.size) words.forEach((v) => rects.set(v, v.el.getBoundingClientRect()));
     return rects.get(w);
   };
   const frame = (now) => {
@@ -1252,6 +1261,7 @@ function dustToWords(mid, pick, t0) {
     if (!words && t >= DUST.wake - 40) gather(t);
     ox.setTransform(k, 0, 0, k, 0, 0);
     let alive = 0;
+    glows.length = 0;
     for (const q of dust) {
       if (q.gone) continue;
       if (q.born < 0) q.born = t;
@@ -1270,7 +1280,7 @@ function dustToWords(mid, pick, t0) {
           q.came = t;
           const w = words[q.word];
           w.came++;
-          grow(w);
+          grown.add(w);
         }
       } else {
         // Blown out by the light, slowing, then wandering on the air; once
@@ -1341,27 +1351,34 @@ function dustToWords(mid, pick, t0) {
       if (q.fly && !q.came && q.trailOn) {
         q.trail.push(q.x, q.y);
         if (q.trail.length > 10) q.trail.splice(0, 2);
-        ox.globalCompositeOperation = "lighter";
-        ox.strokeStyle = `rgba(255, 210, 140, ${0.35 * a})`;
+        ox.strokeStyle = "rgb(255, 214, 146)";
+        ox.globalAlpha = Math.min(1, 0.35 * a);
         ox.lineWidth = size * 0.8;
         ox.beginPath();
         for (let j = 0; j < q.trail.length; j += 2) (j ? ox.lineTo(q.trail[j], q.trail[j + 1]) : ox.moveTo(q.trail[j], q.trail[j + 1]));
         ox.stroke();
       }
       if (a > 0.01) {
-        ox.globalCompositeOperation = "source-over";
-        ox.fillStyle = `rgba(${col[0] | 0}, ${col[1] | 0}, ${col[2] | 0}, ${a.toFixed(3)})`;
+        ox.fillStyle = tint(col);
+        ox.globalAlpha = Math.min(1, a);
         ox.fillRect(q.x - size / 2, q.y - size / 2, size, size);
       }
       if (glow > 0.02) {
-        const gr = size * 3 + 2;
-        ox.globalCompositeOperation = "lighter";
-        ox.globalAlpha = Math.min(1, glow * a);
-        ox.drawImage(spot, q.x - gr, q.y - gr, gr * 2, gr * 2);
-        ox.globalAlpha = 1;
+        glows.push(q.x, q.y, size * 3 + 2, Math.min(1, glow * a));
       }
     }
+    // (the glows all together, after the grains: changing how the canvas
+    // blends, twice for every grain, was slow)
+    ox.globalCompositeOperation = "lighter";
+    for (let j = 0; j < glows.length; j += 4) {
+      const gr = glows[j + 2];
+      ox.globalAlpha = glows[j + 3];
+      ox.drawImage(spot, glows[j] - gr, glows[j + 1] - gr, gr * 2, gr * 2);
+    }
+    ox.globalAlpha = 1;
     ox.globalCompositeOperation = "source-over";
+    grown.forEach(grow);
+    grown.clear();
     if (words && (!alive || t > DUST.gather + 4200)) { finish(); return; }
     requestAnimationFrame(frame);
   };

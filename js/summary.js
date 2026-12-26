@@ -831,27 +831,44 @@ const WAY_SHORT = {
 // moving dotted sightline to where it looks: out to the past or future,
 // away, toward you (a ring rippling out), or down to what it holds.
 // A blindfold, closed eyes or a hidden face show on the eye itself.
+// (What moves is laid over the still drawing as pieces of its own, and only
+// slides, grows or fades, so the graphics card does it alone. Moved inside
+// the drawing, it made the browser lay the whole page out again on every
+// frame for as long as the page was open.)
 const SIGHT_GOLD = "#c9a96e", SIGHT_DIM = "#a59c88";
 function sightSvg({ d, y, up }) {
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("viewBox", "0 0 240 130");
-  svg.setAttribute("class", "gaze-sight");
-  svg.setAttribute("aria-hidden", "true");
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const box = el("div", "gaze-sight");
+  box.setAttribute("aria-hidden", "true");
+  box.append(svg);
   const add = (tag, at, parent = svg) => {
     const n = document.createElementNS(NS, tag);
     Object.entries(at).forEach(([k, v]) => n.setAttribute(k, v));
     parent.append(n);
     return n;
   };
-  const anim = (node, at) => { if (!still) add("animate", { repeatCount: "indefinite", ...at }, node); };
+  // Another drawing over this one, `w` by `h` of its units, from (x, y).
+  const over = (cls, x, y, w, h, view) => {
+    const o = document.createElementNS(NS, "svg");
+    o.setAttribute("viewBox", view);
+    o.setAttribute("class", cls);
+    o.style.cssText = `left:calc(var(--u) * ${x});top:calc(var(--u) * ${y});width:calc(var(--u) * ${w});height:calc(var(--u) * ${h})`;
+    return o;
+  };
   const label = (x, yy, text, anchor = "middle") => {
     add("text", { x, y: yy, "text-anchor": anchor, class: "gaze-sight-label" }).textContent = text;
   };
   const line = (x1, y1, x2, y2) => {
-    const l = add("line", { x1, y1, x2, y2, stroke: SIGHT_GOLD, "stroke-width": 1.2, "stroke-dasharray": "3 4", "stroke-linecap": "round" });
-    anim(l, { attributeName: "stroke-dashoffset", from: 14, to: 0, dur: "1.2s" });
+    // a window as long as the line, its dots sliding along behind it
+    const len = Math.hypot(x2 - x1, y2 - y1), slot = el("div", "gaze-line");
+    slot.style.cssText = `left:calc(var(--u) * ${x1});top:calc(var(--u) * ${y1 - 2});width:calc(var(--u) * ${len.toFixed(1)});height:calc(var(--u) * 4);`
+      + `transform:rotate(${Math.atan2(y2 - y1, x2 - x1).toFixed(4)}rad)`;
+    const dots = over("gaze-dots", -14, 0, len + 14, 4, `-14 -2 ${len + 14} 4`);
+    add("line", { x1: -14, y1: 0, x2: len, y2: 0, stroke: SIGHT_GOLD, "stroke-width": 1.2, "stroke-dasharray": "3 4", "stroke-linecap": "round" }, dots);
+    slot.append(dots);
+    box.append(slot);
   };
   const star = (x, yy) => add("text", { x, y: yy + 4, "text-anchor": "middle", fill: SIGHT_GOLD, "font-size": 13 }).textContent = "✧";
   const ex = 120, ey = 36;   // the eye
@@ -869,9 +886,9 @@ function sightSvg({ d, y, up }) {
   }
   // What the eyes rest on.
   if (y === "you") {
-    const r = add("circle", { cx: ex, cy: ey, r: 7, fill: "none", stroke: SIGHT_GOLD });
-    anim(r, { attributeName: "r", values: "10;40", dur: "2.2s" });
-    anim(r, { attributeName: "opacity", values: "1;0", dur: "2.2s" });
+    const ring = over("gaze-ring", ex - 41, ey - 41, 82, 82, "-41 -41 82 82");
+    add("circle", { r: 40, fill: "none", stroke: SIGHT_GOLD, "stroke-width": 1.4 }, ring);
+    box.append(ring);
     label(ex, 124, "you");
   } else if (thing && up) {
     // Looking up to it: the line rises above the card, the name beside it.
@@ -887,13 +904,14 @@ function sightSvg({ d, y, up }) {
     label(ex, 124, EYE_MARK[y][1]);
   }
   // The eye: a blindfold, closed lid or hidden face, or an open eye.
-  let eye;
-  if (y === "blind") eye = add("line", { x1: ex - 16, y1: ey, x2: ex + 16, y2: ey, stroke: SIGHT_GOLD, "stroke-width": 4.5, "stroke-linecap": "round" });
-  else if (y === "closed") eye = add("path", { d: `M${ex - 10} ${ey - 1}q10 10 20 0`, fill: "none", stroke: SIGHT_GOLD, "stroke-width": 2.4, "stroke-linecap": "round" });
-  else if (y === "hidden") eye = add("circle", { cx: ex, cy: ey, r: 9, fill: "none", stroke: SIGHT_GOLD, "stroke-width": 1.6, "stroke-dasharray": "3 3" });
-  else eye = add("circle", { cx: ex, cy: ey, r: 5.5, fill: SIGHT_GOLD });
-  if (y === "blind" || y === "closed" || y === "hidden") anim(eye, { attributeName: "opacity", values: "1;.4;1", dur: "3s" });
-  return svg;
+  // (all but the open eye fade slowly out and in, on a layer of their own)
+  let on = svg;
+  if (y === "blind" || y === "closed" || y === "hidden") { on = over("gaze-eye", 0, 0, 240, 130, "0 0 240 130"); box.append(on); }
+  if (y === "blind") add("line", { x1: ex - 16, y1: ey, x2: ex + 16, y2: ey, stroke: SIGHT_GOLD, "stroke-width": 4.5, "stroke-linecap": "round" }, on);
+  else if (y === "closed") add("path", { d: `M${ex - 10} ${ey - 1}q10 10 20 0`, fill: "none", stroke: SIGHT_GOLD, "stroke-width": 2.4, "stroke-linecap": "round" }, on);
+  else if (y === "hidden") add("circle", { cx: ex, cy: ey, r: 9, fill: "none", stroke: SIGHT_GOLD, "stroke-width": 1.6, "stroke-dasharray": "3 3" }, on);
+  else add("circle", { cx: ex, cy: ey, r: 5.5, fill: SIGHT_GOLD }, on);
+  return box;
 }
 
 function gazePart(entries, nameOf) {

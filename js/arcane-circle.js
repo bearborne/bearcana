@@ -371,29 +371,47 @@ function drawSigil(ctx, s, cx, cy, rot, k, alpha, glow = 1) {
   ctx.restore();
 }
 
+const GLINT_R = 8, GLINT_BOX = 28;   // the size it's drawn at, and half its picture
+let glintPic = null;
+function glintSprite() {
+  if (glintPic) return glintPic;
+  const c = document.createElement("canvas"), d = 2;
+  c.width = c.height = GLINT_BOX * 2 * d;
+  const x = c.getContext("2d");
+  x.setTransform(d, 0, 0, d, c.width / 2, c.height / 2);
+  x.globalCompositeOperation = "lighter";
+  glowAt(x, 0, 0, GLINT_R * 2.2, 0.9);
+  const ray = (dx, dy, len, w, a) => {
+    const g = x.createLinearGradient(-dx * len, -dy * len, dx * len, dy * len);
+    g.addColorStop(0, `rgba(${ARC_GLOW}, 0)`);
+    g.addColorStop(0.5, `rgba(${ARC_HOT}, ${a})`);
+    g.addColorStop(1, `rgba(${ARC_GLOW}, 0)`);
+    x.strokeStyle = g;
+    x.lineWidth = w;
+    x.beginPath();
+    x.moveTo(-dx * len, -dy * len);
+    x.lineTo(dx * len, dy * len);
+    x.stroke();
+  };
+  ray(1, 0, GLINT_R * 3.4, 1.2, 0.9);
+  ray(0, 1, GLINT_R * 2.2, 1.1, 0.75);
+  ray(0.7071, 0.7071, GLINT_R * 1.1, 0.75, 0.35);
+  ray(0.7071, -0.7071, GLINT_R * 1.1, 0.75, 0.35);
+  return (glintPic = c);
+}
+
 // A star flare where light crosses: a hot core, long thin rays across
 // and shorter ones up and down, and faint diagonal glints, like the
 // sparkles where the lines cross in the reference art.
 function glint(ctx, x, y, r, alpha) {
   if (alpha <= 0.01) return;
   alpha = Math.min(1, alpha);
-  glowAt(ctx, x, y, r * 2.2, alpha * 0.9);
-  const ray = (dx, dy, len, w, a) => {
-    const g = ctx.createLinearGradient(x - dx * len, y - dy * len, x + dx * len, y + dy * len);
-    g.addColorStop(0, `rgba(${ARC_GLOW}, 0)`);
-    g.addColorStop(0.5, `rgba(${ARC_HOT}, ${a})`);
-    g.addColorStop(1, `rgba(${ARC_GLOW}, 0)`);
-    ctx.strokeStyle = g;
-    ctx.lineWidth = w;
-    ctx.beginPath();
-    ctx.moveTo(x - dx * len, y - dy * len);
-    ctx.lineTo(x + dx * len, y + dy * len);
-    ctx.stroke();
-  };
-  ray(1, 0, r * 3.4, 1, 0.9 * alpha);
-  ray(0, 1, r * 2.2, 0.9, 0.75 * alpha);
-  ray(0.7071, 0.7071, r * 1.1, 0.6, 0.35 * alpha);
-  ray(0.7071, -0.7071, r * 1.1, 0.6, 0.35 * alpha);
+  // (drawn once and stamped: eleven or more of these a frame, each with four
+  // gradients made afresh, was half the circle's cost on a phone)
+  const k = r / GLINT_R, s = GLINT_BOX * k;
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(glintSprite(), x - s, y - s, s * 2, s * 2);
+  ctx.globalAlpha = 1;
 }
 
 // Energy running through the rings: comets of light, two to a ring,
@@ -402,9 +420,27 @@ function glint(ctx, x, y, r, alpha) {
 // Each comet is one smooth stroke along its ring whose light fades evenly
 // from its head back to nothing (a gradient that runs round the circle),
 // with a soft hairline glow under it and a small, gentle head.
+// (The gradients are kept, by the tail's length, and turned into place with
+// the canvas: two dozen made afresh every frame was slow.)
+const tails = new Map();
+function tailLight(ctx, dir, len) {
+  if (!ctx.createConicGradient) return `rgba(${ARC_GLOW}, .5)`;
+  const key = dir * Math.round(len * 100);
+  let g = tails.get(key);
+  if (g) return g;
+  const L = Math.abs(key) / 100 / (Math.PI * 2);
+  g = ctx.createConicGradient(0, 0, 0);
+  // brightness along the tail, eased so it thins out smoothly to nothing
+  for (let k = 0; k <= 8; k++) {
+    const u = k / 8, along = dir > 0 ? u : 1 - u;   // 0 at the tail's end, 1 at the head
+    g.addColorStop(u * L, `rgba(${along > 0.8 ? ARC_HOT : ARC_GLOW}, ${Math.pow(along, 1.7)})`);
+  }
+  g.addColorStop(Math.min(1, L + 0.002), `rgba(${ARC_GLOW}, 0)`);
+  tails.set(key, g);
+  return g;
+}
 function ringPulses(ctx, t, cx, cy, radii, alpha, fast = 1) {
   if (alpha <= 0.01) return;
-  const TAU = Math.PI * 2;
   ctx.save();
   ctx.lineCap = "round";
   radii.forEach(([r, dir, sp], j) => {
@@ -412,26 +448,19 @@ function ringPulses(ctx, t, cx, cy, radii, alpha, fast = 1) {
       const head = dir * (t / sp) * fast + n * Math.PI + j * 1.7;
       const len = 0.42 + 0.12 * Math.sin(t / 1900 + j + n);   // its tail, in radians
       // The tail runs back from the head against the direction of travel.
-      const a0 = dir > 0 ? head - len : head, a1 = dir > 0 ? head : head + len;
-      const fadeIn = (o) => {
-        if (!ctx.createConicGradient) return `rgba(${ARC_GLOW}, ${o * 0.5})`;
-        const g = ctx.createConicGradient(a0, cx, cy), L = len / TAU;
-        // brightness along the tail, eased so it thins out smoothly to nothing
-        for (let k = 0; k <= 8; k++) {
-          const u = k / 8, along = dir > 0 ? u : 1 - u;   // 0 at the tail's end, 1 at the head
-          g.addColorStop(u * L, `rgba(${along > 0.8 ? ARC_HOT : ARC_GLOW}, ${o * Math.pow(along, 1.7)})`);
-        }
-        g.addColorStop(Math.min(1, L + 0.002), `rgba(${ARC_GLOW}, 0)`);
-        return g;
-      };
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(dir > 0 ? head - len : head);
       ctx.beginPath();
-      ctx.arc(cx, cy, r, a0, a1);
-      ctx.strokeStyle = fadeIn(alpha * 0.25);
+      ctx.arc(0, 0, r, 0, len);
+      ctx.strokeStyle = tailLight(ctx, dir, len);
+      ctx.globalAlpha = Math.min(1, alpha * 0.25);
       ctx.lineWidth = 4;
       ctx.stroke();
-      ctx.strokeStyle = fadeIn(alpha * 0.85);
+      ctx.globalAlpha = Math.min(1, alpha * 0.85);
       ctx.lineWidth = 1.1;
       ctx.stroke();
+      ctx.restore();
       glowAt(ctx, cx + Math.cos(head) * r, cy + Math.sin(head) * r, 4.5, alpha * 0.8);
     }
   });
@@ -445,6 +474,20 @@ function ringPulses(ctx, t, cx, cy, radii, alpha, fast = 1) {
 // clearing on their own time. strength 0 leaves it steady; draw(x) draws
 // the circle into the scratch canvas, in screen coordinates.
 const FLICK = { c: null, x: null };
+// One soft round patch of dimness, drawn once.
+let dimPic = null;
+function dimSprite() {
+  if (dimPic) return dimPic;
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const x = c.getContext("2d"), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, "rgba(0, 0, 0, 1)");
+  g.addColorStop(0.45, "rgba(0, 0, 0, .7)");
+  g.addColorStop(1, "rgba(0, 0, 0, 0)");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 128, 128);
+  return (dimPic = c);
+}
 function livingLight(ctx, t, { cx, cy, R1, R2, extent, strength = 1, seed = 0, mask = null }, draw) {
   const main = ctx.canvas, m = ctx.getTransform(), d = m.a || 1;
   if (!FLICK.c) { FLICK.c = document.createElement("canvas"); FLICK.x = FLICK.c.getContext("2d"); }
@@ -487,13 +530,10 @@ function livingLight(ctx, t, { cx, cy, R1, R2, extent, strength = 1, seed = 0, m
       const size = 45 + hash01(n * 7 + i) * 85;
       const s = strength * 0.8 * Math.sin(Math.PI * ph) ** 2;
       if (s < 0.02) continue;
-      const g = x.createRadialGradient(px, py, 0, px, py, size);
-      g.addColorStop(0, `rgba(0, 0, 0, ${s})`);
-      g.addColorStop(0.45, `rgba(0, 0, 0, ${s * 0.7})`);
-      g.addColorStop(1, "rgba(0, 0, 0, 0)");
-      x.fillStyle = g;
-      x.fillRect(px - size, py - size, size * 2, size * 2);
+      x.globalAlpha = s;
+      x.drawImage(dimSprite(), px - size, py - size, size * 2, size * 2);
     }
+    x.globalAlpha = 1;
     x.globalCompositeOperation = "source-over";
   }
   ctx.save();

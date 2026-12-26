@@ -19,6 +19,17 @@ const wobble = (n) => (Math.random() * 2 - 1) * n;
 // LITE also lowers the sharpness of canvases drawn every frame (see PX).
 const LITE = matchMedia("(pointer: coarse)").matches;
 document.documentElement.classList.toggle("lite", LITE);
+// A colour ([r, g, b]) as the canvas wants it, for the hundreds of grains of
+// dust drawn every frame: kept, in shades too close to tell apart, as writing
+// each one out and having it read again was most of the dust's cost. (Its
+// strength is set apart, by globalAlpha.)
+const tints = new Map();
+const tint = (c) => {
+  const r = c[0] >> 3, g = c[1] >> 3, b = c[2] >> 3, k = (r << 10) | (g << 5) | b;
+  let s = tints.get(k);
+  if (!s) tints.set(k, (s = `rgb(${r * 8 + 4}, ${g * 8 + 4}, ${b * 8 + 4})`));
+  return s;
+};
 // How sharp to draw a canvas that's redrawn every frame: the screen's own
 // sharpness up to `cap`, and no more than 1.5 on a phone.
 const PX = (cap = 2) => Math.min(devicePixelRatio || 1, cap, LITE ? 1.5 : cap);
@@ -27,7 +38,15 @@ const heavyFilter = /blur|drop-shadow/;
 // what's under it can't be seen, so the drawing that runs behind it (the
 // table's magic, the home screen's stars) can rest, and leave the phone's
 // time to the page. (Not while it's opening or closing, or moving at all.)
+// (Several drawings ask on every frame, and looking costs a style check, so
+// the answer is kept for a moment.)
+let coversAt = -1e9, coversIs = false;
 function sheetCovers() {
+  const now = performance.now();
+  if (now - coversAt > 120) { coversAt = now; coversIs = lookCovered(); }
+  return coversIs;
+}
+function lookCovered() {
   for (const s of document.querySelectorAll(".sheet:not([hidden])")) {
     if (s.classList.contains("hole-moving") || s.classList.contains("closing")) continue;
     if (s.style.clipPath || s.style.maskImage || s.style.transform || s.getAnimations().length) continue;
@@ -51,66 +70,37 @@ function sheetCovers() {
   };
 }
 
-// The card back is a drawing (card-back-art.svg) with a grain and a shine
-// filter in it, which the browser draws again from scratch each time a card
-// back is repainted: in the fan's sweep, the home fan's float and a card's
-// flight, that was every frame, for every card. So it's drawn once, as a
-// plain picture as sharp as the biggest card back on this screen needs, and
-// every card back uses that. (Until it's ready, the drawing itself shows.)
-// It's the empty sky (card-back-sky.svg): the bear and the constellations
-// come and go over it (js/glimmer.js). With motion turned down nothing comes
-// and goes, so there it's the whole drawing.
-const BACK_ART = matchMedia("(prefers-reduced-motion: reduce)").matches ? "card-back-art.svg" : "card-back-sky.svg";
+// The card back's picture (style.css, --card-back): the empty sky; the bear
+// and the constellations come and go over it (js/glimmer.js). With motion
+// turned down nothing comes and goes, so there it's the whole drawing.
+// (A ready-made picture. The drawings it's made from, card-back-*.svg, have
+// filters in them that took the app one to two seconds to draw, freezing
+// everything meanwhile. After changing one, run labs/bake-card-back.py.)
+const BACK_ART = matchMedia("(prefers-reduced-motion: reduce)").matches ? "card-back-art.webp" : "card-back-sky.webp";
 {
-  const art = new Image();
-  // The home deck stays hidden until its card back is final, then fades in
-  // (style.css, .back-ready). Shown at once, its cards stood empty and the
-  // stars popped in. So it waits for the sharp picture below, then the
-  // cards fade in one by one (js/home.js). (If the picture never comes, the
-  // deck shows anyway after a while.)
+  // The home deck stays hidden until its card back is there, then its cards
+  // fade in one by one (js/home.js; style.css, .back-ready). (If the picture
+  // never comes, the deck shows anyway after a while.)
   let shown = false;
   const show = () => {
     if (shown) return;
     shown = true;
     const h = document.documentElement.classList;
     h.add("back-ready");
-    // the cards burst out of a portal (js/home.js); with motion turned
-    // down, or if it can't run, the deck just fades in
+    // with motion turned down, or if it can't run, the deck just fades in
     if (typeof deckEntrance === "function" && deckEntrance()) return;
     h.add("back-fading");
     setTimeout(() => h.remove("back-fading"), 1200);
   };
-  const ready = () => {
-    // (no waiting for a quiet moment any more: the cards' fade in is only
-    // opacity on layers already drawn, so it runs on the graphics card,
-    // smooth even while the page is busy; waiting made them come late)
-    requestAnimationFrame(show);
-  };
-  setTimeout(show, 2500);
-  art.onerror = ready;
-  art.onload = () => {
-    const h = Math.min(art.naturalHeight || 1358, Math.ceil(310 * Math.min(devicePixelRatio || 1, 2.5)));
-    const w = Math.round((h * (art.naturalWidth || 784)) / (art.naturalHeight || 1358));
-    const c = document.createElement("canvas");
-    c.width = w; c.height = h;
-    const x = c.getContext("2d");
-    x.imageSmoothingQuality = "high";
-    try {
-      x.drawImage(art, 0, 0, w, h);
-      // (The new picture is decoded before the swap: swapped in undecoded,
-      // the card backs went blank for a moment, which looked like the home
-      // deck resetting just after the page opened.)
-      // (Made into a picture at once, as WebP where the browser can: toBlob
-      // waited in line behind the page's start-up and took a second.)
-      const url = c.toDataURL("image/webp", 0.95), pic = new Image();
-      pic.src = url;
-      pic.decode().catch(() => {}).then(() => {
-        document.documentElement.style.setProperty("--card-back", `url("${url}")`);
-        ready();
-      });
-    } catch { ready(); }
-  };
+  const art = new Image();
   art.src = BACK_ART;
+  // (once every script has run, so the deck is there to come in)
+  const ready = () => {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready, { once: true });
+    else requestAnimationFrame(show);
+  };
+  art.decode().then(ready, ready);
+  setTimeout(show, 2500);
 }
 
 // The home title waits for its font, then fades in (style.css, .title-ready),
@@ -326,6 +316,12 @@ const timeText = (t) => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit
 if (loadHistory().length || Object.keys(loadNotes()).length) keepData();
 
 // ── Helpers ─────────────────────────────────────────────
+
+// The card's line to carry with you: the reversed one when the card is reversed.
+// (Here, not in card-pages.js: the home screen needs it while it's loading.)
+function lineFor(card, reversed) {
+  return ((reversed && card.reversedLine) || card.line || "").trim();
+}
 
 // Some cards have their own keywords and questions for when they're reversed;
 // the rest use the same ones both ways.

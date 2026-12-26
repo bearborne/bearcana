@@ -38,6 +38,34 @@
   };
 
   const steps = [
+    // A card's page. The first one of a visit takes the browser five to ten
+    // times as long to lay out as any after it, whichever card it is: that
+    // was the wait after "Read the card". So one is laid out here, unseen, a
+    // small piece at a time, and thrown away. Its letters and signs are
+    // fetched first: arriving late, they had the page laid out twice.
+    async () => {
+      const some = "abc \u2019\u201c \u25c6\u2726 \u2640\u2609\u25b3 \u25be";
+      await Promise.race([
+        Promise.all(["400 16px Literata", "500 16px Literata", '16px "Noto Sans Math"', '16px "Noto Sans Symbols"', '16px "Noto Sans Symbols 2"']
+          .map((f) => document.fonts?.load(f, some).catch(() => {}))),
+        new Promise((done) => setTimeout(done, 3000)),
+      ]);
+      const box = el("div", "details warm-page"), body = detailsBody(detailsItem(CARDS[6], false, "", "")), pieces = [];
+      box.setAttribute("aria-hidden", "true");
+      const cut = (n) => [...n.children].forEach((k) => (k.children.length && !k.matches("ul, svg, p, button") ? cut(k) : pieces.push(k)));
+      cut(body);
+      pieces.forEach((k) => k.classList.add("not-yet"));
+      box.append(body);
+      document.body.append(box);
+      for (const k of pieces) {
+        // (never while something is playing: a reading, or the card of the day)
+        while (fdBusy || swallowing || S?.phase === "busy") await new Promise((go) => setTimeout(go, 250));
+        k.classList.remove("not-yet");
+        void box.offsetHeight;
+        await frames(2);
+      }
+      box.remove();
+    },
     // The rings of runes, with their lights and glows.
     () => {
       const x = pad(96);

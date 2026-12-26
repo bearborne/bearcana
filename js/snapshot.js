@@ -71,7 +71,15 @@ async function snapshotPage(sheet, dpr = 1) {
     return { im, b, fit: cs.objectFit, round, flip: !!im.closest(".reversed") };
   }).filter(Boolean);
   const cvs = sheet.querySelectorAll("canvas"), cvsC = copy.querySelectorAll("canvas");
+  // (A canvas behind everything, the table's magic or the stars, is laid under
+  // the picture as it is, and the card backs' sparkle is left out: turning each
+  // into a picture file froze the page just as the hole was to open.)
+  const behind = [];
+  const clear = /^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(sheet).backgroundColor);   // (only a page you can see through)
   cvsC.forEach((c, i) => {
+    if (c.closest(".glim")) { c.remove(); return; }
+    if (clear && c.parentNode === copy && c.matches(".sky, .magic:not(.frames)")) { behind.push(cvs[i]); c.remove(); return; }
+    if (c.matches(".frames") && !MG.topDirty) { c.remove(); return; }
     const im = document.createElement("img");
     try { im.src = cvs[i].toDataURL(); } catch {}
     im.className = c.className;
@@ -98,7 +106,7 @@ async function snapshotPage(sheet, dpr = 1) {
   const root = document.createElement("div");
   root.className = document.documentElement.className;
   Object.assign(root.style, { position: "relative", width: `${W}px`, height: `${H}px`, overflow: "hidden",
-    background: bs.backgroundColor, color: bs.color, fontFamily: bs.fontFamily, fontSize: bs.fontSize, lineHeight: bs.lineHeight });
+    background: behind.length ? "transparent" : bs.backgroundColor, color: bs.color, fontFamily: bs.fontFamily, fontSize: bs.fontSize, lineHeight: bs.lineHeight });
   const style = document.createElement("style");
   style.textContent = css;
   root.append(style, copy);
@@ -114,6 +122,11 @@ async function snapshotPage(sheet, dpr = 1) {
     const c = document.createElement("canvas");
     c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
     const x = c.getContext("2d");
+    if (behind.length) {
+      x.fillStyle = bs.backgroundColor;
+      x.fillRect(0, 0, c.width, c.height);
+      behind.forEach((b) => { if (b.width && b.height) x.drawImage(b, 0, 0, c.width, c.height); });
+    }
     x.drawImage(img, 0, 0, c.width, c.height);
     x.scale(dpr, dpr);
     shown.forEach(({ im, b, fit, round, flip }) => {

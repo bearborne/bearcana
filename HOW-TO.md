@@ -167,8 +167,10 @@ and a `question` (shown in the card's window). Fill in the questions when you ha
 
 ## The card back
 
-The back is the picture `card-back.svg`. To use your own art, put it in the cards folder and change
-the `--card-back` line near the top of **style.css**, e.g. `url("cards/back.jpg")`.
+The app shows two small pictures made from `card-back-sky.svg` and `card-back-art.svg`. After editing
+either one, run `labs/bake-card-back.py` to make the pictures again. To use your own art, put it in the
+cards folder and change `BACK_ART` near the top of **js/core.js** and the `--card-back` line near the top
+of **style.css**.
 
 ## Trying it on the PC
 

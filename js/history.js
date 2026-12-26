@@ -589,7 +589,9 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 }
 
 // Some browsers (often Firefox on Linux) draw the page without the graphics
-// card, which makes the animations stutter. Say so once at launch.
+// card, which makes the animations stutter. Say so once.
+// (Asking takes the browser up to two seconds, with the whole page frozen, so
+// it's only asked when the frames really are coming slowly: see below.)
 function drawsOnCpu() {
   try {
     const c = document.createElement("canvas");
@@ -601,7 +603,7 @@ function drawsOnCpu() {
     return /llvmpipe|softpipe|lavapipe|swiftshader|software|basic render/i.test(name);
   } catch { return false; }
 }
-if (drawsOnCpu()) {
+function noteCpuDrawing() {
   const t = el("div", "copy-note cpu-note",
     "Your browser is drawing without the graphics card, so animations may lag. Turn on hardware acceleration in its settings.");
   t.style.zIndex = ++Z + 10;
@@ -610,3 +612,16 @@ if (drawsOnCpu()) {
   document.body.append(t);
   setTimeout(close, 9000);
 }
+// Once the page has settled, time a second's worth of frames.
+addEventListener("load", () => setTimeout(() => {
+  const gaps = [];
+  let last = 0;
+  requestAnimationFrame(function tick(t) {
+    if (document.hidden) return;
+    if (last) gaps.push(t - last);
+    last = t;
+    if (gaps.length < 40) { requestAnimationFrame(tick); return; }
+    gaps.sort((a, b) => a - b);
+    if (gaps[20] > 40 && drawsOnCpu()) noteCpuDrawing();   // (half of them slower than 25 a second)
+  });
+}, 5000), { once: true });

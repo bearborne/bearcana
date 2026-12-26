@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-27: "Read the card" button fixed (it died after reloading home with today's card revealed: `lineFor` loaded too late) and the stutter fixed at its measured causes (about 660 endless sparkle animations → one small canvas per card back; baked card-back pictures; first card page laid out ahead). Checked in Chrome on PC and in a slowed phone mode. Cache tarot-v190, pushed. Not tried on a real phone.**
+
 **2026-12-20: end-of-reading buttons (Reading summary / New reading / Quick reading) about 10% bigger on computer screens; phone unchanged. Cache tarot-v189, pushed.**
 
 **2026-12-20: home cards start appearing at ~0.6s instead of ~2.5s: the card-back picture is made with toDataURL (WebP) instead of toBlob (which took a second), and the deck no longer waits for a quiet moment. Cache tarot-v188, pushed (with the title, fade-in and card-reveal work). Not tried on a phone.**
@@ -52,6 +54,7 @@ Short wide windows (not committed, cache tarot-v167): the spread table's fixed g
 All of the above committed and pushed on `feature/icon-editor` (cache tarot-v172), plus: end-of-reading buttons (Reading summary / New reading / Quick reading) smaller on computer screens only.
 
 ## Next
+- Try the new smoothness and the "Read the card" button on the real phone (tarot-v190)
 - Push the portal entrance, then watch it on the real phone
 - Check the new constellation pen drawing is smooth on the real phone
 - Check the smoother home deck float and bear draw-in on the real phone

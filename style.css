@@ -11,7 +11,7 @@
 
   /* The back of every card. Put your own picture here to replace it,
      e.g. url("cards/back.jpg") */
-  --card-back: url("card-back-sky.svg");
+  --card-back: url("card-back-sky.webp");
 }
 
 /* No zoom anywhere: scrolling still works, pinch and double-tap zoom don't */
@@ -19,6 +19,9 @@ html, body { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-siz
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* a card's page laid out once, unseen (js/warm-up.js) */
+.warm-page { position: fixed; inset: 0; z-index: -1; visibility: hidden; pointer-events: none; contain: strict; padding: 0 16px; }
+.warm-page .not-yet { display: none !important; }
 
 html, body {
   margin: 0;
@@ -141,15 +144,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
    the card turns in 3D, and it goes once the back faces away. (It kept
    animating through the turn, and on every turned card after, unseen:
    the reveal stuttered.) Same for the card of the day. */
-.tcard.flipped .cback .glim, .tcard.flipped .cback .glim *,
-.tcard.flipped .cback .glim::before, .tcard.flipped .cback .glim::after,
-.tcard.flipped .cback .glim *::before, .tcard.flipped .cback .glim *::after,
-.fd-card.turned .cback .glim, .fd-card.turned .cback .glim *,
-.fd-card.turned .cback .glim::before, .fd-card.turned .cback .glim::after,
-.fd-card.turned .cback .glim *::before, .fd-card.turned .cback .glim *::after,
-#floatDeck.dawning .glim, #floatDeck.dawning .glim *,
-#floatDeck.dawning .glim::before, #floatDeck.dawning .glim::after,
-#floatDeck.dawning .glim *::before, #floatDeck.dawning .glim *::after { animation-play-state: paused !important; }
 .tcard.flipped .cback > .glim, .fd-card.turned .cback > .glim { visibility: hidden; transition: visibility 0s .3s; }
 .tcard .placeholder { font-size: clamp(.62rem, 2.6vw, .9rem); }
 
@@ -1512,10 +1506,12 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 .ir-card.on .ir-face { transform: translateY(-5px); border-color: var(--gold); color: var(--gold); }
 /* None picked yet: the cards beckon, each lifting a little and brightening
    in turn, as if offering itself, until the first tap. */
-.ir-waiting .ir-face { animation: ir-beckon 3s ease-in-out infinite; animation-delay: calc(var(--i, 0) * .3s); }
+/* (Its brighter colours stay put and only the card's strength and place
+   move, so the graphics card does it alone, with nothing repainted.) */
+.ir-waiting .ir-face { border-color: rgba(232, 201, 135, .6); color: #e8c987; animation: ir-beckon 3s ease-in-out infinite; animation-delay: calc(var(--i, 0) * .3s); }
 @keyframes ir-beckon {
-  0%, 30%, 100% { transform: none; border-color: rgba(201, 169, 110, .35); color: rgba(201, 169, 110, .7); }
-  15% { transform: translateY(-4px); border-color: rgba(232, 201, 135, .85); color: #e8c987; }
+  0%, 30%, 100% { transform: none; opacity: .62; }
+  15% { transform: translateY(-4px); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .ir-waiting .ir-face { animation: none; } }
 .ir-card.on .ir-name { opacity: 1; }
@@ -1661,8 +1657,10 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
   32%, 100% { transform: translateY(250%); opacity: 0; }
 }
 @keyframes ki-warm {
-  0%, 28%, 100% { color: var(--gold); text-shadow: none; }
-  10% { color: #f6dca6; text-shadow: 0 0 10px rgba(236, 196, 120, .5); }
+  /* (colour only: a glow, or text-shadow, had the browser lay the whole page
+     out again on every frame) */
+  0%, 28%, 100% { color: var(--gold); }
+  10% { color: #ffe9bd; }
 }
 
 /* Under each card's line in "The reading": its ideas that connect, one per
@@ -2168,235 +2166,13 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 .option:has(.switch:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 /* ── Star glimmer on every card back (js/glimmer.js) ──
-   Three still holders (.glim and the .glim2, .glim3 inside it), each with a
-   ::before and ::after: six layers of star glints, three stars a layer. Each
-   layer only fades, on its own beat, its own flash shape and its own random
-   start (--d0…--d5) and pace (--gs) per card, so the stars sparkle out of
-   step like real ones. */
-.glim, .glim2, .glim3 { position: absolute; inset: 0; pointer-events: none; }
-.glim { border-radius: inherit; overflow: hidden; }
-.glim::before, .glim::after, .glim2::before, .glim2::after, .glim3::before, .glim3::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: center / cover no-repeat;
-  opacity: 0;
-}
-.glim::before  { background-image: var(--glint-0); animation: spark-a calc(3.7s * var(--gs, 1)) linear var(--d0, 0s) infinite; }
-.glim::after   { background-image: var(--glint-1); animation: spark-b calc(5.9s * var(--gs, 1)) linear var(--d1, 0s) infinite; }
-.glim2::before { background-image: var(--glint-2); animation: spark-c calc(4.3s * var(--gs, 1)) linear var(--d2, 0s) infinite; }
-.glim2::after  { background-image: var(--glint-3); animation: spark-a calc(6.7s * var(--gs, 1)) linear var(--d3, 0s) infinite; }
-.glim3::before { background-image: var(--glint-4); animation: spark-c calc(5.1s * var(--gs, 1)) linear var(--d4, 0s) infinite; }
-.glim3::after  { background-image: var(--glint-5); animation: spark-b calc(7.9s * var(--gs, 1)) linear var(--d5, 0s) infinite; }
-/* a quick bright flash that fades slower than it came */
-@keyframes spark-a {
-  0%, 16%, 100% { opacity: 0; }
-  3%            { opacity: 1; }
-  7%            { opacity: .45; }
-}
-/* a double flicker */
-@keyframes spark-b {
-  0%, 18%, 100% { opacity: 0; }
-  2.5%          { opacity: .9; }
-  5%            { opacity: .25; }
-  8%            { opacity: .75; }
-}
-/* a soft, dimmer glint */
-@keyframes spark-c {
-  0%, 22%, 100% { opacity: 0; }
-  7%            { opacity: .6; }
-}
-/* Echo: each group's answering stars, on the same beat a moment later. */
-.glime1, .glime2, .glime3, .glimw { position: absolute; inset: 0; pointer-events: none; }
-.glime1::before, .glime1::after, .glime2::before, .glime2::after, .glime3::before, .glime3::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: center / cover no-repeat;
-  opacity: 0;
-}
-.glime1::before { background-image: var(--echo-0); animation: spark-a calc(3.7s * var(--gs, 1)) linear calc(var(--d0, 0s) + .45s) infinite; }
-.glime1::after  { background-image: var(--echo-1); animation: spark-b calc(5.9s * var(--gs, 1)) linear calc(var(--d1, 0s) + .5s) infinite; }
-.glime2::before { background-image: var(--echo-2); animation: spark-c calc(4.3s * var(--gs, 1)) linear calc(var(--d2, 0s) + .55s) infinite; }
-.glime2::after  { background-image: var(--echo-3); animation: spark-a calc(6.7s * var(--gs, 1)) linear calc(var(--d3, 0s) + .45s) infinite; }
-.glime3::before { background-image: var(--echo-4); animation: spark-c calc(5.1s * var(--gs, 1)) linear calc(var(--d4, 0s) + .6s) infinite; }
-.glime3::after  { background-image: var(--echo-5); animation: spark-b calc(7.9s * var(--gs, 1)) linear calc(var(--d5, 0s) + .5s) infinite; }
-
-.glims, .glims > i { position: absolute; inset: 0; pointer-events: none; }
-/* Now and then a slanted band of light runs across the bear, lighting the
-   lines as it passes. The band slides one way while the picture inside it
-   slides back, so the lines stay put; the band's soft edges are a still
-   mask that moves with it. */
-/* Each card picks the band's slant (--sa), width (--sw), pace (--st),
-   direction (--sd) and whether it passes once or twice (--sk, and --skb
-   for the picture sliding back inside it). */
-.glims {
-  --band: linear-gradient(var(--sa, 115deg), transparent calc(50% - var(--sw, 18%)), #000 47%, #000 53%, transparent calc(50% + var(--sw, 18%)));
-  -webkit-mask-image: var(--band);
-  mask-image: var(--band);
-  transform: translateX(-100%);
-  opacity: 0;
-  animation: var(--sk, bear-sweep) var(--st, 11s) var(--dsh, 0s) infinite var(--sd, normal),
-             bear-band var(--vt, 40s) var(--dv, 0s) infinite backwards;
-}
-.glims > i {
-  background: var(--bear-lines, none) center / cover no-repeat;
-  transform: translateX(100%);
-  animation: var(--skb, bear-sweep-back) var(--st, 11s) var(--dsh, 0s) infinite var(--sd, normal);
-}
-@keyframes bear-sweep {
-  0%       { transform: translateX(-100%); animation-timing-function: cubic-bezier(.35, 0, .45, 1); }
-  24%, 100% { transform: translateX(100%); }
-}
-@keyframes bear-sweep-back {
-  0%       { transform: translateX(100%); animation-timing-function: cubic-bezier(.35, 0, .45, 1); }
-  24%, 100% { transform: translateX(-100%); }
-}
-/* two passes close together, the second quicker */
-@keyframes bear-twice {
-  0%           { transform: translateX(-100%); animation-timing-function: cubic-bezier(.35, 0, .45, 1); }
-  20%          { transform: translateX(100%); }
-  20.01%, 27%  { transform: translateX(-100%); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  39%, 100%    { transform: translateX(100%); }
-}
-@keyframes bear-twice-back {
-  0%           { transform: translateX(100%); animation-timing-function: cubic-bezier(.35, 0, .45, 1); }
-  20%          { transform: translateX(-100%); }
-  20.01%, 27%  { transform: translateX(100%); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  39%, 100%    { transform: translateX(-100%); }
-}
-
-/* The bear is mostly not there: every card back is the empty sky
-   (card-back-sky.svg), and only now and then does the bear appear like a
-   constellation (js/glimmer.js), each card on its own beat (--vt) and
-   wait (--dv): its stars twinkle in; fine threads of light are drawn
-   between them as by a pen, each star flaring as its thread reaches it;
-   the gold lines settle in behind; the bear holds a while, the band of
-   light free to pass; the lines run out the way they came, the stars
-   fade, and the sky stays empty until next time.
-   The wait before the first beat shows the start (backwards fill), so the
-   card is empty from the first moment. Lines (.bl), threads (.bt) and
-   stars (.bs) each have their own @keyframes, made in js/glimmer.js. */
-.glimd { position: absolute; inset: 0; pointer-events: none; }
-.glimd > svg { display: block; width: 100%; height: 100%; }
-.glimd .bl, .glimd .bt, .glimd .bs { animation: var(--vt, 40s) var(--dv, 0s) infinite backwards; }
-.glimd .bl, .glimd .bt { stroke-dasharray: 1 3; stroke-dashoffset: 1.02; animation-timing-function: cubic-bezier(.35, 0, .45, 1); }
-.glimd .bs { opacity: 0; transform-box: fill-box; transform-origin: center; animation-timing-function: ease-in-out; }
-/* the band of light only while the bear is all there */
-@keyframes bear-band { 0%, 25%, 37%, 100% { opacity: 0; } 27%, 35% { opacity: 1; } }
-
-/* The two constellations, over and under the bear, belong to the bear:
-   on its beat (--vt, --dv), they fade in only once the bear is all there,
-   and fade out as the bear goes.
-   Their stars (.glimS) sit under the glints; over everything, glints too,
-   the empty sky itself (the card back's own picture, so it's there from the
-   first moment), cut to just around one constellation's stars by a still
-   mask (.glimc), covers them and lifts off while they show. Until the
-   mask is ready, the cover is the whole card: empty sky. */
-.glimS {
-  position: absolute; inset: 0; pointer-events: none;
-  background: center / cover no-repeat;
-}
-.glimS.s0 { background-image: var(--cons-stars-0, none); }
-.glimS.s1 { background-image: var(--cons-stars-1, none); }
-.glimc {
-  position: absolute; inset: 0; pointer-events: none; z-index: 1;
-  background: #19102d var(--card-back) center / cover no-repeat;
-  -webkit-mask: center / cover no-repeat; mask: center / cover no-repeat;
-}
-.glimc.c0 { -webkit-mask-image: var(--stars-cut-0, none); mask-image: var(--stars-cut-0, none);
-            animation: cons-show var(--vt, 40s) ease-in-out var(--dv, 0s) infinite backwards; }
-.glimc.c1 { -webkit-mask-image: var(--stars-cut-1, none); mask-image: var(--stars-cut-1, none);
-            animation: cons-show var(--vt, 40s) ease-in-out var(--dv, 0s) infinite backwards; }
-/* the cover: lifts off as the bear comes whole, just before the pen
-   reaches the first star (so its flare shows), and comes back once the
-   pen's tail has left the last one */
-@keyframes cons-show {
-  0%, 24%, 46%, 100% { opacity: 1; }
-  26.5%, 42%         { opacity: 0; }
-}
-
-/* Constellation lines: drawn star to star by a pen inside the bear's
-   drawing (.glimd, js/glimmer.js), with the bear's own .bl/.bt classes. */
-
-/* Floating dust (js/glimmer.js): gold motes drifting slowly down the card at
-   two depths. Each layer is twice the card's height with its picture
-   repeated, and slides down by half, so the drift loops without a seam. The
-   whole layer also brightens and dims a little, so the motes shimmer. */
-.glimp {
-  position: absolute; left: 0; top: 0; width: 100%; height: 200%; pointer-events: none;
-  background: center top / 100% 50% repeat-y;
-}
-.glimp.p0 { background-image: var(--dust-0, none);
-            animation: dust-down var(--pt0, 85s) linear var(--dp0, 0s) infinite, dust-shimmer 7s ease-in-out var(--dp0, 0s) infinite; }
-.glimp.p1 { background-image: var(--dust-1, none);
-            animation: dust-down var(--pt1, 50s) linear var(--dp1, 0s) infinite, dust-shimmer 5s ease-in-out var(--dp1, 0s) infinite; }
-@keyframes dust-down {
-  from { transform: translateY(-50%); }
-  to   { transform: none; }
-}
-@keyframes dust-shimmer {
-  0%, 100% { opacity: .45; }
-  50%      { opacity: 1; }
-}
-
-/* A spark running round the gold frame (js/glimmer.js), now and then, with
-   a short fading trail. .glimF is the frame line's own box; in it, each
-   .fx slides sideways by the box's width and its .fy up and down by its
-   height, so the spark at their corner follows the frame by sliding alone.
-   The trail is the same spark, smaller and fainter, a moment behind. The
-   whole lap fades in and out on its own longer beat, so the spark comes
-   and goes somewhere along the frame. */
-.glimF {
-  position: absolute; left: 2.65%; right: 2.65%; top: 1.75%; bottom: 1.75%; pointer-events: none;
-  opacity: 0;
-  animation: frame-show var(--ft, 30s) ease-in-out var(--dft, 0s) infinite;
-}
-.glimF .fx, .glimF .fy { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.glimF .fx { animation: frame-x var(--fl, 8s) linear var(--dfl, 0s) infinite var(--fd, normal); }
-.glimF .fy { animation: frame-y var(--fl, 8s) linear var(--dfl, 0s) infinite var(--fd, normal); }
-.glimF .t1, .glimF .t1 .fy { animation-delay: calc(var(--dfl, 0s) + .07s); }
-.glimF .t2, .glimF .t2 .fy { animation-delay: calc(var(--dfl, 0s) + .14s); }
-.glimF .t3, .glimF .t3 .fy { animation-delay: calc(var(--dfl, 0s) + .21s); }
-.glimF .fy > i {
-  position: absolute; left: 0; top: 0; width: 10%; aspect-ratio: 1; transform: translate(-50%, -50%);
-  background: radial-gradient(circle, #fff8e0 0, #ffe29a 16%, rgba(240, 196, 100, .4) 38%, rgba(240, 196, 100, 0) 68%);
-}
-.glimF .t1 .fy > i { width: 7.5%; opacity: .7; }
-.glimF .t2 .fy > i { width: 5.5%; opacity: .45; }
-.glimF .t3 .fy > i { width: 4%;   opacity: .25; }
-/* the frame's sides by their share of the way round: top 18%, right to 50% */
-@keyframes frame-x {
-  0%, 100% { transform: none; }
-  18.08%, 50% { transform: translateX(100%); }
-  68.08%   { transform: none; }
-}
-@keyframes frame-y {
-  0%, 18.08%, 100% { transform: none; }
-  50%, 68.08%      { transform: translateY(100%); }
-}
-@keyframes frame-show {
-  0%, 46%, 100% { opacity: 0; }
-  6%, 38%       { opacity: 1; }
-}
-
-/* Wake: the card under the pointer, or under a finger, sparkles more. */
-.glimw {
-  background: var(--glint-all) center / cover no-repeat;
-  opacity: 0;
-  transition: opacity .5s;
-}
-@media (hover: hover) {
-  .cback:hover > .glim > .glimw, .fd-card:hover .glimw { opacity: 1; animation: wake 2.2s ease-in-out .5s infinite; }
-}
-.cback:active > .glim > .glimw { opacity: 1; animation: wake 2.2s ease-in-out .5s infinite; }
-@keyframes wake {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: .35; }
-}
+   One canvas per card back (.glim > canvas), drawn by one clock. Nothing
+   here animates by CSS. */
+.glim { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; overflow: hidden; }
+.glim > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --card-back: url("card-back-art.svg"); }
+  :root { --card-back: url("card-back-art.webp"); }
   .glim { display: none; }
 }
 
@@ -2929,7 +2705,20 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
   background: rgba(201, 169, 110, .04);
 }
 .gaze-one .tile-main, .gaze-one .tile-note { display: none; }
-.gaze-sight { display: block; width: 100%; max-width: 280px; height: auto; overflow: visible; }
+.gaze-sight { position: relative; display: block; width: 100%; max-width: 280px; container-type: inline-size; }
+.gaze-sight > * { --u: calc(100cqw / 240); }   /* (one of the drawing's units) */
+.gaze-sight > svg:first-child { display: block; width: 100%; height: auto; aspect-ratio: 240 / 130; overflow: visible; }
+.gaze-line, .gaze-dots, .gaze-ring, .gaze-eye { position: absolute; display: block; pointer-events: none; }
+.gaze-line { overflow: hidden; transform-origin: 0 50%; }
+.gaze-ring { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .gaze-dots { animation: gaze-dots 1.2s linear infinite; }
+  .gaze-ring { animation: gaze-ring 2.2s linear infinite; }
+  .gaze-eye { animation: gaze-eye 3s linear infinite; }
+}
+@keyframes gaze-dots { to { transform: translateX(calc(var(--u) * 14)); } }
+@keyframes gaze-ring { from { transform: scale(.25); opacity: 1; } to { transform: none; opacity: 0; } }
+@keyframes gaze-eye { 50% { opacity: .4; } }
 .gaze-sight-label { font-family: "IM Fell English SC", var(--read); font-size: 13px; fill: var(--gold); letter-spacing: .04em; }
 .gaze-one .tile-full { margin: 0; padding: 0; border: 0; font-size: 1.08rem; line-height: 1.4; font-style: italic; }
 /* The summary's Gaze, many cards: each card in the same frame as on its

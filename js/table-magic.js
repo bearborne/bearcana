@@ -623,9 +623,13 @@ function softenUnderText(t) {
     const a = Math.min(1, Math.max(0, (t - c.at - 200) / 900));
     if (a <= 0) return;
     const k = a * a * (3 - 2 * a);
-    const r1 = s.nameEl.getBoundingClientRect(), r2 = s.kwEl.getBoundingClientRect();
-    const left = Math.min(r1.left, r2.left), right = Math.max(r1.right, r2.right);
-    const top = Math.min(r1.top, r2.top), bottom = Math.max(r1.bottom, r2.bottom);
+    // (measured a few times a second, like the places: see drawMagicLayer)
+    if (!s.words || t - s.words.at > 120 || t < s.words.at) {
+      const r1 = s.nameEl.getBoundingClientRect(), r2 = s.kwEl.getBoundingClientRect();
+      s.words = { at: t, left: Math.min(r1.left, r2.left), right: Math.max(r1.right, r2.right),
+        top: Math.min(r1.top, r2.top), bottom: Math.max(r1.bottom, r2.bottom) };
+    }
+    const { left, right, top, bottom } = s.words;
     if (right <= left || bottom <= top) return;
     const cx = (left + right) / 2, cy = (top + bottom) / 2;
     const rx = (right - left) / 2 + 34, ry = (bottom - top) / 2 + 22;
@@ -648,7 +652,15 @@ function drawMagicLayer(t) {
   const ctx = MG.ctx;
   ctx.clearRect(0, 0, MG.w, MG.h);
   if (!S) return;
-  const geo = S.slots.map((s, i) => cardGeom(i));
+  // (Where the places are: looked up a few times a second, not every frame.
+  // They hardly ever move, and looking makes the browser lay the page out
+  // there and then.)
+  if (MG.geoOf !== S || t - MG.geoAt > 120 || t < MG.geoAt) {
+    MG.geoOf = S; MG.geoAt = t;
+    MG.geo = S.slots.map((s, i) => cardGeom(i));
+    MG.header = document.querySelector("#table .bar").getBoundingClientRect().bottom;
+  }
+  const geo = MG.geo;
   const fin = MG.finale && t >= MG.finale ? Math.min(1, (t - MG.finale) / 1600) : 0;
   const pulse = 0.85 + 0.15 * Math.sin(t / 1400);
   ctx.lineCap = "round";
@@ -752,7 +764,7 @@ function drawMagicLayer(t) {
   const left = Math.min(...geo.map((g) => g.x - g.rx)), right = Math.max(...geo.map((g) => g.x + g.rx));
   const top = Math.min(...geo.map((g) => g.y - g.ry)), bottom = Math.max(...geo.map((g) => g.y + g.ry));
   const cx = (left + right) / 2, cy = (top + bottom) / 2;
-  const header = document.querySelector("#table .bar").getBoundingClientRect().bottom;
+  const header = MG.header;
   const R1 = greatR1(geo);
 
   // All turned: threads from every card meet in a seal above the spread,

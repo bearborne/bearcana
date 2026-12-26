@@ -447,17 +447,33 @@ function meaning(card, rev, fell) {
 // never looks empty. Fitted again when the width changes or a font arrives.
 const KI_BASE = 0.95, KI_MAX = 1.3;   // rem
 function fitIdeas(ul) {
-  let width = 0, seen = false;
+  let width = 0, seen = false, fitted = "";
   const fit = () => {
     if (!ul.isConnected || !ul.offsetWidth) return;
+    // (already fitted at this width, with these fonts)
+    const now = `${ul.offsetWidth} ${document.fonts.status} ${[...document.fonts].filter((f) => f.status === "loaded").length}`;
+    if (now === fitted) return;
+    fitted = now;
+    // Closed off while it's tried at each size, so only the list is laid out
+    // again each time, not the whole page.
+    const sec = ul.parentElement, was = sec.style.cssText;
+    sec.style.cssText += `;height:${sec.offsetHeight}px;width:${sec.offsetWidth}px;contain:strict`;
     const room = parseFloat(getComputedStyle(ul).minHeight) || 0;
     ul.style.minHeight = "0";
-    const fits = (s) => { ul.style.setProperty("--ki-size", s + "rem"); return ul.offsetHeight <= room; };
+    let tall = 0;
+    const fits = (s) => { ul.style.setProperty("--ki-size", s + "rem"); return (tall = ul.offsetHeight) <= room; };
+    // Every size tried means every word drawn afresh, so few are: the first
+    // guess comes from how much too tall the biggest is (a text's height
+    // grows with about the square of its size), then two steps closer.
     let lo = KI_BASE, hi = KI_MAX;
     if (fits(hi)) lo = hi;
-    else for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
+    else {
+      let m = Math.min(hi - 0.01, hi * Math.sqrt(room / tall));
+      for (let i = 0; i < 3 && m > lo; i++) { if (fits(m)) lo = m; else hi = m; m = (lo + hi) / 2; }
+    }
     ul.style.setProperty("--ki-size", lo.toFixed(3) + "rem");
     ul.style.minHeight = "";
+    sec.style.cssText = was;
   };
   new ResizeObserver(() => {
     if (ul.offsetWidth === width) return;   // only a new width, not its own growth
@@ -775,11 +791,6 @@ function noteBox({ get, set, placeholder, add = "Add a note", has: hasWord = "Yo
 // ── The card's page ─────────────────────────────────────
 // A page shows one card from a list (a reading, the card list, related
 // cards…); swipe, or use the arrows, to move through the list.
-
-// The card's line to carry with you: the reversed one when the card is reversed.
-function lineFor(card, reversed) {
-  return ((reversed && card.reversedLine) || card.line || "").trim();
-}
 
 function detailsItem(card, reversed = false, label = "", question = "") {
   return { card, reversed, label, question };
