@@ -199,8 +199,8 @@ function drawBirthForm(box) {
 // What the form says so far: { problem } in plain words if something's missing
 // or wrong; zone, found, ahead, both and skipped for the time zone line; and t,
 // the moment of birth.
-function birthMoment() {
-  const F = BIRTH.form, y = +F.year, mo = +F.month, d = +F.day;
+function birthMoment(F = BIRTH.form) {
+  const y = +F.year, mo = +F.month, d = +F.day;
   const h = F.noTime ? 12 : +F.hour, mi = F.noTime ? 0 : +F.minute;
   const no = (problem, more = {}) => ({ problem, ...more });
   if (!F.day || !F.month || !F.year) return no("Fill in the day, month and year.");

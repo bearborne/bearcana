@@ -154,6 +154,8 @@ Decided in [Which dream patterns are shown?](issues/12-dream-patterns.md) and [W
 - 300 dreams on the user's phone.
 - Your history and the tarot patterns show nothing from dreams.
 
+**Built 2026-12-28.** The sky in `js/dream-sky.js`, Patterns in `js/dream-patterns.js`. The checks pass on the PC in phone and computer size, and offline. On the PC, Patterns takes about 0.4 seconds for 300 dreams and 0.8 for 500, never stopping the page for more than about 0.05. Not done: 300 dreams on the user's phone; everything left for the phone is in [final-phone-test.md](final-phone-test.md).
+
 ## Small choices this plan made
 
 Nobody was asked about these. Change any of them freely:
@@ -164,3 +166,5 @@ Nobody was asked about these. Change any of them freely:
 - The user's own symbols sit in a group called "Yours".
 - A card counts the same upright or reversed, and ties go to the most recent.
 - Words used by a phrase do not count for a second symbol.
+- How far a dream's transits are from exact is taken at noon of the waking day. "30 days" is today and the 29 days before it.
+- A Moon transit counts for a dream when it is exact on the waking day, the same ones the dream shows.

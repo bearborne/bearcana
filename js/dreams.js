@@ -1,16 +1,20 @@
 // Dream Roarnle, the dream journal: writing a dream, the calendar, and a
 // finished dream with its three cards. Built on the reading summary's shapes.
-// What's kept, and how, is in js/dream-store.js; dream symbols are in js/symbol-pages.js.
+// What's kept, and how, is in js/dream-store.js; dream symbols are in js/symbol-pages.js,
+// a dream's sky in js/dream-sky.js and what comes back in js/dream-patterns.js.
 
 // page: "write" (the unfinished dream), "dream" (a finished one), "edit" (changing one),
-// "symbols" (the symbol browser) or "symbol" (one symbol: its id is in symbol).
-// trail: the pages Back returns to, when symbols led from one to the next.
-// find, group: what the symbol browser is showing.
+// "symbols" (the symbol browser), "symbol" (one symbol: its id is in symbol),
+// "patterns" (what comes back) or "pattern" (one of those: { kind, key } in pattern).
+// trail: the pages Back returns to, when symbols or patterns led from one to the next.
+// find, group: what the symbol browser is showing. span: the time Patterns looks at.
+// sky: the dream whose whole sky is listed (all) and the transit open there.
 // draft: the unfinished dream. id: the finished one that's open. edit: the copy
 // being changed; before: how it was. shown: how many earlier dreams are listed.
 // dirty: typed, and not kept yet. work: the last save, so they go one after another.
 const DR = { page: "write", draft: null, id: null, edit: null, before: null, shown: 5, dirty: false, timer: 0, work: Promise.resolve(true),
-  symbol: null, trail: [], find: "", group: "All" };
+  symbol: null, pattern: null, trail: [], find: "", group: "All", span: "month", sky: { dream: null, all: false, open: null } };
+const LEADS_ON = ["symbols", "symbol", "patterns", "pattern"];   // pages kept in the trail
 const dreamsShown = () => !$("dreams").hidden;
 const nowDream = () => DR.page === "edit" ? DR.edit : DR.page === "dream" ? DREAMS.dreams.get(DR.id) : DR.draft;
 const blankDream = (date = dayKey()) => ({ id: newId(), date, title: "", words: "", finished: false, dayCard: dayCardOn(date), dreamCard: null,
@@ -104,8 +108,10 @@ const freshDream = () => Object.defineProperty(blankDream(), "fresh", { value: d
 
 function goDream(page, more = {}) {
   if (page === "write") DR.trail = [];
-  else if (page.startsWith("symbol") || DR.page.startsWith("symbol")) DR.trail.push({ page: DR.page, id: DR.id, symbol: DR.symbol, top: $("dreams").scrollTop });
+  else if (LEADS_ON.includes(page) || LEADS_ON.includes(DR.page)) DR.trail.push({ page: DR.page, id: DR.id, symbol: DR.symbol, pattern: DR.pattern, top: $("dreams").scrollTop });
+  if (page === "dream") DR.sky.dream = null;   // its sky starts closed again (Back leaves it as it was)
   Object.assign(DR, { page }, more);
+  $("dreamBody").style.minHeight = "";
   renderDreams();
   $("dreams").scrollTop = 0;
 }
@@ -151,7 +157,9 @@ async function dreamsBack() {
   }
   const back = DR.trail.pop();
   if (!back) { goDream("write"); return; }
-  Object.assign(DR, { page: back.page, id: back.id, symbol: back.symbol });
+  Object.assign(DR, { page: back.page, id: back.id, symbol: back.symbol, pattern: back.pattern });
+  // (Kept as tall as it was, for the parts that fill in a moment later.)
+  $("dreamBody").style.minHeight = `${back.top + $("dreams").clientHeight}px`;
   renderDreams();
   $("dreams").scrollTop = back.top;
 }
@@ -174,7 +182,7 @@ function dreamsChanged() {
   if (!DR.draft) return;
   dreamsCatchUp();
   DR.trail = [];
-  if (!DR.page.startsWith("symbol") && DR.page !== "write" && !DREAMS.dreams.has(DR.page === "edit" ? DR.edit.id : DR.id)) DR.page = "write";
+  if (!LEADS_ON.includes(DR.page) && DR.page !== "write" && !DREAMS.dreams.has(DR.page === "edit" ? DR.edit.id : DR.id)) DR.page = "write";
   else if (DR.page === "edit") Object.assign(DR, { page: "dream", id: DR.edit.id });
   if (dreamsShown()) renderDreams();
 }
@@ -203,6 +211,9 @@ function renderDreams() {
   if (DR.page === "symbol" && !dreamSymbol(DR.symbol)) DR.page = "symbols";   // deleted meanwhile
   if (DR.page === "symbols") { renderSymbols(); return; }
   if (DR.page === "symbol") { renderSymbol(); return; }
+  if (DR.page === "pattern" && !patternDreams().length) DR.page = "patterns";   // its dreams went meanwhile
+  if (DR.page === "patterns") { renderDreamPatterns(); return; }
+  if (DR.page === "pattern") { renderPattern(); return; }
   showDreamNudge();
   const body = el("div", "details-body two-col summary-page dream-page"), main = el("div", "col-main"), first = el("div", "sum-col");
   body.append(el("div", "col-side"), main);
@@ -213,9 +224,10 @@ function renderDreams() {
     const words = el("p", "summary-overview dream-words"), second = el("div", "sum-col");
     watchWords(words);
     first.append(dreamPart("The dream", words));
-    second.append(el("section", "summary-part dream-symbols"), dreamFoot(d));
+    second.append(el("section", "summary-part dream-symbols"), el("section", "summary-part dream-sky"), dreamFoot(d));
     main.append(second);
     drawDreamSymbols();
+    drawDreamSky();
     return;
   }
 
@@ -246,9 +258,11 @@ function renderDreams() {
   first.append(dreamPart("The dream", input, save, trouble));
   grow();
   if (DR.page === "write") {
-    const symbols = el("button", "link gold dream-to-symbols", "Symbols");
+    const links = el("div", "dream-links"), symbols = el("button", "link gold", "Symbols"), patterns = el("button", "link gold", "Patterns");
     symbols.addEventListener("click", openSymbols);
-    first.append(symbols);
+    patterns.addEventListener("click", openDreamPatterns);
+    links.append(symbols, patterns);
+    first.append(links);
     const rest = newestDreams([...DREAMS.dreams.values()].filter((x) => x.id !== d.id));
     if (rest.length) { const second = el("div", "sum-col"); second.append(earlierDreams(rest)); main.append(second); }
   }

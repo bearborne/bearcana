@@ -284,6 +284,7 @@ function editChart(c) {
 function chartsChanged() {
   $("birthBody").replaceChildren();
   $("transitBody").replaceChildren();
+  if (dreamsShown()) drawDreamSky();
   if (!BIRTH.id) { BIRTH.back = null; openMine(); return; }
   const c = findChart(BIRTH.id);
   if (c) { openChart(c); return; }

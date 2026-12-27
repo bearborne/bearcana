@@ -20,10 +20,11 @@ const NEVER_BACK = ["Sun", "Moon"];   // never retrograde
 // A body's path: its places at every step, kept and added to at either end.
 // They run on past 360° instead of starting again at 0, so a path has no jumps.
 // Places along it are counted in steps since 1970 (x); time is x × step.
-const PATH_KEPT = {};
+// (A moment years away from it starts a new path, rather than filling in all the years between.)
+const PATH_KEPT = {}, PATH_JUMP = 1000 * DAY;
 function pathOf(body, t) {
-  if (PATH_KEPT[body]) return PATH_KEPT[body];
-  const [days, more, reach] = PATHS[body], step = days * DAY, base = Math.floor(t / step);
+  const [days, more, reach] = PATHS[body], step = days * DAY, base = Math.floor(t / step), kept = PATH_KEPT[body];
+  if (kept && t > kept.lo * step - PATH_JUMP && t < kept.hi * step + PATH_JUMP) return kept;
   const first = eclipticLon(body, new Date(base * step));
   return (PATH_KEPT[body] = { body, step, more, reach, base, after: [first], before: [], get lo() { return base - this.before.length; },
     get hi() { return base + this.after.length - 1; } });
@@ -98,8 +99,8 @@ function visitsTo(P, lon, lo, hi) {
 }
 
 // Every transit of these bodies to these points that's in effect at some time from t0 to t1:
-// { body, point, aspect, start, exact: [], closest, end }, all times. closest is
-// null if it's ever exact.
+// { body, path, point, aspect, start, exact: [], closest, end }, all times. closest is
+// null if it's ever exact. path: the one its places were read from.
 function* transitsBetween(points, bodies, t0, t1) {
   const out = [];
   for (const body of bodies) {
@@ -121,7 +122,7 @@ function* transitsBetween(points, bodies, t0, t1) {
         found.forEach((v) => {
           const at = (x) => x * P.step;
           if (at(v.end) < t0 || at(v.start) > t1) return;
-          out.push({ body, point: p.name, aspect, lon, start: at(v.start), exact: v.exact.map(at), closest: v.exact.length ? null : at(v.near), end: at(v.end) });
+          out.push({ body, path: P, point: p.name, aspect, lon, start: at(v.start), exact: v.exact.map(at), closest: v.exact.length ? null : at(v.near), end: at(v.end) });
         });
         yield;
       }
@@ -132,7 +133,7 @@ function* transitsBetween(points, bodies, t0, t1) {
 
 // Which pass a transit is: { n, of }. Looks out both ways until the planet can't come back.
 function* passOf(t) {
-  const P = PATH_KEPT[t.body];
+  const P = t.path;
   let lo = Math.floor(t.start / P.step), hi = Math.ceil(t.end / P.step);
   while (Math.abs(placeAt(P, lo) - t.lon) < P.reach) { lo -= P.more; yield* coverPath(P, lo, hi); }
   while (Math.abs(placeAt(P, hi) - t.lon) < P.reach) { hi += P.more; yield* coverPath(P, lo, hi); }
@@ -142,7 +143,7 @@ function* passOf(t) {
 
 // How far from exact at a moment, in degrees, and whether the planet is going back then.
 function* transitAt(t, time) {
-  const P = PATH_KEPT[t.body], x = time / P.step;
+  const P = t.path, x = time / P.step;
   yield* coverPath(P, Math.floor(x) - 1, Math.ceil(x) + 1);
   return { off: Math.abs(pathLon(P, x) - t.lon), back: pathLon(P, x + .01) < pathLon(P, x - .01) };
 }
@@ -206,7 +207,7 @@ function whosePoint(name) {
   return `${saved.id === loadCharts().mine ? "your" : `${saved.name}’s`} ${name}`;
 }
 // With no birth time, the quick ones may be some way off, and so is any date to them.
-const roughPoint = (name) => !BIRTH.chart.starts && ["Sun", "Mercury", "Venus", "Mars"].includes(name) ? "about " : "";
+const roughPoint = (name, chart = BIRTH.chart) => !chart.starts && ["Sun", "Mercury", "Venus", "Mars"].includes(name) ? "about " : "";
 
 function renderTransits() {
   const box = $("transitBody"), turn = ++TRANSITS.turn, wanted = () => turn === TRANSITS.turn;
@@ -333,9 +334,9 @@ async function drawTransits(lists, wanted) {
 }
 
 // What a tapped transit shows: when it starts, is exact and ends, how far from
-// exact it is, which way the planet is going, and which pass this is.
-function transitMore(t, today, wanted) {
-  const box = el("div", "transit-more"), rough = roughPoint(t.point);
+// exact it is, which way the planet is going, and which pass this is. chart: whose it is.
+function transitMore(t, today, wanted, chart = BIRTH.chart) {
+  const box = el("div", "transit-more"), rough = roughPoint(t.point, chart);
   const line = (label, value) => { const v = el("span", "", value); box.append(el("span", "", label), v); return v; };
   const when = (x) => rough ? `${rough}${dayText(x, { weekday: "short", year: "numeric" })}` : whenText(x);
   line("Start", when(t.start));

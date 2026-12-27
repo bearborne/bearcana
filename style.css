@@ -3319,7 +3319,8 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 .dream-page .summary-part li.card-entry:not(.taps, [tabindex]) { cursor: default; }
 .summary-part .symbol-add { margin: 10px auto 0; text-align: center; }
 .symbol-hint { margin: 4px 0 0; font-family: var(--read); font-size: .92rem; font-style: italic; color: var(--muted); }
-.dream-to-symbols { display: block; margin: 14px auto 0; padding: 10px 18px; font-size: 1.02rem; }
+.dream-links { display: flex; justify-content: center; gap: 22px; margin-top: 14px; }
+.dream-links .link { padding: 10px 18px; font-size: 1.02rem; }
 .symbol-keynote { margin: -4px 0 14px; text-align: center; font-family: var(--read); font-style: italic; color: var(--muted); }
 .symbol-over .quick-box.clear-box { max-width: 440px; }
 .symbol-over .quick-box > :not(.clear-btns) { width: 100%; }
@@ -3346,6 +3347,13 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 .symbol-tiles .tile-main { max-width: 100%; font-size: 1.02rem; overflow-wrap: anywhere; }
 .symbol-tiles .tile-note { font-size: .84rem; }
 @media (min-width: 720px) { .symbol-page .symbol-tiles { --per: 4; } }
+/* A dream's sky, and Patterns */
+.dream-sky .transit-more { padding: 8px 0 4px; }
+.dream-sky .past-word { color: var(--muted); font-size: .9em; }
+.dream-page .dream-sky li.card-entry[aria-expanded] { cursor: pointer; }
+.dream-counts { margin-top: 16px; text-align: center; }
+.dream-page .dream-counts .related-name { font-size: .78rem; }
+.pattern-link { display: block; margin: 0 auto 14px; padding: 8px 14px; }
 /* Five home buttons on a phone: three, then two, so the page keeps its height */
 @media (max-width: 480px) {
   .home-links { grid-template-columns: repeat(6, 1fr); width: min(100%, 360px); }

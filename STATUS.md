@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-28: Dream Roarnle step 3 built, the last one: each finished dream shows its sky, and a Patterns page counts what comes back. Checked in phone and computer size on the PC and offline; not on a phone. Cache tarot-v200, pushed.**
+
 **2026-12-28: Dream Roarnle step 2 built: gold symbol words in a dream, your own meanings and symbols, press and hold, and the symbol browser. Checked in phone and computer size on the PC and offline; press and hold not tried on the iPhone, and Google Drive only with a pretend one. Cache tarot-v199, pushed.**
 
 **2026-12-28: Dream Roarnle step 1 built: write, find, edit, move and delete dreams, each with its card of the day, Moon and own card; dreams are in Manage data and backups. Checked in phone and computer size on the PC and offline; not on a phone, and Google Drive only with a pretend one. Cache tarot-v198, pushed.**
@@ -74,12 +76,13 @@ Short wide windows (not committed, cache tarot-v167): the spread table's fixed g
 All of the above committed and pushed on `feature/icon-editor` (cache tarot-v172), plus: end-of-reading buttons (Reading summary / New reading / Quick reading) smaller on computer screens only.
 
 ## Next
+- Do the total test on the real iPhone: `.scratch/astrology-and-dreams/final-phone-test.md` (covers the phone lines below)
 - Tap the house numbers on the birth chart wheel on the real phone: easy to hit, and does the line draw smoothly?
 - Save a chart and a backup on the real phone
 - Try Transits (day, week, month) on the real phone, and compare your own birth chart with astro-charts.com
 - Write a dream on the real phone, close the app, open it again: are the words there?
+- Phone testing waits: one total test of everything on the real iPhone after Dream Roarnle step 3 (decided 2026-12-28)
 - Press and hold a word in a dream on the real iPhone: does the phone highlight text or show its own menu?
-- Then Dream Roarnle step 3, the sky and Patterns (`.scratch/astrology-and-dreams/dream-roarnle-spec.md`)
 - Try the new smoothness and the "Read the card" button on the real phone (tarot-v191)
 - Push the portal entrance, then watch it on the real phone
 - Check the new constellation pen drawing is smooth on the real phone
