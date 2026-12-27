@@ -406,16 +406,17 @@ function flashIfChanged(node, key, value, opening) {
   SKY.shown[key] = value;
 }
 
-$("skyBtn").addEventListener("click", () => {
-  SKY.at = null;
-  SKY.shown = {};
-  SKY.open = null;
-  astroTab("sky");
-  renderSky(true);
+// Opens on Birth chart when one of the saved charts is "My chart", else on Sky
+// now. (tab: a link can ask for one.) Sky now is drawn when it's first shown.
+function openAstrology(tab) {
+  Object.assign(SKY, { at: null, shown: {}, open: null, drawn: false });
+  const mine = openMine();
+  astroTab(tab || (mine ? "birth" : "sky"));
   bloomFromButton($("skySheet"), $("skyBtn"));
   skyField.size();
   skyField.start();
-});
+}
+$("skyBtn").addEventListener("click", () => openAstrology());
 $("skyBack").addEventListener("click", () => closeSheetInto($("skySheet"), $("skyBtn")));
 
 // A link ending in #sky (or the app icon's long-press "Sky now"
@@ -424,7 +425,7 @@ $("skyBack").addEventListener("click", () => closeSheetInto($("skySheet"), $("sk
 function openSkyFromLink() {
   if (location.hash !== "#sky") return;
   history.replaceState(null, "", location.pathname + location.search);
-  if (!skySheetShown()) $("skyBtn").click();
+  if (skySheetShown()) astroTab("sky"); else openAstrology("sky");
 }
 addEventListener("load", openSkyFromLink);
 addEventListener("hashchange", openSkyFromLink);

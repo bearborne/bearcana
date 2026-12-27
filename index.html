@@ -55,6 +55,7 @@
       <button class="pill" id="browseBtn">Browse the cards</button>
       <button class="pill" id="historyBtn">Your history</button>
       <button class="pill sky-link" id="skyBtn">Astrology</button>
+      <button class="pill" id="dataBtn">Manage data</button>
     </div>
     <div class="options" id="options"></div>
   </section>
@@ -120,7 +121,7 @@
     </div>
   </div>
 
-  <!-- 6. Your history: past readings, and backups -->
+  <!-- 6. Your history: past readings -->
   <div class="sheet" id="history" hidden>
     <header class="bar">
       <button class="link" id="historyBack">‹ Back</button>
@@ -128,22 +129,8 @@
       <span class="bar-space"></span>
     </header>
     <div class="history-body">
-      <!-- One quiet line about backups; "Back up" opens the ways to do it. -->
-      <p class="history-note backup-line">
-        <span id="backupText">Saved on this device only</span> ·
-        <button class="link small gold" id="backupToggle" aria-expanded="false" aria-controls="backupPanel">Manage history</button>
-      </p>
-      <div class="backup-panel" id="backupPanel" hidden>
-        <div class="backup-row">
-          <button class="chip" id="exportBtn">Save to device</button>
-          <button class="chip" id="driveBackupBtn">Save to Drive</button>
-          <button class="chip" id="importBtn">Restore backup</button>
-          <button class="chip" id="driveRestoreBtn">Restore from Drive</button>
-          <button class="chip danger" id="clearHistBtn">Clear history</button>
-        </div>
-        <input type="file" id="importFile" accept=".json,application/json" hidden>
-        <p class="drive-status" id="driveStatus" hidden></p>
-      </div>
+      <!-- One quiet line about backups; tapping it opens Manage data. -->
+      <button class="history-note backup-line" id="backupLine"><span id="backupText">Saved on this device only</span> · <span class="gold">Manage data</span></button>
       <div class="chips hist-tabs" id="histTabs">
         <button class="chip on" data-mode="readings" aria-pressed="true">Readings</button>
         <button class="chip" data-mode="cotd" aria-pressed="false">Card of the day</button>
@@ -158,21 +145,27 @@
     </div>
   </div>
 
-  <!-- 6a. Clearing the history: choose what goes, then confirm -->
-  <div class="overlay" id="clearAsk" hidden role="dialog" aria-modal="true" aria-labelledby="clearTitle">
-    <div class="quick-box clear-box">
-      <h2 id="clearTitle">Clear history</h2>
-      <p class="clear-ask">Choose what to delete</p>
-      <div class="clear-picks" id="clearPicks">
-        <button class="chip" data-kind="readings" aria-pressed="false"></button>
-        <button class="chip" data-kind="cotd" aria-pressed="false"></button>
+  <!-- 6a. Manage data: back up, restore and clear, section by section (js/manage-data.js) -->
+  <div class="sheet" id="data" hidden>
+    <header class="bar">
+      <button class="link" id="dataBack">‹ Back</button>
+      <span class="bar-title">Manage data</span>
+      <span class="bar-space"></span>
+    </header>
+    <div class="history-body data-body">
+      <div class="sky-head"><span>On this device</span></div>
+      <div id="dataHere"></div>
+      <div class="sky-head"><span>Backup</span></div>
+      <button class="data-row" id="exportBtn">Save to device<span>a file to keep</span></button>
+      <button class="data-row" id="importBtn">Restore<span>from a file</span></button>
+      <div id="driveRows" hidden>
+        <button class="data-row" id="driveBackupBtn">Save to Drive</button>
+        <button class="data-row" id="driveRestoreBtn">Restore from Drive</button>
+        <p class="drive-status" id="driveStatus" role="status" hidden></p>
       </div>
-      <p class="clear-warn" id="clearWarn"></p>
-      <p class="clear-backup" id="clearBackup"></p>
-      <div class="clear-btns">
-        <button class="pill small" id="clearCancel">Keep</button>
-        <button class="pill small danger" id="clearGo">Delete</button>
-      </div>
+      <p class="data-say" id="dataSay" role="status"></p>
+      <button class="data-row danger" id="clearDataBtn">Clear<span>choose what to delete</span></button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
   </div>
 
@@ -245,12 +238,14 @@
   <script src="js/sky.js"></script>
   <script src="js/old-zones.js"></script>
   <script src="js/birth-place.js"></script>
+  <script src="js/saved-charts.js"></script>
   <script src="js/birth-chart.js"></script>
   <script src="js/history.js"></script>
   <script src="js/drive.js"></script>
   <script src="js/reading-notes.js"></script>
   <script src="js/patterns.js"></script>
   <script src="js/own-themes.js"></script>
+  <script src="js/manage-data.js"></script>
   <script src="js/share.js"></script>
   <script src="js/warm-up.js"></script>
 </body>

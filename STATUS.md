@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-28: Astrology step 3 built: birth charts can be saved, named, switched, edited and deleted, and the new Manage data button on the home page saves, restores and clears Tarot and Astrology separately. Checked in phone and computer size on the PC and offline; not on a phone, and Google Drive only with a pretend one. Cache tarot-v196, pushed.**
+
 **2026-12-28: birth chart wheel shows which sign each house belongs to: every number sits where its house starts, and tapping it draws one line round the house and its sign (picked from `labs/house-sign-mockups.html`, idea 6). Checked in phone and computer size on the PC; not on a phone. Cache tarot-v195, pushed.**
 
 **2026-12-27: three card fixes: reversed cards show the Challenge tile again (4 cards got their own reversed line), no empty gap between Key ideas and Gaze, and the fan's star no longer keeps running after a pick made while the fan is still opening. Checked in the PC browser at computer and phone size. Pushed with tarot-v195.**
@@ -67,7 +69,8 @@ All of the above committed and pushed on `feature/icon-editor` (cache tarot-v172
 
 ## Next
 - Tap the house numbers on the birth chart wheel on the real phone: easy to hit, and does the line draw smoothly?
-- Compare your own birth chart with astro-charts.com on the phone, then Astrology step 3, saved charts and Manage data (`.scratch/astrology-and-dreams/astrology-spec.md`)
+- Save a chart and a backup on the real phone
+- Compare your own birth chart with astro-charts.com on the phone, then Astrology step 4, transits (`.scratch/astrology-and-dreams/astrology-spec.md`)
 - Try the new smoothness and the "Read the card" button on the real phone (tarot-v191)
 - Push the portal entrance, then watch it on the real phone
 - Check the new constellation pen drawing is smooth on the real phone

@@ -800,3 +800,49 @@ document.addEventListener("click", (e) => {
   const pic = e.target.closest?.(".grid-card, .related-card")?.querySelector(".grid-pic, .related-pic");
   if (pic) cardTap(pic);
 }, true);
+
+// ── A small window that asks something ──────────────────
+// title, text (a line under it) and nodes (what goes inside), then its buttons:
+// yes and no. onYes can return false to stay open. Closing it any other way
+// (Escape, a tap outside) counts as no. Returns { go, close }.
+function askBox({ title, text, nodes = [], yes, no, danger, focus, onYes, onNo }) {
+  const before = document.activeElement;
+  const over = el("div", "overlay ask-over"), form = el("form", "quick-box clear-box"), btns = el("div", "clear-btns");
+  over.setAttribute("role", "dialog");
+  over.setAttribute("aria-modal", "true");
+  over.setAttribute("aria-label", title);
+  form.noValidate = true;
+  form.append(el("h2", "", title));
+  if (text) form.append(el("p", "clear-ask", text));
+  // (A button in a form sends it unless told otherwise.)
+  nodes.forEach((n) => form.append(n));
+  let open = true;
+  const close = () => {
+    if (!open) return;
+    open = false;
+    over.style.pointerEvents = "none";
+    if (before?.isConnected) before.focus({ preventScroll: true });
+    over.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: "forwards" });
+    setTimeout(() => over.remove(), 150);
+  };
+  const refuse = () => { if (open) { close(); onNo?.(); } };
+  const stop = el("button", "pill small", no), go = el("button", `pill small${danger ? " danger" : ""}`, yes);
+  stop.type = "button";
+  stop.addEventListener("click", refuse);
+  btns.append(stop);
+  if (yes) btns.append(go);
+  form.append(btns);
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (e.submitter && e.submitter !== go) return;   // a choice inside, not the answer
+    if (yes && open && !go.disabled && onYes() !== false) close();
+  });
+  over.append(form);
+  over.addEventListener("click", (e) => { if (e.target === over) refuse(); });
+  over.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); refuse(); } });
+  over.style.zIndex = ++Z;
+  document.body.append(over);
+  over.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+  (focus || stop).focus();
+  return { go, close };
+}

@@ -1,4 +1,4 @@
-// Your history, the daily-card calendar, backup reminder and backups.
+// Your history and the daily-card calendar. (Backups and clearing are in js/manage-data.js.)
 // Part of the app; the files in js/ load in the order listed in index.html.
 
 // ── 6. Your history ─────────────────────────────────────
@@ -54,7 +54,6 @@ function renderHistory() {
     const seen = new Set();
     readings = readings.filter((r) => { const d = dayName(r.t) + new Date(r.t).getFullYear(); return !seen.has(d) && seen.add(d); });
   }
-  $("clearHistBtn").hidden = !loadHistory().length;   // (nothing to clear, no button)
   $("histSearch").placeholder = daily ? "Search by card or date" : "Search by name, card, note or date";
   showBackupNudge();
   if (!readings.length) {
@@ -244,27 +243,6 @@ function cotdStreak() {
   return { now: last === now || last === now - 1 ? run : 0, longest };
 }
 
-// ── Backup reminder ─────────────────────────────────────
-// A quiet line when readings have piled up since the last backup.
-const BACKUP_KEY = "tarot-backup-at";
-function backedUp() {
-  try { localStorage.setItem(BACKUP_KEY, String(Date.now())); } catch {}
-  showBackupNudge();
-}
-function backupDue() {
-  const at = +readJSON(BACKUP_KEY, 0) || 0;
-  const since = loadHistory().filter((r) => r.t > at).length;
-  const days = at ? Math.floor((Date.now() - at) / 864e5) : null;
-  if (since < 5 || (days != null && days < 14)) return null;
-  return days == null ? "No backup yet" : `Last backup ${days} days ago`;
-}
-function showBackupNudge() {
-  const due = backupDue();
-  // The history's backup line says so in gold, in place of "Saved on this device only".
-  $("backupText").textContent = due || "Saved on this device only";
-  $("backupText").classList.toggle("due", !!due);
-}
-
 document.querySelectorAll("#histTabs .chip").forEach((c) => c.addEventListener("click", () => {
   if (HIST.mode === c.dataset.mode) return;
   HIST.mode = c.dataset.mode;
@@ -395,193 +373,6 @@ $("historyBtn").addEventListener("click", () => {
   bloomFromButton($("history"), $("historyBtn"), $("historyList").querySelectorAll(":scope > :not(.month-strip)"));
 });
 $("historyBack").addEventListener("click", () => closeSheetInto($("history"), $("historyBtn")));
-
-// ── Backups ─────────────────────────────────────────────
-
-// Everything worth keeping: readings, card notes and your own themes.
-function backupData() {
-  return {
-    app: "Bearcana",
-    version: 1,
-    exported: new Date().toISOString(),
-    history: loadHistory(),
-    notes: loadNotes(),
-    themes: loadOwnThemes(),
-  };
-}
-
-async function exportBackup() {
-  const data = backupData();
-  const stamp = new Date().toISOString().slice(0, 10);
-  const name = `bearcana-backup-${stamp}.json`;
-  const file = new File([JSON.stringify(data, null, 2)], name, { type: "application/json" });
-
-  // On a phone: the share sheet, so it can go to Files, iCloud Drive or email.
-  if (!canHover && navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: "Bearcana backup" });
-      backedUp();
-      return;
-    } catch (e) {
-      if (e.name === "AbortError") return;
-    }
-  }
-  // On a computer: an ordinary download.
-  const url = URL.createObjectURL(file);
-  const a = el("a");
-  a.href = url;
-  a.download = name;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-  backedUp();
-}
-
-// Adds a backup's readings and notes to what's here; nothing is lost.
-// A note that differs from the one here is added below it.
-function importBackup(data) {
-  if (!data || !Array.isArray(data.history) || typeof data.notes !== "object") {
-    alert("That file doesn't look like a Bearcana backup.");
-    return;
-  }
-  const history = loadHistory();
-  const ids = new Set(history.map((r) => r.id));
-  let readings = 0;
-  data.history.forEach((r) => {
-    if (!r || !r.id || !Number.isFinite(r.t) || !Array.isArray(r.cards) || ids.has(r.id)) return;
-    history.push(r);
-    ids.add(r.id);
-    readings++;
-  });
-  // A reading that's already here takes the backup's notes if it has none.
-  data.history.forEach((r) => {
-    const here = r && history.find((x) => x.id === r.id);
-    if (!here) return;
-    ["note", "lookback"].forEach((k) => { if (typeof r[k] === "string" && r[k].trim() && !here[k]) here[k] = r[k]; });
-  });
-  history.sort((a, b) => a.t - b.t);
-  const themes = mergeOwnThemes(data.themes);
-
-  const notes = loadNotes();
-  let added = 0;
-  Object.entries(data.notes || {}).forEach(([name, text]) => {
-    if (typeof text !== "string" || !text.trim()) return;
-    const here = notes[name] || "";
-    if (here.includes(text)) return;
-    notes[name] = here.trim() ? `${here}\n\n${text}` : text;
-    added++;
-  });
-
-  if (!writeJSON(HISTORY_KEY, history) || !writeJSON(NOTES_KEY, notes)) {
-    alert("Couldn't save the backup on this device.");
-    return;
-  }
-  const r = readings === 1 ? "1 reading" : `${readings} readings`;
-  const n = added === 1 ? "1 note" : `${added} notes`;
-  alert(`Imported ${r} and ${n}${themes ? `, ${themes === 1 ? "1 theme" : `${themes} themes`}` : ""}.`);
-  renderHistory();
-}
-
-$("exportBtn").addEventListener("click", exportBackup);
-$("backupToggle").addEventListener("click", () => {
-  const open = $("backupPanel").hidden;
-  $("backupPanel").hidden = !open;
-  $("backupToggle").setAttribute("aria-expanded", open);
-  $("backupToggle").textContent = open ? "Close" : "Manage history";
-});
-$("importBtn").addEventListener("click", () => $("importFile").click());
-$("importFile").addEventListener("change", async (e) => {
-  const file = e.target.files[0];
-  e.target.value = "";
-  if (!file) return;
-  try {
-    importBackup(JSON.parse(await file.text()));
-  } catch {
-    alert("That file couldn't be read.");
-  }
-});
-
-// ── Clearing the history ────────────────────────────────
-// A window to choose readings, cards of the day or both, with a warning
-// that they're gone for good. Card notes and your own themes stay.
-const CLEAR = { kinds: new Set() };
-const isCotd = (r) => r.spread === COTD_SPREAD;
-const cotdDays = (h) => new Set(h.filter(isCotd).map((r) => new Date(r.t).toDateString())).size;
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-
-function clearCounts() {
-  const h = loadHistory();
-  return { readings: h.filter((r) => !isCotd(r)).length, cotd: cotdDays(h) };
-}
-
-function showClearAsk() {
-  const n = clearCounts();
-  // Start with the list being looked at; from Patterns, both.
-  CLEAR.kinds = new Set(HIST.mode === "patterns" ? ["readings", "cotd"] : [HIST.mode]);
-  ["readings", "cotd"].forEach((k) => { if (!n[k]) CLEAR.kinds.delete(k); });
-  if (!CLEAR.kinds.size) ["readings", "cotd"].forEach((k) => n[k] && CLEAR.kinds.add(k));
-  updateClearAsk();
-  $("clearAsk").style.zIndex = ++Z;   // above the history, however high its page now sits
-  $("clearAsk").hidden = false;
-  $("clearAsk").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
-  $("clearCancel").focus();
-}
-
-function updateClearAsk() {
-  const n = clearCounts();
-  const names = { readings: plural(n.readings, "reading", "readings"), cotd: plural(n.cotd, "card of the day", "cards of the day") };
-  document.querySelectorAll("#clearPicks .chip").forEach((c) => {
-    const k = c.dataset.kind, on = CLEAR.kinds.has(k);
-    c.textContent = k === "readings" ? `Readings · ${n.readings}` : `Cards of the day · ${n.cotd}`;
-    c.disabled = !n[k];
-    c.classList.toggle("on", on);
-    c.setAttribute("aria-pressed", on);
-  });
-  const going = ["readings", "cotd"].filter((k) => CLEAR.kinds.has(k));
-  $("clearGo").disabled = !going.length;
-  $("clearWarn").textContent = going.length
-    ? `This deletes ${going.map((k) => names[k]).join(" and ")} from this device for good` +
-      `${CLEAR.kinds.has("readings") ? ", with their notes" : ""}` +
-      `${CLEAR.kinds.has("cotd") && todaysCard() ? ", including today's card" : ""}. It can't be undone.`
-    : "Nothing chosen.";
-  const due = backupDue();
-  $("clearBackup").textContent = due ? `${due} — back up first to keep a copy.` : "Your backups aren't touched.";
-  $("clearBackup").classList.toggle("due", !!due);
-}
-
-async function hideClearAsk() {
-  await $("clearAsk").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150 }).finished;
-  $("clearAsk").hidden = true;
-}
-
-function clearHistory() {
-  const kinds = CLEAR.kinds;
-  if (!kinds.size) return;
-  const kept = loadHistory().filter((r) => !kinds.has(isCotd(r) ? "cotd" : "readings"));
-  if (!writeJSON(HISTORY_KEY, kept)) { alert("Couldn't clear the history on this device."); return; }
-  if (kinds.has("cotd")) {   // today's card goes too, so the home deck can be drawn again
-    try { localStorage.removeItem("tarot-cotd"); } catch {}
-    buildFloatDeck();
-  }
-  HIST.open.clear();
-  HIST.days.clear();
-  hideClearAsk();
-  renderHistory();
-}
-
-$("clearHistBtn").addEventListener("click", showClearAsk);
-$("clearPicks").addEventListener("click", (e) => {
-  const c = e.target.closest(".chip");
-  if (!c || c.disabled) return;
-  const k = c.dataset.kind;
-  if (CLEAR.kinds.has(k)) CLEAR.kinds.delete(k); else CLEAR.kinds.add(k);
-  updateClearAsk();
-});
-$("clearCancel").addEventListener("click", hideClearAsk);
-$("clearGo").addEventListener("click", clearHistory);
-$("clearAsk").addEventListener("click", (e) => { if (e.target === $("clearAsk")) hideClearAsk(); });
-$("clearAsk").addEventListener("keydown", (e) => { if (e.key === "Escape") hideClearAsk(); });
 
 // Lets the app open without internet once it has been visited.
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

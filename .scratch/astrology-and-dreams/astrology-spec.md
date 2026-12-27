@@ -128,6 +128,8 @@ In this step a chart lasts until the app is closed. The tab opens on the birth f
 
 ## Step 3: saved charts and Manage data
 
+**Built 2026-12-28.** Charts in `js/saved-charts.js`, backups and clearing in `js/manage-data.js`, Drive in `js/drive.js`. Every check below passes on the PC, phone and computer size; Drive was tested against a pretend Google Drive only. Not done: a try on a phone, and a real save to Drive.
+
 Decided in [How do saved charts work?](issues/08-saved-charts.md) and [Where are dreams stored and backed up?](issues/14-dream-storage-backup.md).
 
 **Saved charts**

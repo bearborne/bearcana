@@ -1413,10 +1413,10 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
   margin: 16px auto 0;
 }
 .home-links .pill { padding: 7px 15px; font-size: .9rem; }
-/* On a phone the three buttons share one line */
+/* On a phone the four buttons make two even lines */
 @media (max-width: 480px) {
-  .home-links { flex-wrap: nowrap; gap: 6px; }
-  .home-links .pill { flex: 0 1 auto; padding: 7px 10px; font-size: .8rem; white-space: nowrap; }
+  .home-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 320px); }
+  .home-links .pill { padding: 7px 6px; font-size: .8rem; white-space: nowrap; }
 }
 
 /* A line to carry with you */
@@ -3218,6 +3218,35 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
   .birth-wheel { max-width: min(420px, 60vh); margin-bottom: 22px; }
 }
 
+/* Saved charts: the name under the tabs and its menu, "Whose chart?", and the question to save */
+.birth-under { display: flex; justify-content: center; gap: 22px; }
+.birth-form .birth-under { margin-top: 14px; }
+.birth-under .birth-edit { margin: 0 0 10px; }
+.chart-who { position: relative; z-index: 2; max-width: 26rem; margin: 0 auto 4px; text-align: center; }
+.chart-now { max-width: 100%; padding: 4px 12px; border: 0; background: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: "IM Fell English SC", var(--read); font-size: 1.3rem; color: #f3dfae; }
+.chart-now::after { content: "▾"; margin-left: 8px; font-size: .8rem; color: var(--gold); }
+.chart-list { width: 100%; text-align: left; }
+.chart-row { display: flex; align-items: center; border-bottom: 1px solid rgba(201, 169, 110, .16); }
+.chart-pick { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; width: 100%; padding: 13px 2px; border: 0; background: none;
+  text-align: left; font-family: var(--read); font-size: 1rem; color: #ece0c6; }
+.chart-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chart-pick[aria-current] .chart-name { color: #ffe6a8; }
+.chart-mine { flex: none; font-size: .84rem; font-style: italic; color: var(--muted); }
+.chart-new { color: var(--gold); }
+.chart-row .link { flex: none; padding: 13px 4px 13px 16px; }
+.chart-menu { position: absolute; top: 100%; left: 50%; width: min(290px, 100%); max-height: 55vh; margin-left: calc(min(290px, 100%) / -2); padding: 2px 16px;
+  overflow: auto; background: var(--panel); border: 1px solid rgba(201, 169, 110, .45); border-radius: 10px; animation: sky-tile-in .2s ease-out both; }
+.clear-box .chart-list { margin-bottom: 14px; }
+.clear-box .chart-list .chart-pick { justify-content: center; border-bottom: 1px solid rgba(201, 169, 110, .16); }
+.chart-tick { align-self: flex-start; padding: 8px 0; border: 0; background: none; font-family: var(--read); font-size: .95rem; color: #ece0c6; }
+.chart-tick::before { content: ""; display: inline-block; width: 1.1em; height: 1.1em; margin-right: 10px; vertical-align: -.2em;
+  border: 1px solid rgba(201, 169, 110, .6); border-radius: 4px; line-height: 1.05; text-align: center; color: var(--gold); }
+.chart-tick[aria-checked="true"]::before { content: "✓"; }
+.save-nudge { position: sticky; bottom: 0; display: flex; align-items: center; gap: 12px; width: max-content; max-width: 100%; margin: 0 auto; padding: 8px 8px 8px 18px;
+  background: var(--panel); border: 1px solid rgba(201, 169, 110, .45); border-radius: 999px; font-family: var(--read); color: #ece0c6; }
+.save-nudge .link { padding: 6px 12px; font-size: 1.2rem; line-height: 1; }
+
 /* Long press to copy on the reading summary: no text selection or iOS
    callout fighting it, and a short note when the names are copied. */
 .summary-page { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -3861,24 +3890,24 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 .own-place .own-field:nth-child(2) .own-label { visibility: hidden; }
 .own-status { text-align: center; min-height: 1.2em; color: var(--gold); }
 
-/* Google Drive backup, on the history screen */
-.drive-status { margin: 0; text-align: center; color: var(--muted); font-size: .82rem; }
+/* Manage data: what's kept, then what can be done with it, one a line */
+.data-body { max-width: 26rem; padding-top: 14px; }
+.data-kept { display: grid; gap: 2px; padding: 12px 2px; border-bottom: 1px solid rgba(201, 169, 110, .16); font-family: var(--read); }
+.data-name { font-size: 1rem; color: #ece0c6; }
+.data-what, .data-when { font-size: .84rem; color: var(--muted); }
+.data-when.due { color: var(--gold); }
+#dataHere { margin-bottom: 30px; }
+.data-row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; width: 100%; padding: 15px 2px; border: 0;
+  border-bottom: 1px solid rgba(201, 169, 110, .16); background: none; text-align: left; font-family: var(--read); font-size: 1rem; color: var(--gold); }
+.data-row:active { background: rgba(201, 169, 110, .08); }
+.data-row span { font-size: .84rem; color: var(--muted); }
+.data-row.danger { color: #e09a88; }
+.data-say { min-height: 1.5em; margin: 14px 0; text-align: center; font-family: var(--read); font-size: .92rem; line-height: 1.5; color: #f3dfae; }
+.drive-status { margin: 12px 0 0; text-align: center; color: var(--muted); font-size: .82rem; }
 
-/* The history's top: one backup line, opening to the ways to back up */
-.history-note.backup-line { margin: 0 0 12px; font-size: .9rem; }
-#backupText.due { color: var(--gold); }
-.backup-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: -4px 0 14px;
-  padding: 10px 8px;
-  border: 1px solid rgba(201, 169, 110, .2);
-  border-radius: 10px;
-}
-.backup-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
-.backup-row .chip { white-space: nowrap; font-size: .8rem; padding: 6px 10px; }
-.backup-row .chip[hidden] { display: none; }
+/* The history's top: one line about backups, which opens Manage data */
+.history-note.backup-line { display: block; width: 100%; margin: 0 0 12px; padding: 4px; border: 0; background: none; font-size: .9rem; }
+.backup-line .gold, #backupText.due { color: var(--gold); }
 .chip.danger { color: #e09a88; border-color: rgba(224, 154, 136, .5); }
 .chip.danger:active { background: rgba(224, 154, 136, .12); }
 
@@ -3933,8 +3962,9 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 .day-body { padding: 0 0 10px; }
 .day-body .reading:first-child { margin-top: 2px; }
 
-/* Clearing the history: a quiet link under the list, and a window to confirm */
-#clearAsk { z-index: 120; }   /* above the history sheet (raised further as it opens: see showClearAsk) */
+/* A small window that asks something (askBox in js/core.js) */
+.clear-box .own-status { margin: 0 0 10px; }
+.clear-box > .own-input { margin-bottom: 6px; }
 /* One column, on any screen (the quick view's box turns into two columns on a wide one). */
 .quick-box.clear-box {
   display: flex;

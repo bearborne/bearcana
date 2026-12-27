@@ -1,16 +1,18 @@
-// Backing up to Google Drive. The backup is one file in Drive's hidden
-// app folder (only Bearcana can see it), and Bearcana can't see anything
-// else in your Drive. It uses GOOGLE_CLIENT_ID from cloud.js, and only
-// shows on a device switched on with ?drive (see cloud.js).
+// Backing up to Google Drive, from Manage data (js/manage-data.js). The backup
+// is two files in Drive's hidden app folder (only Bearcana can see it), and
+// Bearcana can't see anything else in your Drive. It uses GOOGLE_CLIENT_ID from
+// cloud.js, and only shows on a device switched on with ?drive (see cloud.js).
 //
-// Back up: what's here, plus any readings, notes and themes already in
-// the Drive backup that aren't here (from another phone, say), so a
-// backup from one device never wipes out another's.
-// Restore: adds the Drive backup to what's here, like Import backup.
-// Nothing here is overwritten either way.
+// Tarot has a file of its own, in the shape it always had, so an older copy of
+// the app on another device can't harm the rest. Saved charts go in the second.
+//
+// Save: what's here, plus anything in the Drive backup that isn't here (from
+// another phone, say), so one device never wipes out another's. Charts deleted
+// here leave Drive too. A section left out keeps what Drive has.
+// Restore: adds the Drive backup to what's here, like restoring from a file.
 
 const DRIVE = { token: null, expires: 0, client: null, gsi: null };
-const DRIVE_FILE = "bearcana-backup.json";
+const DRIVE_FILE = "bearcana-backup.json", DRIVE_MORE = "bearcana-more.json";
 const DRIVE_AT = "tarot-drive-at";
 const DRIVE_API = "https://www.googleapis.com";
 
@@ -98,18 +100,22 @@ async function driveFetch(path, opts = {}) {
   return res;
 }
 
-// The backup file in the app folder, or null.
-async function driveFile() {
-  const q = encodeURIComponent(`name='${DRIVE_FILE}'`);
+// A backup file in the app folder, or null.
+async function driveFile(name) {
+  const q = encodeURIComponent(`name='${name}'`);
   const res = await driveFetch(`/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,modifiedTime)&orderBy=modifiedTime desc`);
   return (await res.json()).files?.[0] || null;
 }
 
+// What's in it; null if it's damaged. (No answer from Google is an error, so a
+// save never replaces a backup it couldn't read.)
 async function driveRead(file) {
-  return (await driveFetch(`/drive/v3/files/${file.id}?alt=media`)).json();
+  if (!file) return null;
+  const text = await (await driveFetch(`/drive/v3/files/${file.id}?alt=media`)).text();
+  try { return JSON.parse(text); } catch { return null; }
 }
 
-async function driveWrite(data, file) {
+async function driveWrite(name, data, file) {
   const body = JSON.stringify(data);
   if (file) {
     await driveFetch(`/upload/drive/v3/files/${file.id}?uploadType=media`,
@@ -117,7 +123,7 @@ async function driveWrite(data, file) {
     return;
   }
   const b = `bearcana${rand(1e9)}`;
-  const meta = JSON.stringify({ name: DRIVE_FILE, parents: ["appDataFolder"], mimeType: "application/json" });
+  const meta = JSON.stringify({ name, parents: ["appDataFolder"], mimeType: "application/json" });
   await driveFetch("/upload/drive/v3/files?uploadType=multipart", {
     method: "POST",
     headers: { "Content-Type": `multipart/related; boundary=${b}` },
@@ -149,42 +155,52 @@ function driveTrouble(e) {
 }
 
 let driveBusy = false;
-async function driveBackup() {
+async function driveBackup(sections) {
   if (!driveOn() || driveBusy) return;
   const token = driveToken();   // first, while this still counts as the tap
   driveBusy = true;
   driveStatus("Backing up…");
+  const done = [];
+  let trouble = "";
   try {
     await token;
-    const file = await driveFile();
-    const data = unionBackup(backupData(), file ? await driveRead(file).catch(() => null) : null);
-    await driveWrite(data, file);
-    try { localStorage.setItem(DRIVE_AT, String(Date.now())); } catch {}
-    backedUp();
-    driveStatus();
+    for (const k of sections) {
+      const name = k === "tarot" ? DRIVE_FILE : DRIVE_MORE;
+      const file = await driveFile(name), there = await driveRead(file);
+      const data = k === "tarot" ? unionBackup(backupData(), there)
+        : { ...(isMap(there) ? there : {}), app: "Bearcana", version: 2, exported: new Date().toISOString(), [k]: unionCharts(there?.[k]) };
+      await driveWrite(name, data, file);
+      try { localStorage.setItem(DRIVE_AT, String(Date.now())); } catch {}
+      backedUp([k]);
+      done.push(k);
+    }
     toast("Backed up to Google Drive");
   } catch (e) {
-    driveStatus(driveTrouble(e));
+    trouble = `${done.length ? `${sectionNames(done)} saved, but not ${sectionNames(sections.filter((k) => !done.includes(k)))}. ` : ""}${driveTrouble(e)}`;
   } finally {
     driveBusy = false;
+    driveStatus(trouble);
   }
 }
 
-async function driveRestore() {
+async function driveRestore(sections) {
   if (!driveOn() || driveBusy) return;
   const token = driveToken();
   driveBusy = true;
   driveStatus("Looking in your Drive…");
+  let said = "";
   try {
     await token;
-    const file = await driveFile();
-    if (!file) { driveStatus("No backup in your Google Drive yet"); return; }
-    importBackup(await driveRead(file));
-    driveStatus();
+    const tarot = sections.includes("tarot") ? await driveRead(await driveFile(DRIVE_FILE)) : null;
+    const more = sections.includes("astrology") ? await driveRead(await driveFile(DRIVE_MORE)) : null;
+    const data = { ...(isMap(tarot) ? tarot : {}), astrology: more?.astrology };
+    if (sectionsIn(data).length) dataSay(importBackup(data, sections));
+    else said = `No ${sectionNames(sections)} backup in your Google Drive yet`;
   } catch (e) {
-    driveStatus(driveTrouble(e));
+    said = driveTrouble(e);
   } finally {
     driveBusy = false;
+    driveStatus(said);
   }
 }
 
@@ -210,13 +226,9 @@ function driveStatus(text) {
   }
 }
 
-// Gets Google ready when the history opens, so a tap can sign in at once.
+// Gets Google ready when Manage data opens, so a tap can sign in at once.
 function setUpDrive() {
-  $("driveBackupBtn").hidden = $("driveRestoreBtn").hidden = !driveOn();
+  $("driveRows").hidden = !driveOn();
   driveStatus();
   if (driveOn()) loadGsi().catch(() => {});
 }
-$("driveBackupBtn").addEventListener("click", driveBackup);
-$("driveRestoreBtn").addEventListener("click", driveRestore);
-$("historyBtn").addEventListener("click", setUpDrive);
-setUpDrive();

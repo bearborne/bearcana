@@ -1,9 +1,11 @@
 // Astrology's Birth chart tab: the form for birth details, and the chart.
-// Positions only, no meanings. The chart lasts until the app is closed.
-// The sums are in js/chart-math.js; towns and clocks in js/birth-place.js.
+// Positions only, no meanings. The sums are in js/chart-math.js; towns and
+// clocks in js/birth-place.js; keeping charts in js/saved-charts.js.
 
-const BIRTH = {
-  form: { day: "", month: "", year: "", hour: "", minute: "", noTime: false, place: null, typed: "", ahead: null, twice: null },
+const emptyBirth = () => ({ day: "", month: "", year: "", hour: "", minute: "", noTime: false, place: null, typed: "", ahead: null, twice: null });
+// id: the saved chart that's open (null: not a saved one). editing: its form is
+// open; back: what to return to from it. asked: "Save chart?" was closed.
+const BIRTH = { form: emptyBirth(), id: null, editing: false, back: null, asked: false,
   chart: null, about: "", unsure: false, hot: null, house: null, all: false, small: false };
 const POINT_GLYPHS = { ...GLYPHS, "North Node": "☊", Lilith: "⚸", Ascendant: "Asc", Midheaven: "MC" };
 const ASPECT_GLYPHS = { conjunction: "☌", sextile: "⚹", square: "□", trine: "△", opposition: "☍", semisextile: "⚺", semisquare: "∠",
@@ -16,12 +18,24 @@ const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "S
 
 function renderBirth() {
   $("birthBody").replaceChildren();
-  if (BIRTH.chart) drawBirthChart($("birthBody")); else drawBirthForm($("birthBody"));
+  if (BIRTH.chart) drawBirthChart($("birthBody"));
+  else if (!BIRTH.editing && loadCharts().charts.length) drawChartChoice($("birthBody"));
+  else drawBirthForm($("birthBody"));
+}
+
+// Works the chart out from the form (which has nothing wrong with it).
+function workOutChart() {
+  const F = BIRTH.form, m = birthMoment();
+  BIRTH.chart = birthChart({ date: new Date(m.t), lat: F.place.lat, east: F.place.east, timeKnown: !F.noTime });
+  BIRTH.unsure = F.twice === "unsure" && F.ahead == null;
+  BIRTH.about = [`${+F.day} ${MONTHS_SHORT[F.month - 1]} ${F.year}`,
+    F.noTime ? "time not known" : `${F.hour.padStart(2, "0")}:${F.minute.padStart(2, "0")}`, F.place.name, utcText(m.ahead)].join(" · ");
+  Object.assign(BIRTH, { hot: null, house: null, all: false, small: false });
 }
 
 // ── The form ────────────────────────────────────────────
 function drawBirthForm(box) {
-  const F = BIRTH.form;
+  const F = BIRTH.form, saved = findChart(BIRTH.id);
   const form = el("form", "own-form birth-form");
   form.autocomplete = "off";
   form.noValidate = true;
@@ -48,6 +62,10 @@ function drawBirthForm(box) {
     return i;
   };
   const line = (...nodes) => { const r = el("div", "birth-line"); r.append(...nodes); return r; };
+
+  // A saved chart's form also has its name, and whether it's yours.
+  const name = saved && nameBox(saved.name), tick = saved && mineTick(loadCharts().mine === saved.id);
+  if (saved) field("Name", name, tick.node);
 
   field("Date of birth", line(number("day", "Day", "Day", 2), number("month", "Month", "Month, as a number", 2), number("year", "Year", "Year", 4)));
 
@@ -143,26 +161,38 @@ function drawBirthForm(box) {
   const status = el("p", "own-status");
   status.setAttribute("role", "alert");
   function say(text) { status.textContent = text; }
-  const go = el("button", "pill birth-go", "Show the chart");
+  const go = el("button", "pill birth-go", saved ? "Save changes" : "Show the chart");
   go.type = "submit";
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const m = birthMoment();
     say(m.skipped ? "" : m.problem || "");   // a skipped time is already explained by the time zone
     if (m.problem) return;
+    if (saved) {
+      const n = tidyName(name.value), wrong = nameTrouble(n, saved.id);
+      if (wrong) { say(wrong); name.focus(); return; }
+      if (!keepChart(chartFromForm(F, { id: saved.id, name: n }), tick.on)) { say("Couldn't save on this device."); return; }
+      toast("Saved");
+    }
     document.activeElement?.blur();
-    BIRTH.chart = birthChart({ date: new Date(m.t), lat: F.place.lat, east: F.place.east, timeKnown: !F.noTime });
-    BIRTH.unsure = F.twice === "unsure";
-    BIRTH.about = [`${+F.day} ${MONTHS_SHORT[F.month - 1]} ${F.year}`,
-      F.noTime ? "time not known" : `${F.hour.padStart(2, "0")}:${F.minute.padStart(2, "0")}`, F.place.name, utcText(m.ahead)].join(" · ");
-    Object.assign(BIRTH, { hot: null, house: null, all: false, small: false });
+    workOutChart();
+    Object.assign(BIRTH, { editing: false, back: null, asked: false });
     renderBirth();
     $("skySheet").scrollTop = 0;
   });
   const credit = el("p", "birth-credit", "Place data: ");
   const link = (text, href) => { const a = el("a", "", text); Object.assign(a, { href, target: "_blank", rel: "noopener" }); return a; };
   credit.append(link("GeoNames", "https://www.geonames.org/"), ", ", link("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"), ", trimmed");
-  form.append(status, go, credit);
+  form.append(status, go);
+  const under = el("div", "birth-under");
+  const small = (text, fn) => { const b = el("button", "link small", text); b.type = "button"; b.addEventListener("click", fn); under.append(b); };
+  if (BIRTH.back || (BIRTH.editing && loadCharts().charts.length)) small("Cancel", () => {
+    Object.assign(BIRTH, BIRTH.back || { form: emptyBirth(), id: null, editing: false });
+    renderBirth();
+    $("skySheet").scrollTop = 0;
+  });
+  if (saved) small("Delete chart", () => askDeleteChart(saved));
+  form.append(under, credit);
   box.append(form);
 }
 
@@ -199,10 +229,23 @@ function birthMoment() {
 // ── The chart ───────────────────────────────────────────
 function drawBirthChart(box) {
   const C = BIRTH.chart, noTime = !C.starts;
-  const about = el("p", "birth-about", BIRTH.about);
-  const edit = el("button", "link gold birth-edit", "Change details");
-  edit.addEventListener("click", () => { BIRTH.chart = null; renderBirth(); $("skySheet").scrollTop = 0; });
-  box.append(about, edit);
+  if (loadCharts().charts.length) box.append(chartSwitcher());
+  box.append(el("p", "birth-about", BIRTH.about));
+  if (!BIRTH.id) {   // (a saved chart is changed from the menu under its name)
+    const links = el("div", "birth-under"), edit = el("button", "link gold birth-edit", "Change details");
+    edit.addEventListener("click", () => {
+      Object.assign(BIRTH, { back: { ...BIRTH }, form: { ...BIRTH.form }, chart: null, editing: true });
+      renderBirth();
+      $("skySheet").scrollTop = 0;
+    });
+    links.append(edit);
+    if (BIRTH.asked) {
+      const save = el("button", "link gold birth-edit", "Save");
+      save.addEventListener("click", askSaveChart);
+      links.append(save);
+    }
+    box.append(links);
+  }
   const note = (text) => box.append(el("p", "birth-note mid", text));
   if (noTime) note("Without a birth time there is no Ascendant, Midheaven or houses, and the Moon is approximate.");
   if (BIRTH.unsure) note("Uncertain: this time happened twice, and the earlier one is used.");
@@ -273,6 +316,7 @@ function drawBirthChart(box) {
     return r;
   })).classList.add("still");
   if (BIRTH.house != null) birthHouse(BIRTH.house); else birthHot(BIRTH.hot);
+  if (!BIRTH.id && !BIRTH.asked) box.append(saveNudge());
 }
 
 // The same circle as Sky now, turned so the Ascendant is on the left (Aries,
@@ -397,6 +441,7 @@ function astroTab(name) {
   $("skyBody").hidden = name !== "sky";
   $("birthBody").hidden = name !== "birth";
   if (name === "birth" && !$("birthBody").children.length) renderBirth();
+  if (name === "sky" && !SKY.drawn) { SKY.drawn = true; renderSky(true); }
   $("skySheet").scrollTop = 0;
 }
 document.querySelectorAll("#astroTabs button").forEach((b) => b.addEventListener("click", () => astroTab(b.dataset.tab)));

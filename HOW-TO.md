@@ -113,10 +113,11 @@ the reading. Each card's page shows how often you've drawn it, and has an **Add 
 that opens a box for your own thoughts, saved as you type.
 
 Everything stays on that one phone or computer. The app asks the browser to keep it, but deleting
-the app or clearing website data still erases it, so now and then use **Export backup** on the
-history screen and keep the file somewhere safe (iCloud Drive, email). **Import backup** adds a
-backup's readings and notes to what's already there; nothing is overwritten. It also moves your
-history between devices.
+the app or clearing website data still erases it, so now and then open **Manage data** on the
+home screen, tap **Save to device** and keep the file somewhere safe (iCloud Drive, email). **Restore**
+adds what's in a backup to what's already there. If a saved birth chart is in both, the one edited
+last wins. It also moves your data between devices. Each button first asks which parts it covers:
+Tarot, Astrology or both. **Clear** deletes the parts you choose for good.
 
 A saved reading's summary ends with **Your reflection**: a note on what the reading says to you,
 and after a day has passed, a **Looking back** box for how it turned out. The note shows under the
@@ -132,12 +133,11 @@ the history screen says so; after a month the home screen does too.
 
 ## Backing up to Google Drive
 
-On the history screen, **Back up** asks where: **This device** (a file) or **Google Drive**, and
-**Restore from** takes **A file** or **Google Drive**. The backup is one file in a hidden app folder
-in your Drive: only Bearcana can see it, and Bearcana can't see any of your other files. Backing up
-keeps whatever is already in that file from another phone or computer and adds what's here, so one
-device never wipes out another. Restore adds the Drive backup to this device, like Import backup.
-Nothing is overwritten either way.
+**Manage data** has **Save to Drive** and **Restore from Drive**. The backup is two files in a hidden
+app folder in your Drive, one for Tarot and one for Astrology: only Bearcana can see them, and Bearcana
+can't see any of your other files. Saving keeps whatever is already there from another phone or computer
+and adds what's here, so one device never wipes out another. A chart you delete here also leaves Drive
+at the next save that includes Astrology. Restoring adds the Drive backup to this device.
 
 The Google Drive buttons are only for you. They show on a device once it has opened the app with
 `?drive` at the end of its address, e.g. `https://bearborne.github.io/tarot/?drive` (and

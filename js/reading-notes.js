@@ -29,4 +29,3 @@ function reflectionPart(id) {
   return sec;
 }
 
-showBackupNudge();
