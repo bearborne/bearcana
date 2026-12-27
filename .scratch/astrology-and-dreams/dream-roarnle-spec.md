@@ -83,6 +83,8 @@ Decided in [What does a dream keep?](issues/10-dream-contents.md), [What does Dr
 - 500 made-up dreams: the page still opens and types smoothly.
 - The user writes a real dream on their phone.
 
+**Built 2026-12-28.** The page in `js/dreams.js`, the store and merging in `js/dream-store.js`; choosing a card reuses `js/choose-card.js`. The checks pass on the PC in phone and computer size, and offline; Drive was tested against a pretend Google Drive only. Not done: the user's try on their phone.
+
 ## Step 2: symbols
 
 Decided in [Which dream symbols does the app know?](issues/11-dream-symbol-list.md) and [What does each dream symbol say?](issues/15-dream-symbol-wording.md). Matching tests: `git show research/dream-symbols:docs/research/dream-symbols.md`.

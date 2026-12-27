@@ -238,8 +238,9 @@ const readingCards = (r) => r.cards.map((c) => ({ card: CARDS.find((x) => x.name
 
 // Lets a name be retyped where it stands. Enter or tapping away keeps it,
 // Escape (or leaving it empty) puts the old one back.
-// ideas: other names to offer, as a row of words to tap.
-function renameInPlace(holder, current, save, ideas = []) {
+// ideas: other names to offer, as a row of words to tap. empty: leaving it empty
+// takes the name away instead.
+function renameInPlace(holder, current, save, ideas = [], { label = "Name this reading", empty = false } = {}) {
   if (!holder.isConnected) return;
   const big = holder.classList.contains("reading-title");
   const box = el("div", `rename-box ${big ? "big" : ""}`);
@@ -248,7 +249,7 @@ function renameInPlace(holder, current, save, ideas = []) {
   input.value = current;
   input.maxLength = 60;
   input.enterKeyHint = "done";
-  input.setAttribute("aria-label", "Name this reading");
+  input.setAttribute("aria-label", label);
   box.append(input);
   const offer = ideas.filter((w) => w !== current).slice(0, 6);
   if (offer.length) {
@@ -272,7 +273,7 @@ function renameInPlace(holder, current, save, ideas = []) {
     done = true;
     const name = input.value.trim().replace(/\s+/g, " ");
     box.replaceWith(holder);
-    if (keep && name && name !== current) save(name);
+    if (keep && (name || empty) && name !== current) save(name);
   };
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter") { e.preventDefault(); finish(true); }

@@ -4,11 +4,11 @@
 // cloud.js, and only shows on a device switched on with ?drive (see cloud.js).
 //
 // Tarot has a file of its own, in the shape it always had, so an older copy of
-// the app on another device can't harm the rest. Saved charts go in the second.
+// the app on another device can't harm the rest. Saved charts and dreams go in the second.
 //
 // Save: what's here, plus anything in the Drive backup that isn't here (from
-// another phone, say), so one device never wipes out another's. Charts deleted
-// here leave Drive too. A section left out keeps what Drive has.
+// another phone, say), so one device never wipes out another's. Charts and dreams
+// deleted here leave Drive too. A section left out keeps what Drive has.
 // Restore: adds the Drive backup to what's here, like restoring from a file.
 
 const DRIVE = { token: null, expires: 0, client: null, gsi: null };
@@ -157,6 +157,7 @@ function driveTrouble(e) {
 let driveBusy = false;
 async function driveBackup(sections) {
   if (!driveOn() || driveBusy) return;
+  if (sections.includes("dreams") && !DREAMS.ready) { driveStatus("Your dreams can't be read right now. Close the app and open it again."); return; }
   const token = driveToken();   // first, while this still counts as the tap
   driveBusy = true;
   driveStatus("Backing up…");
@@ -168,7 +169,7 @@ async function driveBackup(sections) {
       const name = k === "tarot" ? DRIVE_FILE : DRIVE_MORE;
       const file = await driveFile(name), there = await driveRead(file);
       const data = k === "tarot" ? unionBackup(backupData(), there)
-        : { ...(isMap(there) ? there : {}), app: "Bearcana", version: 2, exported: new Date().toISOString(), [k]: unionCharts(there?.[k]) };
+        : { ...(isMap(there) ? there : {}), app: "Bearcana", version: 2, exported: new Date().toISOString(), [k]: k === "dreams" ? unionDreams(there?.[k]) : unionCharts(there?.[k]) };
       await driveWrite(name, data, file);
       try { localStorage.setItem(DRIVE_AT, String(Date.now())); } catch {}
       backedUp([k]);
@@ -192,9 +193,9 @@ async function driveRestore(sections) {
   try {
     await token;
     const tarot = sections.includes("tarot") ? await driveRead(await driveFile(DRIVE_FILE)) : null;
-    const more = sections.includes("astrology") ? await driveRead(await driveFile(DRIVE_MORE)) : null;
-    const data = { ...(isMap(tarot) ? tarot : {}), astrology: more?.astrology };
-    if (sectionsIn(data).length) dataSay(importBackup(data, sections));
+    const more = sections.some((k) => k !== "tarot") ? await driveRead(await driveFile(DRIVE_MORE)) : null;
+    const data = { ...(isMap(tarot) ? tarot : {}), astrology: more?.astrology, dreams: more?.dreams };
+    if (sectionsIn(data).some((k) => sections.includes(k))) dataSay(await importBackup(data, sections));
     else said = `No ${sectionNames(sections)} backup in your Google Drive yet`;
   } catch (e) {
     said = driveTrouble(e);

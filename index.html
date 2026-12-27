@@ -55,6 +55,7 @@
       <button class="pill" id="browseBtn">Browse the cards</button>
       <button class="pill" id="historyBtn">Your history</button>
       <button class="pill sky-link" id="skyBtn">Astrology</button>
+      <button class="pill" id="dreamsBtn">Dream Roarnle</button>
       <button class="pill" id="dataBtn">Manage data</button>
     </div>
     <div class="options" id="options"></div>
@@ -211,6 +212,17 @@
     <div class="history-body sky-body" id="transitBody" hidden></div>
   </div>
 
+  <!-- 8. Dream Roarnle, the dream journal (js/dreams.js) -->
+  <div class="sheet" id="dreams" hidden>
+    <header class="bar">
+      <button class="link" id="dreamsBack">‹ Back</button>
+      <span class="bar-title">Dream Roarnle</span>
+      <button class="link bar-end" id="dreamsEdit" hidden>Edit</button>
+      <span class="bar-space" id="dreamsSpace"></span>
+    </header>
+    <div id="dreamBody"></div>
+  </div>
+
   <script src="cloud.js"></script>
   <script src="cards.js"></script>
   <script src="symbols.js"></script>
@@ -243,6 +255,8 @@
   <script src="js/saved-charts.js"></script>
   <script src="js/birth-chart.js"></script>
   <script src="js/transits.js"></script>
+  <script src="js/dream-store.js"></script>
+  <script src="js/dreams.js"></script>
   <script src="js/history.js"></script>
   <script src="js/drive.js"></script>
   <script src="js/reading-notes.js"></script>

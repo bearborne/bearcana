@@ -1,13 +1,15 @@
 // Manage data: the page that backs up, restores and clears what's kept here,
 // section by section. Tarot is your readings, card notes and themes; Astrology
-// is your saved charts. Google Drive's side of it is in js/drive.js.
+// is your saved charts; Dreams is your dreams, what their symbols mean to you and
+// your own symbols. Google Drive's side of it is in js/drive.js.
 
-const SECTIONS = { tarot: "Tarot", astrology: "Astrology" };
-const sectionNames = (list) => list.map((k) => SECTIONS[k]).join(" and ");
+const SECTIONS = { tarot: "Tarot", astrology: "Astrology", dreams: "Dreams" };
+const andList = (list) => list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list.at(-1)}` : list[0] || "";
+const sectionNames = (list) => andList(list.map((k) => SECTIONS[k]));
 
 // ── When each section was last backed up ────────────────
 const BACKUP_KEY = "tarot-backup-at";
-const BACKUP_KEYS = { tarot: BACKUP_KEY, astrology: "bearcana-charts-backup-at" };
+const BACKUP_KEYS = { tarot: BACKUP_KEY, astrology: "bearcana-charts-backup-at", dreams: "bearcana-dreams-backup-at" };
 const backupAt = (section) => +readJSON(BACKUP_KEYS[section], 0) || 0;
 function backedUp(sections) {
   sections.forEach((k) => { try { localStorage.setItem(BACKUP_KEYS[k], String(Date.now())); } catch {} });
@@ -15,14 +17,20 @@ function backedUp(sections) {
   renderData();
 }
 
-// A quiet line on the history page when readings have piled up since Tarot's
-// last backup. (Saved charts don't count.)
+// A quiet line on the history page and in Dream Roarnle when readings and dreams
+// have piled up: five new ones between them, each counted from its own section's
+// last backup, and one of those over 14 days ago. (Saved charts don't count.)
+function backupLate() {
+  const since = { tarot: loadHistory().filter((r) => r.t > backupAt("tarot")).length,
+    dreams: [...DREAMS.dreams.values()].filter((d) => d.created > backupAt("dreams")).length };
+  if (since.tarot + since.dreams < 5) return [];
+  return ["tarot", "dreams"].filter((k) => since[k] && Date.now() - backupAt(k) >= 14 * 864e5);
+}
 function backupDue() {
-  const at = backupAt("tarot");
-  const since = loadHistory().filter((r) => r.t > at).length;
-  const days = at ? Math.floor((Date.now() - at) / 864e5) : null;
-  if (since < 5 || (days != null && days < 14)) return null;
-  return days == null ? "No backup yet" : `Last backup ${days} days ago`;
+  const late = backupLate(), at = Math.min(...late.map(backupAt));
+  if (!late.length) return null;
+  if (at) return `Last backup ${Math.floor((Date.now() - at) / 864e5)} days ago`;
+  return late.length === 1 && late[0] === "dreams" && backupAt("tarot") ? "Dreams aren't backed up yet" : "No backup yet";
 }
 function showBackupNudge() {
   const due = backupDue();
@@ -35,16 +43,17 @@ function showBackupNudge() {
 function renderData() {
   const box = $("dataHere");
   box.replaceChildren();
-  const n = clearCounts();
+  const n = clearCounts(), late = backupLate();
   const line = (section, what) => {
     const at = backupAt(section), row = el("div", "data-kept"), days = Math.floor((Date.now() - at) / 864e5);
     row.append(el("span", "data-name", SECTIONS[section]), el("span", "data-what", what),
-      el("span", `data-when${section === "tarot" && backupDue() ? " due" : ""}`,
+      el("span", `data-when${late.includes(section) ? " due" : ""}`,
         !at ? "No backup yet" : `Last backup ${days < 1 ? "today" : days === 1 ? "yesterday" : `${days} days ago`}`));
     box.append(row);
   };
   line("tarot", `${plural(n.readings, "reading", "readings")}, ${plural(n.cotd, "card of the day", "cards of the day")}`);
   line("astrology", plural(n.charts, "saved chart", "saved charts"));
+  line("dreams", !DREAMS.ready ? "Can't be read on this device right now" : plural(n.dreams, "dream", "dreams") + (DREAMS.meanings.size ? `, ${plural(DREAMS.meanings.size, "symbol meaning", "symbol meanings")}` : ""));
 }
 
 // What happened, in one line under the buttons.
@@ -53,6 +62,7 @@ function dataSay(text) { $("dataSay").textContent = text; }
 function openData(from) {
   dataSay("");
   renderData();
+  loadDreams().then(renderData);
   setUpDrive();
   $("data").scrollTop = 0;
   $("data").from = from;
@@ -104,10 +114,12 @@ function fileData(sections) {
     ...(sections.includes("tarot") ? backupData() : { app: "Bearcana", exported: new Date().toISOString() }),
     version: 2,
     ...(sections.includes("astrology") ? { astrology: { charts, mine, mineAt } } : {}),
+    ...(sections.includes("dreams") ? { dreams: dreamBackup() } : {}),
   };
 }
 
 async function exportBackup(sections) {
+  if (sections.includes("dreams") && !DREAMS.ready) { dataSay("Your dreams can't be read right now, so nothing was saved. Close the app and open it again."); return; }
   const stamp = new Date().toISOString().slice(0, 10);
   const name = `bearcana-backup-${stamp}.json`;
   const file = new File([JSON.stringify(fileData(sections), null, 2)], name, { type: "application/json" });
@@ -140,14 +152,14 @@ async function exportBackup(sections) {
 function sectionsIn(data) {
   if (!data || typeof data !== "object") return [];
   const has = { tarot: Array.isArray(data.history) || isMap(data.notes) || Array.isArray(data.themes),
-    astrology: Array.isArray(data.astrology?.charts) };
+    astrology: Array.isArray(data.astrology?.charts), dreams: DREAM_KINDS.some((k) => Array.isArray(data.dreams?.[k])) };
   return Object.keys(SECTIONS).filter((k) => has[k]);
 }
 const isMap = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 
 // Adds the chosen sections of a backup to what's here; nothing is lost.
 // Returns what happened, in one line.
-function importBackup(data, sections) {
+async function importBackup(data, sections) {
   const inside = sectionsIn(data), want = sections.filter((k) => inside.includes(k)), missing = sections.filter((k) => !inside.includes(k));
   if (!inside.length) return "That doesn't look like a Bearcana backup.";
   if (!want.length) return `That backup has no ${sectionNames(missing)}.`;
@@ -172,13 +184,24 @@ function importBackup(data, sections) {
       chartsChanged();
     }
   }
+  if (want.includes("dreams")) {
+    const d = await mergeDreams(data.dreams);
+    if (!d) failed.push("dreams");
+    else {
+      [[added, d.added], [changed, d.updated]].forEach(([list, n]) => {
+        count(list, n.dreams, "dream", "dreams");
+        count(list, n.meanings, "symbol meaning", "symbol meanings");
+        count(list, n.symbols, "symbol of your own", "symbols of your own");
+      });
+      dreamsChanged();
+    }
+  }
   renderData();
   if (!$("history").hidden) renderHistory();
   showBackupNudge();
-  const and = (list) => list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list.at(-1)}` : list[0];
   const said = [];
-  if (added.length) said.push(`Added ${and(added)}.`);
-  if (changed.length) said.push(`Updated ${and(changed)}.`);
+  if (added.length) said.push(`Added ${andList(added)}.`);
+  if (changed.length) said.push(`Updated ${andList(changed)}.`);
   if (failed.length) said.push(`Couldn't save ${sectionNames(failed)} on this device.`);
   if (!said.length) said.push("Everything in that backup is already here.");
   if (missing.length) said.push(`It has no ${sectionNames(missing)}.`);
@@ -232,7 +255,7 @@ $("importFile").addEventListener("change", async (e) => {
   if (!file) return;
   let data;
   try { data = JSON.parse(await file.text()); } catch { dataSay("That file couldn't be read."); return; }
-  dataSay(importBackup(data, restoring));
+  dataSay(await importBackup(data, restoring));
 });
 $("driveBackupBtn").addEventListener("click", () => askSections("Save to Drive", "What should be saved?", "Save", driveBackup));
 $("driveRestoreBtn").addEventListener("click", () => askSections("Restore from Drive", "What should come back? Nothing here is lost.", "Restore", driveRestore));
@@ -243,35 +266,39 @@ $("driveRestoreBtn").addEventListener("click", () => askSections("Restore from D
 const isCotd = (r) => r.spread === COTD_SPREAD;
 const cotdDays = (h) => new Set(h.filter(isCotd).map((r) => new Date(r.t).toDateString())).size;
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const CLEAR_KINDS = { readings: "Readings", cotd: "Cards of the day", charts: "Saved charts" };
+const CLEAR_KINDS = { readings: "Readings", cotd: "Cards of the day", charts: "Saved charts", dreams: "Dreams", meanings: "Symbol meanings" };
 
 function clearCounts() {
   const h = loadHistory();
-  return { readings: h.filter((r) => !isCotd(r)).length, cotd: cotdDays(h), charts: loadCharts().charts.length };
+  return { readings: h.filter((r) => !isCotd(r)).length, cotd: cotdDays(h), charts: loadCharts().charts.length,
+    dreams: DREAMS.dreams.size, meanings: DREAMS.meanings.size + DREAMS.symbols.size };
 }
 
 function askClear() {
   const n = clearCounts(), kinds = new Set(), picks = el("div", "clear-picks");
   const warn = el("p", "clear-warn"), backup = el("p", "clear-backup");
   const names = { readings: plural(n.readings, "reading", "readings"), cotd: plural(n.cotd, "card of the day", "cards of the day"),
-    charts: plural(n.charts, "saved chart", "saved charts") };
+    charts: plural(n.charts, "saved chart", "saved charts"), dreams: plural(n.dreams, "dream", "dreams"),
+    meanings: "your symbol meanings and own symbols" };
   const box = askBox({ title: "Clear", text: "Choose what to delete", nodes: [picks, warn, backup], yes: "Delete", no: "Keep", danger: true,
     onYes: () => clearData(kinds) });
   const update = () => {
     const going = Object.keys(CLEAR_KINDS).filter((k) => kinds.has(k)).map((k) => names[k]);
     box.go.disabled = !going.length;
     warn.textContent = going.length
-      ? `This deletes ${going.length > 2 ? `${going[0]}, ${going[1]} and ${going[2]}` : going.join(" and ")} from this device for good` +
+      ? `This deletes ${andList(going)} from this device for good` +
         `${kinds.has("readings") ? ", with the readings' notes" : ""}` +
         `${kinds.has("cotd") && todaysCard() ? ", including today's card" : ""}. It can't be undone.`
       : "Nothing chosen.";
-    const due = (kinds.has("readings") || kinds.has("cotd")) && backupDue();
+    const late = backupLate(), due = ((late.includes("tarot") && (kinds.has("readings") || kinds.has("cotd"))) || (late.includes("dreams") && kinds.has("dreams"))) && backupDue();
+    const leaves = ["charts", "dreams", "meanings"].filter((k) => kinds.has(k));
     backup.textContent = due ? `${due}: save a backup first to keep a copy.`
-      : kinds.has("charts") && driveOn() ? "Saved files keep their copies. Google Drive lets go of the charts at your next save there."
+      : leaves.length && driveOn() ? `Saved files keep their copies. Google Drive lets go of the ${andList(leaves)} at your next save there.`
       : "Your backups aren't touched.";
     backup.classList.toggle("due", !!due);
   };
   Object.entries(CLEAR_KINDS).forEach(([k, name]) => {
+    if (k === "meanings" && !n[k]) return;
     const c = el("button", "chip", `${name} · ${n[k]}`);
     c.disabled = !n[k];
     c.setAttribute("aria-pressed", "false");
@@ -286,7 +313,7 @@ function askClear() {
   update();
 }
 
-function clearData(kinds) {
+async function clearData(kinds) {
   let ok = true;
   if (kinds.has("readings") || kinds.has("cotd")) {
     ok = writeJSON(HISTORY_KEY, loadHistory().filter((r) => !kinds.has(isCotd(r) ? "cotd" : "readings")));
@@ -297,6 +324,11 @@ function clearData(kinds) {
   }
   if (kinds.has("charts")) {
     if (dropCharts(null)) chartsChanged(); else ok = false;
+  }
+  // (Cards of the day cleared above stay on the dreams that have them.)
+  const going = [...(kinds.has("dreams") ? DREAMS.dreams.keys() : []), ...(kinds.has("meanings") ? [...DREAMS.meanings.keys(), ...DREAMS.symbols.keys()] : [])];
+  if (going.length) {
+    if (await changeDreams({ drop: going })) dreamsChanged(); else ok = false;
   }
   HIST.open.clear();
   HIST.days.clear();

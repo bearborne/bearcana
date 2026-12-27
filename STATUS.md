@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-28: Dream Roarnle step 1 built: write, find, edit, move and delete dreams, each with its card of the day, Moon and own card; dreams are in Manage data and backups. Checked in phone and computer size on the PC and offline; not on a phone, and Google Drive only with a pretend one. Cache tarot-v198, pushed.**
+
 **2026-12-28: Astrology step 4 built, the last one: a Transits tab with day, week and month. 2027 matches a published calendar (`labs/transit-check.html`, 11 of 11). Checked in phone and computer size on the PC and offline; not on a phone. Cache tarot-v197, pushed.**
 
 **2026-12-28: Astrology step 3 built: birth charts can be saved, named, switched, edited and deleted, and the new Manage data button on the home page saves, restores and clears Tarot and Astrology separately. Checked in phone and computer size on the PC and offline; not on a phone, and Google Drive only with a pretend one. Cache tarot-v196, pushed.**
@@ -73,7 +75,8 @@ All of the above committed and pushed on `feature/icon-editor` (cache tarot-v172
 - Tap the house numbers on the birth chart wheel on the real phone: easy to hit, and does the line draw smoothly?
 - Save a chart and a backup on the real phone
 - Try Transits (day, week, month) on the real phone, and compare your own birth chart with astro-charts.com
-- Then the dream journal, Dream Roarnle (`.scratch/astrology-and-dreams/dream-roarnle-spec.md`)
+- Write a dream on the real phone, close the app, open it again: are the words there?
+- Then Dream Roarnle step 2, symbols (`.scratch/astrology-and-dreams/dream-roarnle-spec.md`)
 - Try the new smoothness and the "Read the card" button on the real phone (tarot-v191)
 - Push the portal entrance, then watch it on the real phone
 - Check the new constellation pen drawing is smooth on the real phone

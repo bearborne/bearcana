@@ -372,6 +372,7 @@ function drawCardOfTheDay() {
       { day: dayStamp(), name: pick.card.name, reversed: pick.reversed }));
   } catch {}
   addReading("Card of the day", [{ name: pick.card.name, rev: pick.reversed, label: "" }]);
+  dreamsTakeDayCard();
   return pick;
 }
 
