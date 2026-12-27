@@ -105,7 +105,7 @@ The word lists are written during the build. Groups follow the wording file, joi
 - Symbols appear as gold words, and as names on the hairline with the latest of your meanings, or the Jungian one.
 - Tapping one opens its box: name, keynote, "What did it mean in this dream?", your meanings from every dream with their dates, then Jungian, Psyche and Tradition. It also says how many dreams it is in, over all time. "Not a symbol" removes it from this dream.
 - Pressing and holding any other word opens the same box, with "+ the" style buttons that add neighbouring words. Typing a meaning makes it a symbol; leaving it empty changes nothing.
-- If press and hold failed the phone test: an "Add a symbol" button. Tap it, then tap the word.
+- In the phone test, press and hold worked on the user's iPhone, but the phone also highlighted text and showed its menu. Build it as in round 2 of `labs/phone-test.html`: no selectable text on the dream page or in its box, except where the user types. The user skipped trying round 2, so try this on their iPhone before this step goes live. If the highlight or menu still appears, use an "Add a symbol" button instead: tap it, then tap the word.
 - "Add" beside the symbols adds a missed one from the list.
 - Your meanings can be edited or deleted one by one. They add up and never overwrite each other. Deleting a dream keeps the meanings it gave, with its date.
 - No summary, no overall meaning, no reflection question.
@@ -141,7 +141,7 @@ Decided in [Which dream patterns are shown?](issues/12-dream-patterns.md) and [W
 - A card counts the same upright or reversed.
 - Plain counts. No claim that anything caused anything.
 - Tapping a pattern lists its dreams, newest first, within the span; tapping a dream opens it. A symbol's list links to its page in the symbol browser, a card's list to the card's page.
-- Counts show at once; the transits group fills in when ready. If the phone test was slow, keep each day's transits on the phone, marked with the chart's id and edit time so that a changed chart works them out again.
+- Counts show at once; the transits group fills in when ready. The phone test was fast enough (300 dreams in 0.57 seconds), so nothing needs keeping.
 
 **Checks**
 

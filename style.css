@@ -3100,7 +3100,6 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 .sky-moon-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .sky-moon-name { font-family: var(--read); font-style: italic; font-size: 1.15rem; color: #f3dfae; }
 .sky-moon-meta { font-family: var(--read); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.sky-moon-note { font-family: var(--read); font-size: .88rem; color: #d9cdb2; }
 
 /* Opening: rows fade in one after another. */
 .entering .sky-row, .entering .sky-moon { animation: sky-tile-in .5s ease-out both; animation-delay: calc(150ms + var(--i, 11) * 35ms); }

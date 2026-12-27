@@ -25,6 +25,8 @@ Rules for every step:
 
 ## Step 0: phone test
 
+**Done 2026-12-27** on the user's iPhone: speed and old clock changes pass, so neither needs its fallback. Press and hold is checked again in step 2 of the Dream Roarnle plan. Results: [In what order is each plan built?](issues/16-build-order.md).
+
 One page, `labs/phone-test.html`, opened by the user on their phone. Big plain results, nothing saved to the app's data. It tests:
 
 1. **Transit speed**: a month of transits, Sun to Pluto and Chiron, to 15 made-up points, with exact times and passes. PC reference without Chiron: 125 ms for the month plus 307 ms for passes. Pass: under 1 second.
@@ -41,6 +43,8 @@ If a test fails:
 - **Old clock changes**: add the failing dates to the correction table in step 2.
 
 ## Step 1: Sky now with better positions
+
+**Built 2026-12-27.** The correction table worked and is kept: all 13 test charts match on 130 of 130 planets, 13 of 13 Chirons and 13 of 13 nodes, for about 14 kB compressed. The Moon and Mercury are not in the table; they matched without it. Rerun `labs/chart-check.html` after any change to `js/chart-math.js`; it already holds the printed Ascendant and Midheaven for step 2.
 
 Decided in [Which calculation source do we use?](issues/04-choose-chart-source.md). Formulas and measurements: `git show research/chart-source:docs/research/chart-source.md`.
 

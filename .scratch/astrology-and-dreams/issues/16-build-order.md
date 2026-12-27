@@ -34,3 +34,15 @@ Settled with the user, 2026-12-27:
 - Chiron was not measured (the test did not run it).
 - The app's scripts and styles are about 565 kB compressed; `cards/` is 13 MB. The town list is still an estimate (0.8 MB plus other spellings), because `cities5000.zip` has not been downloaded.
 - `sw.js` deletes its whole cache at each release, so the town list needs a cache of its own that `activate` leaves alone.
+
+## Phone test results
+
+2026-12-27, the user's iPhone, Safari 27.2, 414 x 715, `labs/phone-test.html`:
+
+- A month of transits, Chiron and passes included: 249 ms, then 181 ms. Pass (limit 1 second).
+- Transits of 300 dreams: 565 ms, then 522 ms. Pass (limit 1 second).
+- Old clock changes: 19 of 19. Pass.
+- Tapping, holding two words and scrolling all worked, and it felt easy.
+- **Open**: the user answered yes to "did the phone select text, or show its own menu". The page itself saw no selection inside the dream and no menu, so what appeared is not known yet. Press and hold is not passed until it is.
+- Asked what appeared: the user saw both highlighted text and a pop-up menu. Round 1 blocked selection only inside the dream, so the likely cause is that the phone picked text outside it, such as the word box or the lines nearby (not confirmed). Round 2 of the page blocks selection everywhere but the results box, and records what gets selected and where.
+- The user chose to skip trying round 2. Press and hold is checked on the iPhone when dream symbols are built, with the "Add a symbol" button as the fallback.

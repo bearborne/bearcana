@@ -1,61 +1,19 @@
-// Sky now: where the planets are, at any moment.
+// Astrology: the page for everything about the sky. So far it holds Sky now,
+// where the planets are at any moment.
 // Part of the app; the files in js/ load in the order listed in index.html.
 
 // ── Sky now: where the planets are, at any moment ──────
-// Worked out on the phone with astronomy.js, no internet needed.
+// Worked out on the phone (js/chart-math.js), no internet needed.
 // The arrows step the time back and forward by the chosen unit.
 
 const SKY_BODIES = [...PLANETS, "Chiron"];
 const GLYPHS = { Sun: "☉", Moon: "☽", Mercury: "☿", Venus: "♀", Mars: "♂", Jupiter: "♃",
   Saturn: "♄", Uranus: "♅", Neptune: "♆", Pluto: "♇", Chiron: "⚷" };
 const SIGN_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"];
-const RULES = { Sun: "you, your energy", Moon: "feelings", Mercury: "thinking, talk", Venus: "love, beauty",
-  Mars: "drive, action", Jupiter: "luck, growth", Saturn: "rules, lessons", Uranus: "sudden change",
-  Neptune: "dreams", Pluto: "deep change", Chiron: "old wounds, healing" };
 const MOON_PHASES = ["New Moon", "Waxing crescent", "First quarter", "Waxing gibbous",
   "Full Moon", "Waning gibbous", "Last quarter", "Waning crescent"];
 const MOON_ICONS = ["🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"];
 const asText = (g) => g + "︎";   // a symbol, not a coloured emoji
-
-// Chiron isn't in astronomy.js, so it's carried along its orbit from where
-// NASA JPL's Horizons put it on 14 Nov 2026 (sun-centred, AU and AU/day),
-// pulled by the Sun and the big planets.
-const CHIRON_START = { jd: 2461358.5, pos: [16.02937033801500, 7.935677029286289, 3.478569887691327],
-  vel: [-2.092831639279892e-3, 2.461004462594767e-3, 6.407684802227911e-4] };
-const CHIRON_STEP = 10;   // days per step of the simulation
-let chironSim = null;
-
-function chironHelio(date) {
-  const target = Astronomy.MakeTime(date);
-  const t0 = Astronomy.MakeTime(new Date((CHIRON_START.jd - 2440587.5) * 864e5));
-  // Start again from Horizons' date if that's nearer than where the last run stopped.
-  if (!chironSim || Math.abs(target.tt - t0.tt) < Math.abs(target.tt - chironSim.Time.tt)) {
-    const [x, y, z] = CHIRON_START.pos, [vx, vy, vz] = CHIRON_START.vel;
-    chironSim = new Astronomy.GravitySimulator(Astronomy.Body.Sun, t0,
-      [new Astronomy.StateVector(x, y, z, vx, vy, vz, t0)]);
-  }
-  while (Math.abs(target.tt - chironSim.Time.tt) > CHIRON_STEP) {
-    const dir = Math.sign(target.tt - chironSim.Time.tt);
-    chironSim.Update(chironSim.Time.AddDays(dir * CHIRON_STEP));
-  }
-  return chironSim.Update(target)[0];
-}
-
-function eclipticLon(body, date) {
-  if (body === "Sun") return Astronomy.SunPosition(date).elon;
-  if (body === "Moon") return Astronomy.EclipticGeoMoon(date).lon;
-  if (body === "Chiron") {
-    const c = chironHelio(date), e = Astronomy.HelioVector(Astronomy.Body.Earth, date);
-    return Astronomy.Ecliptic(new Astronomy.Vector(c.x - e.x, c.y - e.y, c.z - e.z, e.t)).elon;
-  }
-  return Astronomy.Ecliptic(Astronomy.GeoVector(body, date, true)).elon;
-}
-
-// Degrees and minutes within the sign: 21°26′.
-function degText(x) {
-  const t = Math.floor(x * 60);
-  return `${Math.floor(t / 60)}°${String(t % 60).padStart(2, "0")}′`;
-}
 
 function skyAt(date) {
   const later = new Date(date.getTime() + 3600e3);
@@ -63,7 +21,8 @@ function skyAt(date) {
     const lon = eclipticLon(body, date);
     // Retrograde: the planet seems to slip backwards along the zodiac.
     const step = ((eclipticLon(body, later) - lon + 540) % 360) - 180;
-    return { body, lon, sign: Math.floor(lon / 30), deg: Math.floor(lon % 30), dms: degText(lon % 30),
+    const { sign, deg, min } = zodiacAt(lon);
+    return { body, lon, sign, dms: `${deg}° ${String(min).padStart(2, "0")}′`,
       retro: step < 0 && body !== "Sun" && body !== "Moon" };
   });
   const angle = Astronomy.MoonPhase(date);
@@ -164,10 +123,10 @@ function skyChanges(body, date) {
 // hairlines. A band of runes turns slowly round the outside, a faint
 // hexagram sits inside, and the Moon as it looks tonight is in the middle.
 // It's built once and kept, so when the time steps the planets glide round
-// to their new places. Aries is on the left; the signs go round clockwise.
+// to their new places. Aries is on the left; the signs go round anticlockwise.
 const WR = { runesOut: 147, runesIn: 133, zOut: 128, zIn: 108, planet: 94, core: 34 };
 const WHEEL = { svg: null, planets: {}, signs: [], moon: null, hot: null, cols: null };
-const wheelXY = (lon, r) => { const a = Math.PI - lon * Math.PI / 180; return [r * Math.cos(a), -r * Math.sin(a)]; };
+const wheelXY = (lon, r) => { const a = Math.PI + lon * Math.PI / 180; return [r * Math.cos(a), -r * Math.sin(a)]; };
 
 function svgEl(parent, tag, attrs = {}, txt) {
   const e = document.createElementNS(SVG_NS, tag);
@@ -269,12 +228,12 @@ function updateWheel(bodies, phase, opening) {
   // Planets near each other sit side by side; the tick on the ring still marks the true spot.
   const shown = spreadLons(bodies.map((b) => b.lon), 10);
   bodies.forEach((b, i) => {
-    const r = WR.planet, shift = ((shown[i] - b.lon) % 360 + 540) % 360 - 180;
+    const r = WR.planet, shift = ((b.lon - shown[i]) % 360 + 540) % 360 - 180;
     const p = WHEEL.planets[b.body];
     p.sign = b.sign;
     p.glyph.classList.toggle("retro", b.retro);
-    // Turn the short way round from where it was (signs run clockwise on screen, as CSS turns).
-    const target = b.lon;
+    // Turn the short way round from where it was (signs run anticlockwise on screen, against the way CSS turns).
+    const target = -b.lon;
     const turn = p.turn == null || opening ? target : p.turn + ((((target - p.turn) % 360) + 540) % 360) - 180;
     const set = () => {
       p.turn = turn;
@@ -285,9 +244,9 @@ function updateWheel(bodies, phase, opening) {
     if (opening && !calm) {
       // Opening: each planet sweeps in from further round, near the centre.
       p.orbit.style.transition = p.arm.style.transition = p.glyph.style.transition = "none";
-      p.orbit.style.transform = `rotate(${turn + 120}deg)`;
+      p.orbit.style.transform = `rotate(${turn - 120}deg)`;
       p.arm.style.transform = "rotate(0deg) translateX(-10px)";
-      p.glyph.style.transform = `rotate(${-turn - 120}deg)`;
+      p.glyph.style.transform = `rotate(${120 - turn}deg)`;
       p.orbit.style.opacity = 0;
       p.orbit.getBoundingClientRect();
       p.orbit.style.transition = p.arm.style.transition = p.glyph.style.transition = "";
@@ -326,17 +285,6 @@ function skyStep(dir) {
   SKY.at = d;
   renderSky();
 }
-
-// What each phase asks of you, in a line.
-const MOON_NOTES = [
-  "Begin — set one quiet intention for yourself.",
-  "Growing — tend the small start you made.",
-  "Deciding — act on what you chose.",
-  "Refining — the shape clarifies before the bloom.",
-  "Seeing — what was hidden in you comes to light.",
-  "Sharing — give out what you have learned.",
-  "Releasing — let go of what you've outgrown.",
-  "Resting — clear space before the next start."];
 
 // The Moon as it looks tonight: a hairline circle with its lit part filled.
 function moonPic(angle) {
@@ -398,7 +346,7 @@ function renderSky(opening = false) {
     row.style.setProperty("--i", i);
     const name = el("span", "sky-name");
     name.append(p.body, el("i", "", " in "), SIGNS[p.sign]);
-    const deg = el("span", "sky-deg", p.dms.replace("°", "° "));
+    const deg = el("span", "sky-deg", p.dms);
     if (p.retro) deg.append(el("span", "sky-rx", "℞"));
     row.append(el("span", "sky-glyph", asText(GLYPHS[p.body])), name, deg);
     // Pointing at a row lights up its planet and sign on the chart; on a phone, a tap does.
@@ -428,8 +376,7 @@ function renderSky(opening = false) {
   const card = el("div", "sky-moon");
   const text = el("div", "sky-moon-text");
   text.append(el("span", "sky-moon-name", moon.name),
-    el("span", "sky-moon-meta", `Day ${moon.day} of 29 · ${moon.lit}% lit`),
-    el("span", "sky-moon-note", MOON_NOTES[MOON_PHASES.indexOf(moon.name)]));
+    el("span", "sky-moon-meta", `Day ${moon.day} of 29 · ${moon.lit}% lit`));
   card.append(moonPic(Astronomy.MoonPhase(date)), text);
   flashIfChanged(card, "moon", text.textContent, opening);
 

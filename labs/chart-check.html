@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Chart check</title>
+<!-- Checks js/chart-math.js against 13 public charts on astro-charts.com (read 27 December 2026).
+     Open it after any change to the sums: every line should say it matches. -->
+<style>
+  body { margin:0 auto; max-width:40rem; padding:20px; background:#15131c; color:#e9e2d3; font:1rem/1.6 Georgia, serif; }
+  h1 { color:#c9a96e; font-weight:400; } .bad { color:#e59a8a; }
+</style>
+</head>
+<body>
+<h1>Chart check</h1>
+<div id="out"></div>
+<script src="../astronomy.js"></script>
+<script src="../js/chart-math.js"></script>
+<script>
+// Birth time as printed on the page, and each place in minutes along the zodiac (0 to 21599).
+// Ascendant and MC are kept for step 2, the birth chart.
+const CHARTS = [
+  ["Judy Garland", "1922-06-10T06:00-05:00", {"Sun": 4726, "Moon": 16117, "Mercury": 5409, "Venus": 6538, "Mars": 15536, "Jupiter": 11340, "Saturn": 10851, "Uranus": 20614, "Neptune": 8025, "Pluto": 5942, "Ascendant": 5258, "MC": 19637, "North Node": 11111, "Chiron": 1007}],
+  ["Marlon Brando", "1924-04-03T23:00-06:00", {"Sun": 849, "Moon": 785, "Mercury": 1634, "Venus": 3531, "Mars": 17263, "Jupiter": 15594, "Saturn": 12609, "Uranus": 20940, "Neptune": 8265, "Pluto": 6016, "Ascendant": 14624, "MC": 10232, "North Node": 9001, "Chiron": 1207}],
+  ["Paul Newman", "1925-01-26T06:30-05:00", {"Sun": 18362, "Moon": 19899, "Mercury": 16999, "Venus": 17064, "Mars": 1418, "Jupiter": 16732, "Saturn": 13422, "Uranus": 20944, "Neptune": 8498, "Pluto": 6121, "Ascendant": 17059, "MC": 13164, "North Node": 8057, "Chiron": 1225}],
+  ["Marilyn Monroe", "1926-06-01T09:30-08:00", {"Sun": 4227, "Moon": 19146, "Mercury": 4007, "Venus": 1725, "Mars": 21044, "Jupiter": 19610, "Saturn": 13886, "Uranus": 21540, "Neptune": 8533, "Pluto": 6203, "Ascendant": 7984, "MC": 2161, "North Node": 6496, "Chiron": 1824}],
+  ["Bob Dylan", "1941-05-24T21:05-05:00", {"Sun": 3808, "Moon": 3061, "Mercury": 4979, "Venus": 4376, "Mars": 20157, "Jupiter": 3580, "Saturn": 3004, "Uranus": 3398, "Neptune": 10497, "Pluto": 7342, "Ascendant": 14889, "MC": 10893, "North Node": 10713, "Chiron": 7071}],
+  ["Princess Diana", "1961-07-01T19:45+01:00", {"Sun": 5980, "Moon": 19502, "Mercury": 5592, "Venus": 3264, "Mars": 9099, "Jupiter": 18306, "Saturn": 17869, "Uranus": 8600, "Neptune": 13118, "Pluto": 9363, "Ascendant": 15505, "MC": 12184, "North Node": 8983, "Chiron": 20188}],
+  ["Barack Obama", "1961-08-04T19:24-10:00", {"Sun": 7953, "Moon": 3801, "Mercury": 7340, "Venus": 5507, "Mars": 10355, "Jupiter": 18052, "Saturn": 17720, "Uranus": 8716, "Neptune": 13116, "Pluto": 9419, "Ascendant": 19083, "MC": 14334, "North Node": 8874, "Chiron": 20119}],
+  ["Whitney Houston", "1963-08-09T20:55-04:00", {"Sun": 8202, "Moon": 1025, "Mercury": 9615, "Venus": 7872, "Mars": 11310, "Jupiter": 1169, "Saturn": 19200, "Uranus": 9267, "Neptune": 13377, "Pluto": 9661, "Ascendant": 20305, "MC": 15503, "North Node": 6539, "Chiron": 20625}],
+  ["Charlize Theron", "1975-08-07T08:23+02:00", {"Sun": 8049, "Moon": 7854, "Mercury": 8428, "Venus": 9702, "Mars": 3313, "Jupiter": 1477, "Saturn": 6925, "Uranus": 12527, "Neptune": 14945, "Pluto": 11231, "Ascendant": 9910, "MC": 4806, "North Node": 14222, "Chiron": 1689}],
+  ["Kylie Jenner", "1997-08-10T17:25-07:00", {"Sun": 8303, "Moon": 13351, "Mercury": 9857, "Venus": 10329, "Mars": 12478, "Jupiter": 19009, "Saturn": 1217, "Uranus": 18373, "Neptune": 17881, "Pluto": 14570, "Ascendant": 16795, "MC": 12575, "North Node": 10278, "Chiron": 12465}],
+  ["Billie Eilish", "2001-12-18T11:30-08:00", {"Sun": 16017, "Moon": 18758, "Mercury": 16483, "Venus": 15634, "Mars": 20234, "Jupiter": 6145, "Saturn": 4215, "Uranus": 19314, "Neptune": 18421, "Pluto": 15333, "Ascendant": 20839, "MC": 15744, "North Node": 5223, "Chiron": 16244}],
+  ["North West", "2013-06-15T05:34-07:00", {"Sun": 5074, "Moon": 9626, "Mercury": 6517, "Venus": 6311, "Mars": 4241, "Jupiter": 5255, "Saturn": 12914, "Uranus": 726, "Neptune": 20121, "Pluto": 16842, "Ascendant": 4906, "MC": 19934, "North Node": 13490, "Chiron": 20630}],
+  ["Prince George of Cambridge", "2013-07-22T16:24+01:00", {"Sun": 7199, "Moon": 17897, "Mercury": 6212, "Venus": 9008, "Mars": 5767, "Jupiter": 5758, "Saturn": 12899, "Uranus": 751, "Neptune": 20092, "Pluto": 16787, "Ascendant": 14232, "MC": 10240, "North Node": 13372, "Chiron": 20595}]
+];
+const SKIP = ["Ascendant", "MC"];
+const say = (text, bad) => { const p = document.createElement("div"); p.textContent = text; if (bad) p.className = "bad"; out.append(p); };
+let right = 0, all = 0;
+CHARTS.forEach(([name, when, places]) => {
+  const wrong = [];
+  Object.entries(places).filter(([b]) => !SKIP.includes(b)).forEach(([body, want]) => {
+    const got = zodiacAt(eclipticLon(body, new Date(when))).minutes;
+    all++; if (got === want) right++; else wrong.push(`${body} ${got - want > 0 ? "+" : ""}${got - want}′`);
+  });
+  say(`${name}: ${wrong.length ? wrong.join(", ") : "matches"}`, wrong.length);
+});
+// Swiss Ephemeris, 1 January 2000, 12:00 UT.
+const noon = new Date(Date.UTC(2000, 0, 1, 12));
+[["North Node", 125.040646], ["Lilith", 263.464333]].forEach(([b, want]) => {
+  const off = Math.abs(eclipticLon(b, noon) - want) * 60; all++; if (off < .01) right++;
+  say(`${b} in 2000: ${off < .01 ? "matches" : off.toFixed(3) + "′ out"}`, off >= .01);
+});
+say(`${right} of ${all} right`, right < all);
+</script>
+</body>
+</html>

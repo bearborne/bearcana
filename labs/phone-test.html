@@ -22,8 +22,11 @@
   .row { display:flex; gap:10px; margin:12px 0; flex-wrap:wrap; }
   .fact { display:flex; justify-content:space-between; gap:14px; padding:9px 0; border-bottom:1px solid rgba(201,169,110,.13); }
   .fact b { font-weight:500; color:var(--gold); white-space:nowrap; } .fact.bad b { color:#e59a8a; }
-  /* The dream: text can't be selected and the phone's own menu stays away, but the page still scrolls. */
-  #dream { font-size:1.15rem; line-height:1.9; margin:14px 0; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:pan-y; }
+  /* No text on the page can be selected, only the results box. Round 1 did this for the dream alone, and an
+     iPhone still highlighted text and showed its menu, though not in the dream as far as the page could see. */
+  body { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  #report { -webkit-user-select:text; user-select:text; }
+  #dream { font-size:1.15rem; line-height:1.9; margin:14px 0; touch-action:pan-y; }
   #dream span { border-radius:5px; } #dream span.held { background:rgba(201,169,110,.25); }
   #dream .sym { color:var(--gold); }
   .shade { position:fixed; inset:0; background:rgba(8,7,12,.72); display:grid; place-items:center; padding:24px; } .shade[hidden] { display:none; }
@@ -34,7 +37,7 @@
 </head>
 <body>
 <h1>Phone test</h1>
-<p class="quiet">Three small tests. Nothing is saved or sent.</p>
+<p class="quiet">Round 2. Nothing is saved or sent.</p>
 
 <h2>1. Speed</h2>
 <p>Tap the button and wait for the numbers.</p>
@@ -62,7 +65,7 @@
 <script src="../astronomy.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
-const R = { speed: {}, tasks: {}, menu: "not answered", easy: "not answered", clocks: [], selected: 0, menus: 0 };
+const R = { speed: {}, tasks: {}, menu: "not answered", easy: "not answered", clocks: [], selected: [], menus: 0 };
 const DAY = 864e5;
 
 function fact(box, name, value, bad) {
@@ -159,17 +162,17 @@ function drawTasks() {
 function done(k) { if (!R.tasks[k]) { R.tasks[k] = true; drawTasks(); report(); } }
 
 const HOLD = 450, SLIP = 10;   // ms of holding, px a finger may slip
-let press = null, opened = 0;
+let press = null, opened = 0, held = false;
 function openBox(word, how) {
   $("boxWord").textContent = word; $("boxHow").textContent = how; $("shade").hidden = false; opened = Date.now();
 }
 function letGo() { if (press) { clearTimeout(press.timer); press.el.classList.remove("held"); press = null; } }
 $("dream").addEventListener("pointerdown", (e) => {
-  letGo();
+  letGo(); held = false;
   const s = e.target.closest("#dream span"); if (!s || !e.isPrimary) return;
   s.classList.add("held");
   press = { el: s, x: e.clientX, y: e.clientY, timer: setTimeout(() => {
-    const w = s.textContent.toLowerCase(); letGo(); openBox(w, "You pressed and held this word.");
+    const w = s.textContent.toLowerCase(); letGo(); held = true; openBox(w, "You pressed and held this word.");
     if (w === "lantern") done("hold"); if (w === "music") done("hold2");
   }, HOLD) };
 });
@@ -185,8 +188,16 @@ addEventListener("scroll", () => { if (R.took) done("scroll"); }, { passive: tru
 $("dream").addEventListener("contextmenu", (e) => { e.preventDefault(); R.menus++; });
 document.addEventListener("selectionchange", () => {
   const s = getSelection();
-  if (s && !s.isCollapsed && $("dream").contains(s.anchorNode)) { R.selected++; report(); }
+  if (!s || s.isCollapsed || document.activeElement === $("report")) return;
+  const n = s.anchorNode, at = (n.nodeType === 1 ? n : n.parentElement)?.closest("#dream, .box, .row, #tasks, h2, p");
+  R.selected.push(`"${(String(s).trim() || n.textContent.trim()).slice(0, 30)}" in ${at ? at.id || at.className || at.tagName : "?"}`);
+  s.removeAllRanges(); report();
 });
+// Once a hold has opened the box, the rest of that touch is ours, not the phone's.
+["touchmove", "touchend"].forEach((t) => $("dream").addEventListener(t, (e) => {
+  if (held && e.cancelable) e.preventDefault();
+  if (t === "touchend") held = false;
+}, { passive: false }));
 // The finger that opened the box mustn't also close it.
 const closeBox = () => { if (Date.now() - opened > 350) $("shade").hidden = true; };
 $("boxClose").addEventListener("click", closeBox);
@@ -223,10 +234,10 @@ wrong.forEach(([a, b]) => fact($("clocks"), a, b, true));
 // ── Results ──
 function report() {
   $("report").value = [
-    "Bearcana phone test",
+    "Bearcana phone test, round 2",
     ...SPEED.map(([n]) => `${n}: ${R.speed[n] ? R.speed[n].map((x) => typeof x === "number" ? x + " ms" : x).join(", ") : "not run"}`),
     ...Object.entries(TASKS).map(([k, t]) => `${t}: ${R.tasks[k] ? "works" : "not done"}`),
-    `Selected text or own menu: ${R.menu} (seen by the page: ${R.selected} selections, ${R.menus} menus stopped)`,
+    `Selected text or own menu: ${R.menu} (seen by the page: ${R.selected.length} selections${R.selected.slice(0, 4).map((x) => ", " + x).join("")}; ${R.menus} menus stopped)`,
     `Easy to use: ${R.easy}`,
     `Old dates right: ${CLOCKS.length - wrong.length} of ${CLOCKS.length}${wrong.map((w) => `; ${w.join(": ")}`).join("")}`,
     `Screen: ${innerWidth} x ${innerHeight}`,

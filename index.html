@@ -54,7 +54,7 @@
     <div class="home-links">
       <button class="pill" id="browseBtn">Browse the cards</button>
       <button class="pill" id="historyBtn">Your history</button>
-      <button class="pill sky-link" id="skyBtn">Sky now</button>
+      <button class="pill sky-link" id="skyBtn">Astrology</button>
     </div>
     <div class="options" id="options"></div>
   </section>
@@ -200,12 +200,12 @@
     <form class="history-body own-form" id="ownForm" autocomplete="off"></form>
   </div>
 
-  <!-- 7. Sky now: the planets this moment -->
+  <!-- 7. Astrology: so far only Sky now, the planets this moment -->
   <div class="sheet" id="skySheet" hidden>
     <canvas class="sky sky-stars" id="skyStars" aria-hidden="true"></canvas>
     <header class="bar">
       <button class="link" id="skyBack">‹ Back</button>
-      <span class="bar-title">Sky now</span>
+      <span class="bar-title">Astrology</span>
       <span class="bar-space"></span>
     </header>
     <div class="history-body sky-body" id="skyBody"></div>
@@ -236,6 +236,7 @@
   <script src="js/greater-hole.js"></script>
   <script src="js/browse.js"></script>
   <script src="js/choose-card.js"></script>
+  <script src="js/chart-math.js"></script>
   <script src="js/sky.js"></script>
   <script src="js/history.js"></script>
   <script src="js/drive.js"></script>
