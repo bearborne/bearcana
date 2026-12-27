@@ -1,6 +1,10 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-27: planning Astrology (birth charts, transits) and Dream Roarnle (dream journal). Chart source chosen (improve our own `astronomy.js`) and birth details entry, birth chart contents, transit rules, saved charts the page layout (three tabs, mock-up in `labs/astrology-prototype.html`) what a dream keeps, how dream symbols work and dream patterns settled; what Dream Roarnle looks like too (mock-up in `labs/dream-prototype.html`); dream storage and backup settled too (one "Manage data" button for tarot, astrology and dreams); all 97 dream symbols worded (`.scratch/astrology-and-dreams/dream-symbol-wording.md`; user read the first 15); 1 question left: build order, then the two build plans get written. Map is in `.scratch/astrology-and-dreams/map.md`; no app code yet, nothing committed.**
+
+**2026-12-27: card-back drawing (bear and constellations) now plays on one card at a time: it ends, then the next begins; a card turned over mid-drawing passes the turn on. Checked on the home deck and a five-card spread in the PC browser. Cache tarot-v191, not committed. Not tried on a real phone.**
+
 **2026-12-27: "Read the card" button fixed (it died after reloading home with today's card revealed: `lineFor` loaded too late) and the stutter fixed at its measured causes (about 660 endless sparkle animations → one small canvas per card back; baked card-back pictures; first card page laid out ahead). Checked in Chrome on PC and in a slowed phone mode. Cache tarot-v190, pushed. Not tried on a real phone.**
 
 **2026-12-20: end-of-reading buttons (Reading summary / New reading / Quick reading) about 10% bigger on computer screens; phone unchanged. Cache tarot-v189, pushed.**
@@ -54,7 +58,8 @@ Short wide windows (not committed, cache tarot-v167): the spread table's fixed g
 All of the above committed and pushed on `feature/icon-editor` (cache tarot-v172), plus: end-of-reading buttons (Reading summary / New reading / Quick reading) smaller on computer screens only.
 
 ## Next
-- Try the new smoothness and the "Read the card" button on the real phone (tarot-v190)
+- Astrology and dreams plan: type `/wayfinder .scratch/astrology-and-dreams/map.md` to answer the last question (build order), then the two build plans get written
+- Try the new smoothness and the "Read the card" button on the real phone (tarot-v191)
 - Push the portal entrance, then watch it on the real phone
 - Check the new constellation pen drawing is smooth on the real phone
 - Check the smoother home deck float and bear draw-in on the real phone

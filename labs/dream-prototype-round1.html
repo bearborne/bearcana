@@ -1,0 +1,357 @@
+<!doctype html>
+<!-- PROTOTYPE, throwaway. Question: what does Dream Roarnle look like?
+     Three layouts, switchable with ?variant=A|B|C and the white bar at the bottom (&state=full|nochart|empty).
+     Made-up dreams, made-up transits, rough draft meanings. The Moon phases are real. Nothing is saved: reload to reset. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PROTOTYPE: Dream Roarnle</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Noto+Sans+Symbols&family=Noto+Sans+Symbols+2&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap">
+<link rel="stylesheet" href="../style.css">
+<style>
+  body { min-height:100dvh; background:var(--bg); padding:10px 16px 84px; }
+  body::before { content:""; position:fixed; inset:0; z-index:-1; opacity:.5; background:
+    radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 78% 9%,#ffe6a8,transparent),
+    radial-gradient(1px 1px at 35% 62%,#fff,transparent),radial-gradient(1.4px 1.4px at 88% 48%,#fff,transparent),
+    radial-gradient(1px 1px at 60% 82%,#ffe6a8,transparent),radial-gradient(1px 1px at 8% 88%,#fff,transparent); }
+  #app { margin:0 auto; max-width:27rem; }
+  #app button, .sheet button { cursor:pointer; }
+  .g { font-family:"Segoe UI Symbol","Apple Symbols","Noto Sans Symbols","Noto Sans Symbols 2",sans-serif; color:var(--gold); }
+  .title { font-family:"IM Fell English SC",var(--read); font-size:1.35rem; letter-spacing:.05em; color:#f3dfae; text-shadow:0 0 14px rgba(201,169,110,.45); white-space:nowrap; }
+  .bar .link { white-space:nowrap; }
+  .tabs { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; border-bottom:1px solid rgba(201,169,110,.28); margin-bottom:14px; }
+  .tabs button { background:none; border:0; border-bottom:2px solid transparent; margin-bottom:-1px; padding:9px 2px; color:var(--muted); font-family:"IM Fell English SC",var(--read); font-size:1.02rem; }
+  .tabs button.on { color:#ffe6a8; border-color:var(--gold); }
+  .segs { display:flex; justify-content:center; gap:2px; margin:4px 0 6px; }
+  .segs button { background:none; border:0; border-bottom:1px solid transparent; padding:8px 12px; font-size:.92rem; color:var(--muted); white-space:nowrap; }
+  .segs button.on { color:var(--gold); border-color:var(--gold); }
+
+  .sec { margin-top:28px; }
+  .sh { display:flex; justify-content:space-between; align-items:baseline; padding-bottom:9px; border-bottom:1px solid rgba(201,169,110,.35); }
+  .sh > span,.cap { font-family:var(--read); font-size:.72rem; letter-spacing:.13em; text-transform:uppercase; color:var(--muted); }
+  .lk { background:none; border:0; padding:4px 0; font-family:var(--read); font-style:italic; font-size:.92rem; color:var(--gold); }
+  .r { width:100%; text-align:left; background:none; border:0; display:grid; grid-template-columns:28px 1fr auto; gap:10px; align-items:center; padding:12px 2px; border-bottom:1px solid rgba(201,169,110,.15); }
+  .r.no { grid-template-columns:1fr auto; }
+  .r .g { font-size:1.15rem; text-align:center; }
+  .r .t { font-family:var(--read); font-size:1.04rem; color:#f1e8d4; min-width:0; }
+  .r .v { font-family:var(--read); font-size:.86rem; color:var(--muted); white-space:nowrap; }
+  .after { padding:12px 0; }
+  .center { text-align:center; } .mut { color:var(--muted); font-family:var(--read); font-size:.92rem; }
+  .pill.big { display:block; margin:18px auto; padding:11px 26px; font-size:1rem; }
+  .quiet { display:flex; justify-content:center; gap:26px; margin-top:34px; }
+
+  /* a dream in a list */
+  .d { display:block; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid rgba(201,169,110,.15); padding:14px 2px; }
+  .d .when { font-family:var(--read); font-size:.8rem; color:var(--muted); }
+  .d .name { font-family:var(--read); font-size:1.1rem; color:#f3dfae; margin:2px 0; }
+  .d .bit { font-family:var(--read); font-size:.92rem; color:#b9af9a; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.5; }
+
+  /* month */
+  .mhead { display:flex; justify-content:center; align-items:center; gap:14px; margin:4px 0 6px; }
+  .mhead b { font:italic 1.05rem var(--read); color:var(--gold); min-width:9.5em; text-align:center; }
+  .mhead button { background:none; border:0; color:var(--gold); font-size:1.5rem; width:40px; height:40px; }
+  .month { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; text-align:center; }
+  .month i { font:normal .7rem var(--read); color:var(--muted); padding:4px 0; }
+  .month button { position:relative; background:none; border:1px solid transparent; border-radius:4px; height:42px; font-family:var(--read); font-size:.95rem; color:#8d8577; padding:0; }
+  .month button.has { color:#ffe6a8; } .month button.sel { border-color:var(--gold); }
+  .month button.now { border-color:rgba(201,169,110,.35); } .month button.sel.now { border-color:var(--gold); }
+  .month button:disabled { opacity:.3; }
+  .dots { position:absolute; left:0; right:0; bottom:4px; display:flex; justify-content:center; gap:3px; }
+  .dots span { width:4px; height:4px; border-radius:50%; background:var(--gold); }
+  .month.moons button { height:54px; display:grid; grid-template-rows:27px auto; justify-items:center; align-items:center; padding:3px 0 2px; font-size:.72rem; }
+  .moon { display:block; } .moons .moon { opacity:.33; } .moons .has .moon { opacity:1; filter:drop-shadow(0 0 5px rgba(255,230,168,.75)); }
+  .moons .dots { display:none; }
+
+  /* writing */
+  .write textarea { display:block; width:100%; min-height:38dvh; resize:none; background:none; border:0; border-top:1px solid rgba(201,169,110,.28); border-bottom:1px solid rgba(201,169,110,.28); color:#f1e8d4; font:1.12rem/1.7 var(--read); padding:14px 2px; outline:0; }
+  .write input.tt { width:100%; background:none; border:0; color:#f3dfae; font:1.3rem var(--read); padding:12px 2px; outline:0; }
+  .write ::placeholder { color:#7f7869; font-style:italic; }
+  .write .dt { background:none; border:0; color:var(--gold); font:italic 1rem var(--read); color-scheme:dark; padding:8px 0; }
+  .vB .write textarea { min-height:26dvh; }
+
+  /* a finished dream */
+  .dh { text-align:center; margin:8px 0 14px; } .dh h2 { font:400 1.5rem/1.3 var(--read); color:#f3dfae; margin:4px 0; }
+  .words { font:1.12rem/1.85 var(--read); color:#e9e2d3; white-space:pre-wrap; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  .words .hl { color:#ffe6a8; border-bottom:1px solid var(--gold); cursor:pointer; padding-bottom:1px; }
+  .words .w { transition:background .4s; border-radius:3px; } .words .w.holding { background:rgba(201,169,110,.35); }
+  .tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .tags button { background:none; border:1px solid rgba(201,169,110,.35); border-radius:999px; padding:7px 14px; font-family:var(--read); font-size:.92rem; color:#ece0c6; }
+  .tags button.add { border-style:dashed; color:var(--muted); }
+  .duo { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:16px; }
+  .cd { text-align:center; font-family:var(--read); }
+  .cd img { display:block; width:96px; aspect-ratio:7/12; object-fit:cover; border-radius:5px; margin:8px auto; } .cd img.rev { transform:rotate(180deg); }
+  .cd .nm { font-family:"IM Fell English SC",var(--read); color:var(--gold); font-size:1.05rem; }
+  .slot { width:96px; aspect-ratio:7/12; margin:8px auto; border:1px dashed rgba(201,169,110,.4); border-radius:5px; display:grid; align-content:center; gap:10px; }
+  .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:30px; }
+  .tiles.two { grid-template-columns:1fr 1fr; }
+  .tiles > button { background:none; border:1px solid rgba(201,169,110,.28); border-radius:4px; padding:12px 4px; min-height:92px; font-family:var(--read); color:#ece0c6; font-size:.88rem; display:grid; justify-items:center; align-content:center; gap:6px; }
+  .tiles > button.on { border-color:var(--gold); } .tiles small { color:var(--muted); font-size:.74rem; }
+  .tiles img { width:28px; height:48px; object-fit:cover; border-radius:2px; }
+  .open { padding-top:14px; }
+
+  /* the box on a symbol */
+  .scrim { position:fixed; inset:0; z-index:50; background:rgba(8,7,12,.72); }
+  .sheet { position:fixed; z-index:51; left:0; right:0; bottom:0; max-height:84dvh; display:flex; flex-direction:column; background:#1b1824; border-top:1px solid rgba(201,169,110,.5); border-radius:12px 12px 0 0; }
+  .sheet .in { overflow:auto; padding:18px 18px 8px; }
+  .sheet h3,.sym h2 { font:400 1.6rem "IM Fell English SC",var(--read); color:#f3dfae; margin:0; text-align:center; }
+  .sheet .foot { padding:10px 18px calc(14px + env(safe-area-inset-bottom)); border-top:1px solid rgba(201,169,110,.25); }
+  .sheet textarea,.sheet input { width:100%; background:#15131c; border:1px solid rgba(201,169,110,.3); border-radius:6px; color:#f1e8d4; font:1rem/1.5 var(--read); padding:9px 11px; resize:none; outline:0; }
+  .sheet textarea:focus,.sheet input:focus { border-color:var(--gold); }
+  .frow { display:flex; justify-content:space-between; align-items:center; margin-top:8px; }
+  .m { padding:12px 0; border-bottom:1px solid rgba(201,169,110,.15); font:1rem/1.55 var(--read); color:#e9e2d3; }
+  .m .k { display:block; font-size:.8rem; color:var(--muted); margin-bottom:2px; }
+  .grow { display:flex; justify-content:center; gap:10px; margin-top:12px; } .grow .chip { font-family:var(--read); }
+  .pickc { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; } .pickc button { background:none; border:0; padding:0; } .pickc img { width:100%; border-radius:4px; display:block; }
+
+  .home4 { text-align:center; padding-top:12dvh; } .home4 h1 { font:400 3rem "IM Fell English SC",var(--read); color:#f3dfae; margin:0 0 22dvh; }
+  .home4 .home-links { display:grid; grid-template-columns:1fr 1fr; max-width:19rem; } .home4 .pill { font-size:.9rem !important; }
+  .home4 .pill.new { border-color:var(--gold); color:#ffe6a8; }
+  .side { display:none; }
+
+  @media (min-width:900px) {
+    #app { max-width:680px; }
+    #app.wide { max-width:1040px; }
+    .cols { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:start; }
+    .cols.read { grid-template-columns:1.35fr 1fr; } .cols .sec:first-child { margin-top:8px; }
+    .vA .tabs { max-width:460px; margin:0 auto 22px; }
+    .home4 .home-links { display:flex; max-width:none; }
+    .sheet { left:50%; right:auto; bottom:auto; top:50%; transform:translate(-50%,-50%); width:480px; border:1px solid rgba(201,169,110,.45); border-radius:8px; }
+    .vC.wide .side { display:block; position:sticky; top:12px; } .vC .cols { grid-template-columns:400px 1fr; }
+    .month.moons button { height:62px; }
+  }
+  #proto { position:fixed; z-index:99; left:50%; bottom:10px; transform:translateX(-50%); display:flex; align-items:center; background:#fff; color:#111; border-radius:999px; box-shadow:0 3px 18px #000; font:13px system-ui; white-space:nowrap; }
+  #proto button { border:0; background:none; padding:9px 12px; font:inherit; color:inherit; cursor:pointer; } #proto .state { border-left:1px solid #ccc; color:#345; }
+  body.sheeting #proto { display:none; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="over"></div>
+<div id="proto"></div>
+<script src="../astronomy.js"></script>
+<script>
+const $ = (id) => document.getElementById(id), DAY = 864e5, VS = "\uFE0E";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" })[c]);
+const g = (t) => `<span class="g">${t}${VS}</span>`;
+const noon = new Date(); noon.setHours(12, 0, 0, 0);
+const dayOf = (off) => { const d = new Date(noon); d.setDate(d.getDate() - off); return d; };
+const offOf = (d) => Math.round((noon - d) / DAY);
+const long = (off) => off === 0 ? "Today" : off === 1 ? "Yesterday" : dayOf(off).toLocaleDateString("en-GB", { weekday:"long", day:"numeric", month:"long" });
+const short = (off) => dayOf(off).toLocaleDateString("en-GB", { day:"numeric", month:"short" });
+const plural = (n) => `${n} dream${n === 1 ? "" : "s"}`;
+
+/* ── symbols: a few, with rough draft wording (the real wording is another question) ── */
+const SY = {
+  water: { f:"water sea ocean waves wave river lake", grp:"Nature", j:"Your feelings below the surface, the part of you that moves before you name it.", p:"A feeling you are holding back, or one you want to sink into.", t:"Cleansing, and a fresh start within you." },
+  house: { f:"house houses home", grp:"Places", j:"You, room by room: each room is a side of yourself.", p:"Your sense of safety, first learned with those who raised you.", t:"Shelter, and what you have built." },
+  door: { f:"door doors doorway", grp:"Places", j:"A way into a part of yourself you have not met yet.", p:"A wish to go in, and the fear that keeps your hand off the handle.", t:"An opening you may choose." },
+  bear: { f:"bear bears", grp:"Animals", j:"Your own strength, and the instinct that rests until it is needed.", p:"Anger or protectiveness in you that feels too big to show.", t:"Courage, and healing through rest." },
+  forest: { f:"forest woods trees", grp:"Nature", j:"The unconscious, what you do not yet know about yourself.", p:"Being lost in a wish or worry you cannot see the edge of.", t:"Growth, and shelter while you change." },
+  stairs: { f:"stairs staircase steps", grp:"Places", j:"Moving between levels of yourself, down to the hidden or up to the known.", p:"Effort toward something you want, and doubt about reaching it.", t:"Rising step by step." },
+  key: { f:"key keys", grp:"Things", j:"The insight that lets you into a closed part of yourself.", p:"A wish for control over what is let in or kept out.", t:"Knowledge, and the right to enter." },
+  mother: { f:"mother mum mom", grp:"People", j:"The part of you that nurtures, and the part that holds on.", p:"Your earliest bond, and how you ask for care now.", t:"Nourishment and protection." },
+  train: { f:"train trains", grp:"Things", j:"The direction your life is taking, and whether you chose the track.", p:"Fear of missing out, or relief at being carried.", t:"" },
+  falling: { f:"falling fell fall", grp:"Actions", j:"Letting go of a position your ego has been holding.", p:"Losing control, both feared and wished for.", t:"" },
+  mirror: { f:"mirror mirrors", grp:"Things", j:"Your persona, the face you show, looking back at you.", p:"How you judge yourself, and the wish to be seen.", t:"Truth and self-knowledge." },
+  teeth: { f:"tooth teeth", grp:"Body", j:"Your power to take hold of life, loosening so it can change.", p:"Worry about how you appear, or words you held back.", t:"" },
+};
+const CARDS = ["the-moon","the-star","the-tower","strength","the-hermit","death","eight-of-cups","six-of-swords","ace-of-cups","queen-of-pentacles","the-high-priestess","nine-of-swords","temperance","the-fool","two-of-cups","knight-of-wands"];
+const cname = (c) => c.replace(/-/g, " ").replace(/\b(?!of\b|the\b)[a-z]|^[a-z]/g, (x) => x.toUpperCase());
+const D0 = () => [
+  { id:1, off:1, title:"The house under the sea", words:"I was back in the old house, but the windows were full of water. It was calm and green, like looking up from the bottom of a lake.\n\nThere was a bear asleep on the stairs. I had to step over it to reach the door, and I was more careful than afraid. My mother called from another room and I could not tell which one.", cotd:"the-moon", card:"strength" },
+  { id:2, off:4, title:"", words:"Running for a train with one shoe on. I had the key in my hand the whole time but I kept checking my pockets for it.", cotd:"the-fool" },
+  { id:3, off:4, title:"Red coat", words:"A woman in a red coat was waiting by the river. She said she had kept my place.", cotd:"the-fool", card:"queen-of-pentacles" },
+  { id:4, off:9, title:"The bear again", words:"A forest at night, snow, no sound at all. The bear walked ahead and looked back to see whether I was following.", card:"strength" },
+  { id:5, off:15, title:"A room I had never seen", words:"I found a door behind the wardrobe in our house. Behind it was a long room with a mirror at the end, and the mirror was full of water.", cotd:"the-high-priestess", card:"the-moon", rev:1 },
+  { id:6, off:23, title:"", words:"Falling, slowly, past the windows of a tall house. In every window somebody was having dinner.", cotd:"the-tower" },
+  { id:7, off:31, title:"Night sea", words:"Swimming at night. The sea was warm and I could see my mother on the shore holding a lamp.", cotd:"the-moon", card:"the-star" },
+  { id:8, off:44, title:"Stairs with no end", words:"The stairs kept going down and each landing had the same door.", cotd:"the-hermit", card:"the-moon" },
+];
+const MEAN0 = () => [ { s:"water", x:"Everything I did not say to her that week.", off:31, d:7 }, { s:"water", x:"Calm this time. I am not fighting it.", off:15, d:5 }, { s:"bear", x:"The strong part of me, taking its time.", off:9, d:4 }, { s:"red coat", x:"Me, when I was braver.", off:4, d:3 } ];
+const TR = [["☉","Sun trine your Moon"],["♀","Venus square your Mars"],["♄","Saturn conjunct your Sun"],["♆","Neptune sextile your Venus"],["♇","Pluto trine your Mercury"],["♂","Mars opposite your Saturn"]];
+const TM = ["Moon square your Sun","Moon trine your Venus","Moon conjunct your Neptune"];
+
+const NAMES = { A:"Tabs", B:"Blank page first", C:"Moon calendar" }, STATES = { full:"With dreams", nochart:"No My chart", empty:"First visit" };
+const q = new URLSearchParams(location.search);
+const S = { v: NAMES[q.get("variant")] ? q.get("variant") : "A", st: STATES[q.get("state")] ? q.get("state") : "full" };
+let dreams, means, own;
+function start() {
+  dreams = S.st === "empty" ? [] : D0(); means = S.st === "empty" ? [] : MEAN0(); own = S.st === "empty" ? [] : ["red coat"];
+  Object.assign(S, { page:"main", tab:"Dreams", id:null, sel:null, mon:0, span:"30 days", box:null, more:false, tile:null, half:"The dream", srch:"", grp:"All", draft:{ off:0, title:"", words:"" }, back:[] });
+}
+
+/* ── finding symbols ── */
+const low = (s) => s.toLowerCase().replace(/’/g, "'");
+const FORM = {}; for (const k in SY) SY[k].f.split(" ").forEach((w) => FORM[w] = k);
+function parts(d) {
+  const tk = d.words.split(/([\p{L}'’]+)/u), out = [], rem = d.rem || [];   // odd places are words
+  for (let i = 0; i < tk.length; i++) {
+    if (i % 2 === 0) { if (tk[i]) out.push({ x:tk[i] }); continue; }
+    const o = own.map((p) => p.split(" ")).sort((a, b) => b.length - a.length).find((p) => p.every((w, n) => tk[i + n*2] && low(tk[i + n*2]) === w));
+    if (o && !rem.includes(o.join(" "))) { out.push({ x:tk.slice(i, i + o.length*2 - 1).join(""), s:o.join(" ") }); i += o.length*2 - 2; continue; }
+    const s = FORM[low(tk[i])];
+    out.push(s && !rem.includes(s) ? { x:tk[i], s } : { x:tk[i], i });
+  }
+  return out;
+}
+const symsOf = (d) => [...new Set([...parts(d).filter((p) => p.s).map((p) => p.s), ...(d.add || [])])];
+const withSym = (s) => dreams.filter((d) => symsOf(d).includes(s));
+const nameOf = (d) => d.title || d.words.split(/\s+/).slice(0, 5).join(" ") + "…";
+const newest = (l) => [...l].sort((a, b) => a.off - b.off || b.id - a.id);
+const get = (id) => dreams.find((d) => d.id === +id);
+
+/* ── small pieces ── */
+const bar = (back, title) => `<header class="bar"><button class="link" data-do="back">‹ ${back}</button><span class="title">${title}</span><span class="bar-space"></span></header>`;
+const sec = (h, r, b) => `<section class="sec"><div class="sh"><span>${h}</span>${r}</div>${b}</section>`;
+const lk = (t, a, x = "") => `<button class="lk" data-do="${a}" data-x="${x}">${t}</button>`;
+const segs = (l, on, a) => `<div class="segs">${l.map((x) => `<button class="${x === on ? "on" : ""}" data-do="${a}" data-x="${x}">${x}</button>`).join("")}</div>`;
+const dRow = (d) => `<button class="d" data-do="dream" data-x="${d.id}"><div class="when">${long(d.off)}</div><div class="name">${esc(nameOf(d))}</div>${d.title ? `<div class="bit">${esc(d.words)}</div>` : ""}</button>`;
+const none = `<p class="mut center" style="padding:26px 0">No dreams yet.</p>`;
+const ang = (off) => Astronomy.MoonPhase(dayOf(off));
+const phase = (off) => { const a = ang(off), n = 12.2*1.5; return a < n || a > 360 - n ? "New Moon" : Math.abs(a - 180) < n ? "Full Moon" : a < 180 ? "Growing Moon" : "Shrinking Moon"; };
+function moon(off, s = 24) { const a = ang(off), r = 10, k = Math.cos(a*Math.PI/180)*r, wax = a < 180;
+  return `<svg class="moon" width="${s}" height="${s}" viewBox="-12 -12 24 24"><circle r="${r}" fill="#26222f" stroke="rgba(201,169,110,.55)" stroke-width=".7"/><path fill="#f3dfae" d="M0 ${-r} A${r} ${r} 0 0 ${wax ? 1 : 0} 0 ${r} A${Math.abs(k)} ${r} 0 0 ${(k > 0) === wax ? 0 : 1} 0 ${-r}Z"/></svg>`; }
+function month(moons) {
+  const f = new Date(noon.getFullYear(), noon.getMonth() + S.mon, 1, 12), n = new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate(), lead = (f.getDay() + 6) % 7;
+  let h = `<div class="mhead"><button data-do="mon" data-x="-1" aria-label="Month before">‹</button><b>${f.toLocaleDateString("en-GB", { month:"long", year:"numeric" })}</b><button data-do="mon" data-x="1" aria-label="Month after" ${S.mon >= 0 ? 'style="visibility:hidden"' : ""}>›</button></div><div class="month ${moons ? "moons" : ""}">` + [..."MTWTFSS"].map((x) => `<i>${x}</i>`).join("") + "<span></span>".repeat(lead);
+  for (let d = 1; d <= n; d++) { const off = offOf(new Date(f.getFullYear(), f.getMonth(), d, 12)), c = dreams.filter((x) => x.off === off).length;
+    h += `<button data-do="day" data-x="${off}" ${off < 0 ? "disabled" : ""} class="${c ? "has" : ""} ${off === 0 ? "now" : ""} ${S.sel === off ? "sel" : ""}">${moons ? moon(off) : ""}${d}${c ? `<span class="dots">${"<span></span>".repeat(c)}</span>` : ""}</button>`; }
+  return h + "</div>";
+}
+const inMonth = () => { const f = new Date(noon.getFullYear(), noon.getMonth() + S.mon, 1), e = new Date(f.getFullYear(), f.getMonth() + 1, 1); return newest(dreams.filter((d) => dayOf(d.off) >= f && dayOf(d.off) < e)); };
+const dayList = (off) => { const l = newest(dreams.filter((d) => d.off === off)); return sec(long(off), "", l.map(dRow).join("") + `<div class="after">${lk(l.length ? "Write another →" : "Write a dream for this day →", "write", off)}</div>`); };
+const words = (d) => `<div class="words">${parts(d).map((p) => p.s ? `<span class="hl" data-do="sym" data-x="${p.s}">${esc(p.x)}</span>` : p.i !== undefined ? `<span class="w" data-i="${p.i}">${esc(p.x)}</span>` : esc(p.x)).join("")}</div>`;
+const tags = (d) => `<div class="tags">${symsOf(d).map((s) => `<button data-do="sym" data-x="${s}">${s}</button>`).join("")}<button class="add" data-do="addsym">+ symbol</button></div>`;
+const head = (d) => `<div class="dh"><div class="mut">${long(d.off)}</div>${d.title ? `<h2>${esc(d.title)}</h2>` : ""}</div>`;
+const editRow = `<div class="quiet">${lk("Edit", "edit")}${lk("Delete", "del")}</div>`;
+const img = (c, rev) => `<img src="../cards/small/${c}.jpg" alt="" class="${rev ? "rev" : ""}">`;
+const cotd = (d) => d.cotd ? `<div class="cd"><div class="cap">Card of the day</div>${img(d.cotd)}<div class="nm">${cname(d.cotd)}</div></div>` : "";
+const dcard = (d) => `<div class="cd"><div class="cap">Dream card</div>${d.card ? img(d.card, d.rev) + `<div class="nm">${cname(d.card)}</div>${d.rev ? '<div class="mut">reversed</div>' : ""}${lk("Change", "change")}` : `<div class="slot">${lk("Draw", "draw")}${lk("Choose", "choose")}</div>`}</div>`;
+const moonRow = (d) => `<div class="r"><span>${moon(d.off)}</span><span class="t">${phase(d.off)}</span></div>`;
+function sky(d) {
+  if (S.st === "nochart") return moonRow(d) + `<p class="mut">Transits show here once a chart is marked "My chart".</p>`;
+  const a = [0, 1, 2, 3].map((n) => TR[(d.id + n) % TR.length]), row = ([s, t]) => `<div class="r"><span class="g">${s}${VS}</span><span class="t">${t}</span></div>`;
+  return moonRow(d) + a.slice(0, S.more ? 9 : 2).map(row).join("") + (S.more ? TM.map((t) => row(["☽", t])).join("") + row(["☿", "Mercury enters Capricorn"]) : `<div class="after">${lk(`All ${a.length + TM.length + 1} →`, "more")}</div>`);
+}
+function writer() { const w = S.draft;
+  return `<div class="write"><div class="center"><input class="dt" type="date" data-f="date" max="${iso(0)}" value="${iso(w.off)}"></div><input class="tt" data-f="title" placeholder="Title, if you like" value="${esc(w.title)}"><textarea data-f="words" placeholder="What did you dream?">${esc(w.words)}</textarea><button class="pill big" data-do="save">Save dream</button></div>`; }
+const iso = (off) => { const d = dayOf(off); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+
+/* ── symbol browser, one symbol, patterns: the same in all three ── */
+function symbols() {
+  const all = [...Object.keys(SY), ...own].sort(), gr = ["All", "Yours", ...new Set(Object.values(SY).map((s) => s.grp))];
+  const l = all.filter((s) => s.includes(low(S.srch)) && (S.grp === "All" || (S.grp === "Yours" ? means.some((m) => m.s === s) : SY[s]?.grp === S.grp)));
+  return `<div class="hist-search"><input data-f="srch" placeholder="Search symbols" value="${esc(S.srch)}"></div><div class="tags" style="justify-content:center;margin:12px 0 6px">${gr.map((x) => `<button data-do="grp" data-x="${x}" ${x === S.grp ? 'style="border-color:var(--gold);color:#ffe6a8"' : ""}>${x}</button>`).join("")}</div>`
+    + l.map((s) => { const n = withSym(s).length; return `<button class="r no" data-do="sympage" data-x="${s}"><span class="t">${s}</span><span class="v">${n ? plural(n) : ""}</span></button>`; }).join("") + `<div class="after center">${lk("+ Add your own symbol", "newsym")}</div>`;
+}
+const mine = (s) => means.filter((m) => m.s === s).sort((a, b) => a.off - b.off).map((m) => `<div class="m"><span class="k">${short(m.off)}${get(m.d) ? " · " + esc(nameOf(get(m.d))) : ""}</span>${esc(m.x)}</div>`).join("");
+const built = (s) => SY[s] ? [["Jungian","j"],["Psychodynamic","p"],["Traditional","t"]].filter(([, k]) => SY[s][k]).map(([n, k]) => `<div class="m"><span class="k">${n}</span>${SY[s][k]}</div>`).join("") : "";
+const symPage = (s) => `<div class="sym"><h2>${s}</h2></div>` + (mine(s) ? sec("Your meanings", "", mine(s)) : "") + (built(s) ? sec("Meanings", "", built(s)) : "") + (withSym(s).length ? sec(plural(withSym(s).length), "", newest(withSym(s)).map(dRow).join("")) : "");
+function patt() {
+  const max = S.span === "30 days" ? 30 : S.span === "This year" ? offOf(new Date(noon.getFullYear(), 0, 1, 12)) : 1e6, l = dreams.filter((d) => d.off <= max);
+  const count = (f) => { const m = {}; l.forEach((d) => new Set(f(d)).forEach((k) => (m[k] = m[k] || []).push(d.id))); return Object.entries(m).filter(([, v]) => v.length > 1).sort((a, b) => b[1].length - a[1].length).slice(0, 5); };
+  const group = (h, f, nm = (k) => k, ic) => { const c = count(f); return c.length ? sec(h, "", c.map(([k, v]) => `<button class="r ${ic ? "" : "no"}" data-do="plist" data-x="${esc(JSON.stringify([nm(k), v, SY[k] || own.includes(k) ? k : ""]))}">${ic ? `<span>${ic(k, v)}</span>` : ""}<span class="t">${nm(k)}</span><span class="v">${plural(v.length)}</span></button>`).join("")) : ""; };
+  const pairs = (d) => { const s = symsOf(d).sort(), o = []; s.forEach((a, i) => s.slice(i + 1).forEach((b) => o.push(`${a} + ${b}`))); return o; };
+  const th = (k) => `<img src="../cards/small/${k}.jpg" alt="" style="width:22px;height:38px;object-fit:cover;border-radius:2px;display:block">`;
+  const body = [group("Symbols", symsOf), group("Together", pairs), group("Dream cards", (d) => d.card ? [d.card] : [], cname, th), group("Cards of the day", (d) => d.cotd ? [d.cotd] : [], cname, th),
+    S.st === "nochart" ? "" : group("Transits", (d) => [0, 1, 2, 3].map((n) => TR[(d.id + n) % 6]).filter(([s]) => "☉♀♂".includes(s)).map(([, t]) => t), undefined, (k) => g(TR.find((t) => t[1] === k)[0])),
+    group("Moon", (d) => [phase(d.off)], undefined, (k, v) => moon(get(v[0]).off))];
+  const has = body.filter(Boolean), half = Math.ceil(has.length/2);
+  return segs(["30 days","This year","All time"], S.span, "span") + `<p class="center mut">${plural(l.length)}</p>` + (has.length ? `<div class="cols"><div>${has.slice(0, half).join("")}</div><div>${has.slice(half).join("")}</div></div>` : `<p class="center mut" style="padding:26px 0">Nothing has come back yet.</p>`);
+}
+function shared() {   // pages reached from inside, same in every layout
+  if (S.page === "home") return `<div class="home4"><h1>Bearcana</h1><div class="home-links"><button class="pill">Browse the cards</button><button class="pill">Your history</button><button class="pill">Astrology</button><button class="pill new" data-do="enter">Dream Roarnle</button></div></div>`;
+  if (S.page === "write") return bar("Back", S.draft.id ? "Edit dream" : "New dream") + writer();
+  if (S.page === "sympage") return bar("Back", "Symbol") + symPage(S.sym);
+  if (S.page === "plist") { const [n, ids, s] = S.pl; return bar("Back", "Pattern") + `<div class="sym"><h2>${n}</h2></div>` + sec(plural(ids.length), s ? lk("Its meanings →", "sympage", s) : "", newest(ids.map(get).filter(Boolean)).map(dRow).join("")); }
+  if (S.page === "symbols") return bar("Back", "Symbols") + symbols();
+  if (S.page === "patterns") return bar("Back", "Patterns") + patt();
+}
+
+/* A: tabs, like Astrology. A dream is one long page: words, symbols, cards, sky */
+function A() {
+  if (S.page === "dream") { const d = get(S.id); return bar("Back", "Dream") + `<div class="cols read"><div>${head(d)}${words(d)}${tags(d)}</div><div>${sec("Cards", "", `<div class="duo" ${d.cotd ? "" : 'style="grid-template-columns:1fr"'}>${cotd(d)}${dcard(d)}</div>`)}${sec("The sky that day", "", sky(d))}</div></div>${editRow}`; }
+  const t = `<div class="tabs">${["Dreams","Symbols","Patterns"].map((x) => `<button class="${S.tab === x ? "on" : ""}" data-do="tab" data-x="${x}">${x}</button>`).join("")}</div>`;
+  const l = inMonth();
+  return bar("Home", "Dream Roarnle") + t + (S.tab === "Symbols" ? symbols() : S.tab === "Patterns" ? patt() : `<div class="cols"><div>${month()}<button class="pill big" data-do="write" data-x="${S.sel ?? 0}">Write a dream</button></div><div>${S.sel !== null ? dayList(S.sel) : l.length ? sec("This month", "", l.map(dRow).join("")) : none}</div></div>`);
+}
+/* B: opens on a blank page to write on. In a dream, the day is three tiles; one opens at a time */
+function B() {
+  if (S.page === "dream") { const d = get(S.id), T = (k, top, sub) => `<button class="${S.tile === k ? "on" : ""}" data-do="tile" data-x="${k}">${top}<span>${sub}</span></button>`;
+    const n = d.cotd ? "" : "two";
+    return bar("Back", "Dream") + head(d) + words(d) + tags(d) + `<div class="tiles ${n}">${d.cotd ? T("cotd", img(d.cotd), "Card of the day") : ""}${T("card", d.card ? img(d.card, d.rev) : '<span class="g" style="font-size:1.5rem">+</span>', "Dream card")}${T("sky", moon(d.off, 40), "The sky")}</div><div class="open">${S.tile === "cotd" ? cotd(d) : S.tile === "card" ? dcard(d) : S.tile === "sky" ? sky(d) : ""}</div>` + editRow; }
+  if (S.page === "calendar") return bar("Back", "Calendar") + month() + (S.sel !== null ? dayList(S.sel) : "");
+  return bar("Home", "Dream Roarnle") + writer() + `<div class="quiet" style="margin:18px 0 0">${lk("Calendar", "go", "calendar")}${lk("Symbols", "go", "symbols")}${lk("Patterns", "go", "patterns")}</div>` + (dreams.length ? sec("Dreams", "", newest(dreams).map(dRow).join("")) : "");
+}
+/* C: a calendar of moons, dream nights lit. In a dream, a switch between the dream and its day. On a computer the calendar stays beside it */
+function C() {
+  const cal = month(true) + `<div class="quiet" style="margin-top:18px">${lk("Symbols", "go", "symbols")}${lk("Patterns", "go", "patterns")}</div>`;
+  const view = (d) => { const p = S.half === "The dream"; return head(d) + segs(["The dream","The day"], S.half, "half") + (p ? words(d) + tags(d) + `<div style="margin-top:30px">${dcard(d)}</div>` + editRow : `<div style="margin-top:18px">${cotd(d)}</div>` + sec("The sky", "", sky(d))); };
+  if (S.page === "dream") return bar("Back", "Dream Roarnle") + `<div class="cols"><div class="side">${cal}</div><div>${view(get(S.id))}</div></div>`;
+  const last = newest(dreams)[0];
+  return bar("Home", "Dream Roarnle") + `<div class="cols"><div>${cal}</div><div>${S.sel !== null ? dayList(S.sel) : `<button class="pill big" data-do="write" data-x="0">Write last night's dream</button>${last ? sec("Last dream", "", dRow(last)) : none}`}</div></div>`;
+}
+
+/* ── the box ── */
+function box() {
+  const b = S.box; if (!b) return "";
+  const wrap = (i, f) => `<div class="scrim" data-do="close"></div><div class="sheet" role="dialog"><div class="in">${i}</div>${f ? `<div class="foot">${f}</div>` : ""}</div>`;
+  if (b.k === "add") { const has = symsOf(get(S.id)); return wrap(`<h3>Add a symbol</h3>` + [...Object.keys(SY), ...own].filter((s) => !has.includes(s)).sort().map((s) => `<button class="r no" data-do="addit" data-x="${s}"><span class="t">${s}</span></button>`).join("")); }
+  if (b.k === "cards") return wrap(`<h3 style="margin-bottom:14px">Choose a card</h3><div class="pickc">${CARDS.map((c) => `<button data-do="take" data-x="${c}">${img(c)}</button>`).join("")}</div>`);
+  if (b.k === "change") return wrap(`<h3>Replace ${cname(get(S.id).card)}?</h3><p class="mut center">The old card is not kept.</p>`, `<div class="frow">${lk("Draw another","draw")}${lk("Choose one","choose")}${lk("Remove it","nocard")}</div>`);
+  const foot = (ph) => `<textarea rows="2" data-f="mean" placeholder="${ph}">${esc(b.x || "")}</textarea><div class="frow">${b.k === "sym" ? lk("Not a symbol here", "rem", b.s) : lk("Cancel", "close")}<button class="pill" data-do="keep">Save</button></div>`;
+  if (b.k === "new") return wrap(`<h3>Your own symbol</h3><input data-f="nm" placeholder="Word or words" value="${esc(b.s || "")}" style="margin:14px 0 6px">`, foot("What does it mean to you?"));
+  const n = withSym(b.s).length;
+  if (b.k === "sym") return wrap(`<h3>${b.s}</h3><p class="mut center" style="margin:2px 0 8px">${plural(n)} · ${lk("Its page", "sympage", b.s)}</p>${mine(b.s) ? sec("Your meanings", "", mine(b.s)) : ""}${built(b.s) ? sec("Meanings", "", built(b.s)) : ""}`, foot("What did it mean in this dream?"));
+  const tk = get(S.id).words.split(/([\p{L}'’]+)/u);
+  const joins = (i, gap) => i > 0 && tk[i] && /^ +$/.test(tk[gap]);
+  return wrap(`<h3>${esc(heldText())}</h3><div class="grow">${joins(b.a - 2, b.a - 1) ? `<button class="chip" data-do="wider" data-x="-1">+ ${esc(tk[b.a - 2])}</button>` : ""}${joins(b.z + 2, b.z + 1) ? `<button class="chip" data-do="wider" data-x="1">+ ${esc(tk[b.z + 2])}</button>` : ""}</div><p class="mut center">Write a meaning and it becomes a symbol.</p>`, foot("What did it mean in this dream?"));
+}
+const heldText = () => low(get(S.id).words.split(/([\p{L}'’]+)/u).slice(S.box.a, S.box.z + 1).join(""));
+
+function draw(stay) {
+  const a = $("app"); a.innerHTML = shared() || { A, B, C }[S.v]();
+  a.className = "v" + S.v + (S.v !== "B" && ["main","dream"].includes(S.page) && !(S.v === "A" && S.page === "main" && S.tab === "Symbols") || S.page === "patterns" ? " wide" : "");
+  drawBox();
+  $("proto").innerHTML = `<button data-do="var" data-x="-1">◀</button><b>${S.v}: ${NAMES[S.v]}</b><button data-do="var" data-x="1">▶</button><button class="state" data-do="state">${STATES[S.st]}</button>`;
+  history.replaceState(null, "", `?variant=${S.v}&state=${S.st}`);
+}
+function drawBox() { $("over").innerHTML = box(); document.body.classList.toggle("sheeting", !!S.box); document.body.style.overflow = S.box ? "hidden" : ""; }
+const cyc = (l, c, d) => l[(l.indexOf(c) + d + l.length) % l.length];
+const go = (p) => { S.back.push([S.page, S.id, S.sym, S.pl, scrollY]); S.page = p; S.box = null; S.top = 0; };
+const DO = {
+  var: (x) => { S.v = cyc(["A","B","C"], S.v, +x); start(); S.top = 0; }, state: () => { S.st = cyc(Object.keys(STATES), S.st, 1); start(); S.top = 0; },
+  back: () => { const b = S.back.pop(); if (b) { [S.page, S.id, S.sym, S.pl, S.top] = b; if (S.page === "dream" && !get(S.id)) DO.back(); } else S.page = "home"; }, enter: () => { S.page = "main"; },
+  tab: (x) => { S.tab = x; }, go, mon: (x) => { S.mon += +x; S.sel = null; }, day: (x) => { S.sel = S.sel === +x ? null : +x; if (S.v === "C" && S.page === "dream") { S.page = "main"; S.back = []; } },
+  dream: (x) => { go("dream"); S.id = +x; S.more = false; S.tile = null; S.half = "The dream"; },
+  write: (x) => { S.draft = { off:+x || 0, title:"", words:"" }; go("write"); }, edit: () => { S.draft = { ...get(S.id) }; go("write"); },
+  del: () => { if (confirm("Delete this dream? This cannot be undone.")) { dreams = dreams.filter((d) => d.id !== S.id); DO.back(); } },
+  save: () => { const w = S.draft; if (!w.words.trim()) return; if (w.id) { Object.assign(get(w.id), w); DO.back(); } else { w.id = 1 + Math.max(0, ...dreams.map((d) => d.id)); dreams.push(w); if (S.page === "write") S.back.pop(), S.page = "main"; DO.dream(w.id); } S.draft = { off:0, title:"", words:"" }; },
+  sym: (x) => { S.box = { k:"sym", s:x }; }, close: () => { S.box = null; }, addsym: () => { S.box = { k:"add" }; }, addit: (x) => { const d = get(S.id); d.rem = (d.rem || []).filter((s) => s !== x); (d.add = d.add || []).push(x); S.box = { k:"sym", s:x }; },
+  rem: (x) => { const d = get(S.id); (d.rem = d.rem || []).push(x); d.add = (d.add || []).filter((s) => s !== x); S.box = null; },
+  wider: (x) => { x < 0 ? S.box.a -= 2 : S.box.z += 2; },
+  keep: () => { const b = S.box, x = (b.x || "").trim(), s = b.k === "hold" ? heldText() : low(b.s || "").trim(); if (!x || !s) { if (b.k === "sym") S.box = null; return; }
+    if (!SY[s] && !own.includes(s)) own.push(s); const d = b.k === "new" ? null : get(S.id); means.push({ s, x, off: d ? d.off : 0, d: d?.id }); S.box = null; },
+  newsym: () => { S.box = { k:"new" }; }, sympage: (x) => { go("sympage"); S.sym = x; }, plist: (x) => { go("plist"); S.pl = JSON.parse(x); },
+  span: (x) => { S.span = x; }, grp: (x) => { S.grp = x; }, more: () => { S.more = true; }, tile: (x) => { S.tile = S.tile === x ? null : x; }, half: (x) => { S.half = x; },
+  draw: () => { const d = get(S.id); d.card = CARDS[Math.random()*CARDS.length|0]; d.rev = Math.random() < .3; S.box = null; }, choose: () => { S.box = { k:"cards" }; }, take: (x) => { const d = get(S.id); d.card = x; d.rev = 0; S.box = null; }, change: () => { S.box = { k:"change" }; }, nocard: () => { delete get(S.id).card; S.box = null; },
+};
+let held = 0;
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-do]"); if (!b || Date.now() - held < 500) return;
+  S.top = null; const y = scrollY; DO[b.dataset.do](b.dataset.x); draw(); scrollTo(0, S.top ?? y); });
+document.addEventListener("input", (e) => { const f = e.target.dataset.f, v = e.target.value; if (!f) return;
+  if (f === "date") { if (v) S.draft.off = Math.max(0, offOf(new Date(v + "T12:00"))); } else if (f === "title" || f === "words") S.draft[f] = v; else if (f === "mean") S.box.x = v; else if (f === "nm") S.box.s = v;
+  else { S.srch = v; draw(); const i = document.querySelector('[data-f="srch"]'); i.focus(); i.setSelectionRange(v.length, v.length); } });
+/* press and hold a word */
+let hold = null; const drop = () => { if (hold) { clearTimeout(hold.t); hold.el.classList.remove("holding"); hold = null; } };
+document.addEventListener("pointerdown", (e) => { drop(); const w = e.target.closest(".words .w"); if (!w || e.button) return; w.classList.add("holding");
+  hold = { el:w, x:e.clientX, y:e.clientY, t:setTimeout(() => { const i = +w.dataset.i; drop(); held = Date.now(); navigator.vibrate?.(12); S.box = { k:"hold", a:i, z:i }; drawBox(); }, 450) }; });
+document.addEventListener("pointermove", (e) => { if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 9) drop(); });
+["pointerup","pointercancel"].forEach((n) => document.addEventListener(n, () => { drop(); if (S.box?.k === "hold" && Date.now() - held < 3000 && !S.box.up) { S.box.up = 1; held = Date.now(); } }));
+document.addEventListener("contextmenu", (e) => { if (e.target.closest(".words")) e.preventDefault(); });
+addEventListener("keydown", (e) => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === "Escape" && S.box) { S.box = null; draw(); } if (e.key === "ArrowLeft" || e.key === "ArrowRight") { DO.var(e.key === "ArrowLeft" ? -1 : 1); draw(); } });
+start(); draw();
+</script>
+</body>
+</html>
