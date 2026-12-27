@@ -200,7 +200,7 @@
     <form class="history-body own-form" id="ownForm" autocomplete="off"></form>
   </div>
 
-  <!-- 7. Astrology: so far only Sky now, the planets this moment -->
+  <!-- 7. Astrology: Sky now (the planets this moment) and Birth chart -->
   <div class="sheet" id="skySheet" hidden>
     <canvas class="sky sky-stars" id="skyStars" aria-hidden="true"></canvas>
     <header class="bar">
@@ -208,7 +208,12 @@
       <span class="bar-title">Astrology</span>
       <span class="bar-space"></span>
     </header>
+    <nav class="astro-tabs" id="astroTabs">
+      <button data-tab="sky" class="on" aria-pressed="true">Sky now</button>
+      <button data-tab="birth" aria-pressed="false">Birth chart</button>
+    </nav>
     <div class="history-body sky-body" id="skyBody"></div>
+    <div class="history-body sky-body" id="birthBody" hidden></div>
   </div>
 
   <script src="cloud.js"></script>
@@ -238,6 +243,9 @@
   <script src="js/choose-card.js"></script>
   <script src="js/chart-math.js"></script>
   <script src="js/sky.js"></script>
+  <script src="js/old-zones.js"></script>
+  <script src="js/birth-place.js"></script>
+  <script src="js/birth-chart.js"></script>
   <script src="js/history.js"></script>
   <script src="js/drive.js"></script>
   <script src="js/reading-notes.js"></script>

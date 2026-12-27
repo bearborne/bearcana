@@ -1,6 +1,12 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-28: birth chart wheel shows which sign each house belongs to: every number sits where its house starts, and tapping it draws one line round the house and its sign (picked from `labs/house-sign-mockups.html`, idea 6). Checked in phone and computer size on the PC; not on a phone. Cache tarot-v195, pushed.**
+
+**2026-12-27: three card fixes: reversed cards show the Challenge tile again (4 cards got their own reversed line), no empty gap between Key ideas and Gaze, and the fan's star no longer keeps running after a pick made while the fan is still opening. Checked in the PC browser at computer and phone size. Pushed with tarot-v195.**
+
+**2026-12-27: Astrology step 2 built: a Birth chart tab with a birth form (70,280 towns, old clock changes corrected) and the chart: wheel, planets, aspects, houses, with house numbers in the outer ring. Houses match the test charts within a minute. Checked in phone and computer size on the PC and offline; not on a phone. Pushed with tarot-v195.**
+
 **2026-12-27: Astrology step 1 built: the home button says "Astrology", planets match astro-charts.com to the minute on 13 test charts (`js/chart-math.js`, checked by `labs/chart-check.html`), the wheel runs anticlockwise, the Moon one-liners are gone. Checked in phone and computer size on the PC and offline; not on a phone. Cache tarot-v192, pushed.**
 
 **2026-12-27: Astrology and Dream Roarnle planning finished: all 16 questions settled and both build plans written (`.scratch/astrology-and-dreams/astrology-spec.md` and `dream-roarnle-spec.md`). Phone test page `labs/phone-test.html` tried on the iPhone: speed and old clocks pass, press and hold gets checked again when dream symbols are built. Round 2 of the test page is made but not tried. No app code yet.**
@@ -60,7 +66,8 @@ Short wide windows (not committed, cache tarot-v167): the spread table's fixed g
 All of the above committed and pushed on `feature/icon-editor` (cache tarot-v172), plus: end-of-reading buttons (Reading summary / New reading / Quick reading) smaller on computer screens only.
 
 ## Next
-- Try the new Astrology page on the phone, then Astrology step 2, the birth chart (`.scratch/astrology-and-dreams/astrology-spec.md`)
+- Tap the house numbers on the birth chart wheel on the real phone: easy to hit, and does the line draw smoothly?
+- Compare your own birth chart with astro-charts.com on the phone, then Astrology step 3, saved charts and Manage data (`.scratch/astrology-and-dreams/astrology-spec.md`)
 - Try the new smoothness and the "Read the card" button on the real phone (tarot-v191)
 - Push the portal entrance, then watch it on the real phone
 - Check the new constellation pen drawing is smooth on the real phone

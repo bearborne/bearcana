@@ -135,3 +135,77 @@ function zodiacAt(lon) {
   const m = Math.round(wrap360(lon) * 60) % 21600;
   return { sign: Math.floor(m / 1800), deg: Math.floor(m % 1800 / 60), min: m % 60, minutes: m };
 }
+
+// ── A birth chart: angles, houses and aspects ──
+// The 12 house starts for a moment and place, the Ascendant first. Placidus,
+// which splits the time each part of the sky takes to rise; near the poles
+// some of it never rises, and Porphyry's houses (each quarter in three) stand in.
+function houseStarts(date, lat, east) {
+  const time = Astronomy.MakeTime(date), tilt = Astronomy.e_tilt(time).tobl * DEG, up = Math.tan(lat * DEG);
+  const ra0 = Astronomy.SiderealTime(time) * 15 + east;   // the part of the sky due south, in degrees
+  const toZodiac = (ra) => wrap360(Math.atan2(Math.sin(ra * DEG), Math.cos(ra * DEG) * Math.cos(tilt)) / DEG);
+  const mc = toZodiac(ra0);
+  let asc = wrap360(Math.atan2(Math.cos(ra0 * DEG), -(Math.sin(ra0 * DEG) * Math.cos(tilt) + up * Math.sin(tilt))) / DEG);
+  if (wrap360(asc - mc) > 180) asc = wrap360(asc + 180);   // can happen near the poles
+  const placidus = Math.abs(lat) + tilt / DEG < 90;
+  const start = (turn, share) => {   // tried again and again until it settles
+    let ra = ra0 + turn;
+    for (let i = 0; i < 100; i++) {
+      const dec = Math.asin(Math.sin(tilt) * Math.sin(toZodiac(ra) * DEG));
+      const next = ra0 + turn + share * Math.asin(Math.max(-1, Math.min(1, up * Math.tan(dec)))) / DEG;
+      if (Math.abs(next - ra) < 1e-7) break;
+      ra = next;
+    }
+    return toZodiac(ra);
+  };
+  const above = wrap360(asc - mc) / 3, below = (180 - 3 * above) / 3;
+  const [h11, h12, h2, h3] = placidus ? [start(30, 1 / 3), start(60, 2 / 3), start(120, 2 / 3), start(150, 1 / 3)]
+    : [mc + above, mc + 2 * above, asc + below, asc + 2 * below];
+  const starts = [asc, h2, h3, mc + 180, h11 + 180, h12 + 180, asc + 180, h2 + 180, h3 + 180, mc, h11, h12].map(wrap360);
+  return { starts, placidus };
+}
+
+const CHART_BODIES = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto",
+  "Chiron", "North Node", "Lilith"];
+const POINTS_BEYOND = ["Ascendant", "Midheaven", "North Node", "Lilith", "Chiron"];
+// Angle, name, and how far from exact still counts: between two planets, and
+// when either end is one of the points beyond the planets.
+const MAIN_ASPECTS = [[0, "conjunction", 8, 3], [60, "sextile", 5, 3], [90, "square", 8, 3], [120, "trine", 8, 3], [180, "opposition", 8, 3]];
+const SMALL_ASPECTS = [[30, "semisextile", 2, 1], [45, "semisquare", 2, 1], [72, "quintile", 2, 1],
+  [135, "sesquiquadrate", 2, 1], [144, "biquintile", 2, 1], [150, "quincunx", 2, 1]];
+
+function aspectsIn(points, kinds) {
+  const found = [];
+  points.forEach((a, i) => points.slice(i + 1).forEach((b) => {
+    if (a.name === "Ascendant" && b.name === "Midheaven") return;
+    const apart = Math.abs(((a.lon - b.lon + 540) % 360) - 180);
+    const beyond = POINTS_BEYOND.includes(a.name) || POINTS_BEYOND.includes(b.name);
+    kinds.forEach(([angle, name, orb, small]) => {
+      const off = Math.abs(apart - angle);
+      if (off <= (beyond ? small : orb)) found.push({ a: a.name, b: b.name, name, off });
+    });
+  }));
+  return found.sort((x, y) => x.off - y.off);
+}
+
+// date: the moment of birth. With no known time, pass noon and timeKnown false:
+// no Ascendant, Midheaven or houses then.
+function birthChart({ date, lat, east, timeKnown = true }) {
+  const later = new Date(+date + 36e5);
+  const points = CHART_BODIES.map((name) => {
+    const lon = eclipticLon(name, date);
+    return { name, lon, retro: ((eclipticLon(name, later) - lon + 540) % 360) - 180 < 0 };
+  });
+  let starts = null, placidus = true;
+  if (timeKnown) {
+    ({ starts, placidus } = houseStarts(date, lat, east));
+    points.push({ name: "Ascendant", lon: starts[0] }, { name: "Midheaven", lon: starts[9] });
+  }
+  points.forEach((p) => {
+    Object.assign(p, zodiacAt(p.lon));
+    if (starts) p.house = starts.findIndex((s, i) => wrap360(p.lon - s) < wrap360(starts[(i + 1) % 12] - s)) + 1;
+    if (p.name === "Ascendant") p.house = 1;
+    if (p.name === "Midheaven") p.house = 10;
+  });
+  return { points, starts, placidus, main: aspectsIn(points, MAIN_ASPECTS), small: aspectsIn(points, SMALL_ASPECTS) };
+}

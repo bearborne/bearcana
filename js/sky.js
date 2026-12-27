@@ -1,5 +1,5 @@
-// Astrology: the page for everything about the sky. So far it holds Sky now,
-// where the planets are at any moment.
+// Astrology: the page for everything about the sky. This file holds Sky now,
+// where the planets are at any moment; the Birth chart tab is js/birth-chart.js.
 // Part of the app; the files in js/ load in the order listed in index.html.
 
 // ── Sky now: where the planets are, at any moment ──────
@@ -136,12 +136,8 @@ function svgEl(parent, tag, attrs = {}, txt) {
   return e;
 }
 
-function buildWheel() {
-  const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("viewBox", "-150 -150 300 300");
-  svg.setAttribute("class", "sky-wheel");
-  svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", "Zodiac chart");
+// The circles every wheel shares: the turning runes, and the zodiac's two lines.
+function wheelRings(svg) {
   const ring = (r, cls = "w-line") => svgEl(svg, "circle", { r, class: cls });
 
   // The turning band of runes, between two circles, broken by small node circles.
@@ -155,9 +151,18 @@ function buildWheel() {
       transform: `translate(${x} ${y}) rotate(${deg + 90}) scale(.25) translate(-6 -8)` });
   }
   ring(WR.runesOut, "w-line w-runering"); ring(WR.runesIn, "w-faint w-runering");
+  ring(WR.zOut); ring(WR.zIn);
+}
+
+function buildWheel() {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "-150 -150 300 300");
+  svg.setAttribute("class", "sky-wheel");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "Zodiac chart");
+  wheelRings(svg);
 
   // The zodiac band: a line where each sign begins, a small tick every 10°.
-  ring(WR.zOut); ring(WR.zIn);
   for (let d = 0; d < 360; d += 10) {
     const [x1, y1] = wheelXY(d, WR.zIn), [x2, y2] = wheelXY(d, d % 30 ? WR.zIn + 3 : WR.zOut);
     svgEl(svg, "line", { x1, y1, x2, y2, class: d % 30 ? "w-faint" : "w-line" });
@@ -170,7 +175,7 @@ function buildWheel() {
   // The hexagram, its points on the zodiac's inner line, and the small circle at the centre.
   const hex = [0, 1].map((t) => [0, 1, 2].map((k) => wheelXY(90 + t * 60 + k * 120, WR.zIn)));
   hex.forEach((pts) => svgEl(svg, "polygon", { points: pts.map((p) => p.join(",")).join(" "), class: "w-hex" }));
-  ring(WR.core, "w-faint");
+  svgEl(svg, "circle", { r: WR.core, class: "w-faint" });
 
   // The planets: each turns round the centre, so a step makes it glide.
   const layer = svgEl(svg, "g");
@@ -265,7 +270,7 @@ function skyHot(body) {
   Object.entries(WHEEL.planets).forEach(([b, p]) => p.orbit.classList.toggle("hot", b === body));
   const sign = !body ? -1 : WHEEL.hotSign ?? WHEEL.planets[body].sign;
   WHEEL.signs.forEach((t, i) => t.classList.toggle("hot", i === sign));
-  document.querySelectorAll("#skySheet .sky-row").forEach((r) => r.classList.toggle("hot", r.dataset.body === body));
+  document.querySelectorAll("#skyBody .sky-row").forEach((r) => r.classList.toggle("hot", r.dataset.body === body));
 }
 
 // The sheet's own night sky, like the home screen's.
@@ -357,7 +362,7 @@ function renderSky(opening = false) {
     // A click opens when it came into its sign and when it changes next; a second click closes it.
     row.addEventListener("click", (e) => {
       SKY.open = SKY.open === p.body ? null : p.body;
-      document.querySelectorAll("#skySheet .sky-row").forEach((r) => {
+      document.querySelectorAll("#skyBody .sky-row").forEach((r) => {
         r.classList.toggle("open", r.dataset.body === SKY.open);
         r.querySelector(".sky-changes")?.remove();
       });
@@ -405,6 +410,7 @@ $("skyBtn").addEventListener("click", () => {
   SKY.at = null;
   SKY.shown = {};
   SKY.open = null;
+  astroTab("sky");
   renderSky(true);
   bloomFromButton($("skySheet"), $("skyBtn"));
   skyField.size();

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>House and sign mock-ups</title>
+<!-- PROTOTYPE, throwaway. Question: on the birth chart wheel, how do we show which
+     zodiac sign each house belongs to (the sign its starting line falls in)?
+     Six ideas, switched with ?idea=1..6 (6 merges 3 and 4); ?chart=0..3 picks the sample. Every
+     sample is a made-up birth. The numbers in CHARTS came out of the app's own
+     js/chart-math.js and are kept here so the page also works as a single file. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Noto+Sans+Symbols&family=Noto+Sans+Symbols+2&family=Literata:opsz,wght@7..72,400&display=swap">
+<style>
+  :root { --bg:#15131c; --ink:#e9e2d3; --muted:#a79f8f; --gold:#c9a96e; --hot:#ffe6a8; --line:rgba(201,169,110,.55); --faint:rgba(201,169,110,.25);
+    --fell:"IM Fell English SC", Georgia, serif; --read:"Literata", Georgia, serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 var(--read); -webkit-tap-highlight-color:transparent; }
+  main { max-width:460px; margin:0 auto; padding:18px 18px 110px; text-align:center; }
+  h1 { margin:0; font:400 1.45rem/1.2 var(--fell); color:var(--gold); }
+  p { margin:6px 0 0; }
+  .muted { color:var(--muted); font-size:.92rem; }
+  button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+  button:focus-visible { outline:1px solid var(--gold); outline-offset:3px; }
+  #charts { display:grid; grid-template-columns:repeat(4,auto); margin:16px 0 0; border-block:1px solid var(--faint); }
+  #charts button { min-height:44px; font-size:.85rem; line-height:1.2; color:var(--muted); }
+  #charts button[aria-pressed=true] { color:var(--gold); box-shadow:inset 0 -1px var(--gold); }
+  #facts { min-height:3em; }
+  svg { display:block; width:100%; margin:8px auto 0; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+  svg text { text-anchor:middle; dominant-baseline:central; font-family:"Noto Sans Symbols","Noto Sans Symbols 2","Segoe UI Symbol",serif; }
+  .line { fill:none; stroke:var(--line); stroke-width:.8; }
+  .faint { fill:none; stroke:var(--faint); stroke-width:.7; }
+  .sign { font-size:11px; fill:var(--gold); }
+  svg .num { font:10px var(--read); fill:#ece0c6; }
+  .planet { font-size:14px; fill:#ece0c6; }
+  .planet.retro { fill:#e3a08c; }
+  svg .angle { font:italic 9.5px var(--read); fill:var(--muted); }
+  .tick { stroke:#ece0c6; stroke-width:1; }
+  .touch { fill:transparent; cursor:pointer; }
+  .point { cursor:pointer; }
+  .link { stroke:var(--hot); stroke-width:.9; }
+  .point, .sign, .num, .own, .coin { transition:opacity .25s, fill .25s; }
+  .hot, .hot text { fill:var(--hot) !important; opacity:1 !important; }
+  .focus .sign, .focus .num, .focus .own, .focus .coin { opacity:.45; }
+  .focus .coin .num { opacity:1; }
+  .focus .point { opacity:.45; }
+  .pfocus .point { opacity:.5; }
+  /* 1 thread */
+  .thread { fill:none; stroke:var(--gold); stroke-width:.9; opacity:.75; transition:opacity .25s; }
+  .focus .thread { opacity:.18; }
+  .thread.on { stroke:var(--hot); stroke-width:1.3; opacity:1 !important; }
+  /* 2 symbol beside number */
+  .own { font-size:10.5px; fill:var(--gold); }
+  /* 3 shape */
+  .shape { fill:rgba(201,169,110,.1); stroke:var(--hot); stroke-width:1.3; stroke-linejoin:round; }
+  /* 4 number on the line */
+  .coin circle { fill:var(--bg); stroke:var(--line); stroke-width:.8; }
+  .coin.on circle { stroke:var(--hot); } .coin.on { opacity:1 !important; }
+  .coin .gap, .coin.on .gap { stroke:none; }
+  .pin { fill:var(--gold); } .pin.on, .stem.on { fill:var(--hot); stroke:var(--hot); }
+  .reach { fill:none; stroke:var(--hot); stroke-width:1.6; }
+  /* 5 turning wheel */
+  .spin, .spin text { transition:transform .9s cubic-bezier(.3,.7,.3,1), opacity .25s, fill .25s; }
+  svg .mid1 { font:12px var(--read); fill:var(--muted); } svg .mid2 { font:15px var(--fell); fill:var(--hot); }
+  #say { min-height:4.4em; }
+  #say b { display:block; font:400 1.2rem/1.3 var(--fell); color:var(--gold); }
+  #play { min-height:44px; padding:0 14px; color:var(--gold); }
+  #play[hidden] { display:block; visibility:hidden; }
+  h2 { margin:18px 0 8px; font:400 1.1rem/1.2 var(--fell); color:var(--gold); }
+  #list { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(6,auto); grid-auto-flow:column; column-gap:22px; }
+  #list button { display:grid; grid-template-columns:1.6em 1fr; min-height:44px; align-items:center; text-align:left; border-bottom:1px solid var(--faint); }
+  #list button span:first-child { color:var(--gold); }
+  #list button.sel { color:var(--hot); }
+  details { margin-top:26px; text-align:left; color:var(--muted); font-size:.9rem; }
+  summary { min-height:44px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  details a { color:var(--gold); } li { margin:0 0 8px; }
+  #bar { position:fixed; inset:auto 0 0; background:#1f1b29; border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
+  #bar div { max-width:460px; margin:0 auto; display:grid; grid-template-columns:56px 1fr 56px; align-items:center; min-height:62px; text-align:center; }
+  #bar button { height:62px; font-size:1.7rem; color:var(--gold); }
+  #bar small { display:block; color:var(--muted); font-size:.8rem; } #bar span { font:400 1.1rem/1.2 var(--fell); }
+  @media (min-width:800px) { main { max-width:520px; } }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p id="what" class="muted"></p>
+  <div id="charts" role="group" aria-label="Sample chart"></div>
+  <p id="facts" class="muted"></p>
+  <div id="wheel"></div>
+  <button id="play"></button>
+  <p id="say" aria-live="polite"></p>
+  <h2>Houses</h2>
+  <div id="list"></div>
+  <details>
+    <summary>Where the ideas come from</summary>
+    <ul>
+      <li>A house takes the sign its starting line falls in: <a href="https://astrolibrary.org/?p=899">Astrology Library</a> and <a href="https://cafeastrology.com/articles/how-to-understand-read-chart-wheel.html">Cafe Astrology</a>.</li>
+      <li>Printed wheels write each start's degree at the outer edge, by the line (ideas 2 and 4): <a href="https://astrolibrary.org/?p=899">Astrology Library</a>.</li>
+      <li>Two houses sharing a sign and a sign with no house start go together: <a href="https://kerykeion.net/content/learn-astrology/natal-intercepted-signs-introduction">Kerykeion</a>.</li>
+      <li>Joining things with a line or a shared outline groups them strongly (ideas 1 and 3): <a href="https://lawsofux.com/law-of-uniform-connectedness">Laws of UX</a> and <a href="https://vis.cs.ucdavis.edu/vis2014papers/TVCG/papers/1973_20tvcg12-bae-2346998.pdf">IEEE visualisation paper, 2014</a>.</li>
+    </ul>
+  </details>
+</main>
+<nav id="bar" aria-label="Switch idea"><div>
+  <button id="prev" aria-label="Previous idea">‹</button>
+  <p style="margin:0"><small id="count"></small><span id="name"></span></p>
+  <button id="next" aria-label="Next idea">›</button>
+</div></nav>
+<script>
+const CHARTS = [
+{ t: "1992-03-14T21:50Z", lat: 51.5, east: -0.13, starts: [215.1937,243.161,278.5273,317.6858,350.9045,16.0602,35.1937,63.161,98.5273,137.6858,170.9045,196.0602], points: [['Sun',354.573,0],['Moon',121.5116,0],['Mercury',10.9965,0],['Venus',331.126,0],['Mars',319.7959,0],['Jupiter',157.7787,1],['Saturn',314.3366,0],['Uranus',287.4099,0],['Neptune',288.5928,0],['Pluto',232.8514,1],['Chiron',123.6355,1],['North Node',275.893,1],['Lilith',305.9149,0],['Ascendant',215.1937,0],['Midheaven',137.6858,0]], main: [['North Node','Ascendant'],['Lilith','Ascendant'],['Uranus','Neptune'],['Chiron','Ascendant'],['Sun','Pluto'],['Jupiter','North Node'],['Mars','Midheaven'],['Moon','Chiron'],['Chiron','Lilith'],['Jupiter','Ascendant'],['Mars','Pluto'],['Mercury','Saturn'],['Neptune','Pluto'],['Mars','Saturn'],['Mercury','Uranus'],['Venus','Jupiter'],['Sun','Moon'],['Mercury','Neptune']] },
+  { t: "1992-03-14T11:45Z", lat: 30.04, east: 31.24, starts: [119.9205,142.9632,169.7895,201.4633,236.0441,269.5557,299.9205,322.9632,349.7895,21.4633,56.0441,89.5557], points: [['Sun',354.1544,0],['Moon',115.4142,0],['Mercury',10.8584,0],['Venus',330.6073,0],['Mars',319.4711,0],['Jupiter',157.8296,1],['Saturn',314.2942,0],['Uranus',287.3967,0],['Neptune',288.5845,0],['Pluto',232.8559,1],['Chiron',123.6496,1],['North Node',275.9153,1],['Lilith',305.8682,0],['Ascendant',119.9205,0],['Midheaven',21.4633,0]], main: [['Uranus','Neptune'],['Sun','Moon'],['Sun','Pluto'],['Jupiter','North Node'],['Mars','Midheaven'],['Chiron','Lilith'],['Moon','Pluto'],['Neptune','Midheaven'],['Mars','Pluto'],['Mercury','Saturn'],['Neptune','Pluto'],['Mars','Saturn'],['Mercury','Uranus'],['Moon','Neptune'],['Venus','Jupiter'],['Mercury','Neptune'],['Venus','Pluto']] },
+  { t: "1992-03-14T22:30Z", lat: 51.5, east: -0.13, starts: [222.1982,251.2208,288.3515,327.982,0.1448,24.0059,42.1982,71.2208,108.3515,147.982,180.1448,204.0059], points: [['Sun',354.6006,0],['Moon',121.9163,0],['Mercury',11.0048,0],['Venus',331.1603,0],['Mars',319.8174,0],['Jupiter',157.7753,1],['Saturn',314.3394,0],['Uranus',287.4107,0],['Neptune',288.5934,0],['Pluto',232.8511,1],['Chiron',123.6346,1],['North Node',275.8916,1],['Lilith',305.918,0],['Ascendant',222.1982,0],['Midheaven',147.982,0]], main: [['Uranus','Neptune'],['Moon','Chiron'],['Sun','Pluto'],['Jupiter','North Node'],['Saturn','Ascendant'],['Chiron','Lilith'],['Mars','Pluto'],['Mercury','Saturn'],['Neptune','Pluto'],['Mars','Saturn'],['Mercury','Uranus'],['Venus','Jupiter'],['Sun','Moon'],['Mercury','Neptune']] },
+  { t: "1994-06-21T04:00Z", lat: 59.9, east: 10.7, starts: [111.5019,122.7283,137.0616,158.1781,194.2048,251.0336,291.5019,302.7283,317.0616,338.1781,14.2048,71.0336], points: [['Sun',89.571,0],['Moon',237.8316,0],['Mercury',96.0164,1],['Venus',126.8597,0],['Mars',50.8364,0],['Jupiter',214.9484,1],['Saturn',342.3998,0],['Uranus',295.3593,1],['Neptune',292.5762,1],['Pluto',235.8109,1],['Chiron',155.1098,0],['North Node',232.0325,1],['Lilith',38.3381,0],['Ascendant',111.5019,0],['Midheaven',338.1781,0]], main: [['Lilith','Midheaven'],['Jupiter','Chiron'],['Uranus','Pluto'],['North Node','Ascendant'],['Neptune','North Node'],['Mars','Ascendant'],['Mercury','Chiron'],['Mercury','Jupiter'],['Neptune','Ascendant'],['Mars','North Node'],['Venus','Lilith'],['Mars','Neptune'],['Venus','Jupiter'],['Moon','Pluto'],['Mercury','Midheaven'],['Mercury','Lilith'],['Moon','Uranus'],['Uranus','Neptune'],['Neptune','Pluto'],['Mars','Uranus'],['Mars','Pluto'],['Sun','Jupiter'],['Mercury','Saturn'],['Sun','Mercury'],['Moon','Mars'],['Jupiter','Saturn']] },
+];
+const TABS = ["Ordinary", "Sign’s end", "Shared sign", "Oslo"];
+const PLACES = ["London, 14 March 1992, 21:50 UTC", "Cairo, 14 March 1992, 11:45 UTC", "London, 14 March 1992, 22:30 UTC", "Oslo, 21 June 1994, 04:00 UTC"];
+const IDEAS = [
+  { name: "The thread", what: "A fine gold thread ties each number to its sign.", play: "Draw the threads again", first: null },
+  { name: "The sign moves in", what: "Each house wears its sign's symbol beside its number.", play: "Watch the signs move in", first: null },
+  { name: "One shape", what: "One outline wraps the house and its sign together.", play: "Draw the shape again", first: 0 },
+  { name: "Number on the line", what: "Each number sits where its house starts and points at its sign.", play: "Light up houses 1 to 12", first: null },
+  { name: "The wheel turns", what: "Tap a house: the wheel brings its start to the left and names the sign.", play: "Turn to the next house", first: 0 },
+  { name: "3 and 4 together", what: "Each number sits where its house starts. Tap it and one line runs round the house and its sign.", play: "Show houses 1 to 12", first: null },
+];
+const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+const SIGN_GLYPHS = [..."♈♉♊♋♌♍♎♏♐♑♒♓"];
+const GLYPHS = { Sun: "☉", Moon: "☽", Mercury: "☿", Venus: "♀", Mars: "♂", Jupiter: "♃", Saturn: "♄", Uranus: "♅", Neptune: "♆", Pluto: "♇", Chiron: "⚷", "North Node": "☊", Lilith: "⚸", Ascendant: "Asc", Midheaven: "MC" };
+const $ = (id) => document.getElementById(id), asText = (g) => g + "\uFE0E";
+const wrap360 = (x) => ((x % 360) + 360) % 360;
+const ordinal = (n) => `${n}${["th", "st", "nd", "rd"][n] || "th"}`;
+const and = (a) => a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a.at(-1)}`;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+// Same rounding as the app: to the nearest minute, then split up.
+function zodiacAt(lon) { const m = Math.round(wrap360(lon) * 60) % 21600; return { sign: Math.floor(m / 1800), deg: Math.floor(m % 1800 / 60), min: m % 60 }; }
+const placeText = (z) => `${z.deg}° ${String(z.min).padStart(2, "0")}′`;
+const wheelXY = (lon, r) => { const a = Math.PI + lon * Math.PI / 180; return [r * Math.cos(a), -r * Math.sin(a)]; };
+function svgEl(parent, tag, attrs = {}, txt) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  Object.entries(attrs).forEach(([a, v]) => e.setAttribute(a, v));
+  if (txt != null) e.textContent = txt;
+  parent.append(e);
+  return e;
+}
+// Copied from js/sky.js: fans crowded planets out.
+function spreadLons(lons, gap) {
+  const n = lons.length;
+  if (n < 2) return lons.slice();
+  const order = lons.map((_, i) => i).sort((a, b) => lons[a] - lons[b]);
+  // Start just after the widest empty stretch, so no group straddles 0°.
+  let start = 0, widest = -1;
+  order.forEach((i, k) => {
+    const g = (lons[order[(k + 1) % n]] - lons[i] + 360) % 360;
+    if (g > widest) { widest = g; start = (k + 1) % n; }
+  });
+  const seq = order.slice(start).concat(order.slice(0, start));
+  const base = lons[seq[0]];
+  const pos = seq.map((i) => (lons[i] - base + 360) % 360);
+  const first = (g) => g.c - (g.to - g.from) * gap / 2;
+  const last = (g) => g.c + (g.to - g.from) * gap / 2;
+  const groups = pos.map((c, k) => ({ from: k, to: k, c }));
+  for (let k = 0; k < groups.length - 1;) {
+    const a = groups[k], b = groups[k + 1];
+    if (first(b) - last(a) < gap) {
+      const run = pos.slice(a.from, b.to + 1);
+      groups.splice(k, 2, { from: a.from, to: b.to, c: run.reduce((s, v) => s + v, 0) / run.length });
+      k = Math.max(0, k - 1);
+    } else k++;
+  }
+  const out = [];
+  groups.forEach((g) => { for (let k = g.from; k <= g.to; k++) out[seq[k]] = base + first(g) + (k - g.from) * gap; });
+  return out;
+}
+
+const q = new URLSearchParams(location.search), pick = (k, n, d) => { const v = +(q.get(k) ?? d); return v >= 0 && v < n ? v : d; };
+const S = { idea: pick("idea", 7, 6) - 1, chart: pick("chart", 4, 0), house: null, point: null, turn: 0, timers: [] };
+if (S.idea < 0) S.idea = 0;
+let W = null;   // the drawn wheel's parts
+
+function draw() {
+  stop();
+  const idea = S.idea, C = CHARTS[S.chart], zero = C.starts[0], at = (lon, r) => wheelXY(lon - zero, r);
+  const signOf = C.starts.map((s) => zodiacAt(s).sign), next = (i) => C.starts[(i + 1) % 12], width = (i) => wrap360(next(i) - C.starts[i]);
+  const R = idea === 0 ? { out: 150, num: 136, zOut: 117, zIn: 98, planet: 83 } : { out: 147, num: 128, zOut: 128, zIn: 108, planet: 92 };
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "-154 -154 308 308");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "Birth chart wheel. The list below gives every house and its sign.");
+  const root = svgEl(svg, "g", { class: idea === 4 ? "spin" : "" });
+  const line = (lon, r1, r2, cls, to = root) => { const [x1, y1] = at(lon, r1), [x2, y2] = at(lon, r2); return svgEl(to, "line", { x1, y1, x2, y2, class: cls }); };
+  const text = (lon, r, cls, t, to = root) => { const [x, y] = at(lon, r); return svgEl(svgEl(to, "g", { transform: `translate(${x} ${y})` }), "text", { class: cls }, t); };
+  const arc = (from, to, r, move = true) => {   // points along a circle, either way round
+    const n = Math.max(1, Math.ceil(Math.abs(to - from) / 2));
+    return Array.from({ length: n + 1 }, (_, k) => (move && !k ? "M" : "L") + at(from + (to - from) * k / n, r).map((v) => v.toFixed(2)).join(" ")).join("");
+  };
+  [R.out, R.zOut, R.zIn].forEach((r) => svgEl(root, "circle", { r, class: "line" }));
+  for (let d = 0; d < 360; d += 10) line(d, R.zIn, d % 30 ? R.zIn + 3 : R.zOut, d % 30 ? "faint" : "line");
+  [0, 3, 6, 9].forEach((i) => line(C.starts[i], idea === 4 ? 36 : 0, R.zIn, "faint"));
+  W = { svg, root, C, at, arc, signOf, signs: [], nums: [], mark: [], extra: null, links: svgEl(root, "g"), points: {} };
+  SIGN_GLYPHS.forEach((g, i) => W.signs.push(text(i * 30 + 15, (R.zOut + R.zIn) / 2, "sign", asText(g))));
+
+  C.starts.forEach((s, i) => {
+    const mid = s + width(i) / 2, sign = signOf[i] * 30 + 15, ringMid = (R.out + R.num) / 2;
+    if (idea !== 3 && idea !== 5) line(s, idea === 0 ? R.num + 3 : R.num, R.out, "line");
+    if (idea === 1) {   // the number at its start line, the sign's symbol next to it
+      const two = i > 8 ? .7 : 0;
+      W.nums.push(text(s + 3.7 + two, ringMid, "num", i + 1));
+      W.mark.push([text(s + 8.3 + two * 2, ringMid, "own", asText(SIGN_GLYPHS[signOf[i]]))]);
+    } else if (idea === 3 || idea === 5) {   // the number on the start line, in a coin (idea 6: just a break in the line)
+      const stem = line(s, R.zOut - 4, R.out - 1, "line stem"), g = svgEl(root, "g", { class: "coin" });
+      const [cx, cy] = at(s, 140), [px, py] = at(s, R.zOut);
+      svgEl(g, "circle", { cx, cy, r: idea === 5 ? (i > 8 ? 7 : 5.5) : 8, class: idea === 5 ? "gap" : "" });
+      W.nums.push(text(s, 140, "num", i + 1, g));
+      const pin = svgEl(root, "path", { d: "M0-2.6L2.6 0 0 2.6-2.6 0Z", transform: `translate(${px} ${py}) rotate(${-(s - zero)})`, class: "pin" });
+      W.mark.push([stem, g, pin]);
+    } else W.nums.push(text(mid, ringMid, "num", i + 1));
+    if (idea === 0) {   // leaves the number, slides along the gap, drops onto the sign
+      const to = mid + ((sign - mid + 540) % 360 - 180), n = 40;
+      const d = Array.from({ length: n + 1 }, (_, k) => { const t = k / n, e = t * t * (3 - 2 * t);
+        return (k ? "L" : "M") + at(mid + (to - mid) * e, R.num - (R.num - R.zOut + 3) * t).map((v) => v.toFixed(2)).join(" "); }).join("");
+      W.mark.push([svgEl(root, "path", { d, pathLength: 1, class: "thread" })]);
+    }
+  });
+
+  W.extra = svgEl(root, "g");
+  if (idea === 5) root.insertBefore(W.extra, W.mark[0][0]);   // the numbers sit on top of the shape and break its line
+  const shown = spreadLons(C.points.map((p) => p[1]), 11);
+  C.points.forEach(([name, lon, retro], i) => {
+    line(lon, R.zIn - 6, R.zIn, "tick");
+    const g = svgEl(root, "g", { class: "point" }), [cx, cy] = at(shown[i], R.planet), angle = name === "Ascendant" || name === "Midheaven";
+    svgEl(g, "circle", { cx, cy, r: 11, class: "touch" });
+    text(shown[i], R.planet, angle ? "angle" : `planet${retro ? " retro" : ""}`, angle ? GLYPHS[name] : asText(GLYPHS[name]), g);
+    g.addEventListener("click", () => { stop(); S.house = null; S.point = S.point === name ? null : name; show(); });
+    W.points[name] = g;
+  });
+  // The place to tap for a house: the whole outer ring and a little beyond it. Planets sit well inside it.
+  C.starts.forEach((s, i) => {
+    const a = s - (idea === 3 || idea === 5 ? 5.5 : 0), b = a + width(i);   // ideas 4 and 6: numbers sit across the start line
+    const t = svgEl(root, "path", { d: `${arc(a, b, 154)}${arc(b, a, R.zOut - 2, false)}Z`, class: "touch" });
+    t.dataset.house = i + 1;
+    t.addEventListener("click", () => tapHouse(i));
+  });
+  if (idea === 4) { W.mid1 = svgEl(svg, "text", { y: -9, class: "mid1" }); W.mid2 = svgEl(svg, "text", { y: 8, class: "mid2" }); }
+
+  $("wheel").replaceChildren(svg);
+  $("title").textContent = `${idea + 1}. ${IDEAS[idea].name}`;
+  $("what").textContent = IDEAS[idea].what;
+  $("count").textContent = `Idea ${idea + 1} of ${IDEAS.length}`;
+  $("name").textContent = IDEAS[idea].name;
+  $("play").textContent = IDEAS[idea].play;
+  $("play").hidden = calm.matches && idea !== 4;
+  $("facts").textContent = `${PLACES[S.chart]}. ${facts(C)}`;
+  [...$("charts").children].forEach((b, i) => b.setAttribute("aria-pressed", i === S.chart));
+  $("list").replaceChildren(...C.starts.map((s, i) => {
+    const b = document.createElement("button"), z = zodiacAt(s);
+    [i + 1, SIGNS[z.sign]].forEach((t) => { const e = document.createElement("span"); e.textContent = t; b.append(e); });
+    b.setAttribute("aria-label", `${ordinal(i + 1)} house in ${SIGNS[z.sign]}`);
+    b.addEventListener("click", () => tapHouse(i));
+    return b;
+  }));
+  try { history.replaceState(null, "", `?idea=${idea + 1}&chart=${S.chart}`); } catch {}
+  S.turn = 0;
+  S.house = IDEAS[idea].first; S.point = null;
+  show();
+}
+
+// What the sample really contains, worked out from its house starts.
+function facts(C) {
+  const z = C.starts.map(zodiacAt), at = SIGNS.map((_, s) => z.flatMap((p, i) => p.sign === s ? [i + 1] : [])), out = [];
+  const late = z.flatMap((p, i) => p.deg === 29 ? [i + 1] : []);
+  if (late.length) out.push(`House${late.length > 1 ? "s" : ""} ${and(late)} start${late.length > 1 ? "" : "s"} in the last degree of a sign.`);
+  at.forEach((h, s) => { if (h.length > 1) out.push(`${SIGNS[s]} has houses ${and(h)}.`); });
+  const none = SIGNS.filter((_, s) => !at[s].length);
+  out.push(none.length ? `No house starts in ${and(none)}.` : "Each sign has one house start.");
+  return out.join(" ");
+}
+
+function tapHouse(i) { stop(); S.point = null; S.house = S.house === i && S.idea !== 4 ? null : i; show(true); }
+
+function show(tapped) {
+  const { C, svg, signOf } = W, h = S.house, z = h == null ? null : zodiacAt(C.starts[h]);
+  svg.setAttribute("class", h != null ? "focus" : S.point ? "pfocus" : "");
+  W.signs.forEach((t, i) => t.classList.toggle("hot", h != null && signOf[h] === i));
+  W.nums.forEach((t, i) => t.classList.toggle("hot", h === i));
+  W.mark.forEach((m, i) => m.forEach((n) => n.classList.toggle(S.idea === 1 ? "hot" : "on", h === i)));
+  Object.entries(W.points).forEach(([n, g]) => g.classList.toggle("hot", n === S.point));
+  [...$("list").children].forEach((b, i) => { b.classList.toggle("sel", h === i); b.setAttribute("aria-pressed", h === i); });
+  W.links.replaceChildren(); W.extra.replaceChildren();
+  const zero = C.starts[0];
+  if (S.idea === 2 && h != null) {   // around the house, down its end, round the sign, back up the start line
+    const a = C.starts[h], b = a + wrap360(C.starts[(h + 1) % 12] - a), p = a - wrap360(a - signOf[h] * 30), e = p + 30, { arc } = W;
+    const shape = svgEl(W.extra, "path", { pathLength: 1, class: "shape",
+      d: arc(a, b, 147) + arc(b, e, 128, false) + arc(e, p, 108, false) + arc(p, a, 128, false) + "Z" });
+    pen(shape, 0, 900);
+  }
+  if (S.idea === 5 && h != null) {   // the same shape, but the line leaves the number and comes back to it.
+    // It ends just short of the next house's start, so it never runs through that number.
+    const a = C.starts[h], b = a + wrap360(C.starts[(h + 1) % 12] - a) - (h > 7 && h < 11 ? 5.2 : 4.4), p = a - wrap360(a - signOf[h] * 30), e = p + 30, { arc, at } = W;
+    pen(svgEl(W.extra, "path", { pathLength: 1, class: "shape",
+      d: `M${at(a, 140).join(" ")}` + arc(a, b, 147, false) + arc(b, e, 128, false) + arc(e, p, 108, false) + arc(p, a, 128, false) + "Z" }), 0, 650);
+  }
+  if (S.idea === 3 && h != null) svgEl(W.extra, "path", { d: W.arc(signOf[h] * 30, signOf[h] * 30 + 30, 108), class: "reach" });
+  if (S.idea === 4) {
+    if (h != null) S.turn += (C.starts[h] - zero - S.turn + 540 + 3600) % 360 - 180;   // the short way round
+    W.root.style.transform = `rotate(${S.turn}deg)`;
+    W.root.querySelectorAll("text").forEach((t) => { t.style.transform = `rotate(${-S.turn}deg)`; });
+    W.mid1.textContent = h == null ? "" : `${ordinal(h + 1)} house`;
+    W.mid2.textContent = h == null ? "" : SIGNS[z.sign];
+  }
+  const say = $("say"), head = document.createElement("b");
+  if (h != null) {
+    head.textContent = `${ordinal(h + 1)} house in ${SIGNS[z.sign]}`;
+    const more = [], start = C.starts[h], end = start + wrap360(C.starts[(h + 1) % 12] - start);
+    for (let k = Math.floor(start / 30) + 1; k * 30 < end; k++) more.push(SIGNS[k % 12]);
+    say.replaceChildren(head, `It starts at ${placeText(z)} ${SIGNS[z.sign]}${more.length ? `, then runs into ${and(more)}` : " and stays there"}.`);
+  } else if (S.point) {
+    const p = C.points.find((x) => x[0] === S.point), mine = C.main.filter((a) => a.includes(S.point)), lon = (n) => C.points.find((x) => x[0] === n)[1];
+    mine.forEach((a) => { const [x1, y1] = W.at(lon(a[0]), 78), [x2, y2] = W.at(lon(a[1]), 78); svgEl(W.links, "line", { x1, y1, x2, y2, class: "link" }); });
+    head.textContent = `${S.point} in ${SIGNS[zodiacAt(p[1]).sign]}`;
+    say.replaceChildren(head, `${mine.length} aspect line${mine.length === 1 ? "" : "s"}, as in the app now.`);
+  } else say.replaceChildren("Tap a number to see its sign.");
+}
+
+// ── Motion: each plays once and ends ──
+function pen(path, delay, duration) {
+  if (calm.matches) return;
+  path.animate([{ strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDasharray: "1 1", strokeDashoffset: 0 }], { delay, duration, easing: "ease-in-out", fill: "backwards" });
+}
+function stop() {
+  S.timers.forEach(clearTimeout); S.timers = [];
+  W?.svg.getAnimations({ subtree: true }).forEach((a) => { if (!(a instanceof CSSTransition)) a.cancel(); });
+}
+function play() {
+  stop();
+  if (S.idea === 4) { S.point = null; S.house = S.house == null ? 0 : (S.house + 1) % 12; show(); return; }
+  if (calm.matches) return;
+  S.house = S.idea === 2 ? S.house ?? 0 : null; S.point = null; show();
+  if (S.idea === 0) W.mark.forEach(([p], i) => pen(p, 200 + i * 160, 700));
+  if (S.idea === 1) W.mark.forEach(([t], i) => {   // from its place in the zodiac out to the house
+    const a = W.at(W.signOf[i] * 30 + 15, 118), m = t.parentNode.transform.baseVal[0].matrix;
+    t.animate([{ transform: `translate(${a[0] - m.e}px, ${a[1] - m.f}px)`, opacity: 0 }, { opacity: 1, offset: .25 }, { transform: "translate(0px, 0px)", opacity: 1 }],
+      { delay: 300 + i * 220, duration: 900, easing: "cubic-bezier(.3,.7,.3,1)", fill: "backwards" });
+  });
+  if (S.idea === 3 || S.idea === 5) for (let i = 0; i <= 12; i++) S.timers.push(setTimeout(() => { S.house = i < 12 ? i : null; show(); }, 300 + i * (S.idea === 5 ? 900 : 600)));
+}
+
+TABS.forEach((t, i) => { const b = document.createElement("button"); b.textContent = t; b.addEventListener("click", () => { S.chart = i; draw(); }); $("charts").append(b); });
+const go = (by) => { S.idea = (S.idea + by + IDEAS.length) % IDEAS.length; draw(); scrollTo(0, 0); if (S.idea < 2 || S.idea === 3) play(); };
+$("prev").addEventListener("click", () => go(-1));
+$("next").addEventListener("click", () => go(1));
+$("play").addEventListener("click", play);
+addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") go(-1); if (e.key === "ArrowRight") go(1); });
+go(0);
+</script>
+</body>
+</html>

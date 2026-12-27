@@ -333,7 +333,7 @@ function phrases(card, reversed) {
   const r = card.inReading || {};
   const g = (reversed ? r.reversed : r.upright) || filled(keywordsFor(card, reversed)).slice(0, 2).join(" and ");
   const a = (reversed ? r.reversedAdvice : r.advice) || r.advice || `stay with ${g}`;
-  const c = r.challenge || g;
+  const c = (reversed && r.reversedChallenge) || r.challenge || g;
   return { g, a, c };
 }
 
@@ -393,7 +393,7 @@ function themedReading(item, title) {
   const { g, a } = phrases(item.card, rev);
   const side = {
     feeling: rev ? r.reversedFeeling : r.feeling,
-    challenge: r.challenge,
+    challenge: (rev && r.reversedChallenge) || r.challenge,
     action: rev ? r.reversedAction : r.action,
     advice: a,
     you: rev ? r.reversedYou : r.you,
@@ -539,7 +539,7 @@ function readAsk(item, q) {
   const { g, a } = phrases(item.card, rev);
   const side = {
     feeling: rev ? r.reversedFeeling : r.feeling,
-    challenge: r.challenge,
+    challenge: (rev && r.reversedChallenge) || r.challenge,
     action: rev ? r.reversedAction : r.action,
     advice: a,
     you: rev ? r.reversedYou : r.you,

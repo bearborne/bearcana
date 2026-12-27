@@ -1,6 +1,7 @@
 // Star glimmer on the card backs: the stars sparkle, dust drifts down, a
-// spark runs round the frame, and now and then the bear and its two
-// constellations are drawn star to star as by a pen, then run out again.
+// spark runs round the frame, and the bear and its two constellations are
+// drawn star to star as by a pen, then run out again: on one card at a time,
+// the next beginning once the last has gone (see takeTurn).
 //
 // Every card back gets one small canvas over it (<i class="glim">), and one
 // clock draws them all. (It used to be some 35 layers and 130 endless CSS
@@ -322,6 +323,8 @@ const STAR_GROUP = [0, 3, 1, 4, 2, 5, 3, 0, 4, 1, 5, 2, 0, 3, 1, 4, 2, 5];
   }).catch(() => {});
 
   // ── Drawing one card ──
+  const BEAR_START = 1.5, BEAR_END = 49;   // the part of the beat with anything to see
+  let turn = null;   // the one card whose bear is being drawn
   let woken = null, wokenAt = 0;   // the card under the pointer or a finger
   const CONS_SHOW = [[24, 0], [26.5, 1], [42, 1], [46, 0]];
   const BAND_SHOW = [[25, 0], [27, 1], [35, 1], [37, 0]];
@@ -356,9 +359,8 @@ const STAR_GROUP = [0, 3, 1, 4, 2, 5, 3, 0, 4, 1, 5, 2, 0, 3, 1, 4, 2, 5];
     list.forEach((r) => { x.lineWidth = r.w; x.stroke(r.path); });
     x.globalCompositeOperation = "source-over";
   };
-  const drawBear = (x, p, t) => {
-    const q = t < p.dv ? 0 : pct(t - p.dv, p.vt);
-    if (q < 2 || q > 49) return;
+  const drawBear = (x, p, t, q) => {
+    if (q < 2 || q > BEAR_END) return;
     x.lineCap = x.lineJoin = "round";
     if (q > 7) {
       const m = BEAR.gilt, g = x.createLinearGradient(m.a * 200 + m.c * 350 + m.e, m.b * 200 + m.d * 350 + m.f, m.a * 600 + m.c * 900 + m.e, m.b * 600 + m.d * 900 + m.f);
@@ -421,7 +423,11 @@ const STAR_GROUP = [0, 3, 1, 4, 2, 5, 3, 0, 4, 1, 5, 2, 0, 3, 1, 4, 2, 5];
     // (laid over the card back as it lies itself: covering it, centred)
     const k = Math.max(cv.width / W, cv.height / H);
     x.setTransform(k, 0, 0, k, (cv.width - W * k) / 2, (cv.height - H * k) / 2);
-    if (BEAR && !c.plain) drawBear(x, p, t);
+    if (c === turn) {
+      // (its own clock: it stands still while the card isn't being drawn)
+      c.beat += (Math.min(250, now - (c.last || now)) / 1000 / p.vt) * 100;
+      drawBear(x, p, t, c.beat);
+    }
     for (let g = 0; g < 6; g++) {
       const T = GROUPS[g][1] * p.gs, at = t - p.d[g];
       glints(x, g, beat(FLASH[GROUPS[g][0]], pct(at, T), EVEN));
@@ -462,9 +468,27 @@ const STAR_GROUP = [0, 3, 1, 4, 2, 5, 3, 0, 4, 1, 5, 2, 0, 3, 1, 4, 2, 5];
     const h = c.host;
     return !h || !(h.classList.contains("gone") || h.classList.contains("turned") || h.classList.contains("flipped"));
   };
+  // Whose turn it is to have its bear drawn: one card's at a time, until it
+  // has run out again or the card can't be seen any more. Next is the card
+  // that has waited longest. A card on its own rests a while in between.
+  const takeTurn = (now) => {
+    if (turn && seen(turn) && turn.beat <= BEAR_END) return;
+    if (turn) { turn.done = now; turn = null; }
+    if (!BEAR) return;
+    let best = null, others = false;
+    for (const c of cards.values()) {
+      if (c.plain || !seen(c) || now - c.born < 500) continue;
+      if (best) others = true;
+      if (!best || c.done < best.done || (c.done === best.done && c.order < best.order)) best = c;
+    }
+    if (!best || (!others && best.done && now - best.done < best.p.vt * 500)) return;
+    turn = best;
+    turn.beat = BEAR_START;
+  };
   const frame = (now) => {
     // (under a page, or while one opens or closes over them, they hold still)
     if (now - looked > 200) { looked = now; resting = !!document.querySelector(".sheet.hole-moving") || sheetCovers(); }
+    if (!resting) takeTurn(now);
     let any = false;
     for (const c of cards.values()) {
       if (!seen(c)) continue;
@@ -522,22 +546,22 @@ const STAR_GROUP = [0, 3, 1, 4, 2, 5, 3, 0, 4, 1, 5, 2, 0, 3, 1, 4, 2, 5];
       gs: R(0.8, 1.25), d: GROUPS.map(() => R(-8, 0)),
       // the band of light: its own slant, width, pace and way
       twice: Math.random() < 0.3, st: R(8, 16), back: Math.random() < 0.4, sa: (R(100, 140) * Math.PI) / 180, sw: R(0.12, 0.24),
-      // the bear now and then drawing in and out, each card on its own beat.
-      // The wait is always ahead, so every card starts empty.
-      vt: R(35, 55), dv: R(0.5, 6),
+      // the bear's beat, in seconds (it's there for about half of it)
+      vt: R(35, 55),
       pt: [R(70, 100), R(40, 60)], dp: [R(-100, 0), R(-60, 0)],
       fl: R(6, 10), dfl: R(-10, 0), fback: Math.random() < 0.5, ft: R(20, 38), dft: R(-38, 0),
     };
-    // On the home screen's fan, the bears come in right to left: the
-    // rightmost card first, each one to its left a little later.
+    // On the home screen's fan, the bears take their turns right to left.
+    let order = 0;
     const fd = c.closest(".fd-card");
     if (fd && fd.parentNode) {
       const all = [...fd.parentNode.children].filter((e) => e.classList.contains("fd-card"));
-      p.dv = 0.5 + (all.length - 1 - all.indexOf(fd)) * 1.2 + Math.random() * 0.3;
+      order = all.length - 1 - all.indexOf(fd);
     }
     c.append(g);
     const now = performance.now();
     cards.set(g, { g, p, fan, born: now, next: now + Math.random() * EVERY, near: false, w: 0, h: 0, x: null, lit: 0, last: 0,
+      beat: 0, done: 0, order,
       // The deck and the fan you pick from stay empty sky with only their
       // glints: no bear, no constellations.
       plain: fan || c.matches(".deck .cback"), host: c.closest(".tcard, .fd-card"), deck: c.closest("#floatDeck") });

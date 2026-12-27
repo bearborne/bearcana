@@ -67,6 +67,10 @@ Decided in [Which calculation source do we use?](issues/04-choose-chart-source.m
 
 ## Step 2: birth chart
 
+**Built 2026-12-27.** Form and chart in `js/birth-chart.js`, towns and clocks in `js/birth-place.js`, houses and aspects in `js/chart-math.js`. Checked: house starts within 0.71 of a minute on 12 test charts (Paul Newman is the known exception), all the clock-change dates below, plain spellings, a birth in Tromsø, an unknown time, and offline. Not done: the user's own comparison with astro-charts.com, and a try on a phone.
+
+Differences from the plan: towns with the same name are told apart by the US state or the nearest big town, since region names needed another download; 28 missing Istanbul, Ankara and İzmir districts were added by hand, placed to about 1 km.
+
 Decided in [How are birth details entered?](issues/05-birth-details-entry.md) and [What does a birth chart show?](issues/06-birth-chart-contents.md). Research: `git show research/birth-place:docs/research/birth-place.md`.
 
 **Before starting**: ask the user's OK to download `cities5000.zip` (5.5 MB) from geonames.org.

@@ -46,3 +46,7 @@ Settled with the user, 2026-12-27:
 - **Open**: the user answered yes to "did the phone select text, or show its own menu". The page itself saw no selection inside the dream and no menu, so what appeared is not known yet. Press and hold is not passed until it is.
 - Asked what appeared: the user saw both highlighted text and a pop-up menu. Round 1 blocked selection only inside the dream, so the likely cause is that the phone picked text outside it, such as the word box or the lines nearby (not confirmed). Round 2 of the page blocks selection everywhere but the results box, and records what gets selected and where.
 - The user chose to skip trying round 2. Press and hold is checked on the iPhone when dream symbols are built, with the "Add a symbol" button as the fallback.
+
+## Town list, measured
+
+2026-12-27: 70,280 towns, 3.0 MB, 1.4 MB compressed (limit 2 MB). Old time zones: 88 zones, 13 kB, 4 kB compressed.

@@ -370,7 +370,9 @@ async function fanOut() {
   }
   const reading = S;
   await wait(last);
-  if (!calm && S === reading && fan.children.length) fan.classList.add("ready");
+  // (Not if every card was picked while it was still opening: the star would
+  // start after the fan had gone, and never stop.)
+  if (!calm && S === reading && S.picked < S.n && fan.children.length) fan.classList.add("ready");
 }
 
 // A flash of light where the deck stood, as it opens: a gold ring widening

@@ -1566,17 +1566,16 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
   margin: 0;
   padding: 0;
   list-style: none;
-  /* Room for eight ideas, kept even when there are fewer, so Gaze below
-     sits in about the same place on every card. Only a very long list
-     grows past it. */
-  min-height: 22rem;
+  /* The room of eight ideas: how far a shorter list's text may grow
+     (fitIdeas, in js/card-pages.js). Not kept empty when it isn't filled. */
+  --ki-room: 22rem;
   align-content: start;
 }
 /* A list, read straight down: one column, two once there is room. Each
    idea has a small gold diamond, its first words in
    gold, and a faint line above it. */
 @container (min-width: 400px) {
-  .key-ideas ul { grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 19rem; }
+  .key-ideas ul { grid-template-columns: repeat(2, minmax(0, 1fr)); --ki-room: 19rem; }
   /* the top row has no line above it */
   .key-ideas ul > li:nth-child(2) { border-top: 0; padding-top: 2px; }
   /* an odd one out at the end spans both columns, centred, for symmetry */
@@ -3157,6 +3156,66 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
   .sky-wheel { max-width: min(500px, calc(100vh - 170px)); margin: 0 auto; }
   .sky-cols .sky-list { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; margin-bottom: 22px; }
   .sky-cols .sky-row { padding: 7px 2px; }
+}
+
+/* Astrology's tabs, and the birth form and chart */
+.astro-tabs { display: flex; justify-content: center; gap: 26px; margin: 2px 0 12px; }
+.astro-tabs button { padding: 8px 4px; border: 0; border-bottom: 1px solid transparent; background: none;
+  font-family: var(--read); font-size: 1rem; color: var(--muted); }
+.astro-tabs button.on { color: var(--gold); border-bottom-color: rgba(201, 169, 110, .7); }
+.birth-form { max-width: 24rem; }
+.birth-form .own-field { margin-bottom: 20px; gap: 7px; }
+.birth-line { display: flex; align-items: center; gap: 8px; }
+.birth-num { flex: 1 1 0; min-width: 0; text-align: center; }
+.birth-colon { color: var(--muted); }
+.birth-form .chip { align-self: flex-start; }
+.birth-note { margin: 0; font-family: var(--read); font-size: .88rem; color: var(--muted); }
+.birth-note:empty { display: none; }
+.birth-note.warn { color: #e3a08c; }
+.birth-note.mid { max-width: 26rem; margin: 0 auto 12px; text-align: center; }
+.birth-towns { display: grid; }
+.birth-town { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 11px 2px; border: 0;
+  border-bottom: 1px solid rgba(201, 169, 110, .16); background: none; text-align: left; font-family: var(--read); color: #ece0c6; }
+.birth-town span { font-size: .84rem; color: var(--muted); text-align: right; }
+.birth-zone { display: grid; gap: 8px; justify-items: start; }
+.birth-utc { padding: 4px 0; font-size: 1.05rem; }
+.birth-utc span { margin-left: 10px; font-size: .84rem; color: var(--muted); }
+.birth-go { display: block; margin: 0 auto; }
+.birth-credit { margin: 30px 0 0; text-align: center; font-size: .76rem; color: var(--muted); }
+.birth-credit a { color: inherit; }
+.birth-about { margin: 0; text-align: center; font-family: var(--read); font-size: .92rem; color: var(--gold); }
+.birth-edit { display: block; margin: 0 auto 10px; padding: 6px; font-size: .86rem; }
+.birth-more { display: block; margin: -16px 0 28px; padding: 8px 2px; font-family: var(--read); font-style: italic; }
+.sky-list.still .sky-row { cursor: default; }
+.sky-list:empty { margin-bottom: 14px; }
+.sky-glyph.angle { font: italic .86rem var(--read); }
+.birth-inside { margin-right: 10px; color: var(--gold); font-size: 1rem;
+  font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", "Noto Sans Symbols 2", sans-serif; }
+.birth-inside span { margin-left: 5px; }
+.birth-wheel .w-point { cursor: pointer; transition: opacity .25s; }
+.birth-wheel .w-touch { fill: transparent; }
+.birth-wheel .w-planet { transition: fill .25s, font-size .25s; }
+.birth-wheel .w-angle { font: italic 9.5px var(--read); fill: var(--muted); }
+.sky-wheel .w-house { font: 10px var(--read); fill: #ece0c6; }
+.birth-wheel .w-start { cursor: pointer; }
+.birth-wheel .w-start .w-line, .birth-wheel .w-pin, .birth-wheel .w-house, .birth-wheel .w-sign { transition: opacity .25s, fill .25s, stroke .25s; }
+.birth-wheel .w-pin { fill: var(--gold); }
+.birth-wheel .w-start.hot .w-line { stroke: #ffe6a8; }
+.birth-wheel .w-start.hot .w-pin, .birth-wheel .w-start.hot .w-house { fill: #ffe6a8; }
+.birth-wheel .w-shape path { fill: rgba(201, 169, 110, .1); stroke: #ffe6a8; stroke-width: 1.3; stroke-linejoin: round; }
+.birth-wheel.house .w-sign:not(.hot), .birth-wheel.house .w-start:not(.hot) .w-house, .birth-wheel.house .w-point { opacity: .45; }
+.birth-wheel:has(+ .birth-house) { margin-bottom: 10px; }
+.birth-house { margin: 0 0 22px; text-align: center; font-family: var(--read); font-size: .92rem; color: var(--muted); }
+.birth-wheel.house + .birth-house { color: #ffe6a8; }
+.birth-wheel .w-point.hot text { fill: #ffe6a8; }
+.birth-wheel .w-point.hot .w-planet { font-size: 19px; }
+.birth-wheel.focus .w-point:not(.hot) { opacity: .55; }
+.birth-wheel .w-link { stroke: #ffe6a8; stroke-width: .9; }
+@media (min-width: 720px) {
+  #skySheet #birthBody { max-width: 760px; }
+  #birthBody .sky-list { grid-template-rows: repeat(var(--rows), auto); align-items: start; }
+  #birthBody .sky-list.one { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; }
+  .birth-wheel { max-width: min(420px, 60vh); margin-bottom: 22px; }
 }
 
 /* Long press to copy on the reading summary: no text selection or iOS

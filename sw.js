@@ -5,7 +5,11 @@
 // so a card you've never drawn still shows without internet. The fonts
 // (from Google) are saved the first time they load.
 
-const CACHE = "tarot-v192";
+const CACHE = "tarot-v195";
+// The birth form's town list: big, and the same from one release to the next, so
+// it has a copy of its own, saved the first time the form opens. Raise the
+// number only when places.json itself changes.
+const TOWNS = "bearcana-places-1";
 
 importScripts("cards.js");   // for the list of card pictures
 
@@ -14,7 +18,7 @@ const APP_FILES = [
   "icon-180.png", "icon-512.png", "icon-tab.png", "icon.svg",
   "cloud.js", "cards.js", "symbols.js", "spreads.js", "pairs.js", "pairs-reversed.js", "theme-lines.js", "pickfx.js", "astronomy.js",
   "js/core.js", "js/home.js", "js/glimmer.js", "js/table.js", "js/table-magic.js", "js/arcane-circle.js", "js/rune-ring.js", "js/burn-fronts.js",
-  "js/summary.js", "js/portal.js", "js/card-pages.js", "js/snapshot.js", "js/greater-hole.js", "js/browse.js", "js/choose-card.js", "js/chart-math.js", "js/sky.js",
+  "js/summary.js", "js/portal.js", "js/card-pages.js", "js/snapshot.js", "js/greater-hole.js", "js/browse.js", "js/choose-card.js", "js/chart-math.js", "js/sky.js", "js/old-zones.js", "js/birth-place.js", "js/birth-chart.js",
   "js/history.js", "js/drive.js", "js/reading-notes.js", "js/patterns.js", "js/own-themes.js", "js/share.js", "js/warm-up.js",
 ];
 const PICTURES = CARDS.filter((c) => c.image)
@@ -32,7 +36,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
   // Older copies take room for nothing once this one is ready.
   const keys = await caches.keys();
-  await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+  await Promise.all(keys.filter((k) => k !== CACHE && k !== TOWNS).map((k) => caches.delete(k)));
   await self.clients.claim();
 })()));
 
@@ -44,6 +48,16 @@ const KEEP_HOSTS = [self.location.host, "fonts.googleapis.com", "fonts.gstatic.c
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   if (!KEEP_HOSTS.includes(new URL(e.request.url).host)) return;
+  if (new URL(e.request.url).pathname.endsWith("/places.json")) {
+    e.respondWith(caches.open(TOWNS).then(async (c) => {
+      const kept = await c.match("places.json");
+      if (kept) return kept;
+      const res = await fetch(e.request);
+      if (res.ok) await c.put("places.json", res.clone()).catch(() => {});
+      return res;
+    }));
+    return;
+  }
   // Ask the server for a fresh copy instead of a stale one from the browser.
   // (A page load can't take options directly, so it's asked for by its address.)
   const fresh = e.request.mode === "navigate"

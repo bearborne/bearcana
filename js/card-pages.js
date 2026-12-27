@@ -305,7 +305,7 @@ function meaning(card, rev, fell) {
   const said = [
     ["you", "You", rev ? r.reversedYou : r.you],
     ["heart", "Feeling", rev ? r.reversedFeeling : r.feeling],
-    ["mountain", "Challenge", rev ? "" : r.challenge],
+    ["mountain", "Challenge", (rev && r.reversedChallenge) || r.challenge],
     ["bulb", "Advice", rev ? r.reversedAdvice || r.advice : r.advice],
     ["arrow", "Action", rev ? r.reversedAction : r.action],
   ].filter(([, , x]) => (x || "").trim());
@@ -442,9 +442,10 @@ function meaning(card, rev, fell) {
   }
   return box;
 }
-// Key ideas keep room for eight (min-height in style.css). Fewer or shorter
-// ideas grow their text, up to a limit, until they fill that room, so it
-// never looks empty. Fitted again when the width changes or a font arrives.
+// Fewer or shorter key ideas grow their text, up to a limit, towards the
+// room of eight (--ki-room in style.css). The list then ends where its text
+// does, so nothing empty is left before Gaze. Fitted again when the width
+// changes or a font arrives.
 const KI_BASE = 0.95, KI_MAX = 1.3;   // rem
 function fitIdeas(ul) {
   let width = 0, seen = false, fitted = "";
@@ -458,8 +459,7 @@ function fitIdeas(ul) {
     // again each time, not the whole page.
     const sec = ul.parentElement, was = sec.style.cssText;
     sec.style.cssText += `;height:${sec.offsetHeight}px;width:${sec.offsetWidth}px;contain:strict`;
-    const room = parseFloat(getComputedStyle(ul).minHeight) || 0;
-    ul.style.minHeight = "0";
+    const room = parseFloat(getComputedStyle(ul).getPropertyValue("--ki-room")) * parseFloat(getComputedStyle(document.documentElement).fontSize) || 0;
     let tall = 0;
     const fits = (s) => { ul.style.setProperty("--ki-size", s + "rem"); return (tall = ul.offsetHeight) <= room; };
     // Every size tried means every word drawn afresh, so few are: the first
@@ -472,7 +472,6 @@ function fitIdeas(ul) {
       for (let i = 0; i < 3 && m > lo; i++) { if (fits(m)) lo = m; else hi = m; m = (lo + hi) / 2; }
     }
     ul.style.setProperty("--ki-size", lo.toFixed(3) + "rem");
-    ul.style.minHeight = "";
     sec.style.cssText = was;
   };
   new ResizeObserver(() => {
