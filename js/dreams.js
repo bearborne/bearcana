@@ -1,12 +1,16 @@
 // Dream Roarnle, the dream journal: writing a dream, the calendar, and a
 // finished dream with its three cards. Built on the reading summary's shapes.
-// What's kept, and how, is in js/dream-store.js.
+// What's kept, and how, is in js/dream-store.js; dream symbols are in js/symbol-pages.js.
 
-// page: "write" (the unfinished dream), "dream" (a finished one) or "edit" (changing one).
+// page: "write" (the unfinished dream), "dream" (a finished one), "edit" (changing one),
+// "symbols" (the symbol browser) or "symbol" (one symbol: its id is in symbol).
+// trail: the pages Back returns to, when symbols led from one to the next.
+// find, group: what the symbol browser is showing.
 // draft: the unfinished dream. id: the finished one that's open. edit: the copy
 // being changed; before: how it was. shown: how many earlier dreams are listed.
 // dirty: typed, and not kept yet. work: the last save, so they go one after another.
-const DR = { page: "write", draft: null, id: null, edit: null, before: null, shown: 5, dirty: false, timer: 0, work: Promise.resolve(true) };
+const DR = { page: "write", draft: null, id: null, edit: null, before: null, shown: 5, dirty: false, timer: 0, work: Promise.resolve(true),
+  symbol: null, trail: [], find: "", group: "All" };
 const dreamsShown = () => !$("dreams").hidden;
 const nowDream = () => DR.page === "edit" ? DR.edit : DR.page === "dream" ? DREAMS.dreams.get(DR.id) : DR.draft;
 const blankDream = (date = dayKey()) => ({ id: newId(), date, title: "", words: "", finished: false, dayCard: dayCardOn(date), dreamCard: null,
@@ -99,6 +103,8 @@ async function alterDream(d, changes) {
 const freshDream = () => Object.defineProperty(blankDream(), "fresh", { value: dayKey() });
 
 function goDream(page, more = {}) {
+  if (page === "write") DR.trail = [];
+  else if (page.startsWith("symbol") || DR.page.startsWith("symbol")) DR.trail.push({ page: DR.page, id: DR.id, symbol: DR.symbol, top: $("dreams").scrollTop });
   Object.assign(DR, { page }, more);
   renderDreams();
   $("dreams").scrollTop = 0;
@@ -143,7 +149,11 @@ async function dreamsBack() {
     goDream("dream", { id });
     return;
   }
-  goDream("write");
+  const back = DR.trail.pop();
+  if (!back) { goDream("write"); return; }
+  Object.assign(DR, { page: back.page, id: back.id, symbol: back.symbol });
+  renderDreams();
+  $("dreams").scrollTop = back.top;
 }
 $("dreamsBtn").addEventListener("click", openDreams);
 $("dreamsBack").addEventListener("click", dreamsBack);
@@ -163,7 +173,8 @@ function dreamsCatchUp() {
 function dreamsChanged() {
   if (!DR.draft) return;
   dreamsCatchUp();
-  if (DR.page !== "write" && !DREAMS.dreams.has(DR.page === "edit" ? DR.edit.id : DR.id)) DR.page = "write";
+  DR.trail = [];
+  if (!DR.page.startsWith("symbol") && DR.page !== "write" && !DREAMS.dreams.has(DR.page === "edit" ? DR.edit.id : DR.id)) DR.page = "write";
   else if (DR.page === "edit") Object.assign(DR, { page: "dream", id: DR.edit.id });
   if (dreamsShown()) renderDreams();
 }
@@ -174,6 +185,12 @@ async function dreamsTakeDayCard() {
 }
 
 // ── The page ────────────────────────────────────────────
+// The same page again after a change, without moving it.
+function redrawDreams() {
+  const top = $("dreams").scrollTop;
+  renderDreams();
+  $("dreams").scrollTop = top;
+}
 function renderDreams() {
   const box = $("dreamBody"), d = nowDream();
   $("dreamsEdit").hidden = DR.page !== "dream";
@@ -183,13 +200,24 @@ function renderDreams() {
     box.append(el("p", "empty-note dream-none", "Dreams can't be kept on this device right now, so nothing written here would be saved. Close the app and open it again."));
     return;
   }
+  if (DR.page === "symbol" && !dreamSymbol(DR.symbol)) DR.page = "symbols";   // deleted meanwhile
+  if (DR.page === "symbols") { renderSymbols(); return; }
+  if (DR.page === "symbol") { renderSymbol(); return; }
   showDreamNudge();
   const body = el("div", "details-body two-col summary-page dream-page"), main = el("div", "col-main"), first = el("div", "sum-col");
   body.append(el("div", "col-side"), main);
   main.append(first);
   box.append(body);
   renderDreamSide();
-  if (DR.page === "dream") { first.append(dreamPart("The dream", el("p", "summary-overview dream-words", d.words)), dreamFoot(d)); return; }
+  if (DR.page === "dream") {
+    const words = el("p", "summary-overview dream-words"), second = el("div", "sum-col");
+    watchWords(words);
+    first.append(dreamPart("The dream", words));
+    second.append(el("section", "summary-part dream-symbols"), dreamFoot(d));
+    main.append(second);
+    drawDreamSymbols();
+    return;
+  }
 
   const input = el("textarea", "dream-in"), save = el("button", "lens-btn dream-save", "Save dream"), trouble = el("p", "own-status dream-trouble");
   Object.assign(input, { value: d.words, placeholder: "What did you dream?" });
@@ -218,6 +246,9 @@ function renderDreams() {
   first.append(dreamPart("The dream", input, save, trouble));
   grow();
   if (DR.page === "write") {
+    const symbols = el("button", "link gold dream-to-symbols", "Symbols");
+    symbols.addEventListener("click", openSymbols);
+    first.append(symbols);
     const rest = newestDreams([...DREAMS.dreams.values()].filter((x) => x.id !== d.id));
     if (rest.length) { const second = el("div", "sum-col"); second.append(earlierDreams(rest)); main.append(second); }
   }
@@ -286,25 +317,25 @@ function dreamLine(d) {
   return li;
 }
 
-// Earlier dreams: five, then more at each tap.
-function earlierDreams(rest) {
-  const list = el("ul"), part = dreamPart("Earlier dreams", list), more = el("button", "link small gold list-more");
+// Earlier dreams (or a symbol's): five, then more at each tap. keep.shown: how many are listed.
+function earlierDreams(rest, title = "Earlier dreams", keep = DR) {
+  const list = el("ul"), part = dreamPart(title, list), more = el("button", "link small gold list-more");
   const fill = () => {
-    list.append(...rest.slice(list.children.length, DR.shown).map(dreamLine));
+    list.append(...rest.slice(list.children.length, keep.shown).map(dreamLine));
     const left = rest.length - list.children.length;
     more.textContent = `${left} more ▾`;
     if (left) part.append(more); else more.remove();
   };
-  more.addEventListener("click", () => { DR.shown += 30; fill(); });
+  more.addEventListener("click", () => { keep.shown += 30; fill(); });
   fill();
   return part;
 }
 
 function dreamFoot(d) {
   const foot = el("div", "dream-foot"), again = el("button", "link gold", "Another dream this night"), gone = el("button", "link", "Delete this dream");
-  again.addEventListener("click", () => writeOn(d.date));
+  again.addEventListener("click", () => writeOn(DREAMS.dreams.get(d.id).date));
   gone.addEventListener("click", () => askBox({ title: "Delete this dream?", text: "This can't be undone.", yes: "Delete", no: "Keep", danger: true, onYes: async () => {
-    if (await changeDreams({ drop: [d.id] })) goDream("write"); else toast("Couldn't delete on this device");
+    if (await changeDreams({ put: { meanings: nightsLeft([d.id]) }, drop: [d.id] })) goDream("write"); else toast("Couldn't delete on this device");
   } }));
   foot.append(again, gone);
   return foot;

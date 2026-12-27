@@ -328,7 +328,9 @@ async function clearData(kinds) {
   // (Cards of the day cleared above stay on the dreams that have them.)
   const going = [...(kinds.has("dreams") ? DREAMS.dreams.keys() : []), ...(kinds.has("meanings") ? [...DREAMS.meanings.keys(), ...DREAMS.symbols.keys()] : [])];
   if (going.length) {
-    if (await changeDreams({ drop: going })) dreamsChanged(); else ok = false;
+    // (Meanings that stay remember the night of their dream.)
+    const put = { meanings: kinds.has("dreams") && !kinds.has("meanings") ? nightsLeft([...DREAMS.dreams.keys()]) : [] };
+    if (await changeDreams({ put, drop: going })) dreamsChanged(); else ok = false;
   }
   HIST.open.clear();
   HIST.days.clear();

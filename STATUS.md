@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-28: Dream Roarnle step 2 built: gold symbol words in a dream, your own meanings and symbols, press and hold, and the symbol browser. Checked in phone and computer size on the PC and offline; press and hold not tried on the iPhone, and Google Drive only with a pretend one. Cache tarot-v199, pushed.**
+
 **2026-12-28: Dream Roarnle step 1 built: write, find, edit, move and delete dreams, each with its card of the day, Moon and own card; dreams are in Manage data and backups. Checked in phone and computer size on the PC and offline; not on a phone, and Google Drive only with a pretend one. Cache tarot-v198, pushed.**
 
 **2026-12-28: Astrology step 4 built, the last one: a Transits tab with day, week and month. 2027 matches a published calendar (`labs/transit-check.html`, 11 of 11). Checked in phone and computer size on the PC and offline; not on a phone. Cache tarot-v197, pushed.**
@@ -76,7 +78,8 @@ All of the above committed and pushed on `feature/icon-editor` (cache tarot-v172
 - Save a chart and a backup on the real phone
 - Try Transits (day, week, month) on the real phone, and compare your own birth chart with astro-charts.com
 - Write a dream on the real phone, close the app, open it again: are the words there?
-- Then Dream Roarnle step 2, symbols (`.scratch/astrology-and-dreams/dream-roarnle-spec.md`)
+- Press and hold a word in a dream on the real iPhone: does the phone highlight text or show its own menu?
+- Then Dream Roarnle step 3, the sky and Patterns (`.scratch/astrology-and-dreams/dream-roarnle-spec.md`)
 - Try the new smoothness and the "Read the card" button on the real phone (tarot-v191)
 - Push the portal entrance, then watch it on the real phone
 - Check the new constellation pen drawing is smooth on the real phone

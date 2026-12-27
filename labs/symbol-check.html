@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Dream symbol check</title>
+<style>body { font: 1rem/1.5 Georgia, serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; } pre { white-space: pre-wrap; }</style></head>
+<body>
+<h1>Dream symbol check</h1>
+<p>Open it through the local server. It reads the real list and the real finder. Every sentence is made up.</p>
+<pre id="out">Working…</pre>
+<script src="../dream-symbols.js"></script>
+<script>
+const fold = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const DREAMS = { symbols: new Map(), dreams: new Map() };
+</script>
+<script src="../js/find-symbols.js"></script>
+<script>
+// The research's 18 sentences. want: its 35 symbols, under the names the app uses.
+// also: ones its small trial list didn't have, but the full 97 do, and that are there.
+const SENTENCES = [
+  ["My teeth were falling out into the sink and I ran to the mirror.", "losing-teeth mirror"],
+  ["A bear was chasing me through the woods.", "bear chased forest"],
+  ["I couldn't bear to leave, so I sat by the river.", "water"],
+  ["Last fall I was back in my old school and late for an exam.", "school late exam"],
+  ["I missed the train and fell down the stairs.", "train falling stairs"],
+  ["I had to train for a race but there was no water anywhere.", ""],
+  ["Two wolves and a pack of mice were living in my childhood home.", "wolf mouse childhood-home"],
+  ["I flew over the sea, then I fell asleep inside the dream.", "flying sea"],
+  ["I couldn't find the door and nobody would give me a key.", "door key"],
+  ["A huge snkae was in the swiming pool with my mother.", "snake water mother"],
+  ["Someone followed me up a spiral staircase holding knives.", "chased stairs weapon"],
+  ["I was standing in class with no clothes on.", "naked school"],
+  ["My late grandmother phoned me; she was not dead after all.", "phone", "someone-who-has-died"],
+  ["The boat was sinking and there were no lights, only the moon.", "moon sea", "boat"],
+  ["A wave of sadness hit me while the babies cried.", "baby", "crying"],
+  ["A fly landed on the wedding cake and everyone left.", "wedding", "insect"],
+  ["It wasn't a dog, it was a cat with a person's face.", "cat"],
+  ["The streets were flooding and my car would not start.", "flood car", "street"],
+];
+// More made-up cases, one rule at a time: [words, exactly these symbols]
+const CASES = [
+  ["We fell out into the garden.", "falling garden"], ["He wasn't a wolf.", ""], ["There was no fire, but the snow was deep.", "snow"],
+  ["Never. The door opened.", "door"], ["I was not afraid of the bear.", "bear"], ["I can’t bear it, said the bear.", "bear"],
+  ["I was lost in a city.", "lost city"], ["I lost my keys at the beach.", "key beach"], ["I lost my way.", "lost"],
+  ["My ex-husband was hiding in a hidden room.", "old-love hiding hidden-room"], ["We drove to the airport at night.", "car plane"],
+  ["Mother's phone rang.", "mother phone"], ["We got in the lift and it dropped.", "lift"], ["He tried to lift the box.", ""],
+  ["My fiancé kissed me.", "partner kissing"], ["I could not move.", "unable-to-move"], ["My dead father was driving.", "someone-who-has-died car"],
+  ["There was no childhood home left.", ""], ["A flight of stairs led up to the church.", "stairs church"], ["Blood was on my shirt, teeth.\nFalling again", "injury clothes losing-teeth falling"],
+  ["", ""], ["…", ""],
+];
+(async () => {
+  const say = [], idsOf = (t, off) => [...new Set(findSymbols(t, off).map((f) => f.id))], list = (s) => s ? s.split(" ") : [];
+  let found = 0, all = 0, wrong = 0;
+  SENTENCES.forEach(([t, want, also = ""]) => {
+    const got = idsOf(t), miss = list(want).filter((x) => !got.includes(x)), extra = got.filter((x) => ![...list(want), ...list(also)].includes(x));
+    all += list(want).length; found += list(want).length - miss.length; wrong += extra.length;
+    if (miss.length || extra.length) say.push(`  ${t}  missed: ${miss.join(", ") || "none"}  wrong: ${extra.join(", ") || "none"}`);
+  });
+  say.unshift(`Research sentences: ${found} of ${all} found, ${wrong} wrong. ${found >= 30 && wrong <= 1 ? "PASS" : "FAIL"}`);
+  const bad = CASES.filter(([t, want]) => [...idsOf(t)].sort().join() !== list(want).sort().join());
+  say.push(`Rule cases: ${CASES.length - bad.length} of ${CASES.length}. ${bad.length ? "FAIL" : "PASS"}`, ...bad.map(([t, w]) => `  ${t}  wanted: ${w}  got: ${idsOf(t).join(" ")}`));
+
+  // Every entry against the wording file.
+  const md = await (await fetch("../.scratch/astrology-and-dreams/dream-symbol-wording.md")).text(), rows = [];
+  let g = 0;
+  const GROUP = { 1: "Happenings", 2: "Happenings", 4: "People", 5: "Creatures", 6: "Places", 7: "Water, earth and sky", 8: "Travel", 9: "Things", 10: "Events" };
+  md.split(/\r?\n/).forEach((l) => {
+    g = +(/^## Group (\d+)/.exec(l)?.[1] || g);
+    if (/^\| (?!Symbol)/.test(l)) rows.push([...l.split("|").slice(1, 6).map((x) => x.trim()), GROUP[g] || (rows.length < 19 ? "Happenings" : "People")]);
+  });
+  const off = rows.filter((r, i) => { const s = DREAM_SYMBOLS[i]; return !s || [s.name, s.keynote, s.jungian, s.psyche, s.tradition || "", s.group].join("|") !== r.join("|"); });
+  const same = rows.length === 97 && DREAM_SYMBOLS.length === 97 && !off.length && new Set(DREAM_SYMBOLS.map((s) => s.id)).size === 97;
+  say.push(`Wording: ${rows.length} in the file, ${DREAM_SYMBOLS.length} in the app, ${off.length} different, ${DREAM_SYMBOLS.filter((s) => !s.tradition).length} without a tradition. ${same ? "PASS" : "FAIL"}`, ...off.map((r) => `  ${r[0]}`));
+  document.getElementById("out").textContent = say.join("\n");
+})();
+</script>
+</body>
+</html>

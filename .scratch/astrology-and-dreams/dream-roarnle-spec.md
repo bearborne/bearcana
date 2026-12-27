@@ -123,6 +123,8 @@ The word lists are written during the build. Groups follow the wording file, joi
 - Press and hold on the user's phone, on a real dream.
 - Before calling it finished, the user tries it on dreams of their own. Those stay on their device and never go in the repo.
 
+**Built 2026-12-28.** The list in `dream-symbols.js`, finding in `js/find-symbols.js`, the pages and windows in `js/symbol-pages.js`. `labs/symbol-check.html` runs the 18 sentences (33 of 35 found, none wrong; the word lists were written knowing them, so real dreams will score lower) and compares all 97 entries. The other checks pass on the PC in phone and computer size, and offline; Drive against a pretend one only. Not done: press and hold on the user's iPhone, and the user's try on their own dreams.
+
 ## Step 3: the sky and Patterns
 
 Decided in [Which dream patterns are shown?](issues/12-dream-patterns.md) and [What does a dream keep?](issues/10-dream-contents.md).

@@ -3305,6 +3305,47 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
   .dream-in { min-height: 40vh; font-size: 1.22rem; }
   .dream-page .summary-cards { --max: 108px; }
 }
+/* Dream symbols: gold words in the dream, their names on the hairline, the
+   window for one, and the browser. No text can be selected, only typed words. */
+#dreams, .symbol-over { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#dreams :is(input, textarea), .symbol-over :is(input, textarea) { -webkit-user-select: text; user-select: text; }
+.dream-words { touch-action: pan-y; }
+.dream-word, .dream-gold { border-radius: 4px; }
+.dream-gold { padding: 3px 0; color: var(--gold); cursor: pointer; }
+.dream-gold:focus-visible { outline: 1px solid rgba(201, 169, 110, .6); }
+.dream-words .held { background: rgba(201, 169, 110, .28); }
+.dream-page .dream-symbols li.card-entry > strong, .symbol-more li.card-entry > strong { max-width: 8.5em; overflow-wrap: anywhere; }
+.symbol-says { white-space: pre-wrap; }
+.dream-page .summary-part li.card-entry:not(.taps, [tabindex]) { cursor: default; }
+.summary-part .symbol-add { margin: 10px auto 0; text-align: center; }
+.symbol-hint { margin: 4px 0 0; font-family: var(--read); font-size: .92rem; font-style: italic; color: var(--muted); }
+.dream-to-symbols { display: block; margin: 14px auto 0; padding: 10px 18px; font-size: 1.02rem; }
+.symbol-keynote { margin: -4px 0 14px; text-align: center; font-family: var(--read); font-style: italic; color: var(--muted); }
+.symbol-over .quick-box.clear-box { max-width: 440px; }
+.symbol-over .quick-box > :not(.clear-btns) { width: 100%; }
+.symbol-over .quick-box > * { flex: none; }
+.symbol-top { outline: 0; }
+.symbol-wider { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; margin: -6px 0 8px; }
+.symbol-wider .link { max-width: 100%; padding: 8px 10px; overflow-wrap: anywhere; }
+.symbol-in { display: block; min-height: 72px; field-sizing: content; max-height: 40vh; resize: none; line-height: 1.5; font-family: var(--read); }
+.own-input + .symbol-in { margin-top: 4px; }
+.symbol-row { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 10px; }
+.symbol-row .link { margin-right: auto; padding: 10px 4px; }
+.symbol-row .lens-btn { min-width: 7em; color: var(--gold); }
+.symbol-row .lens-btn:disabled { opacity: .35; }
+.symbol-over .own-status:empty { display: none; }
+.symbol-over .own-status { margin: 8px 0 0; }
+.symbol-more { margin-bottom: 16px; }
+.symbol-more .taps { cursor: pointer; }
+.symbol-count { display: block; margin: 14px auto 0; padding: 8px 14px; }
+.symbol-choices { height: 46vh; margin: 10px 0 14px; overflow-y: auto; overscroll-behavior: contain; }
+.details-body.symbol-page { max-width: 56rem; }
+.symbol-groups { flex-wrap: wrap; justify-content: center; overflow: visible; padding: 10px 0 4px; }
+.symbol-tiles { --per: 2; }
+.symbol-tiles .tile { min-height: 58px; padding: 9px 6px; }
+.symbol-tiles .tile-main { max-width: 100%; font-size: 1.02rem; overflow-wrap: anywhere; }
+.symbol-tiles .tile-note { font-size: .84rem; }
+@media (min-width: 720px) { .symbol-page .symbol-tiles { --per: 4; } }
 /* Five home buttons on a phone: three, then two, so the page keeps its height */
 @media (max-width: 480px) {
   .home-links { grid-template-columns: repeat(6, 1fr); width: min(100%, 360px); }
