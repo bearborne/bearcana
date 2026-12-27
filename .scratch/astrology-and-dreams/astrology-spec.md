@@ -171,6 +171,8 @@ Decided in [How do saved charts work?](issues/08-saved-charts.md) and [Where are
 
 ## Step 4: transits
 
+**Built 2026-12-28.** In `js/transits.js`; its checks are in `labs/transit-check.html` (11 of 11), which should be rerun after any change to it or to `js/chart-math.js`. Phone and computer size and offline checked on the PC. Not done: the user's try on their phone.
+
 Decided in [What counts as a transit, and when is it in effect?](issues/07-transit-rules.md).
 
 **Calculation**, in a new `js/transits.js`

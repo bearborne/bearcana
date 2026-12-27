@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Transit check</title>
+<!-- Checks the sums in js/transits.js: the year 2027 against the calendar on astro-seek.com (read
+     28 December 2026), then transits to the public birth charts from labs/chart-check.html.
+     Open it after any change to js/transits.js or js/chart-math.js. It takes a little while. -->
+<style>
+  body { margin:0 auto; max-width:40rem; padding:20px; background:#15131c; color:#e9e2d3; font:1rem/1.6 Georgia, serif; }
+  h1 { color:#c9a96e; font-weight:400; } .bad { color:#e59a8a; }
+</style>
+</head>
+<body>
+<h1>Transit check</h1>
+<div id="out"></div>
+<script src="../astronomy.js"></script>
+<script src="../js/chart-math.js"></script>
+<script>
+// The few things js/transits.js uses from the rest of the app.
+const DAY = 864e5;
+const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+const SKY_BODIES = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "Chiron"];
+</script>
+<script src="../js/transits.js"></script>
+<script>
+const out = document.getElementById("out");
+let right = 0, all = 0;
+const say = (text, bad) => { const p = document.createElement("div"); p.textContent = text; if (bad) p.className = "bad"; out.append(p); };
+const check = (ok, text) => { all++; if (ok) right++; say(`${ok ? "✓" : "✗"} ${text}`, !ok); };
+const day = (t) => new Date(t).toISOString().slice(0, 10);
+
+// UT, month-day hour:minute. "back" is a planet slipping back into the sign before.
+const INTO = {
+  Sun: "01-20 07:30 Aquarius, 02-18 21:34 Pisces, 03-20 20:25 Aries, 04-20 07:18 Taurus, 05-21 06:18 Gemini, 06-21 14:11 Cancer, 07-23 01:05 Leo, 08-23 08:15 Virgo, 09-23 06:02 Libra, 10-23 15:33 Scorpio, 11-22 13:16 Sagittarius, 12-22 02:42 Capricorn",
+  Mercury: "01-13 06:06 Aquarius, 02-01 01:26 Pisces, 02-18 12:16 back Aquarius, 03-18 10:02 Pisces, 04-08 23:20 Aries, 04-24 22:18 Taurus, 05-09 01:58 Gemini, 05-28 17:07 Cancer, 06-26 07:19 back Gemini, 07-12 13:48 Cancer, 08-02 10:53 Leo, 08-17 04:44 Virgo, 09-03 11:37 Libra, 09-27 09:10 Scorpio, 10-16 07:37 back Libra, 11-10 00:26 Scorpio, 11-29 10:24 Sagittarius, 12-18 11:58 Capricorn",
+  Venus: "01-07 08:54 Sagittarius, 02-03 14:31 Capricorn, 03-01 06:32 Aquarius, 03-26 08:17 Pisces, 04-20 03:57 Aries, 05-14 21:02 Taurus, 06-08 12:33 Gemini, 07-03 02:02 Cancer, 07-27 12:31 Leo, 08-20 19:43 Virgo, 09-14 00:25 Libra, 10-08 03:59 Scorpio, 11-01 07:35 Sagittarius, 11-25 12:00 Capricorn, 12-19 18:40 Aquarius",
+  Mars: "02-21 14:14 back Leo, 05-14 14:48 Virgo, 07-15 05:41 Libra, 09-02 01:52 Scorpio, 10-15 23:14 Sagittarius, 11-25 18:38 Capricorn",
+  Jupiter: "07-26 04:49 Virgo", Chiron: "04-14 14:57 Taurus",
+};
+const MOONS = {
+  New: "01-07 20:24 Capricorn, 02-06 15:55 Aquarius, 03-08 09:29 Pisces, 04-06 23:50 Aries, 05-06 10:58 Taurus, 06-04 19:40 Gemini, 07-04 03:01 Cancer, 08-02 10:04 Leo, 08-31 17:40 Virgo, 09-30 02:35 Libra, 10-29 13:36 Scorpio, 11-28 03:24 Sagittarius, 12-27 20:11 Capricorn",
+  Full: "01-22 12:17 Leo, 02-20 23:23 Virgo, 03-22 10:43 Libra, 04-20 22:26 Scorpio, 05-20 10:58 Scorpio, 06-19 00:44 Sagittarius, 07-18 15:44 Capricorn, 08-17 07:28 Aquarius, 09-15 23:03 Pisces, 10-15 13:46 Aries, 11-14 03:25 Taurus, 12-13 16:08 Gemini",
+};
+// Days a retrograde starts (R) or ends (D).
+const TURNS = { Mercury: "02-09 R, 03-03 D, 06-10 R, 07-04 D, 10-07 R, 10-28 D", Mars: "01-10 R, 04-01 D", Jupiter: "04-13 D", Saturn: "08-09 R, 12-24 D",
+  Uranus: "02-08 D, 09-15 R", Neptune: "07-09 R, 12-15 D", Pluto: "05-08 R, 10-18 D", Chiron: "01-06 D, 08-08 R" };
+
+// Moment of birth, latitude and longitude, as in labs/chart-check.html.
+const BIRTHS = [["1922-06-10T06:00-05:00", 47.24, -93.53], ["1924-04-03T23:00-06:00", 41.26, -95.94], ["1926-06-01T09:30-08:00", 34.05, -118.24],
+  ["1941-05-24T21:05-05:00", 46.78, -92.11], ["1961-07-01T19:45+01:00", 52.83, .51], ["1961-08-04T19:24-10:00", 21.31, -157.86],
+  ["1963-08-09T20:55-04:00", 40.74, -74.17], ["1975-08-07T08:23+02:00", -26.19, 28.32], ["1997-08-10T17:25-07:00", 34.05, -118.24],
+  ["2001-12-18T11:30-08:00", 34.05, -118.24], ["2013-06-15T05:34-07:00", 34.05, -118.24], ["2013-07-22T16:24+01:00", 51.51, -.13]];
+
+(async () => {
+  // 1. The year 2027
+  const events = await inPieces(skyEvents(SKY_BODIES.filter((b) => b !== "Moon"), Date.UTC(2027, 0, 1), Date.UTC(2028, 0, 1)));
+  const want = [];
+  Object.entries(INTO).forEach(([b, list]) => list.split(", ").forEach((x) => {
+    const [d, t, ...sign] = x.split(" "), back = sign[0] === "back";
+    want.push([`2027-${d}T${t}Z`, `${b} ${back ? "back " : ""}into ${sign.at(-1)}`]);
+  }));
+  Object.entries(MOONS).forEach(([m, list]) => list.split(", ").forEach((x) => { const [d, t, sign] = x.split(" "); want.push([`2027-${d}T${t}Z`, `${m} Moon in ${sign}`]); }));
+  let worst = 0;
+  const missing = want.filter(([when, text]) => {
+    const off = Math.min(...events.filter((e) => e.text === text).map((e) => Math.abs(e.t - Date.parse(when)) / 6e4));
+    if (off < 6) worst = Math.max(worst, off);
+    return !(off < 6);
+  });
+  check(!missing.length, `${want.length - missing.length} of ${want.length} sign changes and new and full Moons in 2027, at most ${worst.toFixed(1)} minutes out${missing.length ? `. Missing: ${missing.map((m) => m[1]).join(", ")}` : ""}`);
+  const turns = Object.entries(TURNS).flatMap(([b, list]) => list.split(", ").map((x) => `2027-${x.slice(0, 5)} ${b} ${x.endsWith("R") ? "turns retrograde" : "retrograde ends"}`));
+  const got = events.filter((e) => e.turn).map((e) => `${day(e.t)} ${e.text}`);
+  check(turns.every((t) => got.includes(t)) && got.length === turns.length, `${turns.filter((t) => got.includes(t)).length} of ${turns.length} retrograde days in 2027, ${got.length} found`);
+  check(events.length === want.length + turns.length, `Nothing extra: ${events.length} events, ${want.length + turns.length} expected`);
+
+  // 2. How many: two years of transits to each chart. (Planning counted without Chiron.)
+  const t0 = Date.UTC(2027, 0, 1), years = 2 * 365, main = SKY_BODIES.filter((b) => b !== "Moon" && b !== "Chiron");
+  const charts = BIRTHS.map(([when, lat, east]) => birthChart({ date: new Date(when), lat, east }).points);
+  let atOnce = 0, fresh = 0, chiron = 0;
+  const every = [];
+  for (const points of charts) {
+    const list = await inPieces(transitsBetween(points, main, t0, t0 + years * DAY));
+    every.push(...list.map((t) => ({ ...t, birth: points.find((p) => p.name === t.point).lon })));
+    fresh += list.filter((t) => t.start >= t0).length;
+    for (let d = 0; d < years; d++) atOnce += list.filter((t) => t.start <= t0 + d * DAY && t.end >= t0 + d * DAY).length;
+    chiron += (await inPieces(transitsBetween(points, ["Chiron"], t0, t0 + years * DAY))).length;
+  }
+  const once = atOnce / years / charts.length, month = fresh / charts.length / years * 30;
+  check(Math.abs(once - 5) < 1, `${once.toFixed(1)} transits at a time (planning found about 5)`);
+  check(Math.abs(month - 41) < 5, `${month.toFixed(1)} new ones in 30 days (planning found about 41)`);
+  say(`Chiron adds ${(chiron / charts.length).toFixed(1)} in two years.`);
+
+  // 3. The moments, against positions worked out afresh: 1° off at start and end, 0° when exact.
+  const off = (t, x) => { const a = Math.abs(((eclipticLon(t.body, new Date(x)) - t.birth + 540) % 360) - 180);
+    return Math.abs(a - MAIN_ASPECTS.find((m) => m[1] === t.aspect)[0]); };
+  let far = 0;
+  every.forEach((t) => { far = Math.max(far, Math.abs(off(t, t.start) - 1), Math.abs(off(t, t.end) - 1), ...t.exact.map((x) => off(t, x))); });
+  check(far < 1 / 3600, `${every.length} transits start, peak and end where they should, within ${(far * 3600).toFixed(3)} seconds of arc`);
+
+  // 4. None missed: every 6 hours for 60 days, looked up one by one.
+  let missed = 0, looked = 0;
+  charts.slice(0, 4).forEach((points, c) => {
+    const birth = new Map(points.map((p) => [p.name, p.lon])), list = every.filter((t) => birth.get(t.point) === t.birth);
+    for (let k = 0; k < 240; k++) main.forEach((body) => {
+      const x = t0 + k * DAY / 4, lon = eclipticLon(body, new Date(x));
+      points.forEach((p) => MAIN_ASPECTS.forEach(([angle, aspect]) => {
+        const near = Math.abs(Math.abs(((lon - p.lon + 540) % 360) - 180) - angle) - 1;
+        if (Math.abs(near) < 1e-3) return;
+        looked++;
+        const have = list.some((t) => t.body === body && t.point === p.name && t.aspect === aspect && t.start <= x && t.end >= x);
+        if (have !== near < 0) missed++;
+      }));
+    });
+  });
+  check(!missed, `${looked} spot checks, ${missed} wrong`);
+
+  // 5. Passes, the short way and looking a full 30° out both ways.
+  const slow = every.filter((t) => ["Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus"].includes(t.body));
+  let differ = 0;
+  for (const t of slow) t.pass = await inPieces(passOf(t));
+  const reach = Object.fromEntries(Object.keys(PATHS).map((b) => [b, PATH_KEPT[b]?.reach]));
+  Object.values(PATH_KEPT).forEach((P) => { P.reach = 30; });
+  for (const t of slow) { const p = await inPieces(passOf(t)); if (p.n !== t.pass.n || p.of !== t.pass.of) differ++; }
+  Object.entries(PATH_KEPT).forEach(([b, P]) => { P.reach = reach[b]; });
+  check(!differ, `${slow.length} pass numbers, ${differ} different when looking 30° out`);
+  const outer = every.filter((t) => ["Saturn", "Uranus", "Neptune", "Pluto"].includes(t.body));
+  for (const t of outer) t.pass ??= await inPieces(passOf(t));
+  const three = outer.filter((t) => t.pass.of === 3);
+  const set = three.map((t) => three.filter((u) => u.body === t.body && u.lon === t.lon && u.birth === t.birth && u.point === t.point && u.aspect === t.aspect)).find((l) => l.length === 3) || [];
+  check(set.length === 3 && set.every((t, i) => t.pass.n === i + 1), `A set of 3: ${set.map((t) => `${t.body} ${t.aspect} ${t.point} ${t.pass.n} of 3 on ${day(t.exact[0] ?? t.closest)}`).join(", ")}`);
+  const never = every.filter((t) => t.closest);
+  check(never.length && never.every((t) => off(t, t.closest) < off(t, t.closest - DAY) && off(t, t.closest) < off(t, t.closest + DAY)),
+    `${never.length} turn back before exact, such as ${never[0].body} ${never[0].aspect} ${never[0].point}, closest on ${day(never[0].closest)}, ${(off(never[0], never[0].closest) * 60).toFixed(0)}′ away`);
+  const twice = every.find((t) => t.exact.length > 1);
+  check(!!twice, `One transit with several exact dates: ${twice.body} ${twice.aspect} ${twice.point} on ${twice.exact.map(day).join(" and ")}`);
+  say(`${right} of ${all} right`, right < all);
+})();
+</script>
+</body>
+</html>

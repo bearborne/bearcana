@@ -143,7 +143,7 @@ function askSaveChart() {
     const chart = chartFromForm(BIRTH.form, { id: `${Date.now()}-${rand(1e6)}`, name: n });
     if (!keepChart(chart, tick.on)) { status.textContent = "Couldn't save on this device."; return false; }
     BIRTH.id = chart.id;
-    renderBirth();
+    drawCharts();
     toast("Saved");
   } });
 }
@@ -153,8 +153,7 @@ function askDeleteChart(chart) {
     const wasMine = loadCharts().mine === chart.id;
     if (!dropCharts([chart.id])) { toast("Couldn't delete on this device"); return; }
     chartsChanged();
-    renderBirth();
-    $("skySheet").scrollTop = 0;
+    drawCharts();
     if (wasMine && loadCharts().charts.length) askWhichIsMine();
   } });
 }
@@ -168,7 +167,7 @@ function askWhichIsMine() {
       markMine(c.id);
       box.close();
       chartsChanged();
-      renderBirth();
+      drawCharts();
     });
     list.append(b);
   });
@@ -188,7 +187,7 @@ function chartRows() {
     pick.append(el("span", "chart-name", c.name));
     if (c.id === mine) pick.append(el("span", "chart-mine", "My chart"));
     if (c.id === BIRTH.id && BIRTH.chart) pick.setAttribute("aria-current", "true");
-    pick.addEventListener("click", () => { openChart(c); renderBirth(); $("skySheet").scrollTop = 0; });
+    pick.addEventListener("click", () => { openChart(c); drawCharts(); });
     edit.setAttribute("aria-label", `Edit ${whoseChart(c.name)}`);
     edit.addEventListener("click", () => editChart(c));
     row.append(pick, edit);
@@ -270,17 +269,21 @@ function openChart(c) {
 }
 
 // The form for a saved chart (null: a new one), with a way back to what was open.
+// It belongs to the Birth chart tab, so from Transits it goes there. A new chart
+// already half filled in is carried on with.
 function editChart(c) {
   const back = BIRTH.editing ? BIRTH.back : { ...BIRTH };
-  Object.assign(BIRTH, { form: c ? formFromChart(c) : emptyBirth(), id: c ? c.id : null, chart: null, editing: true, back });
-  renderBirth();
-  $("skySheet").scrollTop = 0;
+  const begun = !c && !BIRTH.id && !BIRTH.chart, from = $("transitBody").hidden ? null : "transits";
+  Object.assign(BIRTH, { form: c ? formFromChart(c) : begun ? BIRTH.form : emptyBirth(), id: c ? c.id : null, chart: null, editing: true, back });
+  drawCharts("birth");
+  BIRTH.from = from;
 }
 
 // After charts were deleted, restored or cleared: what's open catches up.
 // (The page draws itself again when it's next shown.)
 function chartsChanged() {
   $("birthBody").replaceChildren();
+  $("transitBody").replaceChildren();
   if (!BIRTH.id) { BIRTH.back = null; openMine(); return; }
   const c = findChart(BIRTH.id);
   if (c) { openChart(c); return; }

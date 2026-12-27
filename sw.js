@@ -5,7 +5,7 @@
 // so a card you've never drawn still shows without internet. The fonts
 // (from Google) are saved the first time they load.
 
-const CACHE = "tarot-v196";
+const CACHE = "tarot-v197";
 // The birth form's town list: big, and the same from one release to the next, so
 // it has a copy of its own, saved the first time the form opens. Raise the
 // number only when places.json itself changes.
@@ -18,7 +18,7 @@ const APP_FILES = [
   "icon-180.png", "icon-512.png", "icon-tab.png", "icon.svg",
   "cloud.js", "cards.js", "symbols.js", "spreads.js", "pairs.js", "pairs-reversed.js", "theme-lines.js", "pickfx.js", "astronomy.js",
   "js/core.js", "js/home.js", "js/glimmer.js", "js/table.js", "js/table-magic.js", "js/arcane-circle.js", "js/rune-ring.js", "js/burn-fronts.js",
-  "js/summary.js", "js/portal.js", "js/card-pages.js", "js/snapshot.js", "js/greater-hole.js", "js/browse.js", "js/choose-card.js", "js/chart-math.js", "js/sky.js", "js/old-zones.js", "js/birth-place.js", "js/saved-charts.js", "js/birth-chart.js",
+  "js/summary.js", "js/portal.js", "js/card-pages.js", "js/snapshot.js", "js/greater-hole.js", "js/browse.js", "js/choose-card.js", "js/chart-math.js", "js/sky.js", "js/old-zones.js", "js/birth-place.js", "js/saved-charts.js", "js/birth-chart.js", "js/transits.js",
   "js/history.js", "js/drive.js", "js/reading-notes.js", "js/patterns.js", "js/own-themes.js", "js/manage-data.js", "js/share.js", "js/warm-up.js",
 ];
 const PICTURES = CARDS.filter((c) => c.image)

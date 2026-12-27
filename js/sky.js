@@ -1,5 +1,6 @@
 // Astrology: the page for everything about the sky. This file holds Sky now,
-// where the planets are at any moment; the Birth chart tab is js/birth-chart.js.
+// where the planets are at any moment; the Birth chart tab is js/birth-chart.js,
+// and Transits is js/transits.js.
 // Part of the app; the files in js/ load in the order listed in index.html.
 
 // ── Sky now: where the planets are, at any moment ──────
@@ -410,6 +411,8 @@ function flashIfChanged(node, key, value, opening) {
 // now. (tab: a link can ask for one.) Sky now is drawn when it's first shown.
 function openAstrology(tab) {
   Object.assign(SKY, { at: null, shown: {}, open: null, drawn: false });
+  Object.assign(TRANSITS, { day: null, view: "Day", open: null });
+  $("transitBody").replaceChildren();
   const mine = openMine();
   astroTab(tab || (mine ? "birth" : "sky"));
   bloomFromButton($("skySheet"), $("skyBtn"));

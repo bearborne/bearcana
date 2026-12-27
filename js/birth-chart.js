@@ -4,8 +4,9 @@
 
 const emptyBirth = () => ({ day: "", month: "", year: "", hour: "", minute: "", noTime: false, place: null, typed: "", ahead: null, twice: null });
 // id: the saved chart that's open (null: not a saved one). editing: its form is
-// open; back: what to return to from it. asked: "Save chart?" was closed.
-const BIRTH = { form: emptyBirth(), id: null, editing: false, back: null, asked: false,
+// open; back: what to return to from it; from: "transits" if it was opened there.
+// asked: "Save chart?" was closed.
+const BIRTH = { form: emptyBirth(), id: null, editing: false, back: null, from: null, asked: false,
   chart: null, about: "", unsure: false, hot: null, house: null, all: false, small: false };
 const POINT_GLYPHS = { ...GLYPHS, "North Node": "☊", Lilith: "⚸", Ascendant: "Asc", Midheaven: "MC" };
 const ASPECT_GLYPHS = { conjunction: "☌", sextile: "⚹", square: "□", trine: "△", opposition: "☍", semisextile: "⚺", semisquare: "∠",
@@ -177,8 +178,7 @@ function drawBirthForm(box) {
     document.activeElement?.blur();
     workOutChart();
     Object.assign(BIRTH, { editing: false, back: null, asked: false });
-    renderBirth();
-    $("skySheet").scrollTop = 0;
+    drawCharts(saved && BIRTH.from);
   });
   const credit = el("p", "birth-credit", "Place data: ");
   const link = (text, href) => { const a = el("a", "", text); Object.assign(a, { href, target: "_blank", rel: "noopener" }); return a; };
@@ -187,9 +187,9 @@ function drawBirthForm(box) {
   const under = el("div", "birth-under");
   const small = (text, fn) => { const b = el("button", "link small", text); b.type = "button"; b.addEventListener("click", fn); under.append(b); };
   if (BIRTH.back || (BIRTH.editing && loadCharts().charts.length)) small("Cancel", () => {
+    const { from } = BIRTH;
     Object.assign(BIRTH, BIRTH.back || { form: emptyBirth(), id: null, editing: false });
-    renderBirth();
-    $("skySheet").scrollTop = 0;
+    drawCharts(from);
   });
   if (saved) small("Delete chart", () => askDeleteChart(saved));
   form.append(under, credit);
@@ -235,8 +235,7 @@ function drawBirthChart(box) {
     const links = el("div", "birth-under"), edit = el("button", "link gold birth-edit", "Change details");
     edit.addEventListener("click", () => {
       Object.assign(BIRTH, { back: { ...BIRTH }, form: { ...BIRTH.form }, chart: null, editing: true });
-      renderBirth();
-      $("skySheet").scrollTop = 0;
+      drawCharts();
     });
     links.append(edit);
     if (BIRTH.asked) {
@@ -433,6 +432,14 @@ function birthHot(name) {
 }
 
 // ── The tabs ────────────────────────────────────────────
+// After another chart is opened, or the open one changes: draws the tab that's
+// showing (or the one named) again, and leaves the other to when it's next shown.
+function drawCharts(tab) {
+  $("birthBody").replaceChildren();
+  $("transitBody").replaceChildren();
+  TRANSITS.open = null;
+  astroTab(tab || ($("transitBody").hidden ? "birth" : "transits"));
+}
 function astroTab(name) {
   document.querySelectorAll("#astroTabs button").forEach((b) => {
     b.classList.toggle("on", b.dataset.tab === name);
@@ -440,8 +447,11 @@ function astroTab(name) {
   });
   $("skyBody").hidden = name !== "sky";
   $("birthBody").hidden = name !== "birth";
+  $("transitBody").hidden = name !== "transits";
+  BIRTH.from = null;
   if (name === "birth" && !$("birthBody").children.length) renderBirth();
   if (name === "sky" && !SKY.drawn) { SKY.drawn = true; renderSky(true); }
+  if (name === "transits") freshenTransits();
   $("skySheet").scrollTop = 0;
 }
 document.querySelectorAll("#astroTabs button").forEach((b) => b.addEventListener("click", () => astroTab(b.dataset.tab)));

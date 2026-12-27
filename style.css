@@ -3247,6 +3247,21 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
   background: var(--panel); border: 1px solid rgba(201, 169, 110, .45); border-radius: 999px; font-family: var(--read); color: #ece0c6; }
 .save-nudge .link { padding: 6px 12px; font-size: 1.2rem; line-height: 1; }
 
+/* Transits: one line each, and what opens under a tapped one */
+.transit-lists { transition: opacity .15s; }
+.transit-lists.waiting { opacity: .4; }
+#transitBody .sky-steps { margin-bottom: 22px; }
+#transitBody .sky-name { white-space: normal; overflow-wrap: anywhere; }
+#transitBody .past > * { opacity: .45; }
+.transit-none { margin: 0; padding: 11px 2px; font-family: var(--read); font-size: .92rem; color: var(--muted); }
+.transit-more { grid-column: 2 / -1; display: grid; grid-template-columns: auto 1fr; gap: 7px 18px; padding: 4px 0; animation: sky-tile-in .3s ease-out both;
+  font-family: var(--read); font-size: .92rem; color: #ece0c6; font-variant-numeric: tabular-nums; }
+.transit-more span:nth-child(odd) { color: var(--muted); }
+@media (min-width: 720px) {
+  #skySheet #transitBody { max-width: 600px; }
+  #transitBody .sky-list { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; }
+}
+
 /* Long press to copy on the reading summary: no text selection or iOS
    callout fighting it, and a short note when the names are copied. */
 .summary-page { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
