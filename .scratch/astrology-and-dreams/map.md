@@ -13,11 +13,11 @@ Two written build plans with nothing left to decide: Astrology first (birth char
   - Astrology shows information only: no interpretations or explanations.
   - Dreams are analysed on the device from a built-in symbol list. No AI, and dream text is not sent anywhere for analysis.
   - The name is spelled exactly "Dream Roarnle".
+- Both build plans are written: [Astrology](astrology-spec.md) and [Dream Roarnle](dream-roarnle-spec.md). The map is finished; building starts with the phone test in the Astrology plan.
 - Every session: use the `grilling` and `domain-modeling` skills, and read `GLOSSARY.md`.
 - The user has ADHD and is a coding beginner: at most five questions a round, plain words, no time estimates.
 - Existing pieces: `js/sky.js` (planets, Moon, sign changes, wheel), `astronomy.js`, `symbols.js` (symbols in the card pictures), `js/patterns.js`, `js/history.js` (history, backup), `js/choose-card.js`, card of the day in `js/home.js`. Saved data is in localStorage. Plain scripts, no build step.
 - House style: minimal, gold hairlines, IM Fell, terse tiles, one screen on a phone, smooth on a phone.
-- When no ticket is left, write the two build plans to `astrology-spec.md` and `dream-roarnle-spec.md` beside this map.
 - Tracker: local markdown. Open tickets are the files in `issues/` whose Status is `open`.
 - Research findings live on local `research/...` branches, not pushed.
 
@@ -38,10 +38,11 @@ Two written build plans with nothing left to decide: Astrology first (birth char
 - [What does Dream Roarnle look like?](issues/13-dream-roarnle-prototype.md): built on the reading summary; opens ready to write under three cards (the day, the night, the dream), one plain month calendar behind the date, symbols as gold words and names on the hairline.
 - [Where are dreams stored and backed up?](issues/14-dream-storage-backup.md): on the device in the browser's larger store; one "Manage data" button on the main page saves, restores and clears tarot, astrology and dreams, by section; the latest edit wins; deleted things also leave Drive.
 - [What does each dream symbol say?](issues/15-dream-symbol-wording.md): all 97 written in [dream-symbol-wording.md](dream-symbol-wording.md), 56 with a traditional meaning; the user read the first 15 and left the rest to the rules.
+- [In what order is each plan built?](issues/16-build-order.md): a phone test first, then Astrology in four pieces and Dream Roarnle in three, each going live when it works; the town list is kept offline once the birth form has been opened.
 
 ## Not yet specified
 
-Nothing. Speed, offline, press and hold, and build order are now one ticket.
+Nothing.
 
 ## Out of scope
 

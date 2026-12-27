@@ -1,7 +1,7 @@
 # Bearcana status
 
 ## Where I left off
-**2026-12-27: planning Astrology (birth charts, transits) and Dream Roarnle (dream journal). Chart source chosen (improve our own `astronomy.js`) and birth details entry, birth chart contents, transit rules, saved charts the page layout (three tabs, mock-up in `labs/astrology-prototype.html`) what a dream keeps, how dream symbols work and dream patterns settled; what Dream Roarnle looks like too (mock-up in `labs/dream-prototype.html`); dream storage and backup settled too (one "Manage data" button for tarot, astrology and dreams); all 97 dream symbols worded (`.scratch/astrology-and-dreams/dream-symbol-wording.md`; user read the first 15); 1 question left: build order, then the two build plans get written. Map is in `.scratch/astrology-and-dreams/map.md`; no app code yet, nothing committed.**
+**2026-12-27: Astrology and Dream Roarnle planning finished: all 16 questions settled and both build plans written (`.scratch/astrology-and-dreams/astrology-spec.md` and `dream-roarnle-spec.md`). Phone test page `labs/phone-test.html` built and pushed; waiting for the results from the phone. No app code yet.**
 
 **2026-12-27: card-back drawing (bear and constellations) now plays on one card at a time: it ends, then the next begins; a card turned over mid-drawing passes the turn on. Checked on the home deck and a five-card spread in the PC browser. Cache tarot-v191, not committed. Not tried on a real phone.**
 
@@ -58,7 +58,7 @@ Short wide windows (not committed, cache tarot-v167): the spread table's fixed g
 All of the above committed and pushed on `feature/icon-editor` (cache tarot-v172), plus: end-of-reading buttons (Reading summary / New reading / Quick reading) smaller on computer screens only.
 
 ## Next
-- Astrology and dreams plan: type `/wayfinder .scratch/astrology-and-dreams/map.md` to answer the last question (build order), then the two build plans get written
+- Open the phone test page on the phone, do the three tests, paste the results to Claude (step 0 of `.scratch/astrology-and-dreams/astrology-spec.md`)
 - Try the new smoothness and the "Read the card" button on the real phone (tarot-v191)
 - Push the portal entrance, then watch it on the real phone
 - Check the new constellation pen drawing is smooth on the real phone

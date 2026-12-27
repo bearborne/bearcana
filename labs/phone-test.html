@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bearcana phone test</title>
+<!-- Step 0 of .scratch/astrology-and-dreams/astrology-spec.md. A test page, not part of the app.
+     It saves nothing and sends nothing. Birth points and the dream are made up. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Literata:wght@400;500&display=swap">
+<style>
+  :root { --bg:#15131c; --ink:#e9e2d3; --muted:#a79f8f; --gold:#c9a96e; --line:rgba(201,169,110,.28); }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:34rem; padding:22px 20px 60px; background:var(--bg); color:var(--ink); font:1.05rem/1.55 Literata, Georgia, serif; }
+  h1, h2 { font-family:"IM Fell English SC", Georgia, serif; font-weight:400; color:var(--gold); margin:0; }
+  h1 { font-size:1.9rem; text-align:center; }
+  h2 { font-size:1.35rem; margin-top:34px; padding-top:18px; border-top:1px solid var(--line); }
+  p { margin:8px 0; } .quiet { color:var(--muted); } h1 + p { text-align:center; }
+  button { font:inherit; color:var(--gold); background:none; border:1px solid var(--line); border-radius:999px; padding:10px 22px; min-height:46px; }
+  button.on { background:var(--gold); color:var(--bg); }
+  button:disabled { opacity:.5; }
+  .row { display:flex; gap:10px; margin:12px 0; flex-wrap:wrap; }
+  .fact { display:flex; justify-content:space-between; gap:14px; padding:9px 0; border-bottom:1px solid rgba(201,169,110,.13); }
+  .fact b { font-weight:500; color:var(--gold); white-space:nowrap; } .fact.bad b { color:#e59a8a; }
+  /* The dream: text can't be selected and the phone's own menu stays away, but the page still scrolls. */
+  #dream { font-size:1.15rem; line-height:1.9; margin:14px 0; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:pan-y; }
+  #dream span { border-radius:5px; } #dream span.held { background:rgba(201,169,110,.25); }
+  #dream .sym { color:var(--gold); }
+  .shade { position:fixed; inset:0; background:rgba(8,7,12,.72); display:grid; place-items:center; padding:24px; } .shade[hidden] { display:none; }
+  .box { width:100%; max-width:22rem; background:#1f1b29; border:1px solid var(--line); border-radius:14px; padding:22px; text-align:center; }
+  .box p:first-child { font:1.7rem "IM Fell English SC", Georgia, serif; color:var(--gold); }
+  #report { width:100%; height:15rem; margin-top:10px; background:none; color:var(--muted); border:1px solid var(--line); border-radius:8px; padding:10px; font:.85rem/1.5 monospace; }
+</style>
+</head>
+<body>
+<h1>Phone test</h1>
+<p class="quiet">Three small tests. Nothing is saved or sent.</p>
+
+<h2>1. Speed</h2>
+<p>Tap the button and wait for the numbers.</p>
+<div class="row"><button id="go">Start the speed test</button></div>
+<div id="speed"></div>
+
+<h2>2. Press and hold</h2>
+<div id="tasks"></div>
+<p id="dream"></p>
+<p>Did the phone select text, or show its own menu, at any time?</p>
+<div class="row" data-ask="menu"><button data-v="no">No</button><button data-v="yes">Yes</button></div>
+<p>Did it feel easy to use?</p>
+<div class="row" data-ask="easy"><button data-v="yes">Yes</button><button data-v="no">No</button></div>
+
+<h2>3. Old clocks</h2>
+<div id="clocks"></div>
+
+<h2>Send the results</h2>
+<p>Copy them and paste them to Claude. A screenshot of the box works too.</p>
+<div class="row"><button id="copy">Copy results</button></div>
+<textarea id="report" readonly aria-label="Results"></textarea>
+
+<div class="shade" id="shade" hidden><div class="box" role="dialog" aria-modal="true"><p id="boxWord"></p><p class="quiet" id="boxHow"></p><button id="boxClose">Close</button></div></div>
+
+<script src="../astronomy.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const R = { speed: {}, tasks: {}, menu: "not answered", easy: "not answered", clocks: [], selected: 0, menus: 0 };
+const DAY = 864e5;
+
+function fact(box, name, value, bad) {
+  const d = document.createElement("div"), n = document.createElement("span"), v = document.createElement("b");
+  d.className = "fact" + (bad ? " bad" : ""); n.textContent = name; v.textContent = value; d.append(n, v); box.append(d);
+}
+
+// ── 1. Speed ──
+// The same work the Transits tab will do: find when each planet is exactly on
+// an aspect to a birth point, and when it comes within 1 degree and leaves.
+const FAST = ["Sun", "Mercury", "Venus", "Mars"], SLOW = ["Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "Chiron"];
+const POINTS = [84.3, 101.2, 55.7, 200.1, 310.4, 12.9, 280.6, 284.3, 227.8, 150.2, 33.5, 121.7, 349.1, 77.4, 260.9];   // made up
+const TARGETS = POINTS.flatMap((p) => [0, 60, 90, 120, 180, 240, 270, 300].map((a) => (p + a) % 360));
+
+// Chiron, carried along its orbit as in js/sky.js.
+const CHIRON = { jd: 2461358.5, pos: [16.02937033801500, 7.935677029286289, 3.478569887691327],
+  vel: [-2.092831639279892e-3, 2.461004462594767e-3, 6.407684802227911e-4] };
+let sim = null;
+function chironHelio(date) {
+  const target = Astronomy.MakeTime(date), t0 = Astronomy.MakeTime(new Date((CHIRON.jd - 2440587.5) * DAY));
+  if (!sim || Math.abs(target.tt - t0.tt) < Math.abs(target.tt - sim.Time.tt))
+    sim = new Astronomy.GravitySimulator(Astronomy.Body.Sun, t0, [new Astronomy.StateVector(...CHIRON.pos, ...CHIRON.vel, t0)]);
+  while (Math.abs(target.tt - sim.Time.tt) > 10) sim.Update(sim.Time.AddDays(Math.sign(target.tt - sim.Time.tt) * 10));
+  return sim.Update(target)[0];
+}
+function lon(body, t) {
+  const d = new Date(t);
+  if (body === "Sun") return Astronomy.SunPosition(d).elon;
+  if (body === "Moon") return Astronomy.EclipticGeoMoon(d).lon;
+  if (body === "Chiron") {
+    const c = chironHelio(d), e = Astronomy.HelioVector(Astronomy.Body.Earth, d);
+    return Astronomy.Ecliptic(new Astronomy.Vector(c.x - e.x, c.y - e.y, c.z - e.z, e.t)).elon;
+  }
+  return Astronomy.Ecliptic(Astronomy.GeoVector(body, d, true)).elon;
+}
+const gap = (a, b) => ((a - b + 540) % 360) - 180;
+
+// Every moment between t0 and t1 when the body starts, peaks or ends a transit.
+function moments(body, t0, t1, step) {
+  let n = 0, before = lon(body, t0);
+  for (let t = t0 + step; t <= t1 + 1; t += step) {
+    const after = lon(body, t);
+    for (const x of TARGETS) for (const o of [-1, 0, 1]) {
+      const e = (x + o + 360) % 360, u = gap(before, e), v = gap(after, e);
+      if (u * v >= 0 || Math.abs(u) > 60 || Math.abs(v) > 60) continue;
+      let lo = t - step, hi = t;   // halve the time between until it's within a minute or so
+      while (hi - lo > 9e4) { const m = (lo + hi) / 2; if (gap(lon(body, m), e) * u > 0) lo = m; else hi = m; }
+      n++;
+    }
+    before = after;
+  }
+  return n;
+}
+
+const now = Date.now();
+const SPEED = [
+  ["A month of transits", 1000, () => [...FAST, ...SLOW].reduce((n, b) => n + moments(b, now - 5 * DAY, now + 35 * DAY, DAY), 0)
+    + SLOW.reduce((n, b) => n + moments(b, now - 500 * DAY, now + 500 * DAY, 5 * DAY), 0)],
+  ["Transits of 300 dreams", 1000, () => FAST.reduce((n, b) => n + moments(b, now - 300 * DAY, now, DAY), 0)
+    + moments("Moon", now - 300 * DAY, now, DAY / 4)],
+];
+$("go").addEventListener("click", () => {
+  const out = $("speed"), btn = $("go");
+  out.textContent = ""; btn.disabled = true; btn.textContent = "Working…";
+  let i = 0;
+  (function next() {
+    if (i === SPEED.length) { btn.disabled = false; btn.textContent = "Run it again"; return report(); }
+    const [name, limit, run] = SPEED[i++];
+    setTimeout(() => {   // lets the page redraw first
+      try {
+        const t = performance.now(), found = run(), ms = Math.round(performance.now() - t);
+        (R.speed[name] ||= []).push(ms);
+        fact(out, name, `${(ms / 1000).toFixed(2)} s · ${ms < limit ? "fast enough" : "too slow"}`, ms >= limit);
+        if (!found) throw new Error("found nothing");
+      } catch (e) { (R.speed[name] ||= []).push("error: " + e.message); fact(out, name, "didn't work", true); }
+      next();
+    }, 60);
+  })();
+});
+
+// ── 2. Press and hold ──
+const DREAM = "I was walking through a dark forest with a lantern in my hand. A bear came out from between the trees and looked at me, and I was not afraid. Behind it there was a small wooden door, standing on its own in the snow. I could hear music on the other side, but the handle was too cold to touch.";
+const SYMBOLS = ["forest", "bear", "door", "snow"];
+const TASKS = { tap: "Tap the gold word “bear”", hold: "Press and hold the word “lantern”", hold2: "Press and hold the word “music”", scroll: "Put a finger on the dream and scroll the page" };
+DREAM.split(" ").forEach((w) => {
+  const m = w.match(/^([a-z]+)(.*)$/i), s = document.createElement("span");
+  s.textContent = m[1]; if (SYMBOLS.includes(m[1].toLowerCase())) s.className = "sym";
+  $("dream").append(s, m[2] + " ");
+});
+function drawTasks() {
+  $("tasks").textContent = "";
+  Object.entries(TASKS).forEach(([k, t]) => fact($("tasks"), t, R.tasks[k] ? "✓ works" : "to do"));
+}
+function done(k) { if (!R.tasks[k]) { R.tasks[k] = true; drawTasks(); report(); } }
+
+const HOLD = 450, SLIP = 10;   // ms of holding, px a finger may slip
+let press = null, opened = 0;
+function openBox(word, how) {
+  $("boxWord").textContent = word; $("boxHow").textContent = how; $("shade").hidden = false; opened = Date.now();
+}
+function letGo() { if (press) { clearTimeout(press.timer); press.el.classList.remove("held"); press = null; } }
+$("dream").addEventListener("pointerdown", (e) => {
+  letGo();
+  const s = e.target.closest("#dream span"); if (!s || !e.isPrimary) return;
+  s.classList.add("held");
+  press = { el: s, x: e.clientX, y: e.clientY, timer: setTimeout(() => {
+    const w = s.textContent.toLowerCase(); letGo(); openBox(w, "You pressed and held this word.");
+    if (w === "lantern") done("hold"); if (w === "music") done("hold2");
+  }, HOLD) };
+});
+addEventListener("pointermove", (e) => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > SLIP) letGo(); });
+addEventListener("pointerup", () => {
+  if (!press) return;
+  const s = press.el; letGo();
+  if (s.classList.contains("sym")) { openBox(s.textContent, "You tapped this symbol."); if (s.textContent === "bear") done("tap"); }
+});
+// The phone took the finger over, to scroll.
+addEventListener("pointercancel", (e) => { letGo(); if (e.target.closest?.("#dream")) R.took = true; });
+addEventListener("scroll", () => { if (R.took) done("scroll"); }, { passive: true });
+$("dream").addEventListener("contextmenu", (e) => { e.preventDefault(); R.menus++; });
+document.addEventListener("selectionchange", () => {
+  const s = getSelection();
+  if (s && !s.isCollapsed && $("dream").contains(s.anchorNode)) { R.selected++; report(); }
+});
+// The finger that opened the box mustn't also close it.
+const closeBox = () => { if (Date.now() - opened > 350) $("shade").hidden = true; };
+$("boxClose").addEventListener("click", closeBox);
+$("shade").addEventListener("click", (e) => { if (e.target === $("shade")) closeBox(); });
+
+document.querySelectorAll("[data-ask]").forEach((row) => row.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  row.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+  R[row.dataset.ask] = b.dataset.v; report();
+}));
+
+// ── 3. Old clocks ──
+// The dates and answers measured in docs/research/birth-place.md (research/birth-place branch), hours ahead of UTC.
+const IST = "Europe/Istanbul", LON = "Europe/London", NYC = "America/New_York", PHX = "America/Phoenix";
+const CLOCKS = [[IST, "1970-07-15", 2], [IST, "1973-07-15", 3], [IST, "1975-07-15", 3], [IST, "1978-01-15", 2], [IST, "1980-01-15", 3],
+  [IST, "1983-01-15", 3], [IST, "1983-09-01", 4], [IST, "1984-12-15", 2], [IST, "2016-01-15", 2], [IST, "2016-12-01", 3],
+  [LON, "1967-12-15", 0], [LON, "1968-12-15", 1], [LON, "1971-01-15", 1], [LON, "1971-12-15", 0], [LON, "1941-07-01", 2],
+  [NYC, "1942-01-15", -5], [NYC, "1943-01-15", -4], [PHX, "1943-01-15", -6], [PHX, "1944-02-15", -7]];
+function offset(zone, day) {
+  const t = Date.parse(day + "T12:00:00Z");
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric",
+    day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(new Date(t)).map((x) => [x.type, +x.value]));
+  return (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - t) / 36e5;
+}
+const wrong = [];
+CLOCKS.forEach(([z, d, want]) => {
+  let got; try { got = offset(z, d); } catch (e) { got = "error"; }
+  if (got !== want) wrong.push([`${z.split("/")[1].replace("_", " ")}, ${d}`, `${got}, not ${want}`]);
+});
+R.clocks = wrong;
+fact($("clocks"), "Old dates that came out right", `${CLOCKS.length - wrong.length} of ${CLOCKS.length}`, wrong.length > 0);
+wrong.forEach(([a, b]) => fact($("clocks"), a, b, true));
+
+// ── Results ──
+function report() {
+  $("report").value = [
+    "Bearcana phone test",
+    ...SPEED.map(([n]) => `${n}: ${R.speed[n] ? R.speed[n].map((x) => typeof x === "number" ? x + " ms" : x).join(", ") : "not run"}`),
+    ...Object.entries(TASKS).map(([k, t]) => `${t}: ${R.tasks[k] ? "works" : "not done"}`),
+    `Selected text or own menu: ${R.menu} (seen by the page: ${R.selected} selections, ${R.menus} menus stopped)`,
+    `Easy to use: ${R.easy}`,
+    `Old dates right: ${CLOCKS.length - wrong.length} of ${CLOCKS.length}${wrong.map((w) => `; ${w.join(": ")}`).join("")}`,
+    `Screen: ${innerWidth} x ${innerHeight}`,
+    `Browser: ${navigator.userAgent}`,
+  ].join("\n");
+}
+$("copy").addEventListener("click", async () => {
+  report();
+  try { await navigator.clipboard.writeText($("report").value); $("copy").textContent = "Copied"; }
+  catch { $("report").focus(); $("report").select(); $("copy").textContent = "Select and copy the box below"; }
+});
+drawTasks(); report();
+</script>
+</body>
+</html>
