@@ -1,6 +1,10 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-28: the home page's three buttons now come in together with the cards; the galaxy fades in behind them when it's ready, and the whole scene sits lower, about a third of the swirl off the screen; its edge line no longer comes and goes (`js/home-galaxy.js`). Checked in phone and computer size on the PC; not on a phone. Cache tarot-v206, committed, not pushed.**
+
+**2026-12-28: birth chart wheel made clearer: bigger symbols, slightly brighter lines between signs and houses (taking those lines out was tried and rejected), every other house tinted gold with each sign in its houses' own tone (`labs/birth-wheel-tint-fix.html`), and tapping a planet names it under the wheel. Checked in phone and computer size on the PC; not on a phone. Cache tarot-v206, committed, not pushed.**
+
 **2026-12-28: birth chart wheel cleaned up: planets sit outside, each tied by a constellation line to a small star at its true spot; signs and house numbers are quiet inside (picked from `labs/birth-wheel-mockups.html`, idea 2). Checked in phone and computer size on the PC; not on a phone. Cache tarot-v205, committed, not pushed.**
 
 **2026-12-28: on the birth chart, smaller aspects are now one "Show smaller aspects" button; tapping it puts the title and list in its place. Checked on the PC at computer size; not on a phone. Cache tarot-v204, committed, not pushed.**

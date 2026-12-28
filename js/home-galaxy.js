@@ -417,12 +417,22 @@
       }`;
     const PF = SHARED + ` varying vec4 tint; varying float soft;
       void main() { float d = length(gl_PointCoord - .5) * 2.; float k = mix(smoothstep(1., .2, d), exp(-d * d * 7.) + .35 * exp(-d * d * 1.8) * (1. - d), step(.02, soft)); vec2 e = rim(vec2(gl_FragCoord.x, size.y - gl_FragCoord.y)); gl_FragColor = vec4(tint.rgb * tint.a * max(k, 0.) * e.x * e.y, 0.); }`;
-    const prog = (v, fr) => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, fr]]) { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error("Error: shader", gl.getShaderInfoLog(o)); gl.attachShader(p, o); } gl.linkProgram(p); const u = {}; return { p, u: (n) => (n in u ? u[n] : (u[n] = gl.getUniformLocation(p, n))) }; };
+    const prog = (v, fr) => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, fr]]) { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); } gl.linkProgram(p); const u = {}; return { p, u: (n) => (n in u ? u[n] : (u[n] = gl.getUniformLocation(p, n))) }; };
+    // The browser builds the shaders in the background; asking about them too early would freeze the page until they're done.
+    const aside = gl.getExtension("KHR_parallel_shader_compile");
+    let built = false;
+    const allBuilt = () => {
+      if (built) return true;
+      const all = [gas, pts, bake, lay];
+      if (aside && !all.every(({ p }) => gl.getProgramParameter(p, aside.COMPLETION_STATUS_KHR))) return false;
+      for (const { p } of all) if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error("Error: shader", gl.getProgramInfoLog(p), ...gl.getAttachedShaders(p).map((o) => gl.getShaderInfoLog(o)));
+      return (built = true);
+    };
     const ACROSS = 2048, STRIPS = 16;
     let gas, pts, bake, lay, quad, seeds, slots, cloud;
     const buf = (arr) => { const o = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, o); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return o; };
     const start = () => {
-      gas = prog(VS, FS); pts = prog(PV, PF); bake = prog(VS, BAKE); lay = prog(VS, LAY);
+      built = false; gas = prog(VS, FS); pts = prog(PV, PF); bake = prog(VS, BAKE); lay = prog(VS, LAY);
       quad = buf(new Float32Array([-1, -1, 3, -1, -1, 3])); seeds = buf(Float32Array.from({ length: STARS * 8 }, () => Math.random()));
       const picture = (w, h) => {
         const tex = gl.createTexture(), fb = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -442,7 +452,7 @@
     return { cv,
       // Draws a world's clouds a strip at a time, so no single frame stalls; true once they're all there.
       ready(name, keep, shapeB, moodB) {
-        if (gl.isContextLost()) return false; if (slotOf(name)) return true;
+        if (gl.isContextLost() || !allBuilt()) return false; if (slotOf(name)) return true;
         const o = slots.find((q2) => q2.name === name) || slots.find((q2) => q2.name !== keep); if (o.name !== name) { o.name = name; o.strips = 0; }
         const high = ACROSS / STRIPS; gl.bindFramebuffer(gl.FRAMEBUFFER, o.fb); gl.viewport(0, 0, ACROSS, ACROSS); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, o.strips * high, ACROSS, high);
         set(bake, { across: ACROSS, shapeB, moodB, t: 0 }); fill(bake); gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -473,7 +483,7 @@
   let world = worldOf(todaysCard()), before = null, since = 0, looked = 0, finger = null, touchAt = [0, 0, 0], turns = { rest: 0 }, spinUp = 0, level = 0, usual = 99, run12 = [0, 0], slow = 0, wanted = null;
   const S4 = (o) => [o.arms, o.wind, o.sharp, o.ring], M4 = (o) => [o.bar, o.wave, o.fling, o.glow], prepare = (name) => !GALAXY || GALAXY.ready(name, world, S4(WORLDS[name]), M4(WORLDS[name]));
   const change = (to) => { if (before) return; if (to === world) { wanted = null; return; } wanted = to; if (!prepare(to)) return; wanted = null; if (!calm) before = world; world = to; since = performance.now(); };
-  let G = null, t0 = 0, turnTo = null, lean = [0, 0], leanTo = [0, 0];
+  let G = null, t0 = 0, g0 = 0, n0 = 0, shown = -1, turnTo = null, lean = [0, 0], leanTo = [0, 0];
   // Where a finger or the mouse is over the galaxy: its stars curl round it.
   addEventListener("pointermove", (e) => { finger = [e.clientX, e.clientY]; }, { passive: true });
   addEventListener("pointerdown", (e) => { finger = [e.clientX, e.clientY]; }, { passive: true });
@@ -484,22 +494,32 @@
   const FINE = LITE ? [[3, 2], [2.5, 1.5], [2, 1.25]] : [[2, 1.5], [1.5, 1], [1, 1]];
   const v = view(c, (x, t, dt, paint, dtp) => {
     const { w, h } = v, { R, m, step, cx, cy, type, vis, sun } = G;
-    if (calm) { t0 = -1e6; if (!prepare(world)) for (let i = 0; i < 40 && !prepare(world); i++); } else if (!t0) { if (!prepare(world)) return; t0 = t + 200; }   // (nothing lights up until the galaxy is ready behind it)
+    x.globalAlpha = 1;   // (the last frame's faintness carries over otherwise: the edge line came and went)
+    // Three clocks: the ways in and the light come in with the cards (t0), the galaxy fades in
+    // behind them once it's ready (g0), and the names wait for their font, like the title (n0).
+    const root = document.documentElement.classList;
+    if (calm) { t0 = n0 = -1e6; if (!g0) { for (let i = 0; i < 40 && !prepare(world); i++); if (prepare(world)) g0 = -1e6; } }
+    else {
+      if (!g0 && prepare(world)) g0 = t;
+      if (!t0) { if (!root.contains("back-ready")) return; t0 = t; }
+      if (!n0 && root.contains("title-ready")) n0 = t;
+    }
     const age = t - t0;
     // if the device can't keep its own usual pace, the galaxy is drawn a step less finely (never blocky)
     if (dt > 0 && dt < 60) { run12[0] += dt; if (++run12[1] === 12) { const pace = run12[0] / 12; run12 = [0, 0]; usual = Math.min(usual, pace); if (age > 4000 && !before && !flying) { slow = pace > usual * 1.5 ? slow + 1 : 0; if (slow > 9 && level < 2) { level++; slow = 0; } } } }
-    if (calm || t - looked > 400) { looked = t; if (!day && (!todaysCard() || $("cotd").classList.contains("named"))) change(worldOf(todaysCard())); }
-    if (wanted) change(wanted); else if (!before) prepare(world);
+    if (g0 && (calm || t - looked > 400)) { looked = t; if (!day && (!todaysCard() || $("cotd").classList.contains("named"))) change(worldOf(todaysCard())); }
+    if (wanted) change(wanted); else if (g0 && !before) prepare(world);
     const f = before ? clamp((t - since) / 4200) : 1; if (f === 1) before = null;
     const now2 = G.make(world), old = before && G.make(before), W = WORLDS[world], CORE = "#fff1d2";
     const wake = (from, ms) => (calm ? 1 : clamp((age - from) / ms));
+    const lit = (ms) => (calm ? +!!g0 : g0 ? clamp((t - g0) / ms) : 0);   // (the same, for the galaxy)
     lean = lean.map((l, i) => l + (leanTo[i] - l) * Math.min(1, dt / 500));
     let pull = 0;
     if (turnTo) { pull = io(clamp((t - turnTo.t) / 520)); }
     const C = cy, P = (r, a) => [cx + Math.sin(a) * r, C - Math.cos(a) * r];
 
     // the light: a glow against the edge and two veils of streamers swaying across each other
-    const dawn = out(wake(700, 3000)), b = 0.88 + 0.12 * Math.sin(t / 2700);
+    const dawn = out(wake(100, 1800)), b = 0.88 + 0.12 * Math.sin(t / 2700);
     // (each is its own layer, so the phone only has to slide it, not redraw it)
     const lay = (img, a, turn) => { img.style.opacity = clamp(a).toFixed(3); img.style.transform = `rotate(${turn.toFixed(5)}rad)`; };
     if (paint) for (const n in G.made) if (n !== world && n !== before) G.made[n].sheet.forEach((o) => { o.style.opacity = 0; });
@@ -515,6 +535,7 @@
     // the world itself, darker than the sky, hiding the stars behind it
     // and inside it, the galaxy
     if (GALAXY) {   // (its own canvas, just behind this one)
+      const seen = lit(700); if (seen !== shown) { shown = seen; GALAXY.cv.style.opacity = seen; }
       const e = G.e, sharp2 = devicePixelRatio || 1, k = Math.min(sharp2, FINE[level][0]), kc = Math.min(k, FINE[level][1]), top0 = e.y0 - 2, high = h - top0, from2 = WORLDS[before || world], to2 = W, m2 = (a, b2) => rgb01(a).map((n, q2) => n + (rgb01(b2)[q2] - n) * io(f));
       const hx = e.w / 2 + lean[0] * -7, hy = e.H * 0.6 + lean[1] * -4, span = Math.min(e.w * 0.66, e.H * 1.9), tilt = 0.5 + 0.05 * Math.sin(t / 7000) + lean[1] * 0.05, roll = 0.035 * Math.sin(t / 9100) + lean[0] * 0.02;
       const FAR = 1.9, cs = Math.cos(tilt), sn = Math.sin(tilt);   // (the same eye as in the shaders)
@@ -525,11 +546,11 @@
       if (finger) { const b0 = c.getBoundingClientRect(), dx = (finger[0] - b0.left - hx) / span, dy = (finger[1] - b0.top - top0 - hy) / span, go = FAR * sn / Math.max(0.05, sn * FAR + dy * cs), ex = dx * go, ey = FAR * cs + (-cs * FAR + dy * sn) * go; if (finger[1] - b0.top > top0 && Math.hypot(ex, ey) < 1.5) { to3 = 1; const q2 = Math.min(1, dt / 110) * (touchAt[2] < 0.05 ? 9 : 1); touchAt[0] += (ex - touchAt[0]) * Math.min(1, q2); touchAt[1] += (ey - touchAt[1]) * Math.min(1, q2); } }
       touchAt[2] += (to3 - touchAt[2]) * Math.min(1, dt / 380);
       GALAXY.draw(Math.round(e.w * k), Math.round(high * k), kc / k, before || world, world, { world: [cx * k, (R + 2) * k, R * k, m * k], fineness: k * 0.72, size: [e.w * k, high * k], mid: [hx * k, hy * k], span: span * k, tilt, roll, t: t / 1000 % 1000, turnA: turns[before || world] % TAU, turnB: turns[world] % TAU, f: before ? io(f) : 1,
-        wave0: before ? out(f) * 2.2 : -9, flare: before ? (1 - f) ** 1.4 * Math.min(1, f * 14) : 0, lift: out(wake(500, 3400)) * (1 + pull * 0.4), shapeA: S4(from2), shapeB: S4(to2), moodA: M4(from2), moodB: M4(to2),
+        wave0: before ? out(f) * 2.2 : -9, flare: before ? (1 - f) ** 1.4 * Math.min(1, f * 14) : 0, lift: out(lit(2200)) * (1 + pull * 0.4), shapeA: S4(from2), shapeB: S4(to2), moodA: M4(from2), moodB: M4(to2),
         heart: m2(from2.heart, to2.heart), body: m2(from2.mid, to2.mid), edge: m2(from2.rim, to2.rim), knot: m2(from2.knot, to2.knot), deep: m2(from2.deep[0], to2.deep[0]), touch: [...touchAt] });
 
       // now and then a star dies in a flash, somewhere in the arms
-      const T = 5200, n = Math.floor(t / T), u = (t % T) / 1700; if (u < 1 && paint) { const a = rnd(n) * TAU, d = 0.25 + rnd(n + 9) * 0.6, gy = Math.sin(a) * d, near2 = FAR / (FAR - gy * cs), X = hx + Math.cos(a) * d * near2 * span, Y = top0 + hy + gy * sn * near2 * span, z = Math.sin(Math.min(1, u * 4) * Math.PI / 2) * (1 - u) ** 1.5; stamp(x, W.puff, X, Y, 90 * z + 20, 90 * z + 20, z); spark(x, X, Y, 6 + 20 * z, z); }
+      const T = 5200, n = Math.floor(t / T), u = (t % T) / 1700; if (u < 1 && paint && lit(700) === 1) { const a = rnd(n) * TAU, d = 0.25 + rnd(n + 9) * 0.6, gy = Math.sin(a) * d, near2 = FAR / (FAR - gy * cs), X = hx + Math.cos(a) * d * near2 * span, Y = top0 + hy + gy * sn * near2 * span, z = Math.sin(Math.min(1, u * 4) * Math.PI / 2) * (1 - u) ** 1.5; stamp(x, W.puff, X, Y, 90 * z + 20, 90 * z + 20, z); spark(x, X, Y, 6 + 20 * z, z); }
       G.hub = [hx, top0 + hy];
     } else { G.hub = [cx, G.e.y0 + G.e.H * 0.6]; }
     if (!paint) return;
@@ -542,9 +563,9 @@
       x.globalAlpha = 1;
     }
     // its edge: first a point of light, then a thread running out both ways
-    const run = out(wake(0, 1900)), from = sun - run * (vis + sun), to = sun + run * (vis - sun);
+    const run = out(wake(0, 1200)), from = sun - run * (vis + sun), to = sun + run * (vis - sun);
     x.strokeStyle = now2.line; x.lineWidth = 1.3; x.beginPath(); x.arc(cx, C, R, from - Math.PI / 2, to - Math.PI / 2); x.stroke();
-    const flash = Math.sin(wake(0, 1500) * Math.PI), [sx, sy] = P(R, sun), glow = 0.7 + 0.3 * Math.sin(t / 1900);
+    const flash = Math.sin(wake(0, 1100) * Math.PI), [sx, sy] = P(R, sun), glow = 0.7 + 0.3 * Math.sin(t / 1900);
     stamp(x, GLOW, sx, sy, 74, 74, wake(0, 300) * 0.75 * glow); stamp(x, W.puff, sx, sy, 340, 340, flash);
     spark(x, sx, sy, 13 + 4 * glow + flash * 34, wake(0, 300) * (0.8 * glow + flash));
     // dust lifting off into the light
@@ -552,14 +573,14 @@
     x.globalAlpha = 1;
 
     // a fine gold thread, with a star at its middle, joins each to the next
-    const join = out(wake(1500, 1700)) * (1 - pull); if (join > 0.01) for (const d of [-1, 1]) {
+    const join = out(wake(500, 900)) * (1 - pull); if (join > 0.01) for (const d of [-1, 1]) {
       const [ax, ay] = G.spot(0), gap = Math.abs(G.spot(2)[0] - ax), X = ax + d * gap / 2, Y = ay + Math.sin(t / 2300) * 1.6, half = (gap / 2 - m * 1.1) * join; if (half < 3) continue;
       const g = x.createLinearGradient(X - half, 0, X + half, 0); [[0, 0], [0.3, 0.8], [0.7, 0.8], [1, 0]].forEach(([p, a]) => g.addColorStop(p, gold(a))); x.strokeStyle = g; x.lineWidth = Math.max(1, m / 60); x.beginPath(); x.moveTo(X - half, Y); x.lineTo(X + half, Y); x.stroke();
       spark(x, X, Y, m * 0.17, join * (0.8 + 0.2 * Math.sin(t / 700 + d))); x.fillStyle = "#fbe9bd"; x.globalAlpha = join; starAt(x, X, Y, m * 0.1, m * 0.026); x.globalAlpha = 1;
     }
-    const names = [];
+    const names = [], named = calm ? 1 : n0 ? clamp((t - n0) / 500) : 0;   // (left to right, at the cards' own pace)
     for (let k = 0; k < 3; k++) {
-      const A = SEAT[k] * step, [X0, Y0] = G.spot(k), come = out(wake(1000 + Math.abs(A - sun) / step * 260, 1700)), mine = turnTo?.k === k - 1, show = come * (turnTo && !mine ? 1 - pull * 0.9 : 1), heat = Math.max(hot[k], mine ? pull : 0);
+      const A = SEAT[k] * step, [X0, Y0] = G.spot(k), come = out(wake(80 + (SEAT[k] + 1) * 200, 700)), mine = turnTo?.k === k - 1, show = come * (turnTo && !mine ? 1 - pull * 0.9 : 1), heat = Math.max(hot[k], mine ? pull : 0);
       if (show < 0.01 || (mine && turnTo.gone)) continue;   // (once it comes apart, its stars take over)
       const X = X0 + lean[0] * 3 * (1 - pull), Y = Y0 + (1 - come) * m * 0.7 + Math.sin(t / 2300) * 1.6 * (1 - pull) + lean[1] * 2 * (1 - pull), r = m * (1 + heat * 0.06), side = m * 2.1;
       const pic = G.pics[k], px = pic.getContext("2d"), all = side * ROOM[k], edge = (all - side) / 2;   // (drawn aside first, so it can fade in whole)
@@ -568,7 +589,7 @@
       // the light catches the side of the wheel that faces the Sun
       const to2 = Math.abs(A - sun) * R < m ? -Math.PI / 2 : Math.atan2(sy - Y, sx - X) - (sx < X ? -0.5 : 0.5);
       x.lineCap = "round"; if (k === 1) for (let n = 0; n < 5; n++) { x.globalAlpha = show * (0.16 + heat * 0.1) * b; x.strokeStyle = CORE; x.lineWidth = 0.7 + n * 0.32; x.beginPath(); x.arc(X, Y, r * 0.998, to2 - 1.25 + n * 0.25, to2 + 1.25 - n * 0.25); x.stroke(); }
-      names.push([k, A, show, heat]);
+      names.push([k, A, show * named, heat]);
     }
     const key = names.map((o) => o.map((n) => n.toFixed(2))).join() + pull.toFixed(2) + document.fonts.status;
     if (key !== wordsAre) { wordsAre = key; const x = G.ink; x.clearRect(0, 0, w, h); for (const [k, A, show, heat] of names) {
@@ -583,16 +604,17 @@
       x.globalAlpha = 1;
     } }
   }, atHome, (w, full) => {
-    const h = full - UP, m = clamp(Math.min(w * 0.114, h * 0.235), 32, 92), gap = Math.min(w * 0.325, m * 3.7), sag = Math.min(h * 0.11, gap * 0.17), R = (gap * gap + sag * sag) / 2 / sag, top = UP + 8, type = clamp(m * 0.28, 13.5, 22);
+    const h = full - UP, m = clamp(Math.min(w * 0.114, h * 0.235), 32, 92), gap = Math.min(w * 0.325, m * 3.7), sag = Math.min(h * 0.11, gap * 0.17), R = (gap * gap + sag * sag) / 2 / sag, tall = full - UP - 8 - m, sunk = Math.max(0, Math.round(tall * 0.4 - Math.min(w * 0.66, tall * 1.9) * 0.08)), top = UP + 8 + sunk, type = clamp(m * 0.28, 13.5, 22);
     const g0 = c.getContext("2d"), vis = Math.asin(Math.min(1, (w / 2 + 30) / R)), X = w / 2, cy = top + m + R, step = Math.asin(gap / R), sun = -step * 0.5, sunX = X + Math.sin(sun) * R, sunY = cy - Math.cos(sun) * R;
+    // (`sunk`: how far the whole scene sits below its box's top, so the galaxy's lowest third runs off the screen; its size stays the same)
     const under = top + m * 2 + type * 1.75;
-    G = { e: { w, full, y0: top + m, H: full - top - m, u: Math.max(120, (full - top - m) * 0.9), sx: sunX, sy: sunY }, R, m, step, cx: X, cy, top, type, vis, sun, under, room: full - under - 6 };
+    G = { e: { w, full, y0: top + m, H: tall, u: Math.max(120, tall * 0.9), sx: sunX, sy: sunY }, R, m, step, cx: X, cy, top, type, vis, sun, under, room: full - under - 6 };
     G.spot = (k) => [X + SEAT[k] * gap, top + m + sag * 0.5];   // (the three stand level, so their names share one line)
     G.pics = ROOM.map((o) => sprite(Math.ceil(m * 4.2 * o), Math.ceil(m * 4.2 * o), (g) => g.scale(2, 2)));
     const page = (r, draw) => sprite(Math.ceil((w + SIDE * 2) * r), Math.ceil(full * r), (g) => { g.scale(r, r); g.translate(SIDE, 0); draw(g); });
     // strongest round the Sun, thinning away from it
     const around = (g, keep) => { g.globalCompositeOperation = "destination-in"; const s = g.createRadialGradient(sunX, sunY, 0, sunX, sunY, w * 0.8); [[0, 1], [0.3, 0.72], [0.65, 0.3], [1, keep]].forEach(([p, a]) => s.addColorStop(p, `rgba(0,0,0,${a})`)); g.fillStyle = s; g.fillRect(-SIDE, 0, w + SIDE * 2, full); };
-    const reach = m + top - 2;
+    const reach = m + top - sunk - 2;
     const made = G.made = {}, ks = Math.min(devicePixelRatio || 1, 3); light.replaceChildren();   // (each world's pictures are drawn the first time it's needed)
     words.width = w * ks; words.height = full * ks; G.ink = words.getContext("2d"); G.ink.setTransform(ks, 0, 0, ks, 0, 0); wordsAre = "";
     if (GALAXY) Object.assign(GALAXY.cv.style, { top: `${top + m - 2 - UP}px`, height: `${full - top - m + 2}px` });
@@ -601,7 +623,7 @@
       const pale2 = LIGHT.split(",").map((n) => Math.round(+n + (255 - n) * 0.45)).join(","); [[0, 1], [0.2, 0.9], [0.6, 0.55], [1, 0.2]].forEach(([p, a]) => line.addColorStop(p, `rgba(${pale2},${a})`));
       const sheet = [page(0.5, (g) => {
       const s = g.createRadialGradient(X, cy, R - 2, X, cy, R + reach); [[0, 0.75], [0.03, 0.46], [0.1, 0.25], [0.25, 0.12], [0.5, 0.045], [1, 0]].forEach(([p, a]) => s.addColorStop(p, `rgba(${LIGHT},${a})`));
-      g.fillStyle = s; g.fillRect(-SIDE, 0, w + SIDE * 2, full); around(g, 0.1);
+      g.fillStyle = s; g.fillRect(-SIDE, 0, w + SIDE * 2, full); around(g, 0.1); g.globalCompositeOperation = "destination-out"; g.fillStyle = "#000"; g.beginPath(); g.arc(X, cy, R - 3, 0, TAU); g.fill();   // (nothing inside the world: it shows before the galaxy comes in)
     }), ...[0, 1].map((o) => page(0.22, (g) => {   // (drawn small and enlarged, so every streamer comes out soft as silk)
       for (let i = 0; i < 46; i++) {
         const a = sun + (rnd(i + o * 333) * 2 - 1) ** 3 * vis * 1.5 + (rnd(i + o * 91) - 0.5) * vis * 0.7, l = reach * (0.35 + rnd(i + 40 + o * 77) * 0.65) * (1 - Math.min(0.6, Math.abs(a - sun) / vis * 0.6)), wd = (5 + rnd(i + 6) * 16) / R, bend = (a - sun) * 0.12 + (rnd(i + 9) - 0.5) * 16 / R;
