@@ -3364,7 +3364,7 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 .door { position: absolute; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: manipulation; }
 .door:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
 /* The opening of a section, over everything while it plays */
-.fly { position: fixed; inset: 0; z-index: 9000; width: 100%; height: 100%; transition: opacity .45s ease-out; }
+.fly { position: fixed; inset: 0; z-index: 9000; width: 100%; height: 100%; }
 #home > .gear { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top) + 10px); right: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--gold); opacity: .8; }
 .gear svg { width: 23px; height: 23px; transition: transform .6s; }
 @media (hover: hover) { #home > .gear:hover { opacity: 1; } .gear:hover svg { transform: rotate(45deg); } }

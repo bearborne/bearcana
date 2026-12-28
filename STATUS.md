@@ -1,6 +1,10 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-28: only Astrology is a wheel now. Tarot is six small cards circling a bright star, over and under it, Dream Roarnle is the bear asleep in a slim crescent Moon, its dreams rising as stars, joining into pictures and raining away, its eyes opening as stars; names share one line, and the wheel glows with no dark disc behind it (`js/home-galaxy.js`; the Tarot page shows it large). Checked in phone and computer size on the PC; not on a phone. On hover the bear wakes. Cache tarot-v202, pushed.**
+
+**2026-12-28: opening Tarot, Astrology or Dream Roarnle now plays the star passage (`js/star-passage.js`): the tapped circle breaks into gold stars, you fall through the galaxy, and the page opens out of the light. Checked in phone and computer size on the PC; not on a phone. Cache tarot-v202, pushed.**
+
 **2026-12-28: the galaxy home page is built in: Tarot, Astrology and Dream Roarnle circles round a 3D galaxy that the card of the day reshapes, spreads on their own Tarot page, and a gear for Manage data (`js/home-galaxy.js`). The mockup ran smoothly on the iPhone; the built app is checked on the PC and offline only. Cache tarot-v201, pushed.**
 
 **2026-12-28: Dream Roarnle step 3 built, the last one: each finished dream shows its sky, and a Patterns page counts what comes back. Checked in phone and computer size on the PC and offline; not on a phone. Cache tarot-v200, pushed.**
