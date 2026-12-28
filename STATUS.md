@@ -1,6 +1,10 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-29: the home page bear's dream never stops: its star picture hangs just above the head and keeps turning into the next one, thoughts always rising, gold dust as before (picked from `labs/dream-steady-mockups-round2.html`, idea 1; `dreamer` in `js/home-galaxy.js`). Checked in phone and computer size on the PC; not on a phone. Cache tarot-v210, committed, not pushed.**
+
+**2026-12-29: Dream Roarnle's Moon is gone: the bear now melts into gold stardust below its chin (picked from `labs/dream-no-moon-mockups.html`, idea 3), and the home buttons run Tarot, Astrology, Dream Roarnle, left to right (`js/home-galaxy.js`). Checked in phone and computer size on the PC; not on a phone. Cache tarot-v209, committed, not pushed.**
+
 **2026-12-29: the Tarot button (and the big one on the Tarot page) lost its circle: the six cards now fly every which way round the star, tumbling (`cardFlight` in `js/home-galaxy.js`). Checked at phone size on the PC; not on a phone. Cache tarot-v208, committed, not pushed.**
 
 **2026-12-29: the Astrology button on the home page is simpler: a thin ring, plain signs, and a globe of three circles turning round a small eclipse; planets keep their trails and joining lines and speed up on hover (picked from `labs/astrology-button-blends.html`, C; drawn in `skyScene` in `js/home-galaxy.js`). Checked in phone and computer size on the PC; not on a phone. Cache tarot-v208, committed, not pushed.**
