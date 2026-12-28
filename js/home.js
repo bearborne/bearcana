@@ -953,7 +953,7 @@ function dawnReveal(mid) {
   // The home screen's words and lines darken towards ink where the day
   // reaches them (and back as the night comes), so they stay readable on the
   // bright sky: each gets --day, how much day is behind it (see style.css).
-  const ui = "#home .home-head, #cotd, #home .home-sub, .spread-btn, #home .home-links .pill, .option, .fd-word";
+  const ui = "#home .home-head, #cotd, #dataBtn, #home .home-sub, .spread-btn, #home .home-links .pill, .option, .fd-word";
   // (Where each sits is measured all at once, now and then, not between
   // the changes every frame: that made the phone lay out the whole page
   // again for every word, every frame. Each is only changed when its shade

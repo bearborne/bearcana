@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-28: the galaxy home page is built in: Tarot, Astrology and Dream Roarnle circles round a 3D galaxy that the card of the day reshapes, spreads on their own Tarot page, and a gear for Manage data (`js/home-galaxy.js`). The mockup ran smoothly on the iPhone; the built app is checked on the PC and offline only. Cache tarot-v201, pushed.**
+
 **2026-12-28: Dream Roarnle step 3 built, the last one: each finished dream shows its sky, and a Patterns page counts what comes back. Checked in phone and computer size on the PC and offline; not on a phone. Cache tarot-v200, pushed.**
 
 **2026-12-28: Dream Roarnle step 2 built: gold symbol words in a dream, your own meanings and symbols, press and hold, and the symbol browser. Checked in phone and computer size on the PC and offline; press and hold not tried on the iPhone, and Google Drive only with a pretend one. Cache tarot-v199, pushed.**
@@ -76,6 +78,7 @@ Short wide windows (not committed, cache tarot-v167): the spread table's fixed g
 All of the above committed and pushed on `feature/icon-editor` (cache tarot-v172), plus: end-of-reading buttons (Reading summary / New reading / Quick reading) smaller on computer screens only.
 
 ## Next
+- Try the built-in galaxy home page on the real iPhone: reveal a card, open all three circles and the gear
 - Do the total test on the real iPhone: `.scratch/astrology-and-dreams/final-phone-test.md` (covers the phone lines below)
 - Tap the house numbers on the birth chart wheel on the real phone: easy to hit, and does the line draw smoothly?
 - Save a chart and a backup on the real phone

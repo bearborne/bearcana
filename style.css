@@ -3036,9 +3036,6 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 /* ── Sky now ──
    Dressed like the tarot screens: the same night sky, gold glow,
    IM Fell names and diamond ornaments. */
-.pill.sky-link {
-  text-shadow: 0 0 8px rgba(255, 214, 130, .45);
-}
 #skySheet { --glowtxt: 0 0 3px rgba(12, 11, 17, .95), 0 0 10px rgba(255, 214, 130, .35); }
 #skySheet > :not(.sky) { position: relative; }
 #skySheet .bar-title {
@@ -3354,13 +3351,29 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 .dream-counts { margin-top: 16px; text-align: center; }
 .dream-page .dream-counts .related-name { font-size: .78rem; }
 .pattern-link { display: block; margin: 0 auto 14px; padding: 8px 14px; }
-/* Five home buttons on a phone: three, then two, so the page keeps its height */
-@media (max-width: 480px) {
-  .home-links { grid-template-columns: repeat(6, 1fr); width: min(100%, 360px); }
-  .home-links .pill { grid-column: span 2; padding-inline: 2px; font-size: .76rem; }
-  .home-links :is(#dreamsBtn, #dataBtn) { grid-column: span 3; justify-self: end; width: 72%; }
-  .home-links #dataBtn { justify-self: start; }
-}
+/* The home page's lower half: the galaxy and the three ways in (js/home-galaxy.js),
+   and the Tarot page, which is the same screen with data-place="tarot" */
+#home[data-place=home] { padding-bottom: 0; }
+#home[data-place=home] :is(.place-bar, .spread-list, .home-links, .options, .tarot-show),
+#home[data-place=tarot] :is(.home-head, .doors, .gear, .float-deck, .cotd) { display: none; }
+#home :is(.home-head, .float-deck, .cotd) { z-index: 1; }
+.doors { flex: 1 1 0; z-index: 0; width: 100vw; min-height: 180px; margin-inline: -16px; }
+.doors canvas { position: absolute; left: 0; top: -120px; display: block; width: 100%; height: calc(100% + 120px); pointer-events: none; }
+.light { position: absolute; inset: -120px 0 0; overflow: hidden; pointer-events: none; }
+.doors .light canvas { top: 0; height: 100%; will-change: transform, opacity; }
+.door { position: absolute; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: manipulation; }
+.door:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+/* The opening of a section, over everything while it plays */
+.fly { position: fixed; inset: 0; z-index: 9000; width: 100%; height: 100%; transition: opacity .45s ease-out; }
+#home > .gear { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top) + 10px); right: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--gold); opacity: .8; }
+.gear svg { width: 23px; height: 23px; transition: transform .6s; }
+@media (hover: hover) { #home > .gear:hover { opacity: 1; } .gear:hover svg { transform: rotate(45deg); } }
+#home > .gear[style*="--day"] { color: var(--ink-day); }
+#home[data-place=tarot] { padding-top: calc(env(safe-area-inset-top) + 56px); padding-bottom: 12px; }
+#home > .place-bar { position: absolute; top: calc(env(safe-area-inset-top) + 12px); left: 16px; right: 16px; }
+.tarot-show { display: block; width: min(100%, 620px); height: clamp(210px, 42vh, 400px); margin: 0 auto 8px; }
+#home[data-place=tarot] .home-links { display: flex; order: 9; width: auto; margin-top: 20px; }
+#home .home-links .pill { padding: 8px 18px; font-size: .9rem; }
 
 /* Long press to copy on the reading summary: no text selection or iOS
    callout fighting it, and a short note when the names are copied. */

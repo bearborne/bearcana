@@ -419,7 +419,6 @@ function openAstrology(tab) {
   skyField.size();
   skyField.start();
 }
-$("skyBtn").addEventListener("click", () => openAstrology());
 $("skyBack").addEventListener("click", () => closeSheetInto($("skySheet"), $("skyBtn")));
 
 // A link ending in #sky (or the app icon's long-press "Sky now"

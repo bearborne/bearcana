@@ -81,7 +81,7 @@
       const x = pad(64);
       const sizes = new Set([
         holeSize(size("#floatDeck .fd-card", { width: 90, height: 150 })),
-        holeSize(size("#home .home-links .pill", { width: 150, height: 40 })),
+        holeSize(size("#dataBtn", { width: 44, height: 44 })),
         holeSize(size(".spread-btn", { width: 80, height: 90 })),
       ].map(Math.round));
       sizes.forEach((hr) => {
@@ -110,7 +110,7 @@
     // The smoke a card or button dissolves in as it collapses, and the
     // blurring lens at the edge of the light: played once, unseen.
     async () => {
-      const node = document.querySelector("#home .home-links .pill");
+      const node = document.querySelector("#dataBtn");
       const smoke = node && collapseCopy(node);
       if (smoke) unseen(smoke.box);
       const lens = unseen(document.createElement("div"));

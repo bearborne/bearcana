@@ -163,7 +163,6 @@ async function dreamsBack() {
   renderDreams();
   $("dreams").scrollTop = back.top;
 }
-$("dreamsBtn").addEventListener("click", openDreams);
 $("dreamsBack").addEventListener("click", dreamsBack);
 $("dreamsEdit").addEventListener("click", () => {
   const edit = structuredClone(DREAMS.dreams.get(DR.id));

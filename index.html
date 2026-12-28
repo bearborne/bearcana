@@ -35,7 +35,7 @@
 <body>
 
   <!-- 1. Choose a spread -->
-  <section class="screen" id="home">
+  <section class="screen" id="home" data-place="home">
     <canvas class="sky" id="sky" aria-hidden="true"></canvas>
     <header class="home-head">
       <!-- Scorpius, over the name: its claws on the right, Antares at its heart, the tail curling up on the left -->
@@ -50,15 +50,26 @@
     </header>
     <div class="float-deck" id="floatDeck"></div>
     <button class="cotd" id="cotd">Reveal card of the day</button>
+    <!-- The three ways in, round the galaxy (drawn by js/home-galaxy.js) -->
+    <nav class="doors" id="doors">
+      <button class="door" id="tarotBtn" aria-label="Tarot"></button>
+      <button class="door" id="skyBtn" aria-label="Astrology"></button>
+      <button class="door" id="dreamsBtn" aria-label="Dream Roarnle"></button>
+    </nav>
+    <!-- The Tarot page: the same screen with data-place="tarot" -->
+    <canvas class="tarot-show" id="tarotShow" aria-hidden="true"></canvas>
     <div class="spread-list" id="spreadList"></div>
     <div class="home-links">
       <button class="pill" id="browseBtn">Browse the cards</button>
       <button class="pill" id="historyBtn">Your history</button>
-      <button class="pill sky-link" id="skyBtn">Astrology</button>
-      <button class="pill" id="dreamsBtn">Dream Roarnle</button>
-      <button class="pill" id="dataBtn">Manage data</button>
     </div>
     <div class="options" id="options"></div>
+    <header class="bar place-bar">
+      <button class="link" id="tarotBack">‹ Back</button>
+      <span class="bar-title">Tarot</span>
+      <span class="bar-space"></span>
+    </header>
+    <button class="gear" id="dataBtn" aria-label="Manage data" title="Manage data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="2.4"/><path d="M12 2.6v3" transform="rotate(0 12 12)"/><path d="M12 2.6v3" transform="rotate(45 12 12)"/><path d="M12 2.6v3" transform="rotate(90 12 12)"/><path d="M12 2.6v3" transform="rotate(135 12 12)"/><path d="M12 2.6v3" transform="rotate(180 12 12)"/><path d="M12 2.6v3" transform="rotate(225 12 12)"/><path d="M12 2.6v3" transform="rotate(270 12 12)"/><path d="M12 2.6v3" transform="rotate(315 12 12)"/></svg></button>
   </section>
 
   <!-- 2. The table: shuffle, pick, turn -->
@@ -269,6 +280,7 @@
   <script src="js/own-themes.js"></script>
   <script src="js/manage-data.js"></script>
   <script src="js/share.js"></script>
+  <script src="js/home-galaxy.js"></script>
   <script src="js/warm-up.js"></script>
 </body>
 </html>
