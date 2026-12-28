@@ -1,6 +1,10 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-29: the Tarot button (and the big one on the Tarot page) lost its circle: the six cards now fly every which way round the star, tumbling (`cardFlight` in `js/home-galaxy.js`). Checked at phone size on the PC; not on a phone. Cache tarot-v208, committed, not pushed.**
+
+**2026-12-29: the Astrology button on the home page is simpler: a thin ring, plain signs, and a globe of three circles turning round a small eclipse; planets keep their trails and joining lines and speed up on hover (picked from `labs/astrology-button-blends.html`, C; drawn in `skyScene` in `js/home-galaxy.js`). Checked in phone and computer size on the PC; not on a phone. Cache tarot-v208, committed, not pushed.**
+
 **2026-12-28: the home page's three buttons now come in together with the cards; the galaxy fades in behind them when it's ready, and the whole scene sits lower, about a third of the swirl off the screen; its edge line no longer comes and goes (`js/home-galaxy.js`). Checked in phone and computer size on the PC; not on a phone. Cache tarot-v206, committed, not pushed.**
 
 **2026-12-28: birth chart wheel made clearer: bigger symbols, slightly brighter lines between signs and houses (taking those lines out was tried and rejected), every other house tinted gold with each sign in its houses' own tone (`labs/birth-wheel-tint-fix.html`), and tapping a planet names it under the wheel. Checked in phone and computer size on the PC; not on a phone. Cache tarot-v206, committed, not pushed.**
@@ -92,6 +96,7 @@ Short wide windows (not committed, cache tarot-v167): the spread table's fixed g
 All of the above committed and pushed on `feature/icon-editor` (cache tarot-v172), plus: end-of-reading buttons (Reading summary / New reading / Quick reading) smaller on computer screens only.
 
 ## Next
+- Look at the new Astrology button on the real iPhone: smooth, and are the signs readable?
 - Try the built-in galaxy home page on the real iPhone: reveal a card, open all three circles and the gear
 - Do the total test on the real iPhone: `.scratch/astrology-and-dreams/final-phone-test.md` (covers the phone lines below)
 - Tap the house numbers on the birth chart wheel on the real phone: easy to hit, and does the line draw smoothly?
