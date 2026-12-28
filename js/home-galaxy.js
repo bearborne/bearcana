@@ -120,6 +120,7 @@
 
   // ── The three ways in ──
   const doors = $("doors");
+  const SEAT = [0, -1, 1];   // where each stands: Tarot in the middle, Astrology left, Dream Roarnle right
   const PARTS = [["tarotBtn", "Tarot", null], ["skyBtn", "Astrology", skyScene()], ["dreamsBtn", "Dream Roarnle", null]];
   const buttons = PARTS.map(([id], k) => {
     const b = $(id);
@@ -163,9 +164,9 @@
     let T = 0;
     return (x, w, h, t, dt, hot) => {
       T += dt * 0.00034 * (1 + hot * 2.4);
-      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.475, k = Math.sqrt(R / 57), path = R * 0.7, H = R * 0.54, W = H * 0.6;
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.475, k = Math.sqrt(R / 57), H = R * 0.55, W = H * 0.6, path = R * 0.74;   // (the cards' outer edges reach the wheel's size)
       stamp(x, WARM, cx, cy, R * 2.2, R * 2.2, 0.5 + hot * 0.4);
-      x.strokeStyle = gold(0.28); x.lineWidth = 0.7 * k; x.beginPath(); x.arc(cx, cy, path, 0, TAU); x.stroke();
+      for (const [a, l] of [[0.16, 4], [0.75, 1]]) { x.strokeStyle = gold(a); x.lineWidth = l * k; x.beginPath(); x.arc(cx, cy, path, 0, TAU); x.stroke(); }
       // the star
       stamp(x, GLOW, cx, cy, R * 1.5, R * 1.5, 1); spark(x, cx, cy, R * (0.42 + 0.04 * Math.sin(t / 600) + hot * 0.08), 1); x.fillStyle = "#fff3d2"; starAt(x, cx, cy, R * 0.2, R * 0.05);
       for (let i = 0; i < 6; i++) {
@@ -270,15 +271,15 @@
   function dreamBear() {
     const dream = dreamer(0); let run = 0;
     return (x, w, h, t, dt, hot) => {
-      const cx = w / 2, R = Math.min(w, h) * 0.56, cy = h / 2 - R * 0.22, k = Math.sqrt(R / 57), rock = Math.sin(t / 1500) * (0.075 + hot * 0.075), Z = R * 0.9, my = cy + R * 0.2, pivot = my - R * 0.35; const u = dream.step(dt, hot), lift = R * 0.07 * ease(hot); run = hot > 0.02 ? run + dt / 1500 : 0;
+      const cx = w / 2, R = Math.min(w, h) * 0.475 / 0.9, cy = h / 2 - R * 0.2, k = Math.sqrt(R / 57), rock = Math.sin(t / 1500) * (0.075 + hot * 0.075), Z = R * 0.9, my = cy + R * 0.2, pivot = my - R * 0.35; const u = dream.step(dt, hot), lift = R * 0.07 * ease(hot); run = hot > 0.02 ? run + dt / 1500 : 0;
       stamp(x, WARM, cx, cy, R * 2.3, R * 2.3, 0.5 + hot * 0.4); if (hot > 0.02) stamp(x, GLOW, cx, my + Z * 0.45, R * 2.5, R * 1.7, hot * 0.8);
       x.save(); x.translate(cx, pivot); x.rotate(rock); x.translate(-cx, -pivot);
-      x.save(); x.beginPath(); x.arc(cx, my, Z * 0.89, 0, Math.PI); x.rect(cx - R * 2, my - R * 2, R * 4, R * 2); x.clip(); sleeper(x, cx, my + R * 0.25 - lift, R * 1.04, -0.12 * (1 - hot * 0.8) + rock * 0.5, t, u, hot); x.restore(); x.drawImage(BOWL(Z * 4), cx - Z, my - Z, Z * 2, Z * 2);
+      x.save(); x.beginPath(); x.arc(cx, my, Z * 0.89, 0, Math.PI); x.rect(cx - R * 2, my - R * 2, R * 4, R * 2); x.clip(); sleeper(x, cx, my + R * 0.17 - lift, R * 1.2, -0.12 * (1 - hot * 0.8) + rock * 0.5, t, u, hot); x.restore(); x.drawImage(BOWL(Z * 4), cx - Z, my - Z, Z * 2, Z * 2);
       if (hot > 0.02) { x.globalCompositeOperation = "lighter"; for (let i = 0; i < 9; i++) { const p = run % 1 - i * 0.022; if (p < 0 || p > 1) continue; const a = Math.PI * (1 - p), f = hot * (1 - i / 9) * Math.sin(p * Math.PI); stamp(x, GLOW, cx + Math.cos(a) * Z * 0.86, my + Math.sin(a) * Z * 0.86, R * 0.34, R * 0.34, f); if (!i) spark(x, cx + Math.cos(a) * Z * 0.87, my + Math.sin(a) * Z * 0.87, R * 0.26, f); } x.globalCompositeOperation = "source-over"; }
       x.restore();
       // small stars hang from the Moon's two tips
       for (const d of [-1, 1]) { const px = d * Z * 0.898, py = my - pivot; hung(x, cx + px * Math.cos(rock) - py * Math.sin(rock), pivot + px * Math.sin(rock) + py * Math.cos(rock), R * (d < 0 ? 0.62 : 0.44), t, d, R, k); }
-      dream.draw(x, cx, cy - R * 0.84, R * 0.31, [cx + Math.sin(rock) * R * 0.2 - R * 0.03, cy + R * 0.02 - lift], (X, i) => my - Z * 0.18 + Math.sqrt(Math.max(0, (Z * 0.93) ** 2 - (X - cx) ** 2)) - R * 0.02 * rnd(i), t, k, hot);
+      dream.draw(x, cx, cy - R * 0.92, R * 0.31, [cx + Math.sin(rock) * R * 0.2 - R * 0.03, cy - R * 0.1 - lift], (X, i) => my - Z * 0.18 + Math.sqrt(Math.max(0, (Z * 0.93) ** 2 - (X - cx) ** 2)) - R * 0.02 * rnd(i), t, k, hot);
     };
   }
   // How much wider than its circle each drawing may spread (the bear's dream rises well above it).
@@ -536,7 +537,7 @@
     // stardust streams from its heart to the circle you touch
     for (let k = 0; k < 3; k++) {
       const a = turnTo?.k === k - 1 ? Math.max(hot[k], pull) : hot[k] * (1 - pull); if (a < 0.02) continue; const [X, Y] = G.spot(k), [gx, gy] = G.hub;
-      for (let i = 0; i < 44; i++) { const p = (t * 0.00034 * (0.7 + rnd(i) * 0.6) + rnd(i + 7)) % 1, q2 = 1 - p, bx = gx + (k - 1 || 0.5) * m * 1.5, by = gy + m * 0.5, wob = Math.sin(p * 9 + i) * 9 * Math.sin(p * Math.PI);
+      for (let i = 0; i < 44; i++) { const p = (t * 0.00034 * (0.7 + rnd(i) * 0.6) + rnd(i + 7)) % 1, q2 = 1 - p, bx = gx + (SEAT[k] || 0.5) * m * 1.5, by = gy + m * 0.5, wob = Math.sin(p * 9 + i) * 9 * Math.sin(p * Math.PI);
         const X1 = q2 * q2 * gx + 2 * q2 * p * bx + p * p * X + wob, Y1 = q2 * q2 * gy + 2 * q2 * p * by + p * p * Y + wob * 0.5; x.globalAlpha = a * Math.sin(p * Math.PI) * 0.95; x.fillStyle = i % 3 ? W.heart : W.mid; x.beginPath(); x.arc(X1, Y1, 0.7 + rnd(i + 3) * 1.1, 0, TAU); x.fill(); }
       x.globalAlpha = 1;
     }
@@ -550,11 +551,17 @@
     for (let i = 0; i < 22; i++) { const p = (t * (0.000022 + rnd(i) * 0.000022) + rnd(i + 3)) % 1, [X, Y] = P(R + 3 + p * (m + 46), (rnd(i + 60) * 2 - 1) * vis * 0.85 + p * 0.03); x.globalAlpha = Math.sin(p * Math.PI) * 0.75 * dawn; x.fillStyle = CORE; x.beginPath(); x.arc(X, Y, 0.45 + rnd(i + 4) * 0.75, 0, TAU); x.fill(); }
     x.globalAlpha = 1;
 
+    // a fine gold thread, with a star at its middle, joins each to the next
+    const join = out(wake(1500, 1700)) * (1 - pull); if (join > 0.01) for (const d of [-1, 1]) {
+      const [ax, ay] = G.spot(0), gap = Math.abs(G.spot(2)[0] - ax), X = ax + d * gap / 2, Y = ay + Math.sin(t / 2300) * 1.6, half = (gap / 2 - m * 1.1) * join; if (half < 3) continue;
+      const g = x.createLinearGradient(X - half, 0, X + half, 0); [[0, 0], [0.3, 0.8], [0.7, 0.8], [1, 0]].forEach(([p, a]) => g.addColorStop(p, gold(a))); x.strokeStyle = g; x.lineWidth = Math.max(1, m / 60); x.beginPath(); x.moveTo(X - half, Y); x.lineTo(X + half, Y); x.stroke();
+      spark(x, X, Y, m * 0.17, join * (0.8 + 0.2 * Math.sin(t / 700 + d))); x.fillStyle = "#fbe9bd"; x.globalAlpha = join; starAt(x, X, Y, m * 0.1, m * 0.026); x.globalAlpha = 1;
+    }
     const names = [];
     for (let k = 0; k < 3; k++) {
-      const A = (k - 1) * step, [X0, Y0] = G.spot(k), come = out(wake(1000 + Math.abs(A - sun) / step * 260, 1700)), mine = turnTo?.k === k - 1, show = come * (turnTo && !mine ? 1 - pull * 0.9 : 1), heat = Math.max(hot[k], mine ? pull : 0);
+      const A = SEAT[k] * step, [X0, Y0] = G.spot(k), come = out(wake(1000 + Math.abs(A - sun) / step * 260, 1700)), mine = turnTo?.k === k - 1, show = come * (turnTo && !mine ? 1 - pull * 0.9 : 1), heat = Math.max(hot[k], mine ? pull : 0);
       if (show < 0.01 || (mine && turnTo.gone)) continue;   // (once it comes apart, its stars take over)
-      const X = X0 + lean[0] * 3 * (1 - pull), Y = Y0 + (1 - come) * m * 0.7 + Math.sin(t / 2300 + k * 2) * 1.6 * (1 - pull) + lean[1] * 2 * (1 - pull), r = m * (1 + heat * 0.06), side = m * 2.1;
+      const X = X0 + lean[0] * 3 * (1 - pull), Y = Y0 + (1 - come) * m * 0.7 + Math.sin(t / 2300) * 1.6 * (1 - pull) + lean[1] * 2 * (1 - pull), r = m * (1 + heat * 0.06), side = m * 2.1;
       const pic = G.pics[k], px = pic.getContext("2d"), all = side * ROOM[k], edge = (all - side) / 2;   // (drawn aside first, so it can fade in whole)
       if (show < 0.99) { px.clearRect(0, 0, all, all); px.save(); px.translate(edge, edge); PARTS[k][2](px, side, side, t, dt, heat); px.restore(); stamp(x, pic, X, Y, all * r / m, all * r / m, show); }
       else { x.save(); x.translate(X, Y); x.scale(r / m, r / m); x.translate(-side / 2, -side / 2); PARTS[k][2](x, side, side, t, dt, heat); x.restore(); }
@@ -565,10 +572,10 @@
     }
     const key = names.map((o) => o.map((n) => n.toFixed(2))).join() + pull.toFixed(2) + document.fonts.status;
     if (key !== wordsAre) { wordsAre = key; const x = G.ink; x.clearRect(0, 0, w, h); for (const [k, A, show, heat] of names) {
-      // each name sits level, centred under its picture, one word to a line, and never runs off the screen
+      // each name sits level on one line, centred under its picture, and never runs off the screen
       const gap = type * 0.08, [px, py] = G.spot(k); x.font = `${type}px "IM Fell English SC", serif`; x.textAlign = "left"; x.textBaseline = "alphabetic";
-      for (const shade of [true, false]) PARTS[k][1].split(" ").forEach((s, line) => {   // (every shadow first, so none falls on a word)
-      const wide = [...s].map((ch) => x.measureText(ch).width + gap), all = wide.reduce((p, q2) => p + q2, 0) - gap, nx = clamp(px, all / 2 + 8, w - all / 2 - 8), ny = py + m + type * (1.25 + line * 1.05);
+      for (const shade of [true, false]) [PARTS[k][1]].forEach((s) => {   // (the shadow first, then the word)
+      const wide = [...s].map((ch) => x.measureText(ch).width + gap), all = wide.reduce((p, q2) => p + q2, 0) - gap, nx = clamp(px, all / 2 + 8, w - all / 2 - 8), ny = py + m + type * 1.45;
       if (shade) { for (let n = 0; n < 3; n++) stamp(x, INK, nx, ny - type * 0.3, all * (1.5 - n * 0.12), type * (3.6 - n * 0.6), show * (1 - pull)); return; }
       x.fillStyle = heat > 0.3 ? "#fbecc6" : "#e6ca90"; x.strokeStyle = "rgba(8,6,13,.62)"; x.lineWidth = type * 0.24; x.lineJoin = "round"; x.globalAlpha = show * (1 - pull * 0.6);
       for (const pen of ["strokeText", "fillText"]) { let X = nx - all / 2; [...s].forEach((ch, n) => { x[pen](ch, X, ny); X += wide[n]; }); }
@@ -576,11 +583,11 @@
       x.globalAlpha = 1;
     } }
   }, atHome, (w, full) => {
-    const h = full - UP, m = clamp(Math.min(w * 0.114, h * 0.235), 32, 92), gap = Math.min(w * 0.342, m * 3.7), sag = Math.min(h * 0.11, gap * 0.17), R = (gap * gap + sag * sag) / 2 / sag, top = UP + 8, type = clamp(m * 0.28, 13.5, 22);
+    const h = full - UP, m = clamp(Math.min(w * 0.114, h * 0.235), 32, 92), gap = Math.min(w * 0.325, m * 3.7), sag = Math.min(h * 0.11, gap * 0.17), R = (gap * gap + sag * sag) / 2 / sag, top = UP + 8, type = clamp(m * 0.28, 13.5, 22);
     const g0 = c.getContext("2d"), vis = Math.asin(Math.min(1, (w / 2 + 30) / R)), X = w / 2, cy = top + m + R, step = Math.asin(gap / R), sun = -step * 0.5, sunX = X + Math.sin(sun) * R, sunY = cy - Math.cos(sun) * R;
     const under = top + m * 2 + type * 1.75;
     G = { e: { w, full, y0: top + m, H: full - top - m, u: Math.max(120, (full - top - m) * 0.9), sx: sunX, sy: sunY }, R, m, step, cx: X, cy, top, type, vis, sun, under, room: full - under - 6 };
-    G.spot = (k) => [X + (k - 1) * gap, top + m + sag * 0.5];   // (the three stand level, so their names share one line)
+    G.spot = (k) => [X + SEAT[k] * gap, top + m + sag * 0.5];   // (the three stand level, so their names share one line)
     G.pics = ROOM.map((o) => sprite(Math.ceil(m * 4.2 * o), Math.ceil(m * 4.2 * o), (g) => g.scale(2, 2)));
     const page = (r, draw) => sprite(Math.ceil((w + SIDE * 2) * r), Math.ceil(full * r), (g) => { g.scale(r, r); g.translate(SIDE, 0); draw(g); });
     // strongest round the Sun, thinning away from it
@@ -610,25 +617,41 @@
       sheet.forEach((o) => { Object.assign(o.style, { left: `${-SIDE}px`, width: `${w + SIDE * 2}px`, transformOrigin: `${X + SIDE}px ${cy}px`, opacity: 0 }); light.append(o); });
       return { sheet, line };
     })();
-    buttons.forEach((b, k) => { const [px, py] = G.spot(k); Object.assign(b.style, { left: `${px - m - 4}px`, top: `${py - m - UP}px`, width: `${m * 2 + 8}px`, height: `${m * 2 + type * (k === 2 ? 2.85 : 1.8)}px` }); });
+    buttons.forEach((b, k) => { const [px, py] = G.spot(k); Object.assign(b.style, { left: `${px - m - 4}px`, top: `${py - m - UP}px`, width: `${m * 2 + 8}px`, height: `${m * 2 + type * 1.9}px` }); });
   });
   v.always = true;
-  // Each way in has its own swirl: four arms for the suits, twelve for the signs, two slow ones for sleep.
-  const ARMS = [4, 12, 2];
+  // Each way in has its own swirl: four arms for the suits, three for the sky, two slow ones for sleep.
+  // and its own things flying past: the suits, the signs, or the bear's dreams. (js/star-passage.js draws the rest of the difference.)
+  const ARMS = [4, 3, 2], HUE = ["#c98f5a", "#7f7fd0", "#7fa6cf"];
+  const strip = (cells, draw) => sprite(2048, 256, (g) => { const w = 2048 / cells; for (let i = 0; i < cells; i++) { g.save(); g.beginPath(); g.rect(i * w, 0, w, 256); g.clip(); g.translate(i * w, 0); draw(g, i, w); g.restore(); } });
+  const flyers = () => [
+    { cells: 5, first: 1, count: 15, tall: 1 / 0.6, scale: 0.17, pic: strip(5, (g, i, w) => {   // (its back, then the four suits)
+      g.scale(w / 100, 256 / 166.7); g.translate(50, 83.35); g.beginPath(); g.roundRect(-46, -79, 92, 158, 11); g.fillStyle = i ? "#33244a" : "#251a38"; g.fill(); g.strokeStyle = "#f0d49a"; g.lineWidth = 2.6; g.stroke();
+      g.beginPath(); g.roundRect(-38, -71, 76, 142, 7); g.strokeStyle = gold(0.5); g.lineWidth = 1.2; g.stroke(); g.strokeStyle = g.fillStyle = "#f8e4b4";
+      if (i) { g.scale(1.24, 1.24); g.lineWidth = 4; g.lineCap = g.lineJoin = "round"; SUITS[i - 1](g); } else starAt(g, 0, 0, 33, 8); }) },
+    { cells: 12, first: 0, count: 36, wheels: true, tall: 1, scale: 0.12, pic: strip(12, (g, i, w) => {
+      g.translate(w / 2, 128); g.scale(w / 256, 1); g.font = '190px "Noto Sans Symbols","Segoe UI Symbol",serif'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#f3dcaa";
+      g.fillText(String.fromCodePoint(0x2648 + i) + VS, 0, 12); g.strokeStyle = "#f3dcaa"; g.lineWidth = 5; g.strokeText(String.fromCodePoint(0x2648 + i) + VS, 0, 12); }) },
+    { cells: 8, first: 0, count: 16, tall: 1, scale: 0.24, pic: strip(8, (g, i) => {   // (the bear's dreams, star to star)
+      const D = DREAMS[i], at = ([X, Y]) => [128 + X * 92, 128 + Y * 92]; stamp(g, GLOW, 128, 128, 250, 250, 0.35);
+      g.strokeStyle = "#dfe6ff"; g.lineWidth = 3.2; g.lineCap = "round"; g.beginPath(); for (const [a, b] of D.joins) { g.moveTo(...at(D.stars[a])); g.lineTo(...at(D.stars[b])); } g.stroke();
+      g.fillStyle = "#fffaf0"; for (const p of D.stars) { const [X, Y] = at(p); stamp(g, GLOW, X, Y, 44, 44, 0.9); starAt(g, X, Y, 11, 3.4); } }) },
+  ];
+  const tinted = (hex, k) => { const h = rgb01(HUE[k]); return rgb01(hex).map((n, i) => n * 0.55 + h[i] * 0.45); };
   buttons.forEach((b, k) => b.addEventListener("click", () => {
     if (flying) return;
     if (calm || !G) { openPart(k); return; }
-    flying = true; turnTo = { k: k - 1, t: performance.now(), gone: false };
+    starPassage.make(flyers); flying = true; turnTo = { k: k - 1, t: performance.now(), gone: false };
     const at = c.getBoundingClientRect(), [px, py] = G.spot(k), W = WORLDS[world], side = G.m * 2.1, all = side * ROOM[k];
-    starPassage.play({ x: at.left + px, y: at.top + py, r: G.m * 1.06, reach: 0.475 / ROOM[k], arms: ARMS[k], ring: k === 1,
-      colours: { heart: rgb01(W.heart), body: rgb01(W.mid), edge: rgb01(W.rim) },
+    starPassage.play({ way: k, x: at.left + px, y: at.top + py, r: G.m * 1.06, reach: 0.475 / ROOM[k], arms: ARMS[k], ring: k === 1,
+      colours: { heart: rgb01(W.heart), body: tinted(W.mid, k), edge: tinted(W.rim, k) },
       draw: (x, n) => { x.scale(n / all, n / all); x.translate((all - side) / 2, (all - side) / 2); PARTS[k][2](x, side, side, performance.now(), 0, 1); },
       burst: () => { turnTo.gone = true; },
       open: () => { hidden = true; openPart(k); if (k) $(k === 1 ? "skySheet" : "dreams").getAnimations().forEach((a) => a.finish()); if (!k) hidden = false; },
       landing: () => { hidden = false; return landing(k); },
       done: () => { flying = false; turnTo = null; } });
   }));
-  (window.requestIdleCallback || setTimeout)(() => { if (!calm) starPassage.make(); }, { timeout: 4000 });   // (made ready ahead, so the first tap doesn't wait)
+  document.fonts.ready.then(() => setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { if (!calm) starPassage.make(flyers); }), 1200));   // (made ready ahead, so the first tap doesn't wait)
 
   // ── The Tarot page: the circling cards, large, over the five spreads ──
   const show = $("tarotShow");
