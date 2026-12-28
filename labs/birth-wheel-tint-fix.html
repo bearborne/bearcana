@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When houses share a sign</title>
+<!-- PROTOTYPE, throwaway. A fix for the birth wheel's tones when houses share a sign: each sign takes its houses' own tones. All births here are made up. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Literata:ital,opsz,wght@0,7..72,400;1,7..72,400&display=swap">
+<style>
+:root { --bg:#15131c; --muted:#a79f8f; --gold:#c9a96e; --read:"Literata",Georgia,serif; }
+* { box-sizing:border-box; } body { margin:0; padding:22px 16px 50px; background:var(--bg); color:#ece0c6; font:16px/1.5 var(--read); }
+h1,h2 { margin:0; font:400 1.5rem/1.3 "IM Fell English SC",Georgia,serif; color:var(--gold); text-align:center; } h2 { font-size:1.25rem; }
+main { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); gap:44px 24px; max-width:800px; margin:24px auto 0; }
+section { text-align:center; min-width:0; } section p { margin:2px auto 0; max-width:21rem; color:var(--muted); font-size:.92rem; }
+section .off { margin-top:10px; color:#e3a08c; }
+section svg { display:block; width:100%; max-width:358px; margin:10px auto 0; overflow:visible; }
+.sky-wheel text { text-anchor: middle; dominant-baseline: central;
+  font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", "Noto Sans Symbols 2", sans-serif; }
+.sky-wheel .w-line { fill: none; stroke: rgba(201, 169, 110, .55); stroke-width: .8; }
+.sky-wheel .w-faint { fill: none; stroke: rgba(201, 169, 110, .25); stroke-width: .7; }
+.sky-wheel .w-hex { fill: none; stroke: rgba(201, 169, 110, .13); stroke-width: .7; }
+.sky-wheel .w-rune { fill: none; stroke: rgba(214, 182, 122, .6); stroke-width: .8; vector-effect: non-scaling-stroke;
+  stroke-linecap: round; stroke-linejoin: round; }
+.sky-wheel .w-node { fill: none; stroke: rgba(214, 182, 122, .6); stroke-width: .7; }
+.sky-wheel .w-runes { transform-box: view-box; transform-origin: 0 0; animation: sky-turn 75s linear infinite; opacity: .15; }
+.sky-wheel .w-runering { opacity: .15; }
+.sky-wheel .w-sign { font-size: 11px; fill: var(--gold); transition: fill .25s, font-size .25s; }
+.sky-wheel .w-sign.hot { fill: #ffe6a8; font-size: 14px; }
+.sky-wheel .w-orbit, .sky-wheel .w-arm, .sky-wheel .w-planet { transform-box: view-box; transform-origin: 0 0; }
+.sky-wheel .w-orbit { transition: transform .9s cubic-bezier(.3, .7, .3, 1), opacity .9s; }
+.sky-wheel .w-arm { transition: transform .9s cubic-bezier(.3, .7, .3, 1); }
+.sky-wheel .w-planet { font-size: 14px; fill: #ece0c6; transition: transform .9s cubic-bezier(.3, .7, .3, 1), fill .25s, font-size .25s; }
+.sky-wheel .w-planet.retro { fill: #e3a08c; }
+.sky-wheel .w-tick { stroke: #ece0c6; stroke-width: 1; transition: stroke-opacity .25s; }
+.sky-wheel.focus .w-orbit:not(.hot) { opacity: .3; }
+.sky-wheel .w-orbit.hot .w-planet { font-size: 19px; fill: #ffe6a8; }
+.sky-wheel .w-moon .rim { fill: none; stroke: var(--gold); stroke-width: .8; }
+.sky-wheel .w-moon .lit { fill: rgba(243, 223, 174, .85); }
+.birth-wheel .w-point { cursor: pointer; transition: opacity .25s; }
+.birth-wheel .w-touch { fill: transparent; }
+.birth-wheel .w-planet { transition: fill .25s, font-size .25s; }
+.birth-wheel .w-angle { font: 11.5px var(--read); fill: var(--gold); }
+.sky-wheel .w-house { font: 10px var(--read); fill: #ece0c6; }
+.birth-wheel .w-start { cursor: pointer; }
+.birth-wheel .w-start .w-line, .birth-wheel .w-start .w-faint, .birth-wheel .w-star, .birth-wheel .w-thread, .birth-wheel .w-house, .birth-wheel .w-sign { transition: opacity .25s, fill .25s, stroke .25s; }
+.birth-wheel .w-faint { stroke: rgba(201, 169, 110, .4); }
+.birth-wheel .w-sign { font-size: 15px; }
+.birth-wheel .w-sign.hot { font-size: 18px; }
+.birth-wheel .w-house { font-size: 12px; fill: #bdb4a2; }
+.birth-wheel .w-tint { fill: rgba(201, 169, 110, .17); transition: opacity .25s; }
+.birth-wheel .tint .w-house { fill: #f3dfae; }
+.birth-wheel .w-sign.tint:not(.hot) { fill: #e6cb94; }
+.birth-wheel:is(.house, .focus) .w-tint { opacity: .4; }
+.birth-wheel .w-planet { font-size: 19px; }
+.birth-wheel .minor .w-planet { font-size: 15.5px; fill: #bdb4a2; }
+.birth-wheel .w-star { fill: #f3dfae; }
+.birth-wheel .w-thread { stroke: rgba(243, 223, 174, .6); stroke-width: .9; }
+.birth-wheel .minor .w-star { fill: #bdb4a2; }
+.birth-wheel .minor .w-thread { stroke: rgba(189, 180, 162, .5); }
+.birth-wheel .w-start.hot .w-house { fill: #ffe6a8; }
+.birth-wheel .w-shape path { fill: rgba(201, 169, 110, .1); stroke: #ffe6a8; stroke-width: 1.3; stroke-linejoin: round; }
+.birth-wheel.house .w-sign:not(.hot), .birth-wheel.house .w-start:not(.hot) .w-house, .birth-wheel.house .w-point,
+.birth-wheel.focus .w-sign:not(.hot), .birth-wheel.focus .w-house { opacity: .35; }
+.birth-wheel:has(+ .birth-house) { margin-bottom: 10px; }
+.birth-wheel:is(.house, .focus) + .birth-house { color: #ffe6a8; }
+.birth-wheel .w-point.hot text, .birth-wheel .w-point.hot .w-star { fill: #ffe6a8; }
+.birth-wheel .w-point.hot .w-thread { stroke: #ffe6a8; }
+.birth-wheel .w-point.hot .w-planet { font-size: 23px; }
+.birth-wheel.focus .w-point:not(.hot, .with) { opacity: .3; }
+.birth-wheel .w-link { stroke: #ffe6a8; stroke-width: .9; }
+section svg * { cursor:default !important; }
+.birth-wheel .off-num { fill:#e3a08c !important; }
+</style></head><body><h1>When houses share a sign</h1><p style="text-align:center;margin:4px 0 0;color:var(--muted)">Pink numbers are houses whose sign has the other tone. The app doesn't colour them.</p><main></main>
+<script src="../astronomy.js"></script><script src="../js/chart-math.js"></script><script>
+const GLYPHS = { Sun: "☉", Moon: "☽", Mercury: "☿", Venus: "♀", Mars: "♂", Jupiter: "♃",
+  Saturn: "♄", Uranus: "♅", Neptune: "♆", Pluto: "♇", Chiron: "⚷" };
+const SIGN_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"];
+
+const SVG_NS="http://www.w3.org/2000/svg", asText=(g)=>g+"\uFE0E", BIRTH={}, birthHot=()=>{}, birthHouse=()=>{};
+const RUNE_D=[""];
+const WR = { runesOut: 147, runesIn: 133, zOut: 128, zIn: 108, planet: 94, core: 34 };
+
+const wheelXY = (lon, r) => { const a = Math.PI + lon * Math.PI / 180; return [r * Math.cos(a), -r * Math.sin(a)]; };
+
+function svgEl(parent, tag, attrs = {}, txt) {
+  const e = document.createElementNS(SVG_NS, tag);
+  Object.entries(attrs).forEach(([a, v]) => e.setAttribute(a, v));
+  if (txt != null) e.textContent = txt;
+  parent.append(e);
+  return e;
+}
+
+// The circles every wheel shares: the turning runes, and the zodiac's two lines.
+function wheelRings(svg) {
+  const ring = (r, cls = "w-line") => svgEl(svg, "circle", { r, class: cls });
+
+  // The turning band of runes, between two circles, broken by small node circles.
+  const band = svgEl(svg, "g", { class: "w-runes" });
+  const mid = (WR.runesOut + WR.runesIn) / 2, n = 48;
+  for (let i = 0; i < n; i++) {
+    const deg = i * 360 / n, a = deg * Math.PI / 180;
+    const x = mid * Math.cos(a), y = mid * Math.sin(a);
+    if (i % 8 === 0) { svgEl(band, "circle", { cx: x, cy: y, r: 1.3, class: "w-node" }); continue; }
+    svgEl(band, "path", { d: RUNE_D[(i * 7) % RUNE_D.length], class: "w-rune",
+      transform: `translate(${x} ${y}) rotate(${deg + 90}) scale(.25) translate(-6 -8)` });
+  }
+  ring(WR.runesOut, "w-line w-runering"); ring(WR.runesIn, "w-faint w-runering");
+  ring(WR.zOut); ring(WR.zIn);
+}
+
+
+function spreadLons(lons, gap) {
+  const n = lons.length;
+  if (n < 2) return lons.slice();
+  const order = lons.map((_, i) => i).sort((a, b) => lons[a] - lons[b]);
+  // Start just after the widest empty stretch, so no group straddles 0°.
+  let start = 0, widest = -1;
+  order.forEach((i, k) => {
+    const g = (lons[order[(k + 1) % n]] - lons[i] + 360) % 360;
+    if (g > widest) { widest = g; start = (k + 1) % n; }
+  });
+  const seq = order.slice(start).concat(order.slice(0, start));
+  const base = lons[seq[0]];
+  const pos = seq.map((i) => (lons[i] - base + 360) % 360);
+  const first = (g) => g.c - (g.to - g.from) * gap / 2;
+  const last = (g) => g.c + (g.to - g.from) * gap / 2;
+  const groups = pos.map((c, k) => ({ from: k, to: k, c }));
+  for (let k = 0; k < groups.length - 1;) {
+    const a = groups[k], b = groups[k + 1];
+    if (first(b) - last(a) < gap) {
+      const run = pos.slice(a.from, b.to + 1);
+      groups.splice(k, 2, { from: a.from, to: b.to, c: run.reduce((s, v) => s + v, 0) / run.length });
+      k = Math.max(0, k - 1);
+    } else k++;
+  }
+  const out = [];
+  groups.forEach((g) => { for (let k = g.from; k <= g.to; k++) out[seq[k]] = base + first(g) + (k - g.from) * gap; });
+  return out;
+}
+
+
+const POINT_GLYPHS = { ...GLYPHS, "North Node": "☊", Lilith: "⚸", Ascendant: "Asc", Midheaven: "MC" };
+const isAngle = (name) => name === "Ascendant" || name === "Midheaven";
+const pointGlyph = (name) => isAngle(name) ? POINT_GLYPHS[name] : asText(POINT_GLYPHS[name]);
+function arcOn(from, to, r, zero) {
+  const n = Math.max(1, Math.ceil(Math.abs(to - from) / 2));
+  return Array.from({ length: n + 1 }, (_, k) =>
+    wheelXY(from + (to - from) * k / n - zero, r).map((v) => v.toFixed(2)).join(" ")).join("L");
+}
+
+
+// The parts of one sign, each with the house (0 to 11) whose tone it has.
+function signParts(C, i) {
+  const mine = C.starts.map((s, house) => ({ from:s, house })).filter((p) => zodiacAt(p.from).sign === i).sort((x, y) => x.from - y.from);
+  if (!mine.length) mine.push({ house:C.starts.findIndex((s, k) => wrap360(i * 30 - s) < wrap360(C.starts[(k + 1) % 12] - s)) });
+  mine[0].from = i * 30;
+  return mine.map((p, k) => ({ ...p, to:mine[k + 1]?.from ?? i * 30 + 30 }));
+}
+const DRAW = [(() => { const BW = { planet: 137, out: 104, in: 76, num: 62, hub: 48, angle: 35, link: 100 };
+const starD = (r) => `M0${-r}Q0 0 ${r} 0Q0 0 0 ${r}Q0 0 ${-r} 0Q0 0 0${-r}Z`;
+function birthWheel(C) {
+  const zero = C.starts ? C.starts[0] : 0, at = (lon, r) => wheelXY(lon - zero, r);
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "-150 -150 300 300");
+  svg.setAttribute("class", "sky-wheel birth-wheel");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "Birth chart");
+  svgEl(svg, "circle", { r: BW.out, class: "w-line" });
+  svgEl(svg, "circle", { r: BW.in, class: "w-faint" });
+  const line = (lon, r1, r2, cls, to = svg) => {
+    const [x1, y1] = at(lon, r1), [x2, y2] = at(lon, r2);
+    return svgEl(to, "line", { x1, y1, x2, y2, class: cls });
+  };
+  // Every other sign and every other house is tinted, so each reads as its own box.
+  // A sign has the same tone as the house that starts in it. Where two houses share
+  // a sign that can't hold all the way round, so it holds for as many as it can.
+  const tint = (from, to, r1, r2) => svgEl(svg, "path", { d: `M${arcOn(from, to, r2, zero)}L${arcOn(to, from, r1, zero)}Z`, class: "w-tint" });
+  const alike = C.starts ? C.starts.filter((s, i) => (zodiacAt(s).sign + i) % 2 === 0).length : 12;
+  const odd = alike > 6 || (alike === 6 && zodiacAt(zero).sign % 2 === 0) ? 0 : 1;
+  SIGN_GLYPHS.forEach((g, i) => {
+    if (i % 2 === odd) tint(i * 30, i * 30 + 30, BW.in, BW.out);
+    line(i * 30, BW.in, BW.out, "w-faint");
+    const [x, y] = at(i * 30 + 15, (BW.out + BW.in) / 2);
+    svgEl(svg, "text", { x, y, class: `w-sign${i % 2 === odd ? " tint" : ""}` }, asText(g));
+  });
+  if (C.starts) {
+    svgEl(svg, "circle", { r: BW.hub, class: "w-faint" });
+    for (let i = 0; i < 12; i += 2) {
+      const s = C.starts[i];
+      tint(s, s + wrap360(C.starts[i + 1] - s), BW.hub, BW.in);
+    }
+  }
+  svgEl(svg, "g", { class: "w-shape" });
+  svgEl(svg, "g", { class: "w-links" });
+  // Each house has a line where it starts (brighter at the Ascendant, the
+  // Midheaven and opposite them) and its number in the middle.
+  if (C.starts) C.starts.forEach((s, i) => {
+    const g = svgEl(svg, "g", { class: `w-start${i % 2 ? "" : " tint"}` }), to = s + wrap360(C.starts[(i + 1) % 12] - s);
+    g.dataset.house = i;
+    line(s, BW.hub, BW.in, i % 3 ? "w-faint" : "w-line", g);
+    const [x, y] = at((s + to) / 2, BW.num);
+    svgEl(g, "text", { x, y, class: "w-house" }, i + 1);
+    svgEl(g, "path", { d: `M${arcOn(s, to, BW.in, zero)}L${arcOn(to, s, BW.hub - 4, zero)}Z`, class: "w-touch" });
+    g.addEventListener("click", () => birthHouse(BIRTH.house === i ? null : i));
+  });
+  const point = (p, x, y, draw) => {
+    const g = svgEl(svg, "g", { class: `w-point${POINTS_BEYOND.includes(p.name) ? " minor" : ""}` });
+    g.dataset.point = p.name;
+    draw?.(g);
+    svgEl(g, "circle", { cx: x, cy: y, r: 12, class: "w-touch" });
+    svgEl(g, "text", { x, y, class: isAngle(p.name) ? "w-angle" : "w-planet" }, pointGlyph(p.name));
+    g.addEventListener("click", () => birthHot(BIRTH.hot === p.name ? null : p.name));
+  };
+  C.points.filter((p) => isAngle(p.name)).forEach((p) => point(p, ...at(p.lon, BW.angle)));
+  const planets = C.points.filter((p) => !isAngle(p.name)), shown = spreadLons(planets.map((p) => p.lon), 11.5);
+  planets.forEach((p, i) => {
+    const [x, y] = at(shown[i], BW.planet), [sx, sy] = at(p.lon, BW.out);
+    point(p, x, y, (g) => {
+      // From just off the star to just short of the symbol.
+      const far = Math.hypot(x - sx, y - sy), along = (d) => [sx + (x - sx) * d / far, sy + (y - sy) * d / far];
+      const [x1, y1] = along(3.5), [x2, y2] = along(far - 11.5);
+      svgEl(g, "line", { x1, y1, x2, y2, class: "w-thread" });
+      svgEl(g, "path", { d: starD(POINTS_BEYOND.includes(p.name) ? 3.6 : 5), transform: `translate(${sx} ${sy})`, class: "w-star" });
+    });
+  });
+  return svg;
+}
+
+
+return birthWheel; })(), (() => { const BW = { planet: 137, out: 104, in: 76, num: 62, hub: 48, angle: 35, link: 100 };
+const starD = (r) => `M0${-r}Q0 0 ${r} 0Q0 0 0 ${r}Q0 0 ${-r} 0Q0 0 0${-r}Z`;
+function birthWheel(C) {
+  const zero = C.starts ? C.starts[0] : 0, at = (lon, r) => wheelXY(lon - zero, r);
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "-150 -150 300 300");
+  svg.setAttribute("class", "sky-wheel birth-wheel");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "Birth chart");
+  svgEl(svg, "circle", { r: BW.out, class: "w-line" });
+  svgEl(svg, "circle", { r: BW.in, class: "w-faint" });
+  const line = (lon, r1, r2, cls, to = svg) => {
+    const [x1, y1] = at(lon, r1), [x2, y2] = at(lon, r2);
+    return svgEl(to, "line", { x1, y1, x2, y2, class: cls });
+  };
+  // Every other sign and every other house is tinted, so each reads as its own box.
+  // A sign has the same tone as the house that starts in it. Where two houses share
+  // a sign that can't hold all the way round, so it holds for as many as it can.
+  const tint = (from, to, r1, r2) => svgEl(svg, "path", { d: `M${arcOn(from, to, r2, zero)}L${arcOn(to, from, r1, zero)}Z`, class: "w-tint" });
+  const alike = C.starts ? C.starts.filter((s, i) => (zodiacAt(s).sign + i) % 2 === 0).length : 12;
+  const odd = alike > 6 || (alike === 6 && zodiacAt(zero).sign % 2 === 0) ? 0 : 1;
+  SIGN_GLYPHS.forEach((g, i) => {
+    // A sign's tone comes from the houses that start in it, changing where the next one starts.
+    // With none, it belongs to the house that runs through it.
+    const parts = signParts(C, i);
+    parts.forEach((p) => { if (p.house % 2 === 0) tint(p.from, p.to, BW.in, BW.out); });
+    const gold = parts.find((p) => i * 30 + 15 < p.to).house % 2 === 0;
+    line(i * 30, BW.in, BW.out, "w-faint");
+    const [x, y] = at(i * 30 + 15, (BW.out + BW.in) / 2);
+    svgEl(svg, "text", { x, y, class: `w-sign${gold ? " tint" : ""}` }, asText(g));
+  });
+  if (C.starts) {
+    svgEl(svg, "circle", { r: BW.hub, class: "w-faint" });
+    for (let i = 0; i < 12; i += 2) {
+      const s = C.starts[i];
+      tint(s, s + wrap360(C.starts[i + 1] - s), BW.hub, BW.in);
+    }
+  }
+  svgEl(svg, "g", { class: "w-shape" });
+  svgEl(svg, "g", { class: "w-links" });
+  // Each house has a line where it starts (brighter at the Ascendant, the
+  // Midheaven and opposite them) and its number in the middle.
+  if (C.starts) C.starts.forEach((s, i) => {
+    const g = svgEl(svg, "g", { class: `w-start${i % 2 ? "" : " tint"}` }), to = s + wrap360(C.starts[(i + 1) % 12] - s);
+    g.dataset.house = i;
+    line(s, BW.hub, BW.in, i % 3 ? "w-faint" : "w-line", g);
+    const [x, y] = at((s + to) / 2, BW.num);
+    svgEl(g, "text", { x, y, class: "w-house" }, i + 1);
+    svgEl(g, "path", { d: `M${arcOn(s, to, BW.in, zero)}L${arcOn(to, s, BW.hub - 4, zero)}Z`, class: "w-touch" });
+    g.addEventListener("click", () => birthHouse(BIRTH.house === i ? null : i));
+  });
+  const point = (p, x, y, draw) => {
+    const g = svgEl(svg, "g", { class: `w-point${POINTS_BEYOND.includes(p.name) ? " minor" : ""}` });
+    g.dataset.point = p.name;
+    draw?.(g);
+    svgEl(g, "circle", { cx: x, cy: y, r: 12, class: "w-touch" });
+    svgEl(g, "text", { x, y, class: isAngle(p.name) ? "w-angle" : "w-planet" }, pointGlyph(p.name));
+    g.addEventListener("click", () => birthHot(BIRTH.hot === p.name ? null : p.name));
+  };
+  C.points.filter((p) => isAngle(p.name)).forEach((p) => point(p, ...at(p.lon, BW.angle)));
+  const planets = C.points.filter((p) => !isAngle(p.name)), shown = spreadLons(planets.map((p) => p.lon), 11.5);
+  planets.forEach((p, i) => {
+    const [x, y] = at(shown[i], BW.planet), [sx, sy] = at(p.lon, BW.out);
+    point(p, x, y, (g) => {
+      // From just off the star to just short of the symbol.
+      const far = Math.hypot(x - sx, y - sy), along = (d) => [sx + (x - sx) * d / far, sy + (y - sy) * d / far];
+      const [x1, y1] = along(3.5), [x2, y2] = along(far - 11.5);
+      svgEl(g, "line", { x1, y1, x2, y2, class: "w-thread" });
+      svgEl(g, "path", { d: starD(POINTS_BEYOND.includes(p.name) ? 3.6 : 5), transform: `translate(${sx} ${sy})`, class: "w-star" });
+    });
+  });
+  return svg;
+}
+
+
+return birthWheel; })()];
+const SIGN = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+const list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
+const chart = (i) => birthChart({ date:new Date(Date.UTC(1950 + i, i % 12, 3 + i % 25, (i * 7) % 24)), lat:(i * 13) % 60, east:(i * 37) % 180 });
+const offIn = (C) => { const svg = DRAW[0](C), t = [...svg.querySelectorAll(".w-sign")]; return C.starts.map((s, k) => t[zodiacAt(s).sign].classList.contains("tint") !== (k % 2 === 0) ? k : -1).filter((k) => k >= 0); };
+const pick = {};
+for (let i = 0; i < 60; i++) { const C = chart(i), off = offIn(C); pick[off.length] ??= { C, off }; }
+for (const n of [4, 6]) DRAW.forEach((draw, which) => {
+  const { C, off } = pick[n], svg = draw(C), sec = document.createElement("section"), signs = C.starts.map((s) => zodiacAt(s).sign);
+  const both = SIGN.flatMap((name, s) => { const hs = signs.flatMap((x, k) => x === s ? [k + 1] : []); return hs.length > 1 ? [`${name} holds ${list(hs)}`] : []; });
+  const none = SIGN.flatMap((name, s) => { const p = signParts(C, s); return signs.includes(s) ? [] : [`${name} goes with ${p[0].house + 1}`]; });
+  sec.innerHTML = `<h2>${n === 4 ? "Chart A" : "Chart B"} · ${which ? "The fix" : "Now"}</h2><p>${which ? "Every house touches its own tone" : `${12 - n} of 12 match`}</p>`;
+  sec.append(svg);
+  if (!which) off.forEach((k) => svg.querySelector(`[data-house="${k}"] .w-house`).classList.add("off-num"));
+  if (which) { const p = document.createElement("p"); p.style.marginTop = "10px"; p.innerHTML = both.join("; ") + "<br>" + none.join("; "); sec.append(p); }
+  document.querySelector("main").append(sec);
+});
+// The check: in the fix, every house's tone runs on into its sign, on all 60 charts.
+window.check = () => { let bad = 0; for (let i = 0; i < 60; i++) { const C = chart(i); const all = SIGN.flatMap((_, s) => signParts(C, s));
+  C.starts.forEach((s, k) => { if (!all.some((p) => p.house === k && s >= p.from - 1e-9 && s < p.to + 1e-9)) bad++; }); if (all.some((p) => p.to < p.from)) bad++; } return bad; };
+</script></body></html>
