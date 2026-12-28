@@ -231,9 +231,10 @@ const GLINT = starSprite((g) => {
   }
 });
 
-function makeStarfield(canvas, shown) {
+// (look: one of the galaxy's skies, js/galaxy-sky.js, drawn in place of the plain stars)
+function makeStarfield(canvas, shown, look) {
   const inSheet = !!canvas.closest(".sheet");   // (a page's own stars never rest for a page)
-  const f = { stars: [], beacons: [], dust: [], running: false, next: 0, shoot: null };
+  const f = { stars: [], beacons: [], dust: [], running: false, next: 0, shoot: null, drawn: 0 };
   f.size = () => {
     const r = LITE ? 1 : PX(2);   // (stars are dots: a phone needs no more)
     canvas.width = innerWidth * r;
@@ -268,13 +269,14 @@ function makeStarfield(canvas, shown) {
     const x = canvas.getContext("2d");
     const W = innerWidth, H = innerHeight;
     x.clearRect(0, 0, W, H);
-    for (const s of f.stars) {
+    const sky = !!look?.draw(x, calm ? 60000 : t, W, H);
+    if (!sky) for (const s of f.stars) {
       x.fillStyle = s.c;
       const w = Math.abs(Math.sin(t / 1100 * s.v + s.p));
       x.globalAlpha = calm ? s.a : s.tw ? 0.15 + 0.85 * w : s.a * (0.85 + 0.15 * w);
       x.beginPath(); x.arc(s.x * W, s.y * H, s.s, 0, 7); x.fill();
     }
-    for (const s of f.beacons) {
+    if (!sky) for (const s of f.beacons) {
       const w = calm ? 0.6 : Math.abs(Math.sin(t / 1100 * s.v + s.p));
       const X = s.x * W, Y = s.y * H, g = 12 + 6 * w, k = 5 + 9 * w * w;
       x.globalAlpha = 0.25 + 0.3 * w;
@@ -309,7 +311,7 @@ function makeStarfield(canvas, shown) {
         }
       }
     }
-    if (!calm) {
+    if (!calm && !sky) {
       x.fillStyle = "#e3c98f";
       for (const d of f.dust) {
         d.y -= d.v;
@@ -321,22 +323,29 @@ function makeStarfield(canvas, shown) {
       }
     }
     x.globalAlpha = 1;
+    return sky;
   };
+  // (less motion asked for: a still picture, tried again until the galaxy's sky is ready)
+  const still = (tries) => { if (!f.draw(0) && look && tries && shown()) setTimeout(still, 400, tries - 1); };
   f.start = () => {
     if (f.running || !shown()) return;
-    if (calm) { f.draw(0); return; }
+    if (calm) { still(15); return; }
     f.running = true;
     requestAnimationFrame(function frame(t) {
       if (!shown()) { f.running = false; return; }   // rests while away
       if (!inSheet && sheetCovers()) { requestAnimationFrame(frame); return; }   // (and while a page covers it)
-      f.draw(t);
+      // (a phone draws the galaxy's sky every other frame: it moves slowly)
+      if (!look || !LITE || t - f.drawn > 26) { f.drawn = t; f.draw(t); }
       requestAnimationFrame(frame);
     });
   };
   return f;
 }
 
-const homeSky = makeStarfield($("sky"), homeShown);
+const homeSky = makeStarfield($("sky"), homeShown, (() => {   // (the Tarot page is the same screen, with the other pages' sky)
+  const home = galaxySky.make("stardust"), tarot = galaxySky.make("mist");
+  return { draw: (...o) => ($("home").dataset.place === "home" ? home : tarot).draw(...o) };
+})());
 const sizeSky = () => homeSky.size();
 const drawSky = (t) => homeSky.draw(t);
 const startSky = () => homeSky.start();
@@ -1112,6 +1121,13 @@ function dustToWords(mid, pick, t0) {
     x.fillStyle = "#19102d";
     x.fillRect(0, 0, g.W, g.H);
     if (art?.img) x.drawImage(art.img, 0, 0, g.W, g.H);
+    // the gold line round it (style.css, .cback::before)
+    const ix = 0.025 * g.W + sc / 2, iy = 0.016 * g.H + sc / 2;
+    x.strokeStyle = "#c2a067";
+    x.lineWidth = sc;
+    x.beginPath();
+    x.roundRect ? x.roundRect(ix, iy, g.W - 2 * ix, g.H - 2 * iy, 3.5 * sc) : x.rect(ix, iy, g.W - 2 * ix, g.H - 2 * iy);
+    x.stroke();
     g.pic = pic;
     g.count = Math.round(Math.min(380, Math.max(160, (g.W * g.H) / 22)) * (LITE ? 0.6 : 1));
     cd.g = g;

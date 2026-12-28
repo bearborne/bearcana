@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A sky that belongs to the galaxy</title>
+<!-- Made to choose from; the app doesn't use this page. It opens the real home page in a frame and
+     lays a new sky behind it. Needs the test server (http://localhost:8776/labs/home-sky-mockups.html).
+     Nothing done in the frame is saved: the card of the day in the app is left alone. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Literata:opsz,wght@7..72,400&display=swap">
+<style>
+html, body { height: 100%; margin: 0; background: #15131c; color: #cfc6b8; font: 15px/1.4 Literata, Georgia, serif; }
+body { display: flex; flex-direction: column; }
+iframe { flex: 1; width: 100%; border: 0; display: block; min-height: 0; }
+nav { padding: 8px 10px 10px; border-top: 1px solid rgba(201,169,110,.25); text-align: center; }
+#name { font: 400 1.15rem/1.2 "IM Fell English SC", serif; color: #e6ca90; }
+#what { font-size: .85rem; color: #a79f8f; min-height: 2.8em; }
+.row { display: flex; justify-content: center; gap: 6px; margin-top: 7px; }
+button { min-width: 40px; height: 36px; padding: 0 10px; border: 1px solid rgba(201,169,110,.28); border-radius: 18px; background: none; color: #c9a96e; font: inherit; cursor: pointer; }
+button[aria-pressed=true] { border-color: #e6ca90; color: #ffe6a8; background: rgba(201,169,110,.12); }
+.small button { white-space: nowrap; min-width: 0; height: 28px; padding: 0 7px; font-size: .76rem; border-color: transparent; }
+.small button[aria-pressed=true] { border-color: rgba(201,169,110,.4); }
+</style></head><body>
+<iframe id="app" title="Home page"></iframe>
+<nav>
+  <div id="name"></div><div id="what"></div>
+  <div class="row" id="ideas"></div>
+  <div class="row small" id="worlds"></div>
+</nav>
+<script>
+const IDEAS = [
+  ["Now", "The sky as it is today."],
+  ["The swirl goes on", "The galaxy's arms carry on past the edge and wheel over the cards."],
+  ["The far arm", "One long arm of the galaxy crosses the sky, dark dust down its middle."],
+  ["Coloured mist", "The galaxy's colours rise off the edge as soft cloud and fade out."],
+  ["Rising stardust", "Its stars lift over the edge and spiral up round the cards."],
+  ["Sister galaxies", "Small far-off galaxies turn among the stars."],
+];
+const TINTS = [["rest", "No card"], ["cups", "Cups"], ["wands", "Wands"], ["swords", "Swords"], ["pentacles", "Pentacles"], ["major", "Major"]];
+let idea = +(new URLSearchParams(location.search).get("idea") ?? 1), world = "rest";
+const $ = (id) => document.getElementById(id), frame = $("app");
+
+function buttons() {
+  $("ideas").replaceChildren(...IDEAS.map(([n], i) => { const b = document.createElement("button"); b.textContent = i || "Now"; b.setAttribute("aria-label", n); b.setAttribute("aria-pressed", i === idea); b.onclick = () => { idea = i; buttons(); }; return b; }));
+  $("worlds").replaceChildren(...TINTS.map(([k, n]) => { const b = document.createElement("button"); b.textContent = n; b.setAttribute("aria-pressed", k === world); b.onclick = () => { world = k; frame.contentWindow.__world = k; buttons(); }; return b; }));
+  $("name").textContent = idea ? `${idea} · ${IDEAS[idea][0]}` : IDEAS[0][0]; $("what").textContent = IDEAS[idea][1];
+}
+buttons();
+
+// ── The real home page, with its galaxy telling us where it is and what colour it is ──
+(async () => {
+  const text = (u) => fetch(u, { cache: "no-cache" }).then((r) => r.text());
+  let [html, js] = await Promise.all([text("../index.html"), text("../js/home-galaxy.js")]);
+  const swap = (s, a, b) => { if (!s.includes(a)) throw new Error("Not found: " + a); return s.replaceAll(a, b); };
+  js = swap(js, "worldOf(todaysCard())", "(window.__world || worldOf(todaysCard()))");
+  js = swap(js, "(!todaysCard() ||", "(window.__world || !todaysCard() ||");
+  js = swap(js, "const GALAXY = makeGalaxy();", "const GALAXY = makeGalaxy(); window.__seen = () => ({ G, W: WORLDS[world], doors });");
+  const url = URL.createObjectURL(new Blob([js], { type: "text/javascript" }));
+  html = swap(html, 'src="js/home-galaxy.js"', `src="${url}"`);
+  const root = new URL("../", location.href).href;
+  html = html.replace(/<head>/i, `<head><base href="${root}"><script>window.__world = "rest";
+    { const kept = {}; Storage.prototype.getItem = function (k) { return k in kept ? kept[k] : null; };
+      Storage.prototype.setItem = function (k, v) { kept[k] = String(v); }; Storage.prototype.removeItem = function (k) { kept[k] = null; }; }<\/script>`);
+  frame.onload = () => begin(frame.contentWindow);
+  frame.srcdoc = html;
+})().catch((e) => { $("what").textContent = "Couldn't open the home page: " + e.message; });
+
+// ── The new sky ──
+const TAU = Math.PI * 2, LITE = matchMedia("(pointer: coarse)").matches;
+const rnd = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+const rgb = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16) / 255);
+
+const FS = `precision highp float;
+  uniform vec2 size, hub, world; uniform float R, apex, t, fine, mode; uniform vec3 heart, body, edge, knot;
+  float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float noise(vec2 p) { vec2 i = floor(p), u = fract(p); u = u * u * (3. - 2. * u); return mix(mix(hash(i), hash(i + vec2(1., 0.)), u.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1.)), u.x), u.y); }
+  mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
+  float fbm(vec2 p) { float v = 0., a = .5; for (int i = 0; i < 5; i++) { v += a * noise(p); p = rot(.6) * p * 2.03 + 7.1; a *= .5; } return v; }
+  void main() {
+    vec2 px = vec2(gl_FragCoord.x, size.y * fine - gl_FragCoord.y) / fine;
+    float up = max(0., length(px - world) - R) / apex;      // height above the edge: 0 at the edge, 1 at the top of the screen
+    vec2 q = (px - hub) / apex, c = (px - vec2(size.x * .5, 0.)) / apex; q.y = -q.y;
+    vec3 lit = (body * .16 + edge * .16) * exp(-up * 5.5) + edge * .045 * exp(-up * 1.6);   // the edge's own glow, in the galaxy's colours
+    if (mode < 1.5) {
+      // the arms, seen from the inside: the same winding, wheeling the same way about the same heart
+      float r = length(q), th = atan(q.y, q.x), lr = log(r + .05), spin = t * .012;
+      float phi = th + spin - lr * 1.55; vec2 s = vec2(cos(phi), sin(phi)) * (1.1 + r * .75);
+      vec2 g = rot(-spin) * q;
+      float n = fbm(s * 2.1 + g * .8 + 3.), torn = fbm(g * 4.2 + s * 4. + n * 2.4);
+      float ph = 2. * (th + spin) - lr * 4.4 + (n - .5) * 2.6;
+      float arm = pow(.5 + .5 * cos(ph), 2.4), lane = pow(.5 + .5 * cos(ph + 1.25 + (torn - .5) * 2.), 5.);
+      float gas = arm * (.12 + 1.9 * n * n) * (.3 + 1.2 * smoothstep(.3, .72, torn)) * exp(-up * 1.15);
+      vec3 tone = mix(mix(heart, body, .75), mix(body, edge, .7), smoothstep(.0, .6, up));
+      lit += tone * gas * .62 * (1. - lane * .7) + knot * smoothstep(.6, .8, torn) * arm * .12 * exp(-up * 1.8);
+    } else if (mode < 2.5) {
+      // one arm across the sky, from the edge on the right up to the top left
+      vec2 b = rot(-.62) * (c - vec2(.1, .52)); b.y += b.x * b.x * .34;
+      float drift = t * .004, n = fbm(vec2(b.x * 2.4 - drift, b.y * 4.6) + 4.), torn = fbm(vec2(b.x * 6. - drift * 2.2, b.y * 11.) + n * 2.4);
+      float wide = .17 + .05 * sin(b.x * 3.1 + 1.) + (n - .5) * .12, across = b.y / wide, band = exp(-across * across);
+      float rift = exp(-pow((b.y + .012 + (torn - .5) * .1 + (n - .5) * .1) / .032, 2.)) * smoothstep(.32, .6, n + .12);
+      float gas = band * (.16 + 1.5 * n * n) * (.4 + 1.1 * smoothstep(.28, .72, torn));
+      vec3 tone = mix(mix(edge, body, .55), mix(body, heart, .5), band * band * smoothstep(.35, .7, torn));
+      lit += tone * gas * .62 * (1. - rift * .82) + knot * smoothstep(.62, .8, torn) * band * .1;
+    } else if (mode < 3.5) {
+      vec2 p = vec2(c.x * 1.7, up * 2.3); float d = t * .01;
+      vec2 w = vec2(fbm(p + vec2(d, -d)), fbm(p + 5.2 - vec2(d * .7, 0.))); float n = fbm(p * 1.35 + w * 2.3 + vec2(0., d)), torn = fbm(p * 3.6 + w * 3.);
+      float gas = smoothstep(.3, .82, n) * (.5 + .9 * torn) * exp(-up * 1.7);
+      vec3 tone = mix(mix(heart, body, .7), edge, smoothstep(.0, .55, up + (w.x - .5) * .5));
+      lit += tone * gas * 1.75 + knot * smoothstep(.55, .85, w.y) * gas * .25;
+    } else if (mode < 4.5) {
+      float x = (px.x - hub.x) / apex, wide = .16 + .32 * smoothstep(0., .75, up); float n = fbm(vec2(x * 3. + sin(up * 7. - t * .12) * .35, up * 3.4 - t * .035));
+      lit += mix(body, edge, up) * exp(-pow(x / wide, 2.)) * (.1 + n * n * .95) * exp(-up * 1.7) * .62;
+    } else {
+      float n = fbm(c * 2.1 + 9. + t * .003), torn = fbm(c * 5. + n * 2.);
+      lit += mix(edge, body, torn) * n * n * torn * .3;
+    }
+    // quieter behind the title, so the words stay easy to read
+    lit *= 1. - .45 * smoothstep(.62, 1., up) * exp(-c.x * c.x * 5.);
+    vec3 ground = mix(vec3(.082, .075, .11), vec3(.05, .042, .078), exp(-up * 2.4));
+    vec3 o = ground + 1. - exp(-lit * 1.15); o += (hash(px + fract(t)) - .5) / 130.;
+    gl_FragColor = vec4(o, 1.);
+  }`;
+
+function begin(win) {
+  const doc = win.document, old = doc.getElementById("sky"), make = () => { const c = doc.createElement("canvas"); c.className = "sky"; c.setAttribute("aria-hidden", "true"); return c; };
+  const gas = make(), stars = make(); old.after(gas, stars);
+  const gl = gas.getContext("webgl", { alpha: false, antialias: false }), P = gl.createProgram();
+  for (const [k, s] of [[gl.VERTEX_SHADER, "attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }"], [gl.FRAGMENT_SHADER, FS]]) { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); gl.attachShader(P, o); }
+  gl.linkProgram(P); gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(P, 0, "p"); gl.linkProgram(P); gl.useProgram(P); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const U = (n, v) => { const l = gl.getUniformLocation(P, n); if (l) typeof v === "number" ? gl.uniform1f(l, v) : gl[`uniform${v.length}fv`](l, v); };
+  const x = stars.getContext("2d"), tone = {}; let looks = {}, looksAre = "", last = 0;
+  const dotOf = (c) => { const s = document.createElement("canvas"); s.width = s.height = 32; const g = s.getContext("2d"), r = g.createRadialGradient(16, 16, 0, 16, 16, 16), k = c.map((v) => Math.round(v * 255)).join(); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.16, `rgba(${k},.95)`); r.addColorStop(0.4, `rgba(${k},.2)`); r.addColorStop(1, `rgba(${k},0)`); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return s; };
+  // a small far-off galaxy: a warm heart and two arms of fine stars
+  const spiral = (seed) => { const s = document.createElement("canvas"); s.width = s.height = 220; const g = s.getContext("2d"); g.translate(110, 110); g.globalCompositeOperation = "lighter";
+    const ink = (c, a) => `rgba(${c.map((v) => Math.round(v * 255))},${a})`;
+    const h = g.createRadialGradient(0, 0, 0, 0, 0, 100); h.addColorStop(0, ink(tone.heart, 0.95)); h.addColorStop(0.08, ink(tone.heart, 0.5)); h.addColorStop(0.3, ink(tone.body, 0.2)); h.addColorStop(1, ink(tone.edge, 0)); g.fillStyle = h; g.fillRect(-110, -110, 220, 220);
+    for (let i = 0; i < 1500; i++) { const r = 5 + 95 * rnd(seed + i) ** 0.8, a = (i % 2) * Math.PI + 2.5 * Math.log(r / 5) + (rnd(seed + i + 0.3) + rnd(seed + i + 0.6) - 1) * 0.75; g.fillStyle = ink(r < 30 ? tone.heart : i % 7 ? tone.body : tone.knot, 0.55 * (1 - r / 104)); g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, 0.5 + rnd(i + seed + 0.9) * 1.3, 0, TAU); g.fill(); }
+    return s; };
+
+  const draw = (now) => {
+    if (!frame.isConnected || frame.contentWindow !== win) return; win.requestAnimationFrame(draw);
+    const seen = win.__seen?.(), G = seen?.G, on = idea > 0; old.style.opacity = on ? 0 : ""; gas.style.display = stars.style.display = on ? "" : "none";
+    const light = doc.querySelector(".doors .light"); if (light) light.style.opacity = on ? 0.42 : "";
+    if (!on || !G || !old.getClientRects().length || now - last < 30) return; const dt = Math.min(100, now - last); last = now;
+    const w = win.innerWidth, h = win.innerHeight, t = now / 1000, box = seen.doors.getBoundingClientRect(), top = box.top - 120;
+    const apex = top + G.cy - G.R, hub = [box.left + G.e.w / 2, apex + G.e.H * 0.6], mid = [box.left + G.cx, top + G.cy];
+    // the colours slide across with the galaxy's own change
+    for (const [k, from] of [["heart", "heart"], ["body", "mid"], ["edge", "rim"], ["knot", "knot"]]) { const to = rgb(seen.W[from]); tone[k] = tone[k] ? tone[k].map((v, i) => v + (to[i] - v) * Math.min(1, dt / 1300)) : to; }
+    const key = ["heart", "body", "edge", "knot"].map((k) => tone[k].map((v) => Math.round(v * 24))).join(); if (key !== looksAre) { looksAre = key; const pale = (c, a) => c.map((v) => v + (1 - v) * a); looks = { dots: [dotOf([1, 0.97, 0.9]), dotOf(pale(tone.heart, 0.3)), dotOf(pale(tone.body, 0.45)), dotOf(pale(tone.knot, 0.35))], far: null }; }
+    const fine = LITE ? 0.6 : 0.75, W = Math.round(w * fine), H = Math.round(h * fine); if (gas.width !== W || gas.height !== H) { gas.width = W; gas.height = H; }
+    gl.viewport(0, 0, W, H); for (const [n, v] of Object.entries({ size: [w, h], hub, world: mid, R: G.R, apex, t: t % 5000, fine, mode: idea, heart: tone.heart, body: tone.body, edge: tone.edge, knot: tone.knot })) U(n, v); gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    const k = Math.min(2, win.devicePixelRatio || 1); if (stars.width !== Math.round(w * k) || stars.height !== Math.round(h * k)) { stars.width = Math.round(w * k); stars.height = Math.round(h * k); }
+    x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, w, h);
+    const put = (X, Y, i, a, size) => { const z = size * 5; x.globalAlpha = clamp(a); x.drawImage(looks.dots[i % 10 < 5 ? 0 : i % 10 < 7 ? 1 : i % 10 < 9 ? 2 : 3], X - z / 2, Y - z / 2, z, z); };
+    const twinkle = (i) => 0.68 + 0.32 * Math.sin(t * (0.6 + rnd(i + 0.7) * 1.6) + i), many = Math.min(LITE ? 420 : 760, Math.round(w * apex / 620) + 160);
+    const big = (i) => 0.45 + rnd(i + 0.2) ** 7 * 1.7 + rnd(i + 0.21) * 0.35;
+    if (idea === 1) {   // the stars wheel round the galaxy's heart with it, the near ones faster
+      const far = Math.hypot(w / 2, hub[1]) + 10, near = hub[1] - apex;
+      for (let i = 0; i < many * 2.1; i++) { const r = near * 0.7 + (far - near * 0.7) * Math.sqrt(rnd(i)), a = rnd(i + 0.4) * TAU + t * 0.0065 * (near + 260) / (r * 0.6 + 200), X = hub[0] + Math.cos(a) * r, Y = hub[1] + Math.sin(a) * r; if (X < -5 || X > w + 5 || Y < -5 || Y > h) continue; put(X, Y, i, (0.3 + 0.6 * rnd(i + 0.9)) * twinkle(i) * (1.15 - 0.5 * (r - near) / (far - near)), big(i)); }
+    } else {
+      for (let i = 0; i < many; i++) {   // thicker towards the edge
+        const X = ((rnd(i) * (w + 20) + t * 0.5 * rnd(i + 0.8)) % (w + 20)) - 10, u = rnd(i + 0.4) ** (idea === 2 ? 1 : 1.75), Y = (1 - u) * (apex + 90); put(X, Y, i, (0.25 + 0.6 * rnd(i + 0.9)) * twinkle(i), big(i)); }
+      if (idea === 2) for (let i = 0; i < many * 1.3; i++) {   // and a river of fine ones along the arm
+        const bx = (rnd(i + 0.33) * 2.6 - 1.3), by = (rnd(i + 0.43) + rnd(i + 0.53) + rnd(i + 0.63) - 1.5) * 0.24 - bx * bx * 0.34, co = Math.cos(0.62), si = Math.sin(0.62), X = w / 2 + (0.1 + bx * co - by * si) * apex, Y = (0.52 + bx * si + by * co) * apex; if (X < 0 || X > w || Y < 0 || Y > h) continue; put(X, Y, i, 0.45 * twinkle(i), 0.35 + rnd(i + 0.73) * 0.35); }
+      if (idea === 4) for (let i = 0; i < (LITE ? 700 : 1100); i++) {   // out of the heart, over the edge, and round the cards
+        const p = (t * (0.011 + 0.008 * rnd(i + 0.15)) + rnd(i + 0.25)) % 1, y = p ** 0.85, a = (rnd(i + 0.35) + rnd(i + 0.36) - 1) * 0.6 + (i % 2) * Math.PI + y * 9 - t * 0.12, wide = Math.min(0.42 * apex, w * 0.46) * (0.1 + 0.9 * smooth(0, 0.6, y) - 0.45 * smooth(0.7, 1, y)) * (0.9 + 0.14 * rnd(i + 0.45)), depth = Math.sin(a);
+        const X = hub[0] + Math.cos(a) * wide, Y = apex + 30 - y * apex * 0.92 + depth * wide * 0.28; put(X, Y, i, Math.min(1, p * 9) * Math.min(1, (1 - p) * 3.2) * (0.62 + 0.38 * depth) * 0.95, 0.55 + rnd(i + 0.55) ** 3 * 0.9 + (depth + 1) * 0.2); }
+      if (idea === 5) { looks.far ||= [1, 2, 3].map((n) => spiral(n * 1700));
+        // [across, up, size, how flat, leaning]: clear of the title and the cards
+        const wide = w / apex > 1.1; [[wide ? 0.13 : 0.12, 0.3, 0.25, 0.42, -0.5], [wide ? 0.87 : 0.9, 0.44, 0.19, 0.72, 0.6], [wide ? 0.8 : 0.84, 0.1, 0.1, 0.35, 1.1], [wide ? 0.24 : 0.14, 0.8, 0.13, 0.5, 0.9], [wide ? 0.72 : 0.83, 0.79, 0.1, 0.3, -0.35], [0.07, 0.06, 0.07, 0.8, 0], [0.31, 0.3, 0.045, 0.4, 0.4], [0.66, 0.86, 0.04, 0.5, 1.4], [0.95, 0.24, 0.05, 0.4, -0.9]].forEach(([X, Y, z, flat, lean], i) => { const s = z * apex; x.save(); x.translate(X * w, Y * apex); x.rotate(lean); x.scale(1, flat); x.rotate(t * 0.03 * (1 + i % 3 * 0.4)); x.globalAlpha = 0.8; x.drawImage(looks.far[i % 3], -s / 2, -s / 2, s, s); x.restore(); }); }
+    }
+    x.globalAlpha = 1;
+  };
+  win.requestAnimationFrame(draw);
+}
+</script></body></html>

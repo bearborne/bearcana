@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dream Roarnle: the dream never stops</title>
+<!-- Made to choose from; the app doesn't use this page. The cards, the wheel and the bear are copies of js/home-galaxy.js as it was on 2026-12-29. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Literata:opsz,wght@7..72,400&display=swap">
+<style>
+body { margin: 0; background: #15131c; color: #cfc6b8; font: 16px/1.5 Literata, Georgia, serif; }
+main { max-width: 980px; margin: auto; padding: 28px 16px 60px; }
+h1, h2 { font: 400 1.7rem/1.2 "IM Fell English SC", serif; color: #e6ca90; margin: 0; text-align: center; }
+.how { text-align: center; margin: 8px 0 0; }
+section { margin-top: 28px; padding-top: 28px; border-top: 1px solid rgba(201,169,110,.25); }
+section p { text-align: center; margin: 6px auto 14px; max-width: 34em; }
+.pair { display: grid; grid-template-columns: 300px 1fr; gap: 16px; }
+canvas { display: block; width: 100%; height: 300px; touch-action: manipulation; }
+@media (max-width: 760px) { .pair { grid-template-columns: 1fr; } .row { height: 230px; } }
+</style></head><body><main>
+<h1>Dream Roarnle: the dream never stops</h1>
+<p class="how">The dust and the dreams are in every one. Each is shown large, then beside the other two buttons. Hold a finger or the mouse on the bear to wake it.</p>
+<div id="list"></div></main>
+<script>
+const TAU = Math.PI * 2, VS = "\uFE0E", LITE = matchMedia("(pointer: coarse)").matches;
+function starSprite(paint) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  paint(c.getContext("2d"));
+  return c;
+}
+const GLOW = starSprite((g) => {
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, "rgba(255,232,185,.7)");
+  r.addColorStop(0.25, "rgba(236,211,160,.22)");
+  r.addColorStop(1, "rgba(236,211,160,0)");
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+});
+const GLINT = starSprite((g) => {
+  for (const [x0, y0, x1, y1] of [[0, 32, 64, 32], [32, 0, 32, 64]]) {
+    const l = g.createLinearGradient(x0, y0, x1, y1);
+    l.addColorStop(0, "rgba(255,240,210,0)");
+    l.addColorStop(0.5, "rgba(255,240,210,1)");
+    l.addColorStop(1, "rgba(255,240,210,0)");
+    g.strokeStyle = l; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  }
+});
+
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const io = (p) => (p < 0.5 ? 4 * p * p * p : 1 - (2 - 2 * p) ** 3 / 2), out = (p) => 1 - (1 - p) ** 3;
+  const rnd = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+  const gold = (a) => `rgba(201,169,110,${a})`, pale = (a) => `rgba(245,226,184,${a})`;
+
+  // ── Pictures made once, stamped every frame ──
+  const sprite = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); return c; };
+  const puff = (rgb) => sprite(128, 128, (g) => {
+    const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, `rgba(${rgb},.5)`); r.addColorStop(0.45, `rgba(${rgb},.18)`); r.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  });
+  const WARM = puff("226,178,104"), INK = puff("8,6,13");
+  const stamp = (x, img, cx, cy, w, h = w, a = 1) => { x.globalAlpha = clamp(a); x.drawImage(img, cx - w / 2, cy - h / 2, w, h); x.globalAlpha = 1; };
+  const spark = (x, cx, cy, r, a) => { if (a > 0.02) stamp(x, GLINT, cx, cy, r * 2, r * 2, a); };
+
+  // The sleeping bear off the card backs.
+  const BEAR = [[170,418,183,425,195,435,204,447,210,461,206,475,195,486,186,498],[616,418,601,427,589,439,580,453,578,469,588,482,599,495,608,509],[323,580,308,574,291,572,275,575,261,584],[526,582,511,575,494,571,477,575,463,584],[496,613,481,619,466,626,457,637,461,652,466,667,472,683,477,698,482,713,485,729,486,745,486,761,484,777,479,793,470,806,456,814,445,825,436,838,422,846,407,850,391,851,375,850,360,844,347,834,342,819,356,813,372,809,387,803,399,793],[295,615,310,620,325,625,340,624,350,612,362,602,375,593,390,589,405,591,419,598,431,608,443,618,454,629],[332,631,328,647,323,662,317,677,313,692,309,707,304,723,301,738,301,754,302,770,306,786,313,800,324,811,339,817],[157,688,158,703,160,719,164,735,169,750,174,765,180,779,188,793,197,806,207,819,218,831,229,842,241,853,253,863,266,872,279,882,292,891,305,900,318,909,331,919,343,929,354,940,364,953,373,966,381,979,392,991,403,982,412,969,421,956,431,943,442,932,454,921,467,912,480,902,493,893,506,884,519,875,531,865,544,855,556,845,567,833,578,822,588,809,597,796,605,783,613,768,618,754,623,738,627,723,629,707,630,691],[395,802,412,807,428,811,445,815],[679,833,679,817,677,801,676,785,676,769,676,753,677,737,677,721,677,705,677,689,674,673,671,657,668,642,663,626,657,611,652,596,646,581,641,566,639,550,642,535,649,520,656,506,663,491,669,476,671,460,671,444,667,429,660,414,650,402,639,391,624,384,608,384,593,388,579,396,566,405,554,415,541,425,525,429,510,426,494,422,479,418,463,415,447,415,431,416,415,419,399,421,383,421,368,419,352,416,336,414,320,415,304,419,289,423,273,428,257,429,243,422,231,412,218,402,205,393,191,386,175,383,159,386,145,394,134,406,125,419,119,433,116,449,118,465,121,481,126,496,133,510,141,524,147,539,149,555,145,570,139,585,133,600,127,615,123,630,118,646,115,662,112,677,111,693,110,709,110,725,110,742,111,758,112,774,111,790,110,806,109,822,112,837],[377,707,393,705,408,706,422,714,431,728,429,744,415,741,415,754,408,768,395,778,382,770,372,757,378,742,363,746,356,731,363,716,377,707]];
+  const HEAD = 9;
+
+  // ── Three living scenes, each drawn in a box w by h; hot (0 to 1) is a finger or mouse on it ──
+
+  // ── Astrology: a thin ring, the twelve signs, and a globe of three circles turning
+  // round a small eclipse, with a planet and its trail on each ──
+  // the signs as pen lines, in a box 100 by 100
+  const loop = (X, Y, r) => `M${X + r} ${Y}A${r} ${r} 0 1 1 ${X - r} ${Y}A${r} ${r} 0 1 1 ${X + r} ${Y}`;
+  const SIGNS = [
+    "M50 88L50 38C50 14 38 9 30 13C19 19 21 36 32 39M50 88L50 38C50 14 62 9 70 13C81 19 79 36 68 39",
+    "M22 12C27 34 38 42 50 42C62 42 73 34 78 12" + loop(50, 64, 22),
+    "M22 15C38 25 62 25 78 15M22 85C38 75 62 75 78 85M38 22L38 78M62 22L62 78",
+    loop(31, 42, 11) + "M20 42C22 18 60 12 83 29" + loop(69, 58, 11) + "M80 58C78 82 40 88 17 71",
+    loop(31, 60, 11) + "M40 53C32 36 34 13 53 13C74 13 71 36 65 52C59 68 58 86 70 86C76 86 80 82 81 77",
+    "M14 22C22 20 25 26 25 34L25 76M25 34C27 18 43 18 43 34L43 76M43 34C45 18 61 18 61 34L61 70C61 82 68 88 77 90M61 44C70 31 86 38 82 53C78 68 65 78 52 85",
+    "M17 82L83 82M17 66L39 66C26 55 29 28 50 28C71 28 74 55 61 66L83 66",
+    "M14 22C22 20 25 26 25 34L25 76M25 34C27 18 43 18 43 34L43 76M43 34C45 18 61 18 61 34L61 70C61 84 74 86 87 74M76 72L87 74L87 85",
+    "M20 80L80 20M52 20L80 20L80 48M30 46L54 70",
+    "M17 22C26 21 29 29 29 40L29 70M29 40C31 20 49 19 49 38L49 68C49 82 42 89 32 88M49 64C54 47 79 48 79 65C79 82 54 82 49 64",
+    "M14 44L28 31L42 44L56 31L70 44L84 31M14 69L28 56L42 69L56 56L70 69L84 56",
+    "M27 13C46 36 46 64 27 87M73 13C54 36 54 64 73 87M22 50L78 50",
+  ].map((d) => new Path2D(d));
+  function skyScene() {
+    const LINE = "#f0d49a", LIT = "#fff0cd", Q = [Math.cos(0.4), Math.sin(0.4)];   // Q: the globe is seen from a little above
+    // (the ring's glow and the eclipse's rays are made once: they cost nothing while they turn)
+    const halo = sprite(480, 480, (g) => { g.strokeStyle = LINE; g.lineWidth = 2; for (const [b, a] of [[30, 0.9], [10, 0.7]]) { g.shadowColor = `rgba(255,205,120,${a})`; g.shadowBlur = b; g.beginPath(); g.arc(240, 240, 200, 0, TAU); g.stroke(); } });
+    const corona = sprite(300, 300, (g) => {
+      g.scale(0.5, 0.5); g.translate(300, 300); g.globalCompositeOperation = "lighter";
+      const r = g.createRadialGradient(0, 0, 150, 0, 0, 298); [[0, "rgba(255,226,165,.75)"], [0.12, "rgba(250,205,130,.36)"], [0.4, "rgba(226,170,95,.12)"], [1, "rgba(226,170,95,0)"]].forEach(([p, c]) => r.addColorStop(p, c)); g.fillStyle = r; g.fillRect(-300, -300, 600, 600);
+      for (let i = 0; i < 110; i++) {
+        const a = rnd(i) * TAU, l = 190 + rnd(i + 200) ** 2 * 108, wide = 0.012 + rnd(i + 400) * 0.035, f = g.createRadialGradient(0, 0, 165, 0, 0, l); f.addColorStop(0, "rgba(255,226,170,.17)"); f.addColorStop(1, "rgba(255,226,170,0)");
+        g.fillStyle = f; g.beginPath(); g.moveTo(Math.cos(a - wide) * 165, Math.sin(a - wide) * 165); g.lineTo(Math.cos(a) * l, Math.sin(a) * l); g.lineTo(Math.cos(a + wide) * 165, Math.sin(a + wide) * 165); g.fill();
+      }
+    });
+    const HOOPS = [[0.35, 0], [1.2, 1.1], [1.35, 2.5]].map(([lean, off]) => ({ lx: Math.cos(lean), ly: Math.sin(lean), off })), N = 72;   // the three circles: how each leans, and where it starts
+    const PL = [[3.3, 1.7, "#f0dcae"], [2.5, 1.9, "#b9c3d6"], [1.7, 2.5, "#dcb983"]];   // speed, size, colour; the last one wears a ring
+    let spin = 0, turn = 0, go = 1, moon = 1200, P = [];
+    return (x, w, h, t, dt, hot) => {
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.475, k = Math.sqrt(R / 57), r = R * 0.6, fast = 1 + hot * 3.2;
+      spin += dt * 0.00005 * fast; turn += dt * 0.00026 * fast; go += dt * 0.001 * fast; moon += dt * (1 + hot * 1.6);
+      const dot = (X, Y, s, a, c) => { stamp(x, GLOW, X, Y, s * 8, s * 8, a); x.globalAlpha = a; x.fillStyle = c; x.beginPath(); x.arc(X, Y, s, 0, TAU); x.fill(); x.globalAlpha = 1; };
+      stamp(x, WARM, cx, cy, R * 2.2, R * 2.2, 0.3 + hot * 0.3); stamp(x, halo, cx, cy, R * 2.4, R * 2.4, 0.7 + hot * 0.3);
+      x.strokeStyle = LINE; x.lineWidth = 1.3 * k; x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.stroke();
+      // the signs, each brighter as a planet passes
+      const from = P.map(([X, Y]) => Math.atan2(Y - cy, X - cx));
+      for (let i = 0; i < 12; i++) {
+        const a = -i / 12 * TAU - spin, near = Math.max(0, ...from.map((b) => 1 - Math.abs(((a - b) % TAU + TAU * 1.5) % TAU - Math.PI) / 0.45)), X = cx + Math.cos(a) * R * 0.81, Y = cy + Math.sin(a) * R * 0.81, size = R * 0.215 * (1 + near * 0.2) / 100;
+        stamp(x, GLOW, X, Y, R * 0.52, R * 0.52, near);
+        x.save(); x.translate(X, Y); x.rotate(a + Math.PI / 2); x.scale(size, size); x.translate(-50, -50); x.globalAlpha = 0.72 + near * 0.28; x.strokeStyle = LIT; x.lineCap = x.lineJoin = "round"; x.lineWidth = 1.05 * k / size; x.stroke(SIGNS[i]); x.restore();
+      }
+      // where a point on a circle stands on the screen, and how near it is (-1 to 1)
+      const put = (a, o) => {
+        const X = Math.cos(a) * o.lx, Y = Math.cos(a) * o.ly, Z = Math.sin(a), c = Math.cos(turn + o.off), s = Math.sin(turn + o.off), Z2 = Z * c - X * s;
+        return [cx + (X * c + Z * s) * r, cy + (Y * Q[0] - Z2 * Q[1]) * r, Y * Q[1] + Z2 * Q[0]];
+      };
+      const at = (i) => go * PL[i][0] * 0.3 + i * 2; P = HOOPS.map((o, i) => put(at(i), o));
+      const half = (front) => {
+        x.lineCap = "butt";
+        HOOPS.forEach((o, i) => {
+          x.strokeStyle = LINE; x.lineWidth = k * (front ? 1 : 0.75);
+          for (let n = 0; n < N; n += 3) { const z = put((n + 1.5) / N * TAU, o)[2]; if (z > 0 !== front) continue; x.globalAlpha = front ? 0.5 + 0.3 * z : 0.28; x.beginPath(); for (let m = 0; m < 4; m++) { const b = put((n + m) / N * TAU, o); x.lineTo(b[0], b[1]); } x.stroke(); }
+          x.strokeStyle = LIT; x.lineWidth = 1.6 * k;   // (the light a planet leaves behind it)
+          for (let n = 0; n < 14; n++) { const a = put(at(i) - n * 0.085, o), b = put(at(i) - (n + 1.05) * 0.085, o); if (a[2] + b[2] > 0 !== front) continue; x.globalAlpha = (1 - n / 14) ** 1.4 * (front ? 1 : 0.6); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); }
+        });
+        P.forEach(([X, Y, Z], i) => {
+          if (Z > 0 !== front) return; const [, size, c] = PL[i], s = size * k * (1 + Z * 0.25); dot(X, Y, s, 0.85 + Z * 0.15, c);
+          if (i === 2) { x.strokeStyle = c; x.lineWidth = 0.7 * k; x.beginPath(); x.ellipse(X, Y, s * 1.9, s * 0.6, -0.35, 0, TAU); x.stroke(); }
+        });
+      };
+      half(false);
+      // light joins two planets as they come into aspect
+      for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) {
+        const d = Math.abs(((Math.atan2(P[i][1] - cy, P[i][0] - cx) - Math.atan2(P[j][1] - cy, P[j][0] - cx)) / TAU * 360 + 900) % 360 - 180), near = 1 - Math.min(...[60, 90, 120, 180].map((a) => Math.abs(d - a))) / 13;
+        if (near <= 0) continue; x.strokeStyle = LIT; x.globalAlpha = Math.min(1, near * 1.6) * 0.85; x.lineWidth = 0.9 * k; x.beginPath(); x.moveTo(P[i][0], P[i][1]); x.lineTo(P[j][0], P[j][1]); x.stroke();
+      }
+      x.globalAlpha = 1;
+      // the eclipse: rays, the Sun's edge, the dark Moon over it, and a bead of light going round
+      const e = R * 0.2, a = moon / 3600, off = e * (0.022 + 0.016 * Math.sin(moon / 2100)), z = e / 165 * 600 * (1 + 0.02 * Math.sin(t / 1700) + hot * 0.06), bx = cx + Math.cos(a) * e, by = cy + Math.sin(a) * e;
+      for (const [way, al] of [[moon / 26000, 0.7], [-moon / 34000, 0.4]]) { x.save(); x.translate(cx, cy); x.rotate(way); stamp(x, corona, 0, 0, z, z, al + hot * 0.3); x.restore(); }
+      x.fillStyle = "#ffedc4"; x.beginPath(); x.arc(cx, cy, e, 0, TAU); x.fill(); x.fillStyle = "#0b0813"; x.beginPath(); x.arc(cx - Math.cos(a) * off, cy - Math.sin(a) * off, e - 0.64 * k, 0, TAU); x.fill();
+      stamp(x, GLOW, bx, by, e, e, 1); spark(x, bx, by, e * (0.42 + hot * 0.12), 1); dot(bx, by, 1.28 * k, 1, LIT);
+      half(true);
+    };
+  }
+  // ── Tarot is cards flying round a star; Dream Roarnle is the bear asleep, melting into stardust and dreaming (only Astrology is a wheel) ──
+  const starAt = (g, X, Y, R, r) => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU - Math.PI / 2, d = i % 2 ? r : R; g.lineTo(X + Math.cos(a) * d, Y + Math.sin(a) * d); } g.closePath(); g.fill(); };
+  // The four suits (cup, sword, wand, pentacle), in a box from -25 to 25.
+  const SUITS = [
+    (g) => { g.beginPath(); g.moveTo(-15, -20); g.lineTo(15, -20); g.bezierCurveTo(15, 4, 7, 7, 0, 7); g.bezierCurveTo(-7, 7, -15, 4, -15, -20); g.moveTo(0, 7); g.lineTo(0, 20); g.moveTo(-10, 21); g.lineTo(10, 21); g.stroke(); },
+    (g) => { g.beginPath(); g.moveTo(0, -25); g.lineTo(4, -18); g.lineTo(4, 9); g.lineTo(-4, 9); g.lineTo(-4, -18); g.closePath(); g.moveTo(-13, 10); g.lineTo(13, 10); g.moveTo(0, 10); g.lineTo(0, 23); g.stroke(); },
+    (g) => { g.beginPath(); g.moveTo(0, 24); g.lineTo(0, -22); g.moveTo(0, 8); g.quadraticCurveTo(12, 6, 13, -6); g.quadraticCurveTo(3, -4, 0, 8); g.moveTo(0, -3); g.quadraticCurveTo(-12, -5, -13, -17); g.quadraticCurveTo(-3, -15, 0, -3); g.stroke(); },
+    (g) => { g.beginPath(); g.arc(0, 0, 22, 0, TAU); g.stroke(); g.beginPath(); for (let i = 0; i < 5; i++) { const a = i * 2 / 5 * TAU; g.lineTo(Math.sin(a) * 21, -Math.cos(a) * 21); } g.closePath(); g.stroke(); },
+  ];
+  // Tarot: six small cards fly every which way round a bright star, over it and under it, tumbling as they go: a star on the back, a suit on the face.
+  function cardFlight() {
+    const cards = Array.from({ length: 6 }, (_, i) => { const a = i / 6 * TAU, m = (n) => rnd(i * 7 + n); return { i, m, x: Math.cos(a) * 0.6, y: Math.sin(a) * 0.6, vx: 0, vy: 0, z: 0, trail: [] }; });
+    let T = 0, dropped = 0;
+    // one small step, in seconds; places are measured from the star, 1 being the edge
+    const step = (s) => {
+      T += s; const mark = T - dropped > 0.05; if (mark) dropped = T;
+      for (const c of cards) {
+        const { m } = c, way = m(1) * TAU + 2.7 * Math.sin(T * (0.5 + m(2) * 0.5) + m(3) * TAU) + 2.1 * Math.sin(T * (1.1 + m(4) * 0.7) + m(5) * TAU), go = 0.62 + 0.3 * Math.sin(T * (0.7 + m(6)) + m(3) * 9);   // (where it wants to go keeps changing, and how fast)
+        let wx = Math.cos(way) * go, wy = Math.sin(way) * go; const d = Math.hypot(c.x, c.y) || 0.01;
+        const pull = d > 0.6 ? (0.6 - d) * 9 : d < 0.34 ? (0.34 - d) * 2.5 : 0; wx += c.x / d * pull; wy += c.y / d * pull;   // (kept near the star, but not sitting on it)
+        for (const o of cards) if (o !== c) { const X = c.x - o.x, Y = c.y - o.y, l = Math.hypot(X, Y) || 0.01; if (l < 0.62) { const f = (0.62 - l) * 3 / l; wx += X * f; wy += Y * f; } }   // (cards shy away from each other)
+        c.vx += (wx - c.vx) * Math.min(1, s * 2.6); c.vy += (wy - c.vy) * Math.min(1, s * 2.6);
+      }
+      for (const c of cards) { c.x += c.vx * s; c.y += c.vy * s; c.z = Math.sin(T * (0.55 + c.m(2) * 0.6) + c.i * 1.05); if (mark) { c.trail.unshift([c.x, c.y]); c.trail.length = Math.min(c.trail.length, 9); } }
+    };
+    for (let n = 0; n < 150; n++) step(0.02);
+    return (x, w, h, t, dt, hot) => {
+      for (let left = dt / 1000 * (0.8 + hot * 1.3); left > 0; left -= 0.02) step(Math.min(0.02, left));
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.475, k = Math.sqrt(R / 57), H = R * 0.55, W = H * 0.6;
+      stamp(x, WARM, cx, cy, R * 2.2, R * 2.2, 0.5 + hot * 0.4);
+      const card = (c) => {
+        const X = cx + c.x * R, Y = cy + c.y * R, { i, m, z } = c;
+        x.lineCap = "round"; x.strokeStyle = pale(1); let px = X, py = Y;   // (the light it leaves behind it)
+        c.trail.forEach(([a, b], n) => { const X2 = cx + a * R, Y2 = cy + b * R; x.globalAlpha = 0.5 * (1 - n / 9) ** 1.5; x.lineWidth = 1.3 * k * (1 - n / 11); x.beginPath(); x.moveTo(px, py); x.lineTo(X2, Y2); x.stroke(); px = X2; py = Y2; }); x.globalAlpha = 1;
+        const turn = T * (0.5 + m(4) * 0.55) * (i % 2 ? 1 : -1) + i * 1.05, slow = turn - 0.4 * Math.sin(2 * turn), f = Math.cos(slow), wide = Math.max(0.06, Math.abs(f));   // (slow while it faces you, quick on its edge)
+        x.save(); x.translate(X, Y); x.rotate(0.55 * Math.sin(T * (0.6 + m(5) * 0.7) + m(1) * TAU) + c.vx * 0.45); x.scale(1 + z * 0.14, 1 + z * 0.14); stamp(x, INK, 0, 0, W * wide * 1.9, H * 1.5, 0.8); x.scale(wide, 1);
+        x.beginPath(); x.roundRect(-W / 2, -H / 2, W, H, W * 0.13); x.fillStyle = f > 0 ? "#33244a" : "#251a38"; x.fill(); x.strokeStyle = "#f0d49a"; x.lineWidth = 1.25 * k; x.stroke();
+        if (R > 90) { x.beginPath(); x.roundRect(-W * 0.41, -H * 0.445, W * 0.82, H * 0.89, W * 0.09); x.strokeStyle = gold(0.5); x.lineWidth = 0.6 * k; x.stroke(); }
+        x.strokeStyle = x.fillStyle = "#f8e4b4"; if (f > 0) { const q = W * 0.0135; x.scale(q, q); x.lineWidth = 4; x.lineCap = x.lineJoin = "round"; SUITS[i % 4](x); } else starAt(x, 0, 0, W * 0.36, W * 0.085);
+        x.restore();
+      };
+      const order = [...cards].sort((a, b) => a.z - b.z);
+      order.forEach((c) => { if (c.z <= 0) card(c); });
+      // the star
+      stamp(x, GLOW, cx, cy, R * 1.5, R * 1.5, 1); spark(x, cx, cy, R * (0.42 + 0.04 * Math.sin(t / 600) + hot * 0.08), 1); x.fillStyle = "#fff3d2"; starAt(x, cx, cy, R * 0.2, R * 0.05);
+      order.forEach((c) => { if (c.z > 0) card(c); });
+    };
+  }
+  // ── The sleeping bear, and its dreams: stars rise off its head, join up one by one, then rain away. ──
+  const ease = (p) => { p = clamp(p); return p * p * (3 - 2 * p); };
+  // The bear is drawn point by point, so its parts can move: breath, ears, eyelids, nose.
+  // Its outline runs from one shoulder, up round the head and down to the other; below them it fades into dust.
+  const NECK = BEAR[HEAD].slice(18, 166), bearBody = (g, move = (a, b) => [a, b]) => { g.beginPath(); g.moveTo(800, 960); g.quadraticCurveTo(706, 800, ...move(NECK[0], NECK[1])); for (let k = 2; k < NECK.length; k += 2) g.lineTo(...move(NECK[k], NECK[k + 1])); g.quadraticCurveTo(80, 800, -14, 960); };
+  const BEAR_STARS = sprite(960, 720, (g) => { g.translate(480 - 393, 360 - 690); bearBody(g); g.closePath(); g.clip(); for (let i = 0; i < 130; i++) { g.fillStyle = pale(0.12 + rnd(i + 8) * 0.45); g.beginPath(); g.arc(-40 + rnd(i) * 866, 440 + rnd(i + 90) * 560, 1 + rnd(i + 5) ** 4 * 3.6, 0, TAU); g.fill(); } });
+  const BEAR_GILT = "#ecc98a", twitch = (u, at, n = 3) => { const p = (u - at) / 0.075; return p > 0 && p < 1 ? Math.sin(p * Math.PI * 2 * n) * (1 - p) : 0; };
+  // u: how far through its dream it is (0 to 1)
+  function sleeper(x, X, Y, tall, turn, t, u, hot) {
+    const s = tall / 615, cyc = (t / 4200) % 1, breath = cyc < 0.42 ? ease(cyc / 0.42) : 1 - ease((cyc - 0.42) / 0.58), ears = [twitch(u, 0.05) + twitch(u, 0.74, 4), twitch(u, 0.1, 2) + twitch(u, 0.82, 4)];
+    const deep = ease((u - 0.1) / 0.1) * (1 - ease((u - 0.66) / 0.1)), sniff = twitch(u, 0.42, 3) * 5 + twitch(u, 0.9, 3) * 5, smile = ease((u - 0.36) / 0.08) * (1 - ease((u - 0.66) / 0.08));
+    const ear = (px, py) => { const left = px < 393, w = clamp((548 - py) / 90) * clamp((left ? 275 - px : px - 512) / 70), a = (left ? -1 : 1) * ears[left ? 0 : 1] * 0.2 * w + (left ? 1 : -1) * (1 - breath) * 0.035 * w + (left ? 1 : -1) * hot * 0.16 * w, ox = left ? 222 : 564, oy = 505, c = Math.cos(a), n = Math.sin(a); return [ox + (px - ox) * c - (py - oy) * n, oy + (px - ox) * n + (py - oy) * c]; };
+    const line = (i, move) => { const p = BEAR[i]; x.beginPath(); for (let k = 0; k < p.length; k += 2) x.lineTo(...move(p[k], p[k + 1])); };
+    x.save(); x.translate(X, Y); x.rotate(turn + (breath - 0.5) * 0.035); x.translate(0, tall / 2); x.scale(s * (1 + breath * 0.022), s * (1 + breath * 0.045)); x.translate(-393, -991);
+    x.fillStyle = "#120d20"; bearBody(x, ear); x.closePath(); x.fill(); x.drawImage(BEAR_STARS, 393 - 480, 690 - 360, 960, 720);
+    // a light under its brow while it dreams
+    if (deep > 0) stamp(x, GLOW, 393, 500, 420, 300, deep * (0.16 + 0.05 * Math.sin(t / 420)));
+    x.lineCap = x.lineJoin = "round"; x.strokeStyle = BEAR_GILT; x.lineWidth = 9.5; bearBody(x, ear); x.stroke(); for (const i of [0, 1]) { line(i, ear); x.stroke(); }
+    // a sleepy look: when the dream is whole the lids lift a little, blink once, and sink shut again
+    const blink = 1 - Math.max(0, 1 - Math.abs(u - 0.51) / 0.012), open = Math.max(ease((u - 0.4) / 0.07) * (1 - ease((u - 0.61) / 0.07)) * blink, ease(hot * 1.3));   // (and they open whenever it is touched)
+    // the eyebrows
+    for (const i of [2, 3]) { line(i, (a, b) => [a, b]); x.stroke(); }
+    // The eyes are the two short lines at the top of the muzzle. Shut, each is that one line; open, a small star, like the ones it dreams with.
+    const drop = breath * -4, soft = (a, b) => { const off = Math.abs(a - 393), lid = b < 645 ? clamp((off - 62) / 30) : 0; return [a, b + drop * clamp((b - 580) / 160) - clamp((b - 760) / 50) * off / 55 * smile * 7 + lid * deep * (1 - open) * Math.sin(t / 95) * 2.6]; };
+    for (const [ox, oy, mx, my, ix, iy, d] of [[294, 614, 318, 625, 341, 624, -1], [497, 613, 474, 623, 458, 636, 1]]) {
+      const [OX, OY] = soft(ox, oy), [MX, MY] = soft(mx, my), [IX, IY] = soft(ix, iy), cx = 393 + d * 84, cy = 615; x.fillStyle = BEAR_GILT;
+      // the line draws in to a point, and the star grows there
+      const go = (X, Y) => [X + (cx - X) * open, Y + (cy - Y) * open]; if (open < 0.98) { x.globalAlpha = Math.min(1, (1 - open) * 3); x.beginPath(); x.moveTo(...go(OX, OY)); x.quadraticCurveTo(...go(MX, MY), ...go(IX, IY)); x.stroke(); x.globalAlpha = 1; }
+      if (open > 0.02) { const flare = open * (1 + hot * (0.45 + 0.12 * Math.sin(t / 160 + d))); stamp(x, GLOW, cx, cy, 90 * flare, 90 * flare, open * 0.7 + hot * 0.3); starAt(x, cx, cy, 30 * flare, 8 * flare); }
+    }
+    // muzzle and mouth move as one, so their lines stay joined
+    for (const i of [4, 5, 6, 8]) { const p = BEAR[i]; x.beginPath(); for (let k = i === 4 || i === 5 ? 6 : 0; k < p.length; k += 2) x.lineTo(...soft(p[k], p[k + 1])); x.stroke(); }
+    line(10, (a, b) => [a + sniff * 0.5, b + drop - Math.abs(sniff)]); x.stroke();
+    // its breath, a little mist each time it breathes out
+    if (cyc > 0.45) { const p = (cyc - 0.45) / 0.55; for (const d of [-1, 1]) for (let i = 0; i < 3; i++) stamp(x, GLOW, 393 + d * (30 + p * (90 + i * 34)), 772 + p * (46 + i * 10), 60 + p * 110, 50 + p * 80, Math.sin(p * Math.PI) * 0.34); }
+    x.restore();
+  }
+  // What it dreams of, each a few lines from star to star, in a box from -1 to 1.
+  const round = (X, Y, r, n) => Array.from({ length: n + 1 }, (_, i) => [X + Math.sin(i % n / n * TAU) * r, Y - Math.cos(i % n / n * TAU) * r]), both = (l) => [l, l.map(([X, Y]) => [-X, Y])];
+  const DREAMS = [
+    [round(0, -0.55, 0.38, 7), [[0, -0.17], [0, 0.3], [0, 0.62], [0, 0.96], [0.42, 0.96]], [[0, 0.62], [0.36, 0.62]]],   // a key
+    [[[0, -0.38], [0, 0.08], [0, 0.6]], ...both([[0, -0.25], [0.36, -0.8], [0.92, -0.76], [0.86, -0.14], [0.4, 0.08], [0, 0.08]]), ...both([[0.4, 0.08], [0.72, 0.44], [0.46, 0.86], [0, 0.3]]), ...both([[0, -0.38], [0.2, -0.92]])],   // a butterfly
+    [[[-0.95, 0.42], [-0.55, 0.88], [0.52, 0.88], [0.95, 0.42], [0, 0.42], [-0.95, 0.42]], [[0, 0.42], [0, -0.96], [0.74, 0.2], [0, 0.2]], [[0, -0.66], [-0.52, 0.2], [0, 0.2]]],   // a boat
+    [[[-1, 0], [-0.55, -0.43], [0, -0.58], [0.55, -0.43], [1, 0], [0.55, 0.43], [0, 0.58], [-0.55, 0.43], [-1, 0]], round(0, 0, 0.27, 6), [[0, -0.58], [0, -0.94]], ...both([[0.55, -0.43], [0.74, -0.78]])],   // an eye
+    [[[1, -0.04], [0.74, -0.22], [0.42, -0.08], [0.1, -0.2], [-0.24, -0.92], [-0.36, -0.14], [-0.96, 0.12], [-0.62, 0.3], [-0.9, 0.58], [-0.2, 0.38], [0.36, 0.32], [0.74, 0.08], [1, -0.04]]],   // a bird
+    [[[-0.72, 0.88], [-0.72, -0.08], [0, -0.82], [0.72, -0.08], [0.72, 0.88], [-0.72, 0.88]], [[-0.2, 0.88], [-0.2, 0.28], [0.2, 0.28], [0.2, 0.88]]],   // a house
+    [[[-0.95, 0], [-0.5, -0.42], [0.06, -0.42], [0.5, 0], [0.06, 0.42], [-0.5, 0.42], [-0.95, 0]], [[0.5, 0], [0.98, -0.44], [0.86, 0], [0.98, 0.44], [0.5, 0]], [[-0.56, -0.08]]],   // a fish
+    [[[-0.8, 0.6], [-0.94, -0.42], [-0.42, 0.08], [0, -0.74], [0.42, 0.08], [0.94, -0.42], [0.8, 0.6], [0, 0.6], [-0.8, 0.6]]],   // a crown
+  ].map((lines) => {
+    const stars = [], joins = [], find = ([X, Y]) => { let i = stars.findIndex((o) => Math.hypot(o[0] - X, o[1] - Y) < 0.02); if (i < 0) i = stars.push([X, Y]) - 1; return i; };
+    lines.forEach((l) => l.forEach((p, i) => { const b = find(p); if (i) joins.push([find(l[i - 1]), b]); }));
+    const drops = [...stars]; joins.forEach(([a, b]) => [0.33, 0.67].forEach((f) => drops.push([stars[a][0] + (stars[b][0] - stars[a][0]) * f, stars[a][1] + (stars[b][1] - stars[a][1]) * f])));
+    return { stars, joins, drops };
+  });
+  // One dream after another. X0, Y0, V: where it hangs and how big; head: the spot on its forehead the dream comes from; land(X): how low a drop can fall.
+  function dreamer(first = 0) {
+    let T = 2600, rise = 0; const LONG = 10000;
+    return { step: (dt, hot) => { T += dt * (1 + hot * 1.2); rise += dt * (1 + hot * 2); return (T % LONG) / LONG; }, draw(x, X0, Y0, V, head, land, t, k, hot) {
+      const n = Math.floor(T / LONG) + first, u = (T % LONG) / LONG, D = DREAMS[n % DREAMS.length], N = D.stars.length, fall = clamp((u - 0.64) / 0.34), held = clamp((u - 0.4) / 0.08) * (1 - clamp((u - 0.62) / 0.05)), show = clamp((u - 0.02) / 0.12);
+      // its thoughts: dots of light leave its forehead, wind upward and open out into the picture
+      const [hx, hy] = head, flow = Math.max(ease(u / 0.06) * (1 - ease((u - 0.56) / 0.08)), hot), way = (e, side) => [hx + (X0 - hx) * e + Math.sin(e * 5.2 - t / 900) * V * 0.17 * Math.sin(e * Math.PI) + side * V * (0.1 + 0.5 * e ** 1.8), hy + (Y0 + V * 1.12 - hy) * e];
+      stamp(x, GLOW, hx, hy, V * 1.3, V * 0.9, flow * (0.5 + 0.12 * Math.sin(t / 420)));
+      for (let i = 0; i < 56; i++) { const more = i < 28 ? 1 : hot; if (more < 0.02) break; const e = (rise / 3400 + i / 28 + (i < 28 ? 0 : 0.018)) % 1, [X, Y] = way(e, rnd(i + 61) * 2 - 1), a = more * flow * Math.min(1, e * 7) * Math.min(1, (1 - e) * 4), z = (0.55 + rnd(i + 17) ** 2 * 0.95) * k * (1 + hot * 0.35); if (a <= 0) continue; stamp(x, GLOW, X, Y, z * 7, z * 7, a * 0.8); x.fillStyle = `rgba(255,240,206,${a})`; x.beginPath(); x.arc(X, Y, z, 0, TAU); x.fill(); }
+      stamp(x, GLOW, X0, Y0, V * 2.6, V * 2.6, 0.35 * show * (1 - clamp(fall * 2)));
+      const sway = Math.sin(t / 1900) * V * 0.03, at = ([X, Y]) => [X0 + X * V, Y0 + Y * V + sway], arrive = D.stars.map((_, i) => 0.1 + i / N * 0.2);
+      const where = (i) => { const e = ease((u - arrive[i]) / 0.11), [X, Y] = at(D.stars[i]), [sx, sy] = way(e, 0); return [sx + (X - sx) * e * e, sy + (Y - sy) * e * e, e]; };   // (up along the bubbles, into the cloud)
+      // the lines, each drawn once both its stars are in place
+      if (fall < 0.12) { x.lineCap = "round"; for (const [a, b] of D.joins) { const f = ease((u - Math.max(arrive[a], arrive[b]) - 0.1) / 0.05); if (f <= 0) continue; const [ax, ay] = at(D.stars[a]), [bx, by] = at(D.stars[b]); x.strokeStyle = `rgba(240,212,154,${(0.72 + held * 0.28) * (1 - fall / 0.12)})`; x.lineWidth = 1.15 * k; x.beginPath(); x.moveTo(ax, ay); x.lineTo(ax + (bx - ax) * f, ay + (by - ay) * f); x.stroke(); } }
+      if (!fall) { D.stars.forEach((_, i) => { if (u < arrive[i]) return; const [X, Y, e] = where(i), flash = clamp(1 - Math.abs(u - arrive[i] - 0.11) / 0.035), z = (1.1 + rnd(i + 3) * 0.5) * k; stamp(x, GLOW, X, Y, z * (8 + flash * 14), z * (8 + flash * 14), clamp(e * 4)); x.fillStyle = "#fff6df"; x.beginPath(); x.arc(X, Y, z, 0, TAU); x.fill(); spark(x, X, Y, z * (3.2 + 1.5 * Math.sin(t / 420 + i * 2) + flash * 5), 0.9); }); return; }
+      // the rain: every star, and the light of the lines, falls; each drop glints where it lands
+      D.drops.forEach((p, i) => {
+        const [X, Y] = at(p), f = clamp((fall - rnd(i + 7) * 0.42) / 0.5), end = land(X, i), Z = Y + (end - Y) * f * f, star = i < N;
+        if (f < 1) { const L = Math.min(V * 0.75, (Z - Y)) * 0.9, a = (star ? 1 : 0.7) * clamp(fall * 9); if (L > 0.5) { const tail = x.createLinearGradient(X, Z, X, Z - L); tail.addColorStop(0, pale(a * 0.9)); tail.addColorStop(1, pale(0)); x.strokeStyle = tail; x.lineWidth = (star ? 1.15 : 0.8) * k; x.beginPath(); x.moveTo(X, Z); x.lineTo(X, Z - L); x.stroke(); } if (star) stamp(x, GLOW, X, Z, 9 * k, 9 * k, a); x.fillStyle = `rgba(255,246,223,${a})`; x.beginPath(); x.arc(X, Z, (star ? 1.15 : 0.7) * k, 0, TAU); x.fill(); }
+        else { const s = clamp((fall - rnd(i + 7) * 0.42 - 0.5) / 0.09); if (s < 1) { x.strokeStyle = pale(0.7 * (1 - s)); x.lineWidth = 0.7 * k; x.beginPath(); x.ellipse(X, end, V * 0.16 * s, V * 0.05 * s, 0, 0, TAU); x.stroke(); spark(x, X, end, (star ? 7 : 4) * k * (1 - s * 0.5), 1 - s); } }
+      });
+    } };
+  }
+  // Dream Roarnle: the bear asleep on nothing at all. Below its chin it melts into gold dust.
+  function dreamBear() {
+    const dream = dreamer(0), sheet = document.createElement("canvas"), g = sheet.getContext("2d"), GRAINS = LITE ? 60 : 90;
+    return (x, w, h, t, dt, hot) => {
+      const cx = w / 2, R = Math.min(w, h) * 0.475 / 0.9, cy = h / 2 - R * 0.2, k = Math.sqrt(R / 57), u = dream.step(dt, hot), tall = R * 1.2, Y = cy + R * 0.45 - R * 0.06 * ease(hot) + Math.sin(t / 1900) * R * 0.02;
+      const at = (p) => Y + tall / 2 + (p - 991) * tall / 615, top = at(735), end = at(905);   // (at: where a height in the bear's own drawing falls here)
+      stamp(x, WARM, cx, cy + R * 0.2, R * 2.3, R * 2.1, 0.45 + hot * 0.4);
+      // the bear is drawn aside first, so its lower edge can be faded out (the sheet only ever grows, so touching the button doesn't remake it)
+      const r = x.getTransform().a, side = w * 0.1, W = Math.ceil((w + side * 2) * r), H = Math.ceil((h + side) * r); if (sheet.width < W || sheet.height < H) { sheet.width = Math.ceil(W * 1.08); sheet.height = Math.ceil(H * 1.08); }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, sheet.width, sheet.height); g.setTransform(r, 0, 0, r, side * r, 0); sleeper(g, cx, Y, tall, -0.06, t, u, hot);
+      const f = g.createLinearGradient(0, top, 0, end); f.addColorStop(0, "rgba(0,0,0,0)"); f.addColorStop(0.55, "rgba(0,0,0,.45)"); f.addColorStop(1, "#000"); g.globalCompositeOperation = "destination-out"; g.fillStyle = f;
+      g.beginPath(); g.rect(-w, top, w * 3, h * 2); g.ellipse(cx, at(745), R * 0.27, R * 0.25, 0, 0, TAU); g.fill("evenodd");   // (the muzzle stays whole)
+      x.drawImage(sheet, 0, 0, W, H, -side, 0, W / r, H / r);
+      // the dust, sinking and thinning
+      for (let i = 0; i < GRAINS; i++) {
+        const p = (t / (5200 + rnd(i) * 4200) + rnd(i + 30)) % 1, off = rnd(i + 60) * 2 - 1, X = cx + off * R * (0.62 + 0.2 * p) + Math.sin(t / 1300 + i) * R * 0.03, Z = at(745 - off * off * 20 + (1 - Math.abs(off)) * 110) + p * R * 0.42, a = Math.sin(Math.min(1, p * 5) * Math.PI / 2) * (1 - p) ** 1.3 * (0.4 + 0.6 * rnd(i + 90)), z = (0.4 + rnd(i + 120) ** 3 * 1.1) * k;
+        stamp(x, GLOW, X, Z, z * 7, z * 7, a * 0.7); x.fillStyle = `rgba(250,226,172,${a})`; x.beginPath(); x.arc(X, Z, z, 0, TAU); x.fill();
+      }
+      dream.draw(x, cx, cy - R * 0.92, R * 0.31, [cx, at(500)], (X, i) => cy + R * (0.95 + 0.2 * rnd(i)), t, k, hot);
+    };
+  }
+// ── Five steady motions. In each the bear only breathes, and one thing keeps moving round it, with no beginning or end. ──
+const LIT = "#fff0cd", LINE = "#f0d49a";
+const dot = (x, X, Y, s, a = 1, glow = 8) => { if (a < 0.01) return; stamp(x, GLOW, X, Y, s * glow, s * glow, a); x.globalAlpha = clamp(a); x.fillStyle = LIT; x.beginPath(); x.arc(X, Y, s, 0, TAU); x.fill(); x.globalAlpha = 1; };
+// The bear at rest, melting away below its chin. low: how far under the middle it sits; big: its height (both in circles' radius).
+function resting(low, big, dust = 1) {
+  const sheet = document.createElement("canvas"), g = sheet.getContext("2d");
+  return (x, w, h, t, hot, behind) => {
+    const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.475, k = Math.sqrt(R / 57), tall = R * big, Y = cy + R * low, s = tall / 615, at = (p) => Y + tall / 2 + (p - 991) * s, top = at(735), end = at(905);
+    stamp(x, WARM, cx, cy, R * 2.3, R * 2.3, 0.45 + hot * 0.4);
+    const B = { cx, cy, R, k, s, at, Y, tall }; if (behind) behind(B);
+    const r = x.getTransform().a, side = w * 0.3, W = Math.ceil((w + side * 2) * r), H = Math.ceil((h + side) * r); if (sheet.width < W || sheet.height < H) { sheet.width = W; sheet.height = H; }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, sheet.width, sheet.height); g.setTransform(r, 0, 0, r, side * r, 0); sleeper(g, cx, Y, tall, 0, t, 0, hot);
+    const f = g.createLinearGradient(0, top, 0, end); f.addColorStop(0, "rgba(0,0,0,0)"); f.addColorStop(0.55, "rgba(0,0,0,.45)"); f.addColorStop(1, "#000"); g.globalCompositeOperation = "destination-out"; g.fillStyle = f;
+    g.beginPath(); g.rect(-w, top, w * 3, h * 2); g.ellipse(cx, at(745), 130 * s, 122 * s, 0, 0, TAU); g.fill("evenodd");
+    x.drawImage(sheet, 0, 0, W, H, -side, 0, W / r, H / r);
+    for (let i = 0; i < 46 * dust; i++) { const p = (t / (5200 + rnd(i) * 4200) + rnd(i + 30)) % 1, off = rnd(i + 60) * 2 - 1, a = Math.min(1, p * 5) * (1 - p) ** 1.3 * (0.4 + 0.6 * rnd(i + 90)); dot(x, cx + off * tall * (0.46 + 0.14 * p), at(745 - off * off * 20 + (1 - Math.abs(off)) * 110) + p * tall * 0.24, (0.4 + rnd(i + 120) ** 3 * 0.9) * k, a, 7); }
+    return B;
+  };
+}
+// a clock that runs faster while the bear is touched, like the planets and the cards
+const clock = () => { let T = 9000; return (dt, hot) => (T += dt * (1 + hot * 2.2)); };
+
+const SOFT = LITE ? 1.35 : 2;   // how much dust below the chin
+// thoughts: dots that never stop rising from the brow to (X1, Y1)
+const thoughts = (x, B, T, X1, Y1, wide, hot) => {
+  const Y0 = B.at(500); stamp(x, GLOW, B.cx, Y0, B.R * 0.45, B.R * 0.3, 0.55 + hot * 0.3);
+  for (let i = 0; i < 26; i++) { const e = (T / 3400 + i / 26) % 1, sway = Math.sin(e * 5.2 - T / 900) * B.R * 0.06 * Math.sin(e * Math.PI); dot(x, B.cx + (X1 - B.cx) * e + sway + (rnd(i + 61) * 2 - 1) * wide * (0.12 + 0.6 * e ** 1.8), Y0 + (Y1 - Y0) * e, (0.55 + rnd(i + 17) ** 2 * 0.95) * B.k, clamp(e * 7) * clamp((1 - e) * 4), 7); }
+};
+// one falling star, with the light it draws behind it
+const falling = (x, X, Y, dx, dy, L, z, a, k) => { if (a < 0.02) return; const d = Math.hypot(dx, dy) || 1, n = 5; x.lineCap = "round"; x.strokeStyle = LIT; x.lineWidth = z * 0.9; for (let i = 0; i < n; i++) { x.globalAlpha = a * 0.7 * (1 - i / n) ** 1.6; x.beginPath(); x.moveTo(X - dx / d * L * i / n, Y - dy / d * L * i / n); x.lineTo(X - dx / d * L * (i + 1) / n, Y - dy / d * L * (i + 1) / n); x.stroke(); } x.globalAlpha = 1; dot(x, X, Y, z, a, 8); };
+// A dream that never ends: the stars of one picture glide over and become the next.
+const MOST = Math.max(...DREAMS.map((d) => d.stars.length)), nth = (n) => DREAMS[((n % 8) + 8) % 8];
+function shifting(x, T, X0, Y0, V, k, hot) {
+  const all = T / 5200, n = Math.floor(all), u = all - n, A = nth(n), Z = nth(n + 1), yaw = Math.sin(T / 1700) * 0.55, cy = Math.cos(yaw), roll = 0.07 * Math.sin(T / 2300);
+  const at = ([X, Y]) => [X0 + (X * cy - Y * roll) * V, Y0 + (Y + X * roll + X * Math.sin(yaw) * 0.12) * V];
+  stamp(x, GLOW, X0, Y0, V * 3, V * 3, 0.4 + hot * 0.2);
+  const P = Array.from({ length: MOST }, (_, i) => { const e = ease((u - 0.56 - rnd(i + 4) * 0.12) / 0.26), p = A.stars[i % A.stars.length], q = Z.stars[i % Z.stars.length], c = Math.sin(e * Math.PI) * 0.45, dx = q[0] - p[0], dy = q[1] - p[1]; return [p[0] + dx * e - dy * c, p[1] + dy * e + dx * c, Math.sin(e * Math.PI)]; });
+  const lines = (D, f) => { if (f <= 0) return; x.lineCap = "round"; x.strokeStyle = LINE; x.lineWidth = 1.2 * k; D.joins.forEach(([i, j], m) => { const g = ease(f * 1.6 - m / D.joins.length * 0.6); if (g <= 0) return; const p = at(D.stars[i]), q = at(D.stars[j]); x.globalAlpha = 0.9; x.beginPath(); x.moveTo(...p); x.lineTo(p[0] + (q[0] - p[0]) * g, p[1] + (q[1] - p[1]) * g); x.stroke(); }); x.globalAlpha = 1; };
+  lines(A, 1 - (u - 0.46) / 0.12); lines(Z, (u - 0.86) / 0.14);
+  P.forEach((p, i) => { const [X, Y] = at(p), z = (1.05 + rnd(i + 3) * 0.45) * k; dot(x, X, Y, z, 1, 8 + p[2] * 5); if (i < A.stars.length) spark(x, X, Y, z * (3 + 1.3 * Math.sin(T / 420 + i * 2)), 0.85); });
+}
+function neverending() {
+  const bear = resting(0.3, 1.33, SOFT), go = clock();
+  return (x, w, h, t, dt, hot) => { const T = go(dt, hot), B = bear(x, w, h, t, hot), V = B.R * 0.35, Y = B.cy - B.R * 1.2; thoughts(x, B, T, B.cx, Y + V * 1.05, V, hot); shifting(x, T, B.cx, Y, V, B.k, hot); };
+}
+function fountain() {
+  const bear = resting(0.3, 1.33, SOFT), go = clock(), N = 30;
+  return (x, w, h, t, dt, hot) => {
+    const T = go(dt, hot), V = Math.min(w, h) * 0.475 * 0.33;
+    const rain = (B, front) => { for (let i = 0; i < N; i++) { if ((i % 3 === 0) !== front) continue; const p = (T / (4300 + rnd(i) * 1500) + rnd(i + 30)) % 1, d = i % 2 ? 1 : -1, far = 0.62 + rnd(i + 60) * 0.42, Y0 = B.cy - B.R * 1.12, put = (p) => [B.cx + d * B.R * (0.16 + (far - 0.16) * (1 - (1 - p) ** 1.9)), Y0 + B.R * (-0.22 * Math.sin(Math.min(1, p * 2.4) * Math.PI) + 2.02 * p ** 1.9)], [X, Y] = put(p), [a, b] = put(p - 0.02); falling(x, X, Y, X - a, Y - b, B.R * (0.08 + 0.2 * p), (0.6 + rnd(i + 9) * 0.7) * B.k, clamp(p * 8) * clamp((1 - p) * 5) * 0.95, B.k); } };
+    const B = bear(x, w, h, t, hot, (B) => rain(B, false)); rain(B, true);
+    thoughts(x, B, T, B.cx, B.cy - B.R * 1.16 + V, V, hot); shifting(x, T, B.cx, B.cy - B.R * 1.16, V, B.k, hot);
+  };
+}
+function trail() {
+  const bear = resting(0.38, 1.25, SOFT), go = clock();
+  return (x, w, h, t, dt, hot) => {
+    const T = go(dt, hot), M = 3, all = T / 3900, first = Math.floor(all), top = 0.74, draw = (B, rain) => {
+      for (let j = 0; j < M; j++) {
+        const n = first - j, p = (all - n) / M, D = nth(n), e = Math.min(p, top) / top, V = B.R * (0.05 + 0.25 * ease(e * 1.25)), X = B.cx + Math.sin(e * 5.4 + (n % 2 ? 0 : Math.PI)) * B.R * 0.36 * Math.sqrt(e), Y = B.at(480) - e * B.R * 1.3, r = 0.16 * Math.sin(T / 1500 + n * 2), at = ([q, s]) => [X + (q - s * r) * V, Y + (s + q * r) * V], off = clamp((p - top) / (1 - top));
+        if (rain) { if (!off) continue; D.drops.forEach((q, i) => { const f = clamp((off - rnd(i + 7) * 0.3) / 0.7), [a, b] = at(q), end = B.cy + B.R * (0.8 + 0.25 * rnd(i)), Q = b + (end - b) * f * f, wide = (a - X) * 1.6 * f; falling(x, a + wide, Q, wide * 0.1, 1, B.R * 0.3 * f, (i < D.stars.length ? 1.05 : 0.65) * B.k, clamp((1 - f) * 6), B.k); }); continue; }
+        if (off) continue; const a = clamp(p * 8);
+        stamp(x, GLOW, X, Y, V * 3, V * 3, a * 0.4); x.lineCap = "round"; x.strokeStyle = LINE; x.lineWidth = 1.15 * B.k; const grown = clamp((e - 0.18) / 0.45) * D.joins.length;
+        D.joins.forEach(([i, o], m) => { const g = clamp(grown - m); if (!g) return; const c = at(D.stars[i]), d = at(D.stars[o]); x.globalAlpha = a; x.beginPath(); x.moveTo(...c); x.lineTo(c[0] + (d[0] - c[0]) * g, c[1] + (d[1] - c[1]) * g); x.stroke(); }); x.globalAlpha = 1;
+        D.stars.forEach((q) => dot(x, ...at(q), B.k * (0.5 + 0.55 * ease(e * 2)), a, 7));
+      }
+    };
+    const B = bear(x, w, h, t, hot, (B) => draw(B, true)); stamp(x, GLOW, B.cx, B.at(500), B.R * 0.5, B.R * 0.35, 0.55); draw(B, false);
+  };
+}
+function round4() {
+  const bear = resting(0.34, 1.3, SOFT), go = clock(), M = 4;
+  return (x, w, h, t, dt, hot) => {
+    const T = go(dt, hot), B = bear(x, w, h, t, hot), Y0 = B.cy - B.R * 0.86, rx = B.R * 0.78, ry = B.R * 0.24, put = (a) => [B.cx + Math.cos(a) * rx, Y0 + Math.sin(a) * ry + Math.cos(a) * B.R * 0.06 * Math.sin(t / 2600), Math.sin(a)];
+    thoughts(x, B, T, B.cx, Y0 - ry * 0.2, B.R * 0.9, hot);
+    // dust running round the same path
+    for (let i = 0; i < 34; i++) { const a = T * 0.00042 + i / 34 * TAU + rnd(i) * 0.15, [X, Y, z] = put(a); dot(x, X, Y + (rnd(i + 5) - 0.5) * B.R * 0.06, B.k * (0.45 + rnd(i + 8) * 0.4), 0.3 + 0.25 * z, 6); }
+    const P = Array.from({ length: M }, (_, i) => { const lap = T * 0.00042 / TAU + i / M, back = Math.floor(lap + 0.25), a = lap * TAU; return [...put(a), nth(back * M + i)]; }).sort((a, b) => a[2] - b[2]);   // (each comes back from behind as a new picture)
+    for (const [X, Y, z, D] of P) {
+      const a = clamp((z + 0.98) / 0.9), V = B.R * (0.2 + 0.075 * z); if (a < 0.02) continue; const at = ([q, r]) => [X + q * V, Y + r * V + Math.sin(t / 1300 + X) * B.k];
+      stamp(x, GLOW, X, Y, V * 3.2, V * 3.2, a * 0.45); x.lineCap = "round"; x.strokeStyle = LINE; x.globalAlpha = a; x.lineWidth = B.k * (0.95 + 0.25 * z); x.beginPath(); for (const [i, o] of D.joins) { x.moveTo(...at(D.stars[i])); x.lineTo(...at(D.stars[o])); } x.stroke(); x.globalAlpha = 1; D.stars.forEach((q) => dot(x, ...at(q), B.k * (0.85 + 0.2 * z), a, 6));
+    }
+  };
+}
+const IDEAS = [
+  ["Now", "The ten-second dream, for comparing.", dreamBear()],
+  ["1. Never-ending dream", "The picture never vanishes. Its stars glide over and become the next one.", neverending()],
+  ["2. Dream fountain", "The same, and stars keep falling from it, round both sides of the bear and into the dust.", fountain()],
+  ["3. Dream trail", "Dreams rise in a line, join up on the way, then fall behind the bear as stars.", trail()],
+  ["4. Circling dreams", "Four dreams circle above its head. Each comes back round as a new picture.", round4()],
+];
+// ── The page ──
+const WHEEL = skyScene(), CARDS = cardFlight(), scenes = []; let shared = 0;
+const watch = new IntersectionObserver((es) => es.forEach((e) => { e.target.seen = e.isIntersecting; }));
+const ready = (c, draw) => { const s = { c, draw, hot: 0, want: 0 }; scenes.push(s); watch.observe(c); c.onpointerenter = c.onpointerdown = () => { s.want = 1; }; c.onpointerleave = c.onpointercancel = () => { s.want = 0; }; };
+IDEAS.forEach(([title, line, draw]) => {
+  const s = document.createElement("section"); s.innerHTML = `<h2>${title}</h2><p>${line}</p><div class="pair"><canvas class="big"></canvas><canvas class="row"></canvas></div>`; document.getElementById("list").append(s);
+  const [big, row] = s.querySelectorAll("canvas");
+  ready(big, (x, w, h, t, dt, hot) => { const z = Math.min(w, h) * 0.7; x.translate((w - z) / 2, h - z - 8); draw(x, z, z, t, dt, hot); });
+  ready(row, (x, w, h, t, dt, hot) => {
+    const m = Math.min(74, w * 0.114), gap = Math.min(w * 0.32, m * 3.4), cx = w / 2, cy = h * 0.52, side = m * 2.1, size = Math.max(13, Math.min(22, m * 0.28)), R = w * 1.25, top = cy - m * 0.35;
+    const l = x.createRadialGradient(cx, top + R, R, cx, top + R, R + 90); l.addColorStop(0, "rgba(214,190,190,.42)"); l.addColorStop(0.3, "rgba(214,190,190,.13)"); l.addColorStop(1, "rgba(214,190,190,0)"); x.fillStyle = l; x.fillRect(0, 0, w, h);
+    x.beginPath(); x.arc(cx, top + R, R, 0, TAU); x.fillStyle = "#0b0813"; x.fill(); x.strokeStyle = "rgba(236,222,220,.75)"; x.lineWidth = 1.2; x.stroke();
+    [[CARDS, "Tarot", 0, shared], [WHEEL, "Astrology", 0, shared], [draw, "Dream Roarnle", hot, big.seen ? 0 : dt]].forEach(([d, label, heat, step], i) => { const X = cx + (i - 1) * gap; x.save(); x.translate(X - side / 2, cy - side / 2); d(x, side, side, t, step, heat); x.restore(); x.globalAlpha = 1; x.font = `${size}px "IM Fell English SC", serif`; x.textAlign = "center"; x.fillStyle = "#e6ca90"; x.fillText(label, X, cy + m + size * 1.5); }); shared = 0;
+  });
+});
+// (the big picture moves its bear's clock; the one in the row follows it, unless only the row is on screen)
+const frame = (t, dt, all) => { shared = dt; for (const s of scenes) { if (!all && !s.c.seen) continue; const w = s.c.clientWidth, h = s.c.clientHeight, r = Math.min(devicePixelRatio || 1, 2.5); if (s.w !== w || s.r !== r) { s.w = w; s.r = r; s.c.width = w * r; s.c.height = h * r; }
+  s.hot += (s.want - s.hot) * Math.min(1, dt / 160); const x = s.c.getContext("2d"); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h); x.save(); s.draw(x, w, h, t, dt, s.hot); x.restore(); } };
+let last = 0; const tick = (t) => { requestAnimationFrame(tick); const dt = Math.min(60, t - last); last = t; frame(t, dt); };
+requestAnimationFrame(tick);
+</script></body></html>

@@ -139,7 +139,7 @@
     if (d !== day) { day = d; doors.style.opacity = 1 - 0.85 * (+d || 0); }
     for (const v of views) if (v.w && v.on() && (paint || v.always)) { if (paint) v.x.clearRect(0, 0, v.w, v.h); v.draw(v.x, t, v.always ? dt : since2, paint, since2); }
   };
-  const atHome = () => home.dataset.place === "home", atTarot = () => home.dataset.place === "tarot";
+  const atHome = () => home.dataset.place === "home";
 
   // ── The three ways in ──
   const doors = $("doors");
@@ -380,6 +380,7 @@
         vec2 px = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y), s = rot(roll) * (px - mid) / span;
         float cs = cos(tilt), sn = sin(tilt); vec3 eye = FAR * vec3(0., cs, sn), ray = vec3(s.x, -cs * FAR + s.y * sn, -sn * FAR - s.y * cs);
         float glow = mix(moodA.w, moodB.w, f) * lift, beat = 1. + .07 * sin(t * .9);
+        vec3 dusk = mix(body, edge, .45), core = mix(heart, dusk, .3);   // the sky's own blend (js/galaxy-sky.js), so the two belong together
         vec3 lit = vec3(0.); float through = 1., front = 0., grain = .12 + .76 * fract(52.9829 * fract(dot(px, vec2(.06711, .00584))));
         // look down through the disc, slab by slab: it's thick at the heart and thin at the edge
         for (int i = 0; i < SLABS; i++) {
@@ -390,7 +391,7 @@
           float body0 = exp(-l * l * 1.1) * (.22 + .78 * smoothstep(.03, .24, r));   // (the heart itself is drawn as a ball, below)
           vec3 g = arms(cloudsB, p, moodB, turnB); if (f < .999) g = mix(arms(cloudsA, p, moodA, turnA), g, f);
           float gas = max(0., g.x - abs(l) * .075) * body0;   // only the thickest gas stands up out of the disc
-          vec3 tone = mix(body, edge, smoothstep(.22, .9, r)); tone = mix(heart, tone, smoothstep(.0, .26, r));
+          vec3 tone = mix(dusk, edge, smoothstep(.22, .9, r)); tone = mix(core, tone, smoothstep(.0, .26, r));
           float facing = 1. + .32 * l;   // tops catch the light, undersides fall into shade
           float air = mix(.62, 1.12, smoothstep(-1.1, .8, p.y));   // the far side sinks into the dark
           vec3 c = (tone * gas * 2.5 * facing + knot * g.z * body0 * .95 + edge * .1 * exp(-r * 1.8) * body0 + mix(body, vec3(1.), .35) * near * .14) * air;
@@ -402,10 +403,11 @@
         }
         // the heart is a ball of light standing in the middle, crossed by the dust in front of it
         vec3 n = normalize(ray); float along = dot(-eye, n); vec3 c0 = eye + n * along; float h = length(vec3(c0.xy, c0.z * 1.35));
-        float ball = exp(-h * h * 260.) * 1.1 + exp(-h * h * 38.) * .42 + exp(-h * 9.) * .3; vec3 halo = body * exp(-h * 4.) * .15;
-        lit += (heart * ball * (1. - front * .55) + halo) * glow * beat * (1. + flare * 1.6);
-        vec3 c = deep * (.6 + .5 * exp(-length(s) * 1.6)) + lit;
-        c = 1. - exp(-c * 1.35); float lum = dot(c, vec3(.3, .59, .11)); c = mix(vec3(lum), c, 1.28); c = pow(max(c, 0.), vec3(1.16)); c += (hash(px + fract(t)) - .5) / 160.;
+        float ball = exp(-h * h * 260.) * 1.1 + exp(-h * h * 38.) * .42 + exp(-h * 9.) * .3; vec3 halo = dusk * exp(-h * 4.) * .15;
+        lit += (core * ball * .85 * (1. - front * .55) + halo) * glow * beat * (1. + flare * 1.6);
+        vec3 c = mix(deep, vec3(.062, .056, .092), .6) * (.6 + .5 * exp(-length(s) * 1.6)) + lit;
+        c = 1. - exp(-c * 1.35); float lum = dot(c, vec3(.3, .59, .11)); c = mix(vec3(lum), c, .84); c = pow(max(c, 0.), vec3(1.1));   // (as dusty as the sky)
+         c += (hash(px + fract(t)) - .5) / 160.;
         gl_FragColor = vec4(c, 1.);
       }`.replace(/SLABS/g, "5").replace("STEP", ".4");
     // The clouds are soft, so they're worked out a little smaller, then laid out at the screen's full sharpness.
@@ -594,19 +596,13 @@
     // its edge: first a point of light, then a thread running out both ways
     const run = out(wake(0, 1200)), from = sun - run * (vis + sun), to = sun + run * (vis - sun);
     x.strokeStyle = now2.line; x.lineWidth = 1.3; x.beginPath(); x.arc(cx, C, R, from - Math.PI / 2, to - Math.PI / 2); x.stroke();
-    const flash = Math.sin(wake(0, 1100) * Math.PI), [sx, sy] = P(R, sun), glow = 0.7 + 0.3 * Math.sin(t / 1900);
-    stamp(x, GLOW, sx, sy, 74, 74, wake(0, 300) * 0.75 * glow); stamp(x, W.puff, sx, sy, 340, 340, flash);
-    spark(x, sx, sy, 13 + 4 * glow + flash * 34, wake(0, 300) * (0.8 * glow + flash));
+    const flash = Math.sin(wake(0, 1100) * Math.PI), [sx, sy] = P(R, sun);
+    stamp(x, W.puff, sx, sy, 340, 340, flash);
+    spark(x, sx, sy, 13 + flash * 38, flash);   // (only as it opens: no star stays on the edge)
     // dust lifting off into the light
     for (let i = 0; i < 22; i++) { const p = (t * (0.000022 + rnd(i) * 0.000022) + rnd(i + 3)) % 1, [X, Y] = P(R + 3 + p * (m + 46), (rnd(i + 60) * 2 - 1) * vis * 0.85 + p * 0.03); x.globalAlpha = Math.sin(p * Math.PI) * 0.75 * dawn; x.fillStyle = CORE; x.beginPath(); x.arc(X, Y, 0.45 + rnd(i + 4) * 0.75, 0, TAU); x.fill(); }
     x.globalAlpha = 1;
 
-    // a fine gold thread, with a star at its middle, joins each to the next
-    const join = out(wake(500, 900)) * (1 - pull); if (join > 0.01) for (const d of [-1, 1]) {
-      const [ax, ay] = G.spot(1), gap = Math.abs(G.spot(2)[0] - ax), X = ax + d * gap / 2, Y = ay + Math.sin(t / 2300) * 1.6, half = (gap / 2 - m * 1.1) * join; if (half < 3) continue;
-      const g = x.createLinearGradient(X - half, 0, X + half, 0); [[0, 0], [0.3, 0.8], [0.7, 0.8], [1, 0]].forEach(([p, a]) => g.addColorStop(p, gold(a))); x.strokeStyle = g; x.lineWidth = Math.max(1, m / 60); x.beginPath(); x.moveTo(X - half, Y); x.lineTo(X + half, Y); x.stroke();
-      spark(x, X, Y, m * 0.17, join * (0.8 + 0.2 * Math.sin(t / 700 + d))); x.fillStyle = "#fbe9bd"; x.globalAlpha = join; starAt(x, X, Y, m * 0.1, m * 0.026); x.globalAlpha = 1;
-    }
     const names = [], named = calm ? 1 : n0 ? clamp((t - n0) / 500) : 0;   // (left to right, at the cards' own pace)
     for (let k = 0; k < 3; k++) {
       const A = SEAT[k] * step, [X0, Y0] = G.spot(k), come = out(wake(80 + (SEAT[k] + 1) * 200, 700)), mine = turnTo?.k === k - 1, show = come * (turnTo && !mine ? 1 - pull * 0.9 : 1), heat = Math.max(hot[k], mine ? pull : 0);
@@ -704,11 +700,16 @@
   }));
   document.fonts.ready.then(() => setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { if (!calm) starPassage.make(flyers); }), 1200));   // (made ready ahead, so the first tap doesn't wait)
 
-  // ── The Tarot page: the flying cards, large, over the five spreads ──
-  const show = $("tarotShow");
-  const big = cardFlight(), sv = view(show, (x, t, dt) => big(x, sv.w, sv.h, t, dt, 0.25), atTarot);
-
+  // ── The Tarot page: the card of the day (the home screen's own, js/home.js) over the five spreads ──
   const go = (place) => { home.dataset.place = place; scrollTo(0, 0); dispatchEvent(new Event("resize")); placeCotdWords(); };
   $("tarotBack").addEventListener("click", () => go("home"));
+  // (the galaxy only changes while it's on screen; on the Tarot page the sky takes a newly turned card's colours by itself)
+  let hue = null, hueAt = -1e9;
+  const skyWorld = () => {
+    if (atHome()) return world;
+    const t = performance.now(); if (!hue || t - hueAt > 400) { hueAt = t; if (!hue || !todaysCard() || $("cotd").classList.contains("named")) hue = worldOf(todaysCard()); }
+    return hue;
+  };
+  galaxySky.now = () => ({ G, W: WORLDS[skyWorld()], doors });   // (for the skies in its colours, js/galaxy-sky.js)
   requestAnimationFrame(tick);
 })();

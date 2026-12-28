@@ -276,7 +276,7 @@ function skyHot(body) {
 
 // The sheet's own night sky, like the home screen's.
 const skySheetShown = () => !$("skySheet").hidden && !$("skySheet").classList.contains("closing") && !document.hidden;
-const skyField = makeStarfield($("skyStars"), skySheetShown);
+const skyField = makeStarfield($("skyStars"), skySheetShown, galaxySky.make("mist"));
 
 const SKY_UNITS = ["Hour", "Day", "Week", "Month", "Year"];
 const SKY = { at: null, unit: "Day", shown: {} };   // at: null means now

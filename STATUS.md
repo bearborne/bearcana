@@ -1,6 +1,10 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-29: the home page swirl is toned to the sky above it: dusty lavender and indigo, softer heart, for every card's colours (the galaxy shader in `js/home-galaxy.js`). Checked on the PC at computer size; not on a phone. Cache tarot-v216, committed, not pushed.**
+
+**2026-12-29: new skies in the galaxy's colours (`js/galaxy-sky.js`, picked from `labs/home-sky-mockups.html`): rising stardust on the home page, coloured mist behind Tarot, Astrology and Dream Roarnle. The Tarot page shows the card of the day in place of the flying cards. The two stars between the home buttons are gone, and card borders are smooth lines (`.cback::before`). Checked on the PC; not on a phone. Cache tarot-v215, committed, not pushed.**
+
 **2026-12-29: the home page bear's dream never stops: its star picture hangs just above the head and keeps turning into the next one, thoughts always rising, gold dust as before (picked from `labs/dream-steady-mockups-round2.html`, idea 1; `dreamer` in `js/home-galaxy.js`). Checked in phone and computer size on the PC; not on a phone. Cache tarot-v210, committed, not pushed.**
 
 **2026-12-29: Dream Roarnle's Moon is gone: the bear now melts into gold stardust below its chin (picked from `labs/dream-no-moon-mockups.html`, idea 3), and the home buttons run Tarot, Astrology, Dream Roarnle, left to right (`js/home-galaxy.js`). Checked in phone and computer size on the PC; not on a phone. Cache tarot-v209, committed, not pushed.**

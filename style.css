@@ -86,6 +86,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: 7px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, .45);
 }
+/* The gold line round a card back. It's drawn here, not in the picture: in
+   the picture, shrunk and tilted, so thin a line broke up into dashes. */
+.cback::before {
+  content: "";
+  position: absolute;
+  inset: 1.6% 2.5%;
+  border: 1px solid #c2a067;
+  border-radius: 4px;
+  pointer-events: none;
+}
 
 .cface {
   position: relative;
@@ -3037,7 +3047,7 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
    Dressed like the tarot screens: the same night sky, gold glow,
    IM Fell names and diamond ornaments. */
 #skySheet { --glowtxt: 0 0 3px rgba(12, 11, 17, .95), 0 0 10px rgba(255, 214, 130, .35); }
-#skySheet > :not(.sky) { position: relative; }
+#skySheet > :not(.sky), #dreams > :not(.sky) { position: relative; }
 #skySheet .bar-title {
   font-family: "IM Fell English SC", var(--read);
   font-size: 1.35rem;
@@ -3370,12 +3380,12 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 /* The home page's lower half: the galaxy and the three ways in (js/home-galaxy.js),
    and the Tarot page, which is the same screen with data-place="tarot" */
 #home[data-place=home] { padding-bottom: 0; }
-#home[data-place=home] :is(.place-bar, .spread-list, .home-links, .options, .tarot-show),
-#home[data-place=tarot] :is(.home-head, .doors, .gear, .float-deck, .cotd) { display: none; }
+#home[data-place=home] :is(.place-bar, .spread-list, .home-links, .options),
+#home[data-place=tarot] :is(.home-head, .doors, .gear) { display: none; }
 #home :is(.home-head, .float-deck, .cotd) { z-index: 1; }
 .doors { flex: 1 1 0; z-index: 0; width: 100vw; min-height: 180px; margin-inline: -16px; }
 .doors canvas { position: absolute; left: 0; top: -120px; display: block; width: 100%; height: calc(100% + 120px); pointer-events: none; }
-.light { position: absolute; inset: -120px 0 0; overflow: hidden; pointer-events: none; }
+.light { position: absolute; inset: -120px 0 0; overflow: hidden; pointer-events: none; opacity: .42; }   /* (faint: the sky has a glow of its own, js/galaxy-sky.js) */
 .doors .light canvas { top: 0; height: 100%; will-change: transform, opacity; }
 .door { position: absolute; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: manipulation; }
 .door:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
@@ -3387,7 +3397,7 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 #home > .gear[style*="--day"] { color: var(--ink-day); }
 #home[data-place=tarot] { padding-top: calc(env(safe-area-inset-top) + 56px); padding-bottom: 12px; }
 #home > .place-bar { position: absolute; top: calc(env(safe-area-inset-top) + 12px); left: 16px; right: 16px; }
-.tarot-show { display: block; width: min(100%, 620px); height: clamp(210px, 42vh, 400px); margin: 0 auto 8px; }
+#home[data-place=tarot] .cotd { margin-bottom: 18px; }
 #home[data-place=tarot] .home-links { display: flex; order: 9; width: auto; margin-top: 20px; }
 #home .home-links .pill { padding: 8px 18px; font-size: .9rem; }
 

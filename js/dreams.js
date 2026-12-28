@@ -126,9 +126,17 @@ async function writeOn(date) {
   goDream("write", { draft: date === dayKey() ? freshDream() : blankDream(date) });
 }
 
+// Its sky, like Astrology's.
+const dreamSkyShown = () => !$("dreams").hidden && !$("dreams").classList.contains("closing") && !document.hidden;
+const dreamField = makeStarfield($("dreamStars"), dreamSkyShown, galaxySky.make("mist"));
+addEventListener("resize", () => { if (dreamSkyShown()) { dreamField.size(); if (calm) dreamField.draw(0); } });
+document.addEventListener("visibilitychange", () => dreamField.start());
+
 async function openDreams() {
   $("dreamBody").replaceChildren();
   bloomFromButton($("dreams"), $("dreamsBtn"));
+  dreamField.size();
+  dreamField.start();
   await flushDream();
   if (await loadDreams()) {
     await fillDayCards();

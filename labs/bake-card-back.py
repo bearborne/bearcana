@@ -3,6 +3,9 @@
 # filters in them, and drawing those on the phone or computer while the app
 # runs froze the animations for one to two seconds.
 #
+# The gold frame is left out of the pictures: shrunk and tilted, so thin a line
+# broke up into dashes. The app draws it itself (style.css, .cback::before).
+#
 # RUN THIS AGAIN AFTER CHANGING EITHER card-back SVG:
 #   python labs/bake-card-back.py
 # (needs Chrome, and Pillow: pip install pillow)
@@ -20,7 +23,10 @@ OUT = (448, 776)      # as sharp as the biggest card back on any screen needs
 for name in ("card-back-sky", "card-back-art"):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         page, shot = Path(tmp) / "p.html", Path(tmp) / "p.png"
-        svg = (ROOT / f"{name}.svg").as_uri()
+        drawing = (ROOT / f"{name}.svg").read_text(encoding="utf-8")
+        assert drawing.count('<g id="frame"') == 1
+        (Path(tmp) / "back.svg").write_text(drawing.replace('<g id="frame"', '<g id="frame" display="none"'), encoding="utf-8")
+        svg = (Path(tmp) / "back.svg").as_uri()
         page.write_text(f'<body style="margin:0;overflow:hidden"><img src="{svg}" style="display:block;width:{W}px;height:{H}px">')
         subprocess.run([CHROME, "--headless=new", f"--user-data-dir={tmp}/profile", "--hide-scrollbars",
                         "--allow-file-access-from-files", "--force-device-scale-factor=1",

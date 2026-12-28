@@ -56,8 +56,7 @@
       <button class="door" id="skyBtn" aria-label="Astrology"></button>
       <button class="door" id="dreamsBtn" aria-label="Dream Roarnle"></button>
     </nav>
-    <!-- The Tarot page: the same screen with data-place="tarot" -->
-    <canvas class="tarot-show" id="tarotShow" aria-hidden="true"></canvas>
+    <!-- The Tarot page: the same screen with data-place="tarot", the card of the day over the spreads -->
     <div class="spread-list" id="spreadList"></div>
     <div class="home-links">
       <button class="pill" id="browseBtn">Browse the cards</button>
@@ -225,6 +224,7 @@
 
   <!-- 8. Dream Roarnle, the dream journal (js/dreams.js) -->
   <div class="sheet" id="dreams" hidden>
+    <canvas class="sky" id="dreamStars" aria-hidden="true"></canvas>
     <header class="bar">
       <button class="link" id="dreamsBack">‹ Back</button>
       <span class="bar-title">Dream Roarnle</span>
@@ -246,6 +246,7 @@
   <script src="astronomy.js"></script>
   <!-- How the app works, in this order. You normally only need to edit cards.js and spreads.js. -->
   <script src="js/core.js"></script>
+  <script src="js/galaxy-sky.js"></script>
   <script src="js/home.js"></script>
   <script src="js/glimmer.js"></script>
   <script src="js/table.js"></script>
