@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cleaner birth chart mock-ups</title>
+<!-- PROTOTYPE, throwaway. Question: how can the birth chart wheel be less crowded?
+     Today's wheel and five cleaner ones, side by side, all worked out by the app's own sums.
+     The chart shown is a made-up birth. To see another, put it after a # in the address:
+     #1992-03-14T21:50Z,51.5,-0.13  (UTC time, latitude, longitude east). Nothing is saved. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Literata:ital,opsz,wght@0,7..72,400;1,7..72,400&display=swap">
+<style>
+  :root { --bg:#15131c; --ink:#ece0c6; --muted:#a79f8f; --gold:#c9a96e; --hot:#ffe6a8; --fell:"IM Fell English SC",Georgia,serif; --read:"Literata",Georgia,serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 var(--read); -webkit-tap-highlight-color:transparent; }
+  main { max-width:1240px; margin:0 auto; padding:22px 18px 60px; }
+  h1,h2 { font-weight:400; font-family:var(--fell); color:var(--gold); text-align:center; margin:0; }
+  h1 { font-size:1.6rem; } h2 { font-size:1.25rem; }
+  .lead { text-align:center; color:var(--muted); margin:4px 0 26px; }
+  #all { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:52px 40px; }
+  section { display:flex; flex-direction:column; align-items:center; text-align:center; min-width:0; }
+  .what { color:var(--muted); font-size:.92rem; margin:2px 0 10px; min-height:3em; max-width:22rem; text-wrap:balance; }
+  .say { margin:8px 0 0; min-height:1.5em; font-size:.95rem; color:var(--hot); }
+  .say.idle { color:var(--muted); }
+  svg { display:block; width:100%; max-width:380px; overflow:visible; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+  svg text { text-anchor:middle; dominant-baseline:central; font-family:"Segoe UI Symbol","Apple Symbols","Noto Sans Symbols","Noto Sans Symbols 2",sans-serif; transition:opacity .25s,fill .25s; }
+  .line { fill:none; stroke:rgba(201,169,110,.55); stroke-width:.8; }
+  .faint { fill:none; stroke:rgba(201,169,110,.25); stroke-width:.7; }
+  .sign { font-size:12px; fill:var(--gold); }
+  .planet { font-size:15px; fill:var(--ink); }
+  .planet.minor { font-size:11.5px; fill:var(--muted); }
+  .retro { fill:#e3a08c; }
+  .tick { stroke:var(--ink); stroke-width:1; }
+  .dot { fill:var(--ink); } .dot.minor { fill:var(--muted); }
+  .pin { fill:var(--gold); }
+  svg .num { font:10px var(--read); fill:var(--ink); }
+  svg .num.soft { fill:var(--muted); }
+  svg .word { font:italic 9.5px var(--read); fill:var(--muted); }
+  svg .name { font:13px var(--read); fill:var(--ink); }
+  svg .name.minor { fill:var(--muted); }
+  .wash { fill:rgba(201,169,110,.09); }
+  .touch { fill:transparent; stroke:none; }
+  [data-p],[data-h] { cursor:pointer; transition:opacity .25s; }
+  .hot text,.hot .dot,text.hot { fill:var(--hot) !important; }
+  .hot .lead2 { stroke:var(--hot); }
+  .shape { fill:rgba(255,230,168,.09); stroke:var(--hot); stroke-width:1.1; stroke-linejoin:round; pointer-events:none; }
+  .link { stroke:var(--hot); stroke-width:.9; }
+  .busy [data-p]:not(.hot),.busy [data-h]:not(.hot),.busy .sign:not(.hot) { opacity:.42; }
+  .swap { display:flex; justify-content:center; gap:26px; min-height:44px; }
+  .swap button { font:inherit; color:var(--muted); background:none; border:0; border-bottom:1px solid transparent; padding:8px 4px; min-height:44px; cursor:pointer; }
+  .swap button[aria-pressed=true] { color:var(--gold); border-color:var(--gold); }
+  button:focus-visible { outline:1px solid var(--gold); outline-offset:3px; }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cleaner birth chart</h1>
+  <p class="lead">Same chart in each. Tap a planet or a house number.</p>
+  <div id="all"></div>
+</main>
+<script src="../astronomy.js"></script>
+<script src="../js/chart-math.js"></script>
+<script>
+const SIGN = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+const SG = [..."♈♉♊♋♌♍♎♏♐♑♒♓"].map((g) => g + "\uFE0E");
+const PG = { Sun:"☉", Moon:"☽", Mercury:"☿", Venus:"♀", Mars:"♂", Jupiter:"♃", Saturn:"♄", Uranus:"♅", Neptune:"♆", Pluto:"♇", Chiron:"⚷", "North Node":"☊", Lilith:"⚸" };
+const MINOR = ["Chiron","North Node","Lilith"], ANGLE = { Ascendant:"Asc", Midheaven:"MC" };
+const ord = (n) => n + (["th","st","nd","rd"][n] || "th");
+
+const [when, lat, east] = (decodeURIComponent(location.hash.slice(1)) || "1992-03-14T21:50Z,51.5,-0.13").split(",");
+const C = birthChart({ date:new Date(when), lat:+lat, east:+east });
+const zero = C.starts[0], S = C.starts, bodies = C.points.filter((p) => !ANGLE[p.name]);
+const width = (i) => wrap360(S[(i + 1) % 12] - S[i]);
+const xy = (lon, r) => { const a = Math.PI + (lon - zero) * DEG; return [r * Math.cos(a), -r * Math.sin(a)]; };
+const arc = (a, b, r) => { const n = Math.max(1, Math.ceil(Math.abs(b - a) / 2));
+  return Array.from({ length:n + 1 }, (_, k) => xy(a + (b - a) * k / n, r).map((v) => v.toFixed(2)).join(" ")).join("L"); };
+const band = (a, b, r1, r2) => `M${arc(a, b, r2)}L${arc(b, a, r1)}Z`;
+function add(to, tag, at = {}, txt) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in at) e.setAttribute(k, at[k]);
+  if (txt != null) e.textContent = txt;
+  to.append(e); return e;
+}
+// Pushes places apart until each has its room (each item: at, room).
+function spread(items, round) {
+  const s = items.sort((a, b) => a.at - b.at);
+  for (let t = 0; t < 400; t++) s.forEach((a, i) => {
+    if (i === s.length - 1 && !round) return;
+    const b = s[(i + 1) % s.length], gap = b.at - a.at + (i === s.length - 1 ? 360 : 0), need = (a.room + b.room) / 2 - gap;
+    if (need > 0.01) { a.at -= need / 2; b.at += need / 2; }
+  });
+  return s;
+}
+
+// One wheel, with the parts every idea shares: tapping, the lines and the outline.
+function wheel(id, name, what, box, draw) {
+  const sec = document.createElement("section"); sec.id = id;
+  sec.innerHTML = `<h2>${name}</h2><p class="what">${what}</p>`;
+  const svg = add(sec, "svg", { viewBox:box, role:"img", "aria-label":name });
+  const say = document.createElement("p"); say.className = "say idle"; say.setAttribute("aria-live", "polite");
+  sec.append(say); document.getElementById("all").append(sec);
+  const W = { sec, svg, idle:"Tap a planet or a house number", linkR:null, outline:null,
+    under:add(svg, "g"), g:add(svg, "g"),
+    ring:(r, cls = "line") => add(W.g, "circle", { r, class:cls }),
+    ray:(lon, a, b, cls = "faint", to = W.g) => { const [x1, y1] = xy(lon, a), [x2, y2] = xy(lon, b); return add(to, "line", { x1, y1, x2, y2, class:cls }); },
+    text:(lon, r, cls, t, to = W.g) => { const [x, y] = xy(lon, r); return add(to, "text", { x, y, class:cls }, t); },
+    signs:(r) => SG.forEach((g, i) => { W.text(i * 30 + 15, r, "sign", g).dataset.sign = i; }),
+    house:(i, lon, r, cls = "num") => {
+      const g = add(W.g, "g", { "data-h":i }), [x, y] = xy(lon, r);
+      add(g, "circle", { cx:x, cy:y, r:12, class:"touch" });
+      W.text(lon, r, cls, i + 1, g); g.onclick = () => W.pick("h", i); return g;
+    },
+    planets:(list, r, room, mark) => spread(list.map((p) => ({ p, at:p.lon, room:room * (MINOR.includes(p.name) ? .85 : 1) })), true).forEach(({ p, at }) => {
+      const g = add(W.g, "g", { "data-p":p.name }), minor = MINOR.includes(p.name) ? " minor" : "", [x, y] = xy(at, r);
+      if (mark) { const [cx, cy] = xy(p.lon, mark); add(g, "circle", { cx, cy, r:minor ? 1.3 : 1.9, class:"dot" + minor }); }
+      add(g, "circle", { cx:x, cy:y, r:11, class:"touch" });
+      add(g, "text", { x, y, class:"planet" + minor }, PG[p.name] + "\uFE0E"); g.onclick = () => W.pick("p", p.name);
+    }),
+    pick:(kind, v) => {
+      const off = W.on === kind + v; W.on = off ? null : kind + v; W.under.replaceChildren();
+      svg.classList.toggle("busy", !off); svg.querySelectorAll(".hot").forEach((n) => n.classList.remove("hot"));
+      say.className = off ? "say idle" : "say"; say.textContent = off ? W.idle : ""; if (off) return;
+      const hot = (q) => svg.querySelectorAll(q).forEach((n) => n.classList.add("hot"));
+      if (kind === "h") {
+        const s = zodiacAt(S[v]).sign; hot(`[data-h="${v}"]`); hot(`[data-sign="${s}"]`);
+        say.textContent = `${ord(v + 1)} house in ${SIGN[s]}`; W.outline?.(v); return;
+      }
+      const p = C.points.find((q) => q.name === v), z = zodiacAt(p.lon);
+      hot(`[data-p="${v}"]`); hot(`[data-sign="${z.sign}"]`);
+      say.textContent = `${v} in ${SIGN[z.sign]} · ${ord(p.house)} house`;
+      if (W.linkR) C.main.filter((a) => a.a === v || a.b === v).forEach((a) => {
+        const o = C.points.find((q) => q.name === (a.a === v ? a.b : a.a)); hot(`[data-p="${o.name}"]`);
+        const [x1, y1] = xy(p.lon, W.linkR), [x2, y2] = xy(o.lon, W.linkR); add(W.under, "line", { x1, y1, x2, y2, class:"link" });
+      });
+    } };
+  const wash = (a, b, r1, r2) => add(W.under, "path", { d:band(a, b, r1, r2), class:"shape" });
+  W.wash = wash; draw(W); say.textContent = W.idle; return W;
+}
+const BOX = "-150 -150 300 300";
+
+wheel("now", "Today", "The wheel as it is now, to compare.", BOX, (W) => {
+  [147, 128, 108].forEach((r) => W.ring(r));
+  for (let d = 0; d < 360; d += 10) W.ray(d, 108, d % 30 ? 111 : 128, d % 30 ? "faint" : "line");
+  W.signs(118); [0, 3, 6, 9].forEach((i) => W.ray(S[i], 0, 108));
+  S.forEach((s, i) => { const g = W.house(i, s, 140); W.ray(s, 124, 133, "line", g); const [x, y] = xy(s, 128);
+    add(g, "path", { d:"M0-2.6L2.6 0 0 2.6-2.6 0Z", transform:`translate(${x} ${y}) rotate(${zero - s})`, class:"pin" }); });
+  spread(C.points.map((p) => ({ p, at:p.lon, room:11 })), true).forEach(({ p, at }) => {
+    W.ray(p.lon, 102, 108, "tick"); const [x, y] = xy(at, 92), g = add(W.g, "g", { "data-p":p.name });
+    add(g, "circle", { cx:x, cy:y, r:11, class:"touch" });
+    add(g, "text", { x, y, class:ANGLE[p.name] ? "word" : "planet" + (p.retro ? " retro" : "") }, ANGLE[p.name] || PG[p.name] + "\uFE0E"); g.onclick = () => W.pick("p", p.name);
+  });
+  W.linkR = 80; W.outline = (i) => W.wash(S[i], S[i] + width(i), 128, 147);
+});
+
+wheel("one", "1 · One circle", "One line instead of three. Signs outside, planets inside, house numbers small in the middle.", BOX, (W) => {
+  W.ring(122); W.signs(137);
+  for (let d = 0; d < 360; d += 30) W.ray(d, 122, 128, "line");
+  W.planets(bodies, 104, 12, 122);
+  W.ring(46, "faint"); S.forEach((s, i) => { W.ray(s, 46, i % 3 ? 52 : 74, i % 3 ? "faint" : "line"); W.house(i, s + width(i) / 2, 58, "num soft"); });
+  W.text(S[0], 84, "word", "Asc"); W.text(S[9], 82, "word", "MC");
+  W.outline = (i) => W.wash(S[i], S[i] + width(i), 46, 122); W.linkR = 46;
+});
+
+wheel("out", "2 · Planets outside", "Planets move out to the open edge, where there is the most room. The signs and houses sit quietly inside.", BOX, (W) => {
+  W.ring(110); W.ring(84, "faint"); W.signs(97);
+  for (let d = 0; d < 360; d += 30) W.ray(d, 84, 110, "faint");
+  W.planets(bodies, 130, 10.5, 110);
+  S.forEach((s, i) => { W.ray(s, i % 3 ? 78 : 58, 84, i % 3 ? "faint" : "line"); W.house(i, s + width(i) / 2, 69, "num soft"); });
+  W.text(S[0], 46, "word", "Asc"); W.text(S[9], 48, "word", "MC");
+  W.outline = (i) => W.wash(S[i], S[i] + width(i), 54, 84); W.linkR = 54;
+});
+
+wheel("equal", "3 · Twelve rooms", "Each house is an equal slice with its number and sign together. Rooms with planets are softly lit. Exact degrees stay in the list.", BOX, (W) => {
+  const mid = (i) => zero + i * 30 + 15;
+  W.ring(114); W.ring(36, "faint");
+  S.forEach((s, i) => {
+    const inside = bodies.filter((p) => p.house === i + 1), a = zero + i * 30;
+    if (inside.length) add(W.g, "path", { d:band(a, a + 30, 36, 114), class:"wash" });
+    W.ray(a, 36, 114, i % 3 ? "faint" : "line");
+    const g = W.house(i, mid(i), 125); W.text(mid(i), 141, "sign", SG[zodiacAt(s).sign], g);
+    // two side by side, then the next two nearer the middle
+    const rows = []; inside.sort((x, y) => wrap360(x.lon - s) - wrap360(y.lon - s));
+    for (let k = 0; k < inside.length; k += 2) rows.push(inside.slice(k, k + 2));
+    rows.forEach((row, k) => { const r = rows.length === 1 ? 86 : 100 - k * 22;
+      row.forEach((p, j) => { const at = mid(i) + (row.length === 2 ? (j ? 1 : -1) * Math.min(8, 540 / r) : 0), [x, y] = xy(at, r), m = MINOR.includes(p.name) ? " minor" : "";
+        const g = add(W.g, "g", { "data-p":p.name }); add(g, "circle", { cx:x, cy:y, r:10, class:"touch" });
+        add(g, "text", { x, y, class:"planet" + m }, PG[p.name] + "\uFE0E"); g.onclick = () => W.pick("p", p.name); }); });
+  });
+  W.outline = (i) => W.wash(zero + i * 30, zero + i * 30 + 30, 36, 114);
+});
+
+function two(view) {
+  const old = document.getElementById("two"), next = old?.nextSibling;
+  const W = wheel("two", "4 · One thing at a time", "Two simple wheels in one. Switch between the planets and the houses.", BOX, (W) => {
+    W.ring(134, "faint"); W.ring(110); W.signs(122);
+    for (let d = 0; d < 360; d += 30) W.ray(d, 110, 134, "faint");
+    if (view === "Planets") { W.planets(bodies, 91, 13.5, 110); W.linkR = 74; W.idle = "Tap a planet"; }
+    else {
+      S.forEach((s, i) => { W.ray(s, 0, 110, i % 3 ? "faint" : "line"); W.house(i, s + width(i) / 2, 82).querySelector("text").style.fontSize = "13px"; });
+      W.idle = "Tap a house number"; W.outline = (i) => W.wash(S[i], S[i] + width(i), 0, 110);
+    }
+  });
+  const swap = document.createElement("div"); swap.className = "swap";
+  ["Planets", "Houses"].forEach((v) => { const b = document.createElement("button"); b.textContent = v; b.setAttribute("aria-pressed", v === view); b.onclick = () => two(v); swap.append(b); });
+  W.sec.insertBefore(swap, W.svg);
+  if (old) { old.remove(); next ? next.before(W.sec) : document.getElementById("all").append(W.sec); }
+}
+two("Planets");
+
+wheel("words", "5 · Names in words", "No symbols to decode for the planets. Each dot has a thin line to its name.", "-180 -150 360 300", (W) => {
+  W.ring(80); W.ring(58, "faint"); W.signs(69);
+  for (let d = 0; d < 360; d += 30) W.ray(d, 58, 80, "faint");
+  S.forEach((s, i) => { W.ray(s, i % 3 ? 53 : 32, 58, i % 3 ? "faint" : "line"); const g = W.house(i, s + width(i) / 2, 44, "num soft"); g.querySelector("text").style.fontSize = "9px"; });
+  const items = C.points.map((p) => ({ p, room:21, xy:xy(p.lon, 80) })).map((o) => ({ ...o, at:o.xy[1] * 1.25 }));
+  const left = items.filter((o) => o.xy[0] < 0), right = items.filter((o) => o.xy[0] >= 0);
+  // no more than two names' difference between the sides: those nearest the top or bottom cross over
+  const even = (a, b) => { while (a.length > b.length + 2) { a.sort((x, y) => Math.abs(x.xy[0]) - Math.abs(y.xy[0])); b.push(a.shift()); } };
+  even(left, right); even(right, left);
+  [[left, -1], [right, 1]].forEach(([side, d]) => spread(side).forEach(({ p, at, xy:[x, y] }) => {
+    const g = add(W.g, "g", { "data-p":p.name }), m = MINOR.includes(p.name) || ANGLE[p.name] ? " minor" : "", [ex, ey] = xy(p.lon, 88);
+    add(g, "polyline", { points:`${x},${y} ${ex},${ey} ${d * 100},${at} ${d * 105},${at}`, class:"faint lead2" });
+    add(g, "circle", { cx:x, cy:y, r:m ? 1.6 : 2.4, class:"dot" + m });
+    add(g, "rect", { x:d > 0 ? 100 : -180, y:at - 10.5, width:80, height:21, class:"touch" });
+    add(g, "text", { x:d * 109, y:at, class:"name" + m, style:`text-anchor:${d > 0 ? "start" : "end"}` }, p.name); g.onclick = () => W.pick("p", p.name);
+  }));
+  W.outline = (i) => W.wash(S[i], S[i] + width(i), 32, 58); W.linkR = 32;
+});
+addEventListener("hashchange", () => location.reload());
+</script>
+</body>
+</html>

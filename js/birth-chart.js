@@ -332,9 +332,14 @@ function drawBirthChart(box) {
   if (!BIRTH.id && !BIRTH.asked) box.append(saveNudge());
 }
 
-// The same circle as Sky now, turned so the Ascendant is on the left (Aries,
-// with no birth time). Lines appear only for the planet that's tapped, and an
-// outline only for the house that's tapped.
+// The birth wheel, turned so the Ascendant is on the left (Aries, with no birth
+// time). The signs are a quiet ring with the house numbers inside it. A small star
+// on the ring marks each planet's true spot, and a constellation line runs from it
+// to the planet's symbol outside, where there's room. Aspects appear only for the
+// planet that's tapped, and an outline only for the house that's tapped.
+const BW = { planet: 136, out: 100, in: 75, num: 62, hub: 50, angle: 37, link: 46 };
+const starD = (r) => `M0${-r}Q0 0 ${r} 0Q0 0 0 ${r}Q0 0 ${-r} 0Q0 0 0${-r}Z`;
+
 function birthWheel(C) {
   const zero = C.starts ? C.starts[0] : 0, at = (lon, r) => wheelXY(lon - zero, r);
   const svg = document.createElementNS(SVG_NS, "svg");
@@ -342,51 +347,52 @@ function birthWheel(C) {
   svg.setAttribute("class", "sky-wheel birth-wheel");
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-label", "Birth chart");
-  if (C.starts) [WR.runesOut, WR.zOut, WR.zIn].forEach((r) => svgEl(svg, "circle", { r, class: "w-line" }));
-  else wheelRings(svg);
-  const line = (lon, r1, r2, cls) => {
+  svgEl(svg, "circle", { r: BW.out, class: "w-line" });
+  svgEl(svg, "circle", { r: BW.in, class: "w-faint" });
+  const line = (lon, r1, r2, cls, to = svg) => {
     const [x1, y1] = at(lon, r1), [x2, y2] = at(lon, r2);
-    return svgEl(svg, "line", { x1, y1, x2, y2, class: cls });
+    return svgEl(to, "line", { x1, y1, x2, y2, class: cls });
   };
-  for (let d = 0; d < 360; d += 10) line(d, WR.zIn, d % 30 ? WR.zIn + 3 : WR.zOut, d % 30 ? "w-faint" : "w-line");
   SIGN_GLYPHS.forEach((g, i) => {
-    const [x, y] = at(i * 30 + 15, (WR.zOut + WR.zIn) / 2);
+    line(i * 30, BW.in, BW.out, "w-faint");
+    const [x, y] = at(i * 30 + 15, (BW.out + BW.in) / 2);
     svgEl(svg, "text", { x, y, class: "w-sign" }, asText(g));
   });
-  // With houses, the outer ring holds their numbers instead of the runes. Each
-  // number sits where its house starts, and a small diamond marks that spot on
-  // the zodiac: the sign it falls in is the house's sign.
-  if (C.starts) {
-    [0, 3, 6, 9].forEach((i) => line(C.starts[i], 0, WR.zIn, "w-faint"));
-    svgEl(svg, "g", { class: "w-shape" });
-    C.starts.forEach((s, i) => {
-      const g = svgEl(svg, "g", { class: "w-start" });
-      g.dataset.house = i;
-      const [x1, y1] = at(s, WR.zOut - 4), [x2, y2] = at(s, HOUSE_NUM - 7), [px, py] = at(s, WR.zOut), [x, y] = at(s, HOUSE_NUM);
-      svgEl(g, "line", { x1, y1, x2, y2, class: "w-line" });
-      svgEl(g, "path", { d: "M0-2.6L2.6 0 0 2.6-2.6 0Z", transform: `translate(${px} ${py}) rotate(${zero - s})`, class: "w-pin" });
-      svgEl(g, "text", { x, y, class: "w-house" }, i + 1);
-      // The place to tap: the outer ring, from just before this number to just before the next.
-      const from = s - 5.5, to = from + wrap360(C.starts[(i + 1) % 12] - s);
-      svgEl(g, "path", { d: `M${arcOn(from, to, 154, zero)}L${arcOn(to, from, WR.zOut - 2, zero)}Z`, class: "w-touch" });
-      g.addEventListener("click", () => birthHouse(BIRTH.house === i ? null : i));
-    });
-  }
+  svgEl(svg, "g", { class: "w-shape" });
   svgEl(svg, "g", { class: "w-links" });
-  const shown = spreadLons(C.points.map((p) => p.lon), 11);
-  C.points.forEach((p, i) => {
-    line(p.lon, WR.zIn - 6, WR.zIn, "w-tick");
-    const [x, y] = at(shown[i], WR.planet - 2);
-    const g = svgEl(svg, "g", { class: "w-point" });
+  // Each house has a short line where it starts (longer at the Ascendant, the
+  // Midheaven and opposite them) and its number in the middle.
+  if (C.starts) C.starts.forEach((s, i) => {
+    const g = svgEl(svg, "g", { class: "w-start" }), to = s + wrap360(C.starts[(i + 1) % 12] - s);
+    g.dataset.house = i;
+    line(s, i % 3 ? BW.in - 6 : BW.hub, BW.in, i % 3 ? "w-faint" : "w-line", g);
+    const [x, y] = at((s + to) / 2, BW.num);
+    svgEl(g, "text", { x, y, class: "w-house" }, i + 1);
+    svgEl(g, "path", { d: `M${arcOn(s, to, BW.in, zero)}L${arcOn(to, s, BW.hub - 4, zero)}Z`, class: "w-touch" });
+    g.addEventListener("click", () => birthHouse(BIRTH.house === i ? null : i));
+  });
+  const point = (p, x, y, draw) => {
+    const g = svgEl(svg, "g", { class: `w-point${POINTS_BEYOND.includes(p.name) ? " minor" : ""}` });
     g.dataset.point = p.name;
-    svgEl(g, "circle", { cx: x, cy: y, r: 11, class: "w-touch" });
-    svgEl(g, "text", { x, y, class: isAngle(p.name) ? "w-angle" : `w-planet${p.retro ? " retro" : ""}` }, pointGlyph(p.name));
+    draw?.(g);
+    svgEl(g, "circle", { cx: x, cy: y, r: 12, class: "w-touch" });
+    svgEl(g, "text", { x, y, class: isAngle(p.name) ? "w-angle" : "w-planet" }, pointGlyph(p.name));
     g.addEventListener("click", () => birthHot(BIRTH.hot === p.name ? null : p.name));
+  };
+  C.points.filter((p) => isAngle(p.name)).forEach((p) => point(p, ...at(p.lon, BW.angle)));
+  const planets = C.points.filter((p) => !isAngle(p.name)), shown = spreadLons(planets.map((p) => p.lon), 10.5);
+  planets.forEach((p, i) => {
+    const [x, y] = at(shown[i], BW.planet), [sx, sy] = at(p.lon, BW.out);
+    point(p, x, y, (g) => {
+      // From just off the star to just short of the symbol.
+      const far = Math.hypot(x - sx, y - sy), along = (d) => [sx + (x - sx) * d / far, sy + (y - sy) * d / far];
+      const [x1, y1] = along(3.5), [x2, y2] = along(far - 10.5);
+      svgEl(g, "line", { x1, y1, x2, y2, class: "w-thread" });
+      svgEl(g, "path", { d: starD(POINTS_BEYOND.includes(p.name) ? 3.6 : 5), transform: `translate(${sx} ${sy})`, class: "w-star" });
+    });
   });
   return svg;
 }
-
-const HOUSE_NUM = 140;   // how far out the house numbers sit
 
 // Points along a circle from one place in the zodiac to another, either way round.
 function arcOn(from, to, r, zero) {
@@ -395,8 +401,7 @@ function arcOn(from, to, r, zero) {
     wheelXY(from + (to - from) * k / n - zero, r).map((v) => v.toFixed(2)).join(" ")).join("L");
 }
 
-// Opens one house (null: none): a line leaves its number, runs round the house
-// and the sign it starts in, and comes back to the number.
+// Opens one house (null: none): one line runs round the house and the sign it starts in.
 function birthHouse(i) {
   if (i != null) birthHot(null);
   const C = BIRTH.chart, body = $("birthBody"), svg = body.querySelector(".birth-wheel");
@@ -410,11 +415,10 @@ function birthHouse(i) {
   const box = svg.querySelector(".w-shape");
   box.replaceChildren();
   if (i == null) return;
-  // It ends just short of the next house's start, so it doesn't run through that number.
-  const zero = C.starts[0], a = C.starts[i], b = a + wrap360(C.starts[(i + 1) % 12] - a) - (i > 7 && i < 11 ? 5.2 : 4.4);
+  const zero = C.starts[0], a = C.starts[i], b = a + wrap360(C.starts[(i + 1) % 12] - a);
   const signFrom = a - wrap360(a - sign * 30), arc = (from, to, r) => arcOn(from, to, r, zero);
-  const shape = svgEl(box, "path", { pathLength: 1, d: "M" + [arc(a, b, WR.runesOut), arc(b, signFrom + 30, WR.zOut),
-    arc(signFrom + 30, signFrom, WR.zIn), arc(signFrom, a, WR.zOut), arc(a, a, HOUSE_NUM - 7)].join("L") });
+  const shape = svgEl(box, "path", { pathLength: 1, d: "M" + [arc(a, b, BW.hub), arc(b, signFrom + 30, BW.in),
+    arc(signFrom + 30, signFrom, BW.out), arc(signFrom, a, BW.in), arc(a, a, BW.hub)].join("L") });
   if (!calm) shape.animate([{ strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDasharray: "1 1", strokeDashoffset: 0 }],
     { duration: 650, easing: "ease-in-out" });
 }
@@ -432,7 +436,7 @@ function birthHot(name) {
   const links = svg.querySelector(".w-links"), zero = C.starts ? C.starts[0] : 0;
   links.replaceChildren();
   mine.forEach((a) => {
-    const [x1, y1] = wheelXY(lon(name) - zero, 80), [x2, y2] = wheelXY(lon(other(a)) - zero, 80);
+    const [x1, y1] = wheelXY(lon(name) - zero, BW.link), [x2, y2] = wheelXY(lon(other(a)) - zero, BW.link);
     svgEl(links, "line", { x1, y1, x2, y2, class: "w-link" });
   });
   body.querySelectorAll(".sky-changes").forEach((n) => n.remove());

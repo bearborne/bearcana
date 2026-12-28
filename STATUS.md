@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-28: birth chart wheel cleaned up: planets sit outside, each tied by a constellation line to a small star at its true spot; signs and house numbers are quiet inside (picked from `labs/birth-wheel-mockups.html`, idea 2). Checked in phone and computer size on the PC; not on a phone. Cache tarot-v205, committed, not pushed.**
+
 **2026-12-28: on the birth chart, smaller aspects are now one "Show smaller aspects" button; tapping it puts the title and list in its place. Checked on the PC at computer size; not on a phone. Cache tarot-v204, committed, not pushed.**
 
 **2026-12-28: each way in has its own star passage: Tarot has suit cards turning past and opens card-shaped, Astrology flies you through bright zodiac wheels with all twelve signs in order and opens like an eclipse, Dream Roarnle is slower with the bear's dream pictures and opens as a waxing moon (`js/star-passage.js`, `flyers` in `js/home-galaxy.js`). Checked in phone and computer size on the PC; not on a phone. Tarot is now the middle button; the three share one size, one line of text and one beat, joined by a gold thread. Cache tarot-v203, pushed.**
