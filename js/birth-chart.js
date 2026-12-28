@@ -301,7 +301,21 @@ function drawBirthChart(box) {
     rows.after(more);
   };
   folded("Aspects, strongest first", C.main, 6, "all", `All ${C.main.length}`);
-  folded("Smaller aspects", C.small, 0, "small", `Show ${C.small.length}`);
+  // The smaller ones are only a button until asked for; then title and list take its place.
+  const smaller = () => {
+    const rows = section("Smaller aspects", C.small.map(aspectRow), false);
+    rows.classList.add("still");
+    return [rows.previousElementSibling, rows];
+  };
+  if (C.small.length && BIRTH.small) smaller();
+  else if (C.small.length) {
+    const show = el("button", "link gold birth-more", "Show smaller aspects");
+    show.addEventListener("click", () => {
+      BIRTH.small = true;
+      show.replaceWith(...smaller());
+    });
+    box.append(show);
+  }
 
   if (C.starts) section("Houses", C.starts.map((s, i) => {
     const z = zodiacAt(s), inside = el("span", "birth-inside");
