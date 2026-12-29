@@ -88,7 +88,7 @@ function flareHome() {
     placeCotdWords();
     window.scrollTo(0, 0);
     startSky();
-    const C = { x: innerWidth / 2, y: innerHeight / 2 }, COL = GREAT_FX.collapse;
+    const C = { x: innerWidth / 2, y: fullHeight() / 2 }, COL = GREAT_FX.collapse;
     HOME_WAY.build(C, { mode: "build", at: COL + 90, fly: GREAT_FX.fly, build: GREAT_FX.build, z: 9501, flash: { at: COL * 0.4, ms: COL * 0.6 + 260 } });
   });
 }
@@ -106,7 +106,7 @@ async function swallowPage(page, way) {
   swallowing = true;
   // (The canvas over the whole screen is redrawn every frame: no more than
   // about 2.4 million pixels of it, however big and sharp the screen.)
-  const dpr = Math.max(0.75, Math.min(PX(LITE ? 1.25 : 1.5), Math.sqrt(2.4e6 / (innerWidth * innerHeight))));
+  const dpr = Math.max(0.75, Math.min(PX(LITE ? 1.25 : 1.5), Math.sqrt(2.4e6 / (innerWidth * fullHeight()))));
   // The still picture first (given a moment at most; without it, the live page goes in).
   const sheet = page;
   let snap = null, colours = null;
@@ -147,7 +147,7 @@ function cardsOn(sheet) {
   return [...sheet.querySelectorAll("img")].map((im) => {
     const b = im.getBoundingClientRect();
     if (!im.complete || !im.naturalWidth || b.width < 24 || b.height < b.width * 1.2) return null;
-    if (b.bottom < 0 || b.top > innerHeight || b.right < 0 || b.left > innerWidth) return null;
+    if (b.bottom < 0 || b.top > fullHeight() || b.right < 0 || b.left > innerWidth) return null;
     if (getComputedStyle(im).visibility === "hidden") return null;
     const holder = im.parentElement, cs = getComputedStyle(im), hs = holder ? getComputedStyle(holder) : null;
     const round = parseFloat(cs.borderTopLeftRadius) || (hs && Math.abs(holder.offsetWidth - b.width) < 2 ? parseFloat(hs.borderTopLeftRadius) || 0 : 0);
@@ -160,7 +160,7 @@ function cardsOn(sheet) {
 // for its dust: at each point, the colour behind it, the colour of any
 // words there, or the colour of the picture there.
 function pageColours() {
-  const W = innerWidth, H = innerHeight, GW = 18, GH = Math.max(1, Math.round((18 * H) / W));
+  const W = innerWidth, H = fullHeight(), GW = 18, GH = Math.max(1, Math.round((18 * H) / W));
   const rgb = (s) => { const m = s.match(/[\d.]+/g); return m && (m.length < 4 || +m[3] > 0.3) ? [+m[0], +m[1], +m[2]] : null; };
   const picCache = new Map();
   const picAt = (im, u, v) => {
@@ -216,7 +216,7 @@ function pageColours() {
 }
 
 function playGreatHole(snap, dpr, colours = null, cardRects = [], way = HOME_WAY) {
-  const W = innerWidth, H = innerHeight, TAU = Math.PI * 2;
+  const W = innerWidth, H = fullHeight(), TAU = Math.PI * 2;
   const C = { x: W / 2, y: H / 2 };
   const far = Math.hypot(W / 2, H / 2) + 8, base = Math.min(W, H);
   // Drawn for radius HR, scaled to the size it is. (Its working pictures at

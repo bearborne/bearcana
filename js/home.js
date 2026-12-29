@@ -238,9 +238,9 @@ function makeStarfield(canvas, shown, look) {
   f.size = () => {
     const r = LITE ? 1 : PX(2);   // (stars are dots: a phone needs no more)
     canvas.width = innerWidth * r;
-    canvas.height = innerHeight * r;
+    canvas.height = fullHeight() * r;
     canvas.getContext("2d").setTransform(r, 0, 0, r, 0, 0);
-    const n = Math.round((innerWidth * innerHeight) / 9000);
+    const n = Math.round((innerWidth * fullHeight()) / 9000);
     // Depth: most stars tiny and dim, a few near and bright. About one in
     // eight twinkles fully; the rest hold steady with a faint shimmer.
     // Each is tinted a little: mostly warm white, some cool, some gold.
@@ -267,7 +267,7 @@ function makeStarfield(canvas, shown, look) {
   };
   f.draw = (t) => {
     const x = canvas.getContext("2d");
-    const W = innerWidth, H = innerHeight;
+    const W = innerWidth, H = fullHeight();
     x.clearRect(0, 0, W, H);
     const sky = !!look?.draw(x, calm ? 60000 : t, W, H);
     if (!sky) for (const s of f.stars) {
@@ -931,7 +931,7 @@ function dawnReveal(mid) {
   // The day (just above the stars, below everything else) and the halo (above
   // it all), each over the whole screen; and the band at the halo's rim that
   // bends what it passes over, like light through glass.
-  const W = innerWidth, Hs = innerHeight, C = { x: b.left + b.width / 2, y: cy + d.top };
+  const W = innerWidth, Hs = fullHeight(), C = { x: b.left + b.width / 2, y: cy + d.top };
   const sk = Math.min(LITE ? 1 : PX(1.5), Math.sqrt(2.6e6 / (W * Hs)));
   const screen = (cls) => {
     const c = document.createElement("canvas");
@@ -1070,7 +1070,7 @@ function dustToWords(mid, pick, t0) {
   const r = (a, b) => a + Math.random() * (b - a);
   // Two canvases over the whole screen, inside the deck: the crumbling cards
   // (under the card of the day, as the cards were), and the dust (above).
-  const W = innerWidth, Hs = innerHeight, k = LITE ? 1 : PX(1.5);
+  const W = innerWidth, Hs = fullHeight(), k = LITE ? 1 : PX(1.5);
   const d = deck.getBoundingClientRect();
   const layer = (z) => {
     const c = document.createElement("canvas");

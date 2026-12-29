@@ -46,7 +46,7 @@ const CARD_RING = { runes: 1.616, dots: 0.436 };
 function sizeMagic() {
   const c = $("magic");
   const r = PX(2);   // (two canvases over the whole screen, redrawn every frame: no sharper than 1.5 on a phone)
-  MG.w = innerWidth; MG.h = innerHeight;
+  MG.w = innerWidth; MG.h = fullHeight();
   c.width = MG.w * r;
   c.height = MG.h * r;
   MG.cv = c;

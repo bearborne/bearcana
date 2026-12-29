@@ -50,7 +50,7 @@ addEventListener("load", () => (window.requestIdleCallback || setTimeout)(() => 
 // `dpr` times the screen's size. Rejects if it can't be made.
 async function snapshotPage(sheet, dpr = 1) {
   const css = await snapAssets();
-  const W = innerWidth, H = innerHeight;
+  const W = innerWidth, H = fullHeight();
   if (!W || !H) throw new Error("no screen to picture");
   const copy = sheet.cloneNode(true);
   // What the copy can't carry over by itself: pictures, drawings, what's typed, where it's scrolled.
@@ -64,7 +64,7 @@ async function snapshotPage(sheet, dpr = 1) {
   });
   const shown = pics.map((im) => {
     const b = im.getBoundingClientRect();
-    if (!im.complete || !im.naturalWidth || b.width < 1 || b.bottom < 0 || b.top > innerHeight || b.right < 0 || b.left > innerWidth) return null;
+    if (!im.complete || !im.naturalWidth || b.width < 1 || b.bottom < 0 || b.top > fullHeight() || b.right < 0 || b.left > innerWidth) return null;
     if (getComputedStyle(im).visibility === "hidden") return null;
     const holder = im.parentElement, cs = getComputedStyle(im), hs = holder ? getComputedStyle(holder) : null;
     const round = parseFloat(cs.borderTopLeftRadius) || (hs && Math.abs(holder.offsetWidth - b.width) < 2 ? parseFloat(hs.borderTopLeftRadius) || 0 : 0);

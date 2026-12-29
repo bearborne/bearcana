@@ -93,7 +93,7 @@
     // The card of the day's dawn: the day sky, the halo and the light round
     // the card, at a few moments from the first glow to the nightfall.
     () => {
-      const W = innerWidth, H = innerHeight, C = { x: W / 2, y: H * 0.3 }, h = 150;
+      const W = innerWidth, H = fullHeight(), C = { x: W / 2, y: H * 0.3 }, h = 150;
       const sky = pad(48), halo = pad(48), card = pad(48), sk = 48 / Math.max(W, H);
       const skyKeep = {}, haloKeep = {}, motes = dawnMotes(h);
       [300, 900, 1700, 2600, 3600].forEach((t) => {
@@ -130,7 +130,7 @@
     () => cardBackArt(),
     // The great circle's sigils, at the size the summary's portal uses
     // (they're kept once made).
-    () => sigilsFor(Math.round(Math.min(innerWidth, innerHeight) * 0.25)),
+    () => sigilsFor(Math.round(Math.min(innerWidth, fullHeight()) * 0.25)),
   ];
 
   const next = () => {

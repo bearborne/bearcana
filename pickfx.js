@@ -50,8 +50,8 @@ const PickFX = (() => {
     const r = Math.min(devicePixelRatio || 1, 1.5);
     // (Only when the screen has changed: resizing the canvas throws away
     // and remakes its whole picture, a stall at the start of every pick.)
-    if (ctx && W === innerWidth && H === innerHeight && cv.width === Math.round(W * r)) return;
-    W = innerWidth; H = innerHeight;
+    if (ctx && W === innerWidth && H === fullHeight() && cv.width === Math.round(W * r)) return;
+    W = innerWidth; H = fullHeight();
     cv.width = Math.round(W * r); cv.height = Math.round(H * r);
     ctx = cv.getContext("2d");
     ctx.setTransform(r, 0, 0, r, 0, 0);

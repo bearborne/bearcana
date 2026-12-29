@@ -805,7 +805,7 @@ function editAsk() {
 // Resolves as the last grains are going into the deck.
 const DECK_DUST = { fly: 900, stagger: 90, to: 0.5, life: [0.5, 0.7], perPx: LITE ? 40 : 18, most: LITE ? 220 : 480 };
 function cardsDustToDeck(tcards, to, deckW, deckH = deckW * 1.75) {
-  const dpr = PX(1.5), W = innerWidth, H = innerHeight, TAU = Math.PI * 2;
+  const dpr = PX(1.5), W = innerWidth, H = fullHeight(), TAU = Math.PI * 2;
   const r = (a, b) => a + Math.random() * (b - a);
   const clamp = (v) => Math.min(1, Math.max(0, v));
   const smooth = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
@@ -1028,7 +1028,7 @@ async function readingAgain(quick = false) {
     pile.hidden = false;
     pile.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.2, .8, .2, 1)" });
     const d = pile.getBoundingClientRect();
-    const to = d.width ? { x: d.left + d.width / 2, y: d.top + d.height / 2 } : { x: innerWidth / 2, y: innerHeight * 0.85 };
+    const to = d.width ? { x: d.left + d.width / 2, y: d.top + d.height / 2 } : { x: innerWidth / 2, y: fullHeight() * 0.85 };
     const flights = [cardsDustToDeck(S.slots.filter((s) => s.tcard).map((s) => s.tcard), to, d.width || 60, d.height || 105)];
     await Promise.race([Promise.all(flights), wait(2400 + DECK_DUST.fly + 5 * DECK_DUST.stagger)]);
   }

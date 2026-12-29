@@ -239,7 +239,7 @@ const starPassage = (() => {
   const play = (o) => {
     make();
     if (!gl || gl.isContextLost()) { o.burst(); o.open(); o.done(); return; }
-    const W = innerWidth, H = innerHeight, dots = Math.min(devicePixelRatio || 1, 2), far = Math.hypot(W, H) / 2;
+    const W = innerWidth, H = fullHeight(), dots = Math.min(devicePixelRatio || 1, 2), far = Math.hypot(W, H) / 2;
     cv.width = Math.round(W * dots); cv.height = Math.round(H * dots); cv.hidden = false; cv.style.pointerEvents = "auto";
     let clock = 0, prev = 0, travel = 0, burst = false, opened = 0, at = null, over = false, mid = [o.x, o.y];
     const long = o.way === 1 ? TIME.dive * 1.35 : TIME.dive, openAt = TIME.burst + long, partAt = openAt + TIME.hold;

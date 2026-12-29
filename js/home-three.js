@@ -480,7 +480,7 @@
   // Everything that has to be measured, all at once: never while something moves.
   const measure = () => {
     if (!atHome() || home.hidden) return;
-    W = home.clientWidth; const typing = document.activeElement === text && !wide && W === home.clientWidth; if (!typing || !H) H = innerHeight;   // (a phone's keyboard doesn't squash the page)
+    W = home.clientWidth; const typing = document.activeElement === text && !wide && W === home.clientWidth; if (!typing || !H) H = fullHeight();   // (a phone's keyboard doesn't squash the page)
     wide = W >= 700; home.classList.toggle("three-wide", wide); home.classList.toggle("three-short", wide && H < 560); home.style.height = `${H}px`;
     const star = home.querySelector(".title-star").getBoundingClientRect(), top = home.getBoundingClientRect().top; HEAD = Math.round(star.top + star.height / 2 - top);
     FOOT = Math.max(0, safe.offsetHeight - 10); labelH = label.offsetHeight;
@@ -584,7 +584,7 @@
   const landing = (k) => {
     if (k !== 1) return null;
     const o = [...document.querySelectorAll("#skySheet .sky-wheel")].find((n) => n.getClientRects().length), b = o?.getBoundingClientRect();
-    if (!b?.width || b.top + b.height / 2 > innerHeight) return null;
+    if (!b?.width || b.top + b.height / 2 > fullHeight()) return null;
     return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: Math.min(b.width, b.height) * 0.475 };
   };
   // Tapped: its drawing comes apart into stars and you fall through them to the page (js/star-passage.js).

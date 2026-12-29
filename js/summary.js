@@ -2529,7 +2529,7 @@ const summaryParts = (sheet) => [...sheet.querySelectorAll(
   // (a one-card reading's card page: each part of its main column)
   ".card-page .col-main > :not(.meanings), .card-page .meanings > *")];
 // The middle of the great circle behind the spread (or of the screen, without one).
-const circleMiddle = () => (MG.great ? { x: MG.great.cx, y: MG.great.cy } : { x: innerWidth / 2, y: innerHeight * 0.46 });
+const circleMiddle = () => (MG.great ? { x: MG.great.cx, y: MG.great.cy } : { x: innerWidth / 2, y: fullHeight() * 0.46 });
 
 // The summary page arriving through the arcane portal: the page itself is
 // revealed by the widening window, while its pieces are made by burning

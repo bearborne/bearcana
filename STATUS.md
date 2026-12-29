@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-29: the empty strip at the bottom of the iPhone app: the phone reports a height 48 short, so `js/core.js` measures it (`--short`, `fullHeight()`) and every full-screen layer reaches down over it. Checked on the PC with a pretend short phone; not on a phone. Cache tarot-v219, committed and pushed.**
+
 **2026-12-29: new home page in three equal parts, each with its own sky: Astrology (six planets with today's degrees circling a black hole), Tarot (card of the day) and Dream Roarnle (dream box and bear). On a phone a tap brings one part up full screen; on a computer they stand side by side (`js/home-three.js`, replacing `js/home-galaxy.js`; picked from `labs/home-three-parts-mockups-round17.html`). Checked in phone and computer size on the PC; not on a phone. Cache tarot-v218, committed and pushed.**
 
 **2026-12-29: new app icon, "Deep night": a purple tarot card with the app's sleeping bear under a star (picked from `labs/app-icon-amethyst.html`, 9). The old one is `icon-versions/icon@2026-12-29_before-deep-night.svg`. Checked on the PC; not on a phone. The browser tab shows the card alone, no background. Cache tarot-v217, committed and pushed.**
@@ -108,6 +110,7 @@ Short wide windows (not committed, cache tarot-v167): the spread table's fixed g
 All of the above committed and pushed on `feature/icon-editor` (cache tarot-v172), plus: end-of-reading buttons (Reading summary / New reading / Quick reading) smaller on computer screens only.
 
 ## Next
+- Open Dream Roarnle in the iPhone app: is the bottom strip gone?
 - Try the new three-part home page on the real iPhone: is it smooth, reveal a card, open all three parts, type a dream with the keyboard up
 - Do the total test on the real iPhone: `.scratch/astrology-and-dreams/final-phone-test.md` (covers the phone lines below)
 - Tap the house numbers on the birth chart wheel on the real phone: easy to hit, and does the line draw smoothly?

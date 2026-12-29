@@ -38,7 +38,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .screen {
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: calc(100dvh + var(--short, 0px));
   display: flex;
   flex-direction: column;
   padding:
@@ -586,7 +586,7 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
    --rows set by app.js (slotGrid) for any number of cards. Each card is
    as wide as both the width and the height allow, keeping room under
    it for its name and key word (--text-h). */
-#table { height: 100vh; height: 100dvh; min-height: 0; overflow: clip; }
+#table { height: 100vh; height: calc(100dvh + var(--short, 0px)); min-height: 0; overflow: clip; }
 .slots-wrap {
   flex: 1 1 0;
   min-height: 0;
@@ -3379,7 +3379,7 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 .pattern-link { display: block; margin: 0 auto 14px; padding: 8px 14px; }
 /* The home page: three skies, three ways in (js/home-three.js puts every piece
    in place), and the Tarot page, which is the same screen with data-place="tarot" */
-#home[data-place=home] { position: relative; height: 100vh; height: 100dvh; min-height: 0; padding: 0; overflow: hidden; touch-action: none; }
+#home[data-place=home] { position: relative; height: 100vh; height: calc(100dvh + var(--short, 0px)); min-height: 0; padding: 0; overflow: hidden; touch-action: none; }
 #home[data-place=home] :is(.place-bar, .spread-list, .home-links, .options),
 #home[data-place=tarot] :is(.home-head, .doors, .gear, .three-sky, .title-sky, .three-stars) { display: none; }
 /* the title's own sky ends in one clean line, right at the title's separator */
@@ -3479,7 +3479,7 @@ html:not(.back-ready) .doors { opacity: 0; }
 .copy-note {
   position: fixed;
   left: 50%;
-  bottom: calc(28px + env(safe-area-inset-bottom));
+  bottom: calc(28px + env(safe-area-inset-bottom) - var(--short, 0px));
   transform: translateX(-50%);
   padding: 8px 16px;
   color: var(--gold);
@@ -4549,3 +4549,8 @@ html:not(.back-ready) .doors { opacity: 0; }
 #table .bar .home-icon { display: inline-flex; align-items: center; color: var(--muted); transition: color .2s; }
 #table .bar .home-icon:is(:hover, :focus-visible) { color: var(--gold); }
 #table .bar .home-icon svg { display: block; }
+
+/* An iPhone's home screen can say the app is shorter than the screen (--short,
+   js/core.js): every full-screen layer reaches down over the strip left out. */
+.sky, .magic, .pickfx, .fly, .great-hole, .dawn-halo { bottom: auto; height: calc(100% + var(--short, 0px)); }
+.overlay, .sheet, .thread-strip { bottom: calc(-1 * var(--short, 0px)); }

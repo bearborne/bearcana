@@ -40,7 +40,7 @@ function flyingCopy(src, z, look = src) {
 // Times are the portal's (s, in its own seconds: see arcanePortal).
 const PORTAL_DUST = { from: 0.12, stagger: 0.07, crumble: 0.5, fall: [0.45, 0.7], by: 1.25, perPx: LITE ? 30 : 14, most: LITE ? 260 : 520 };
 function cardsToDust(src, C, dpr) {
-  const W = innerWidth, H = innerHeight, TAU = Math.PI * 2;
+  const W = innerWidth, H = fullHeight(), TAU = Math.PI * 2;
   const r = (a, b) => a + Math.random() * (b - a);
   const smooth = (v) => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
   const twist = Math.random() < 0.5 ? -1 : 1;
@@ -299,7 +299,7 @@ function portalTints(p) {
 }
 
 function arcanePortal(points, open) {
-  const W = innerWidth, H = innerHeight;
+  const W = innerWidth, H = fullHeight();
   // On the table, the portal is the great circle already turning behind the
   // spread: it takes it over where it is, as it is, and the table stops
   // drawing its own until the portal is done. From the History there is no

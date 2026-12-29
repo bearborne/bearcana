@@ -15,7 +15,7 @@
 // Returns { end } (ms from now until it's all over) and stop().
 const BURN_FX = { fly: 380, build: 560 };
 function burnFronts(parts, C, { mode = "build", at = 0, fly = BURN_FX.fly, build = BURN_FX.build, host = document.body, z = 9600, flare = true, flash = null, glow: G = 1 } = {}) {
-  const W = innerWidth, H = innerHeight, TAU = Math.PI * 2;
+  const W = innerWidth, H = fullHeight(), TAU = Math.PI * 2;
   const burning = mode === "burn";
   const r = (a, b) => a + Math.random() * (b - a);
   const smooth = (v) => v * v * (3 - 2 * v);

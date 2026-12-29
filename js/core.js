@@ -4,6 +4,21 @@
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// On an iPhone's home screen the app can be told it is shorter than the screen,
+// by the height of the clock's bar, which left an empty strip at the bottom.
+// The missing piece is measured and given back: --short in the styles, and
+// fullHeight() in place of innerHeight everywhere.
+const shortBy = () => {
+  if (!navigator.standalone) return 0;
+  const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
+  const [w, h] = innerWidth > innerHeight ? [b, a] : [a, b], gap = Math.round(h - innerHeight);
+  return Math.abs(innerWidth - w) < 2 && gap > 0 && gap <= 70 ? gap : 0;   // (more than that is a keyboard)
+};
+const fullHeight = () => innerHeight + shortBy();
+const giveBack = () => document.documentElement.style.setProperty("--short", `${shortBy()}px`);
+giveBack();
+addEventListener("resize", giveBack);   // (first in line: the pages measure themselves after it)
+
 // A little life in every movement: n give or take `amt` (12% by default),
 // so no two flips, fans or flights play out exactly alike.
 const vary = (n, amt = 0.12) => n * (1 + (Math.random() * 2 - 1) * amt);
@@ -551,7 +566,7 @@ function runeRing(C, R = 100) {
   return ring;
 }
 // How far from C the farthest corner of the screen is.
-const reachFrom = (C) => Math.hypot(Math.max(C.x, innerWidth - C.x), Math.max(C.y, innerHeight - C.y)) + 20;
+const reachFrom = (C) => Math.hypot(Math.max(C.x, innerWidth - C.x), Math.max(C.y, fullHeight() - C.y)) + 20;
 // Where an element sits on screen: its middle, and the radius of a ring around it.
 function ringAround(node) {
   const b = node.getBoundingClientRect();
@@ -598,7 +613,7 @@ function holeWindow(sheet, C, ms, delay, radius, pull, outside = false) {
   // faded each frame: no full-screen gradient painted again every frame.
   // The lens's blur is only kept while the ring is small enough for it to be
   // cheap; wider, it just brightens what's behind.
-  const wide = Math.min(innerWidth, innerHeight) * 1.1;
+  const wide = Math.min(innerWidth, fullHeight()) * 1.1;
   let blurred = true;
   const draw = (u) => {
     const R = Math.max(0, radius(u)), p = Math.min(1, Math.max(0, pull(u)));
@@ -698,7 +713,7 @@ async function holeClose(sheet, node, look = node, glow = node, speed = 1.5) {
   sheet.getBoundingClientRect();   // (frozen before it starts to move)
   const here = !!(node?.isConnected && node.getClientRects().length);
   const b = here ? node.getBoundingClientRect() : null;
-  const C = b ? { x: b.left + b.width / 2, y: b.top + b.height / 2 } : { x: innerWidth / 2, y: innerHeight / 2 };
+  const C = b ? { x: b.left + b.width / 2, y: b.top + b.height / 2 } : { x: innerWidth / 2, y: fullHeight() / 2 };
   const hr = b ? holeSize(b) : 40;
   if (here) node.style.visibility = "hidden";
   const far = reachFrom(C) * 1.02, IN = OPEN_FX.inMs / speed, GONE = OPEN_FX.goneMs / speed, BACK = 460 / speed, total = GONE + BACK;
