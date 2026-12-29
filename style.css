@@ -243,9 +243,9 @@ html.title-fading .home-head h1 { transition: opacity .5s ease-out; will-change:
 /* The night sky behind the home screen */
 .sky {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
   width: 100%;
-  height: 100%;
+  height: calc(100% + var(--short, 0px));   /* (--short: the last lines of this file) */
   pointer-events: none;
 }
 #home > :not(.sky) { position: relative; }
@@ -3383,7 +3383,7 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 #home[data-place=home] :is(.place-bar, .spread-list, .home-links, .options),
 #home[data-place=tarot] :is(.home-head, .doors, .gear, .three-sky, .title-sky, .three-stars) { display: none; }
 /* the title's own sky ends in one clean line, right at the title's separator */
-.three-sky { top: var(--head, 60px); height: calc(100% - var(--head, 60px)); opacity: 0; transition: opacity 1s ease-out; }
+.three-sky { top: var(--head, 60px); height: calc(100% + var(--short, 0px) - var(--head, 60px)); opacity: 0; transition: opacity 1s ease-out; }
 .three-sky.lit { opacity: 1; }
 .title-sky { height: var(--head, 60px); background: radial-gradient(34% 62% at 50% 50%, rgba(122, 84, 42, .3), transparent), radial-gradient(22% 90% at 18% 70%, rgba(90, 62, 34, .16), transparent), radial-gradient(26% 80% at 80% 20%, rgba(90, 62, 34, .14), transparent), #0b0910; }
 #home[data-place=home] > .home-head { position: absolute; z-index: 2; left: 0; right: 0; top: 0; margin: calc(env(safe-area-inset-top) + 16px) 0 0; pointer-events: none; }
@@ -4551,6 +4551,7 @@ html:not(.back-ready) .doors { opacity: 0; }
 #table .bar .home-icon svg { display: block; }
 
 /* An iPhone's home screen can say the app is shorter than the screen (--short,
-   js/core.js): every full-screen layer reaches down over the strip left out. */
-.sky, .magic, .pickfx, .fly, .great-hole, .dawn-halo { bottom: auto; height: calc(100% + var(--short, 0px)); }
+   js/core.js): every full-screen layer reaches down over the strip left out (the skies: see
+   .sky, as some of them cover only part of the screen). */
+.magic, .pickfx, .fly, .great-hole, .dawn-halo { bottom: auto; height: calc(100% + var(--short, 0px)); }
 .overlay, .sheet, .thread-strip { bottom: calc(-1 * var(--short, 0px)); }

@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-29: the home page's three skies are back: the gap fix (v219) had stretched the title band over them (`.sky` in `style.css`). Checked in phone and computer size on the PC. Cache tarot-v220, committed and pushed. The bottom gap is gone on the home page on the real iPhone.**
+
 **2026-12-29: the empty strip at the bottom of the iPhone app: the phone reports a height 48 short, so `js/core.js` measures it (`--short`, `fullHeight()`) and every full-screen layer reaches down over it. Checked on the PC with a pretend short phone; not on a phone. Cache tarot-v219, committed and pushed.**
 
 **2026-12-29: new home page in three equal parts, each with its own sky: Astrology (six planets with today's degrees circling a black hole), Tarot (card of the day) and Dream Roarnle (dream box and bear). On a phone a tap brings one part up full screen; on a computer they stand side by side (`js/home-three.js`, replacing `js/home-galaxy.js`; picked from `labs/home-three-parts-mockups-round17.html`). Checked in phone and computer size on the PC; not on a phone. Cache tarot-v218, committed and pushed.**
