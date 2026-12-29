@@ -699,6 +699,7 @@ function playGreatHole(snap, dpr, colours = null, cardRects = [], way = HOME_WAY
 function homeParts() {
   const home = $("home");
   return [home.querySelector(".home-head"), $("floatDeck"), $("cotd"), home.querySelector(".home-sub"),
+    ...home.querySelectorAll(".doors > :not(.planets), .planets > *"),
     ...$("spreadList").children, ...(home.querySelector(".home-links")?.children || []), ...$("options").children]
-    .filter((p) => p && p.getClientRects().length);
+    .filter((p) => p && p.getClientRects().length && getComputedStyle(p).visibility !== "hidden");
 }

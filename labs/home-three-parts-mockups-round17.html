@@ -1,0 +1,1235 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home page in three parts: buttons of starlight</title>
+<!-- Made to choose from; the app doesn't use this page. The buttons and the wheel are copies of js/home-galaxy.js and js/sky.js as they were on 2026-12-29.
+     ?sep=1 & lay=cols|both (& open=0|1|2 starts with that part big) shows one version alone. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Noto+Sans+Symbols&family=Literata:opsz,wght@7..72,400&display=swap">
+<link rel="stylesheet" href="../style.css">
+<style>
+html, body { height: 100%; min-height: 0; overflow: hidden; }
+/* the chooser */
+#shell { height: 100dvh; display: flex; flex-direction: column; }
+#shell nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; padding: 8px 12px; border-bottom: 1px solid rgba(201,169,110,.25); }
+#shell nav div { display: flex; gap: 4px; }
+#shell nav button { padding: 8px 12px; background: none; border: 0; border-bottom: 1px solid transparent; color: var(--muted); font: 1rem var(--read); white-space: nowrap; }
+#shell nav button.on { color: var(--gold); border-color: var(--gold); }
+#stage { flex: 1; min-height: 0; display: flex; justify-content: center; gap: 34px; overflow: auto; }
+#stage iframe { border: 0; width: 100%; height: 100%; display: block; }
+#stage figure { margin: 14px 0; flex: none; display: flex; flex-direction: column; }
+#stage figure iframe { width: 375px; height: 740px; border: 1px solid rgba(201,169,110,.35); border-radius: 22px; }
+#stage figcaption { text-align: center; padding: 0 0 8px; font: 1rem var(--read); color: var(--gold); }
+@media (max-width: 700px) { #shell nav { gap: 0 8px; padding: 2px 4px; } #shell nav button { padding: 8px 7px; font-size: .86rem; } }
+
+/* the home page */
+#page { position: fixed; inset: 0; }
+#page > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#parts { position: absolute; inset: 0; display: flex; }
+.part { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+.above { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.way { position: relative; flex: none; padding: 0; background: none; border: 0; outline-offset: 6px; --m: clamp(150px, 21vh, 200px); }
+.way i { display: block; width: var(--m); height: var(--m); }
+.way canvas { position: absolute; left: calc(var(--m) * -.3); top: calc(var(--m) * -.3); width: calc(var(--m) * 1.6); height: calc(var(--m) * 1.6); pointer-events: none; }
+.way span { display: block; position: relative; margin-top: 6px; font: 1.45rem/1.2 "IM Fell English SC", serif; letter-spacing: .06em; color: #e6ca90; text-shadow: 0 0 6px #08060d, 0 0 14px #08060d, 0 1px 2px #08060d; white-space: nowrap; }
+.home-head { position: absolute; z-index: 2; left: 0; right: 0; top: 0; margin: 20px 0 0; pointer-events: none; }
+.gear { position: absolute; right: 14px; top: 14px; z-index: 3; width: 44px; height: 44px; padding: 0; background: none; border: 0; color: var(--gold); }
+
+.today { position: relative; display: grid; justify-items: center; }
+.today img { display: block; width: var(--c); border-radius: 6px; box-shadow: 0 0 22px 3px rgba(255,214,130,.38), 0 8px 24px rgba(0,0,0,.5); }
+.today .cotd { margin: 12px 0 0; }
+.fd-word { font-size: 1.05rem; left: var(--l); top: var(--tt); }
+.now { display: grid; justify-items: center; width: 100%; }
+.now .sky-wheel { width: var(--w); max-width: none; margin: 0; }
+.now .w-tick { stroke-width: 1.2; }
+.cap { text-align: center; margin-top: 8px; }
+.cap b, .dreambox b { display: block; font: 400 1.25rem/1.2 var(--serif); letter-spacing: .05em; color: #f3dfae; text-shadow: 0 0 14px rgba(201,169,110,.4), 0 1px 3px #000; }
+.cap small, .dreambox small { display: block; margin-top: 3px; font: .92rem/1.35 var(--read); color: #d6c9ae; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.dreambox { display: flex; flex-direction: column; align-items: center; text-align: center; width: var(--b); }
+.dreambox textarea { display: block; width: 100%; height: var(--bh); margin: 12px 0; padding: 14px 16px; resize: none; background: rgba(12,10,22,.5); color: var(--ink); border: 1px solid rgba(201,169,110,.5); border-radius: 4px; outline: 0; font: 1.05rem/1.6 var(--read); user-select: text; -webkit-user-select: text; transition: border-color .3s, box-shadow .3s; }
+.dreambox textarea:focus { border-color: #e6ca90; box-shadow: 0 0 26px rgba(230,202,144,.16); }
+.dreambox textarea::placeholder { color: #b9af9a; font-style: italic; opacity: 1; }
+.dreambox .pill { padding: 9px 24px; font-size: 1rem; background: rgba(12,10,22,.35); }
+.short { display: none; }
+
+/* three side by side, on a computer */
+.cols .way canvas { left: calc(50% - var(--m) * .8 - var(--wide, 0px)); width: calc(var(--m) * 1.6 + var(--wide, 0px) * 2); }
+.cols .part.dream .way { --m: clamp(180px, 27vh, 250px); }
+.cols .part.dream { --bh: 26vh; }
+.cols #parts { top: var(--head, 138px); }   /* (HEAD: the title keeps a band of its own) */
+.cols .part { padding: 14px 12px 26px; }
+.cols .part.tarot { --c: min(18vh, 10.5vw); }
+.cols .home-head { margin-top: 24px; }
+.cols .bear-stars { width: 120px; height: 42px; }
+.cols { --c: min(24vh, 11.5vw); --w: min(39vh, 23vw); --b: min(21rem, 25vw); --bh: 30vh; }
+
+.look2.cols:not(.narrow) .home-head { margin-top: 52px; }
+.look2.cols:not(.narrow) .bear-stars { width: 120px; height: 42px; }
+.look2.cols:not(.narrow) .part { padding: 62px 12px 40px; }
+.look2.cols:not(.narrow) .part.sky { padding-top: 172px; }
+.look2.cols:not(.narrow) { --w: min(37vh, 25vw); }
+
+/* the same, squeezed on to a phone */
+.narrow.cols { --c: 84px; --w: 121px; --b: 108px; --bh: 190px; }
+.narrow .home-head { margin-top: 16px; }
+.narrow .bear-stars { display: none; }
+.narrow .home-head h1 { font-size: 1.9rem; }
+.narrow .gear { top: 12px; right: 8px; }
+.narrow .fd-word, .narrow .long { display: none; }
+.narrow .short { display: block; }
+.narrow.cols .part, .narrow.cols .part.sky { padding: 90px 2px 26px; }
+.narrow.cols .way { --m: 96px; }
+.narrow.cols .way span { font-size: 1rem; letter-spacing: .02em; }
+.narrow.cols .cap b, .narrow.cols .dreambox b, .narrow.cols .cotd-name { font-size: .98rem; letter-spacing: 0; }
+.narrow.cols .cap small, .narrow.cols .dreambox small { font-size: .78rem; }
+.narrow.cols .cotd { padding: 0; }
+.narrow.cols .cotd-sub { letter-spacing: .06em; font-size: .62rem; }
+.narrow.cols .cotd-line { width: 90px; }
+.narrow.cols .cotd-say { font-size: .8rem; max-width: 112px; }
+.narrow.cols .dreambox textarea { padding: 8px; font-size: .9rem; line-height: 1.45; }
+.narrow.cols .dreambox .pill { padding: 8px 14px; font-size: .88rem; }
+
+/* one on top of the other, all on one screen */
+.stack #parts { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); }   /* (thirds of the whole screen: the title lies over the first one) */
+.stack .part.tarot { padding-top: 62px; }
+.stack .part { flex-direction: row-reverse; padding: 0 10px 0 6px; }
+.stack .above { flex: 1; height: 100%; }
+.stack .way { width: 40%; display: grid; justify-items: center; --m: 118px; }
+.stack .way canvas { left: calc(50% - var(--m) * .8); }
+.stack .way span { font-size: 1.12rem; letter-spacing: .03em; margin-top: 2px; }
+.stack { --c: 88px; --w: 172px; --b: 206px; --bh: 104px; }
+.stack .today .cotd { margin-top: 5px; padding: 0; }
+.stack .cotd-say, .stack .cotd-line { display: none; }
+.stack .cap { margin-top: 0; }
+.stack .cap b { display: none; }
+.stack .cap small { font-size: .82rem; margin-top: 2px; }
+.stack .dreambox textarea { margin: 7px 0; padding: 9px 12px; font-size: .95rem; line-height: 1.45; }
+.stack .dreambox small { display: none; }
+.stack .dreambox b { font-size: 1.05rem; }
+.stack .dreambox .pill { padding: 7px 20px; font-size: .92rem; }
+
+.look2.stack { --w: 150px; }
+.look2.narrow.cols .way span { font-size: .9rem; letter-spacing: 0; }
+
+.stack { --c: 88px; --w: 168px; --bh: 100px; }
+
+/* tap a part and it grows, the other two wait as buttons */
+.grow .part { transition: flex-grow .6s cubic-bezier(.3,.7,.2,1); }
+.grow[data-open] .part { flex-grow: 1; flex-direction: column; justify-content: center; }
+.grow[data-open] .part:not(.open) .above { display: none; }
+.grow[data-open] .part:not(.open) .way { --m: 72px; width: auto; }
+.grow[data-open] .part:not(.open) .way span { font-size: 1.05rem; margin-top: 0; }
+.grow[data-open] .part.open { flex-grow: 4.1; padding: 12px 16px 10px; --c: 124px; --w: 240px; --b: 290px; --bh: 150px; }
+.grow[data-open] .part.open .way { width: auto; --m: 112px; }
+.grow[data-open] .part.open .above { animation: sky-fade .7s ease-out both; }
+
+/* each nearly a screen tall, one under the other */
+.scroll #parts { flex-direction: column; overflow-y: auto; scroll-snap-type: y proximity; scrollbar-width: none; }
+.scroll #parts::-webkit-scrollbar { display: none; }
+.scroll .home-head { position: static; flex: none; margin: 16px 0 0; }
+.scroll .part { flex: 0 0 84%; scroll-snap-align: center; padding: 22px 16px 26px; }
+.scroll { --c: 150px; --w: 290px; --b: 296px; --bh: 190px; }
+.scroll .way { --m: 142px; }
+
+.way small { display: none; }
+/* a dream starts as one line; tapped, it opens into a page to write on */
+.stack:not(.writing) .dreambox b, .stack:not(.writing) .dreambox .pill { display: none; }
+.stack:not(.writing) .dreambox textarea { height: 42px; margin: 0; padding: 8px 4px; overflow: hidden; text-align: center; background: none; border: 0; border-bottom: 1px solid; border-image: linear-gradient(90deg, transparent, rgba(230,202,144,.75), transparent) 1; font-size: 1.05rem; line-height: 1.5; text-shadow: 0 1px 3px #000, 0 0 10px #08060d; }
+.stack:not(.writing) .dreambox textarea::placeholder { color: #e4d6b6; }
+#done { display: none; }
+.writing #parts { z-index: 5; }
+.writing .part.dream { position: fixed; inset: 0; z-index: 5; display: block; padding: 70px 22px 20px; background: rgba(9,12,24,.5); animation: sky-fade .35s ease-out both; }
+.writing .part.dream .way { display: none; }
+.writing .part.dream .above { height: auto; }
+.writing .dreambox { width: 100%; }
+.writing .dreambox b { font-size: 1.4rem; }
+.writing .dreambox small { display: block; }
+.writing .dreambox textarea { height: 44vh; margin: 18px 0; font-size: 1.1rem; line-height: 1.6; }
+.writing #done { display: block; position: fixed; z-index: 6; left: 10px; top: 14px; padding: 10px; background: none; border: 0; color: var(--gold); font: 1rem var(--read); }
+.writing .part:not(.dream), .writing .home-head, .writing .gear { visibility: hidden; }
+
+/* one screen, less on it */
+.lines { --c: clamp(78px, 11.6vh, 100px); --w: 178px; --b: 196px; }
+.lines .part { padding: 0 14px 0 10px; }
+.lines .part.tarot { --m: 96px; }
+.lines .part.tarot .way { --m: 98px; }
+.lines .way { --m: 108px; }
+.lines .cap, .lines .cotd-sub { display: none; }
+.lines .today .cotd { margin-top: 8px; }
+.lines .cotd-name { font-size: 1rem; }
+
+/* one thing each: the card, the chart and the bear are the buttons */
+.ones .part { display: grid; place-items: center; padding: 0; }
+.ones .tarot { --c: 62px; }
+.ones .tarot .way { --m: 132px !important; }
+.ones .above, .ones .way { grid-area: 1 / 1; }
+.ones .above { height: auto; pointer-events: none; z-index: 1; margin-bottom: 44px; }
+.ones .cotd, .ones .cap { display: none; }
+.ones { --c: 76px; --w: 166px; --b: 250px; }
+.ones .way { width: 100%; --m: 164px; }
+.ones .way span { margin-top: -8px; font-size: 1.25rem; }
+.ones .way small { display: block; position: relative; margin-top: 1px; font: .86rem/1.3 var(--read); color: #d6c9ae; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.ones .way u { text-decoration: none; }
+.ones .tarot .way canvas { left: calc(50% - var(--m) * .86); top: calc(var(--m) * -.38); width: calc(var(--m) * 1.72); height: calc(var(--m) * 1.72); }
+.ones .sky .way canvas { display: none; }
+.ones .sky .way span { margin-top: 4px; }
+.ones .part.dream { display: flex; flex-direction: column-reverse; justify-content: center; gap: 2px; }
+.ones .dream .above { flex: none; margin: 0; pointer-events: auto; }
+.ones .dream .way { --m: 116px; }
+.ones .dream .way span { margin-top: 0; }
+.ones .dream .way small { display: none; }
+
+/* one big, and the three buttons always in reach below it */
+#bar { display: none; }
+.tabs #bar { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; padding: 14px 4px 16px; }
+.tabs #bar::before { content: ""; position: absolute; left: 8%; right: 8%; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(201,169,110,.55), transparent); }
+.tabs #bar .way { --m: 84px; opacity: .5; transition: opacity .4s; }
+.tabs #bar .way.on { opacity: 1; }
+.tabs #bar .way span { font-size: 1.02rem; letter-spacing: .02em; margin-top: 4px; }
+.tabs #bar .way.on::after { content: ""; position: absolute; left: 50%; top: -17.5px; width: 6px; height: 6px; margin-left: -3px; transform: rotate(45deg); background: #f3dfae; box-shadow: 0 0 9px 2px rgba(255,220,150,.7); }
+.tabs.swipe .part { padding: 84px 18px 152px; }
+.tabs #dots { display: none; }
+.tabs.swipe { --c: 176px; --w: 330px; --b: 310px; --bh: 230px; }
+
+/* the six planets: each its name, and where it is now */
+.planets { position: relative; width: 0; height: 0; }
+.planets > div { position: absolute; left: 0; top: 0; width: 130px; text-align: center; transform: translate(-50%, -50%) translate(var(--x), var(--y)); }
+.planets b { display: block; position: relative; font: 400 calc(var(--pt) * 1.36)/1.1 "IM Fell English SC", serif; letter-spacing: .06em; color: #ecc98a; text-shadow: 0 0 6px #08060d, 0 0 14px #08060d, 0 1px 2px #08060d; }
+.planets small { display: block; font: calc(var(--pt) * .96)/1.25 var(--read); color: #d9d3e6; text-shadow: 0 1px 3px #000, 0 0 8px #000; white-space: nowrap; }
+.cols .planets { margin: calc(var(--w) * .62) 0 calc(var(--w) * .64); }
+.cols .part.sky { order: -1; }
+
+.planets > div { will-change: transform; }
+.both > .planets { z-index: 2; }   /* (over the Astrology button, so the hole gets its own tap) */
+/* the way in to Astrology: the app's lesser black hole, at the heart of the planets */
+.hole { position: absolute; left: 0; top: 0; width: calc(var(--hr) * 2 + 18px); height: calc(var(--hr) * 2 + 18px); padding: 0; transform: translate(-50%, -50%); background: none; border: 0; border-radius: 50%; pointer-events: auto; cursor: pointer; --hr: 20px; }
+.hole canvas { position: absolute; left: 50%; top: 50%; width: 224px; height: 224px; margin: -112px 0 0 -112px; pointer-events: none; transition: scale .4s ease-out; }
+/* a thin gold ring round it like every other button; now and then the ring sends out a ripple */
+.hole::before, .hole::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(236,201,138,.75); border-radius: 50%; }
+.hole::after { animation: hole-call 3.6s ease-out infinite; }
+@keyframes hole-call { 0%, 35% { transform: scale(1); opacity: 0; } 45% { opacity: .8; } 100% { transform: scale(1.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hole::after { animation: none; } }
+.hole:hover canvas, .hole:focus-visible canvas { scale: 1.1; }
+.hole:active { scale: .94; }
+
+/* all three, and one big: every piece is placed by hand (place(), below), so it can glide from one to the other */
+.both { touch-action: none; }
+.both #parts { display: none; }
+.both > .it { position: absolute; left: 0; top: 0; margin: 0; will-change: transform; }
+.both > .way { z-index: 1; width: auto; --fs: 1.25rem; }
+.both > .way span { font-size: var(--fs); margin-top: 0; letter-spacing: .03em; }
+.both > .way small { display: block; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap; font: .86rem/1.3 var(--read); color: #d6c9ae; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.both > .way u { text-decoration: none; }
+.both > .way .mini { position: absolute; left: 50%; top: calc(var(--m) / 2); transform: translate(-50%, -50%); width: auto; border-radius: 3px; box-shadow: 0 0 10px 1px rgba(255,214,130,.45); }
+.both > .way canvas { left: calc(50% - var(--m) * .8 - var(--wide, 0px)); width: calc(var(--m) * 1.6 + var(--wide, 0px) * 2); }   /* (the name can be wider than its picture) */
+.both > .way.t canvas { left: calc(50% - var(--m) * 1.04 - var(--wide, 0px)); top: calc(var(--m) * -.54); width: calc(var(--m) * 2.08 + var(--wide, 0px) * 2); height: calc(var(--m) * 2.08); }
+.both > img.it { z-index: 2; width: 150px; border-radius: 6px; box-shadow: 0 0 22px 3px rgba(255,214,130,.38), 0 8px 24px rgba(0,0,0,.5); pointer-events: none; }
+.both > .sky-wheel { z-index: 2; width: 290px; max-width: none; pointer-events: none; }
+.both > .info { z-index: 2; width: 320px; display: grid; justify-items: center; }
+.both > .info .cotd { margin: 0; }
+.both > .info .cap { margin: 0; }
+.both > .info .open { margin-top: 14px; }
+.both .open, .both .all { padding: 10px 22px; font-size: 1rem; background: rgba(12,10,22,.35); }
+.both > .info .row .pill { margin: 0; padding: 10px 20px; }
+.both > .info .row { display: flex; justify-content: center; gap: 12px; }
+.both > .info .dreambox { width: 300px; }
+.both > .info .dreambox textarea { height: var(--bh); }
+.both > .info .dreambox small { display: block; }
+.both > .ask { z-index: 2; width: 260px; height: 44px; padding: 0 0 2px; background: none; border: 0; border-bottom: 1px solid; border-image: linear-gradient(90deg, transparent, rgba(230,202,144,.75), transparent) 1; color: #e4d6b6; font: italic 1.05rem var(--read); text-shadow: 0 1px 3px #000, 0 0 10px #08060d; }
+.both > .back { z-index: 4; left: 8px; top: 12px; height: 44px; padding: 0 10px; background: none; border: 0; color: var(--gold); font: 1rem var(--read); }
+.both > .rail { z-index: 1; left: 8%; right: 8%; top: auto; bottom: 146px; height: 1px; background: linear-gradient(90deg, transparent, rgba(201,169,110,.55), transparent); }
+.both > .bead { z-index: 1; width: 6px; height: 6px; background: #f3dfae; box-shadow: 0 0 9px 2px rgba(255,220,150,.7); }
+.say { position: absolute; z-index: 6; left: 50%; top: 74px; transform: translateX(-50%); padding: 9px 16px; white-space: nowrap; background: rgba(12,10,22,.92); border: 1px solid rgba(201,169,110,.4); border-radius: 4px; color: #f3dfae; font: .95rem var(--read); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.say.on { opacity: 1; }
+.both .home-head h1 { font-size: 1.75rem; }
+
+/* one screen each, swiped */
+.swipe #parts { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.swipe #parts::-webkit-scrollbar { display: none; }
+.swipe .part { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; padding: 88px 16px 54px; }
+.swipe:not(.tabs) { --c: 158px; --w: 316px; --b: 290px; --bh: 190px; }
+.swipe:not(.tabs) .way { --m: 148px; }
+#dots { position: absolute; left: 0; right: 0; bottom: 6px; z-index: 3; display: none; justify-content: center; }
+.swipe:not(.tabs) #dots { display: flex; }
+#dots button { width: 44px; height: 40px; padding: 0; background: none; border: 0; }
+#dots button::after { content: ""; display: block; width: 7px; height: 7px; margin: auto; transform: rotate(45deg); border: 1px solid var(--gold); }
+#dots .on::after { background: #f3dfae; box-shadow: 0 0 8px #f3dfae; }
+/* the buttons: a name between two threads of gold that fade away at their ends, a star at each side, and now and then a light runs along the threads */
+#page .pill { position: relative; min-height: 48px; padding: 11px 32px 12px; border: 0; border-radius: 0; box-shadow: none; overflow: hidden; color: #ecc98a; font: 1.2rem/1.2 "IM Fell English SC", serif; letter-spacing: .06em; white-space: nowrap; text-shadow: 0 0 6px #08060d, 0 1px 2px #08060d; transition: color .3s, scale .2s;
+  background: linear-gradient(90deg, transparent, rgba(236,201,138,.85) 30% 70%, transparent) 50% 0 / 100% 1px no-repeat, linear-gradient(90deg, transparent, rgba(236,201,138,.85) 30% 70%, transparent) 50% 100% / 100% 1px no-repeat, radial-gradient(closest-side, rgba(10,7,18,.5), transparent) 50% 50% / 100% 100% no-repeat; }
+#page .pill::before { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill='%23f3dfae' d='M7 0 L8.1 5.9 L14 7 L8.1 8.1 L7 14 L5.9 8.1 L0 7 L5.9 5.9Z'/%3E%3C/svg%3E") 7px 50% / 13px 13px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill='%23f3dfae' d='M7 0 L8.1 5.9 L14 7 L8.1 8.1 L7 14 L5.9 8.1 L0 7 L5.9 5.9Z'/%3E%3C/svg%3E") calc(100% - 7px) 50% / 13px 13px no-repeat; animation: pill-star 3.4s ease-in-out infinite; }
+#page .pill::after { content: ""; position: absolute; left: 0; top: 0; width: 46px; height: 100%; background: radial-gradient(closest-side, #fff6dc, transparent) 0 -2px / 100% 5px no-repeat, radial-gradient(closest-side, #fff6dc, transparent) 0 calc(100% + 2px) / 100% 5px no-repeat; transform: translateX(-60px); animation: pill-light 5.5s ease-in-out infinite; }
+#page .pill:hover, #page .pill:focus-visible { color: #fff0cd; text-shadow: 0 0 14px rgba(255,220,150,.75), 0 1px 2px #08060d; }
+#page .pill:active { scale: .96; color: #fff0cd; }
+#page .row { gap: 10px; }
+#page .row .pill { padding: 11px 26px 12px; font-size: 1.1rem; }
+@keyframes pill-star { 50% { opacity: .45; } }
+@keyframes pill-light { 0%, 45% { transform: translateX(-60px); } 100% { transform: translateX(260px); } }
+@media (prefers-reduced-motion: reduce) { #page .pill::before, #page .pill::after { animation: none; } }
+</style></head><body>
+<script src="../astronomy.js"></script>
+<script>
+const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.search), SEP = +q.get("sep"), LOOK = 1;
+const LOOKS = ["Emblems", "Little globes", "Little cards", "Star pictures"], LAYS = [["both", "As it opens"], ["both&open=0", "After a tap on Astrology"]];
+if (!SEP) {
+  // ── The chooser ──
+  document.body.innerHTML = `<div id="shell"><nav></nav><div id="stage"></div></div>`;
+  const phone = innerWidth < 700, S = { look: 1, view: phone ? "both" : "phone" }, nav = document.querySelector("nav");
+  const draw = () => {
+    const views = phone ? [["both", "Phone"], ["cols", "Computer"]] : [["computer", "Computer"], ["phone", "Phone"]];
+    nav.innerHTML = `<div>${views.map(([v, n]) => `<button data-view="${v}" class="${S.view === v ? "on" : ""}">${n}</button>`).join("")}</div>`;
+    const f = (lay) => `<iframe title="Mockup" src="?sep=1&sym=${S.look}&lay=${lay}"></iframe>`;
+    $("stage").innerHTML = S.view === "phone" ? LAYS.map(([l, n], i) => `<figure><figcaption>${n}</figcaption>${f(l)}</figure>`).join("") : f(S.view === "computer" ? "cols" : S.view);
+  };
+  nav.addEventListener("click", (e) => { const d = e.target.dataset; if (d.look) S.look = +d.look; else if (d.view) S.view = d.view; else return; draw(); });
+  draw();
+} else {
+document.documentElement.classList.add("title-ready", "back-ready");
+const LAY = q.get("lay") || "cols";
+document.body.innerHTML = `<div id="page" class="${{ lines: "stack lines", ones: "stack ones", tabs: "swipe tabs" }[LAY] || LAY}"><canvas id="bg"></canvas><canvas id="fx"></canvas>
+    <header class="home-head">
+      <!-- Scorpius, over the name: its claws on the right, Antares at its heart, the tail curling up on the left -->
+      <svg class="bear-stars" viewBox="-4 -4 158 55" aria-hidden="true">
+        <polyline class="bear-line" points="150.0,0.0 132.9,4.4 109.5,7.0 89.6,11.5 71.9,18.0 57.9,27.7 45.3,38.8 32.6,47.1 18.4,40.9 5.2,26.3 0.0,7.2 18.3,0.0 22.3,10.2"/>
+        <polyline class="bear-line" points="142.0,19.2 109.5,7.0"/>
+        <polyline class="bear-line" points="134.3,30.7 109.5,7.0"/>
+        <circle cx="150.0" cy="0.0" r="1.8" style="animation-delay:-0.00s"/><circle cx="132.9" cy="4.4" r="1.4" style="animation-delay:-0.53s"/><circle cx="142.0" cy="19.2" r="1.7" style="animation-delay:-1.06s"/><circle cx="134.3" cy="30.7" r="1.6" style="animation-delay:-1.59s"/><circle cx="109.5" cy="7.0" r="2.3" class="heart" style="animation-delay:-2.12s"/><circle cx="89.6" cy="11.5" r="1.7" style="animation-delay:-2.65s"/><circle cx="71.9" cy="18.0" r="1.4" style="animation-delay:-3.18s"/><circle cx="57.9" cy="27.7" r="1.4" style="animation-delay:-0.31s"/><circle cx="45.3" cy="38.8" r="1.4" style="animation-delay:-0.84s"/><circle cx="32.6" cy="47.1" r="1.8" style="animation-delay:-1.37s"/><circle cx="18.4" cy="40.9" r="1.4" style="animation-delay:-1.90s"/><circle cx="5.2" cy="26.3" r="1.4" style="animation-delay:-2.43s"/><circle cx="0.0" cy="7.2" r="1.8" style="animation-delay:-2.96s"/><circle cx="18.3" cy="0.0" r="1.9" style="animation-delay:-0.09s"/><circle cx="22.3" cy="10.2" r="1.4" style="animation-delay:-0.62s"/>
+      </svg>
+      <h1>Bearcana</h1>
+      <div class="title-star" aria-hidden="true"><i></i><svg viewBox="0 0 14 14"><path d="M7 1 L8.4 5.6 L13 7 L8.4 8.4 L7 13 L5.6 8.4 L1 7 L5.6 5.6Z"/></svg><i></i></div>
+    </header>
+<button class="gear" id="dataBtn" aria-label="Manage data" title="Manage data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="2.4"/><path d="M12 2.6v3" transform="rotate(0 12 12)"/><path d="M12 2.6v3" transform="rotate(45 12 12)"/><path d="M12 2.6v3" transform="rotate(90 12 12)"/><path d="M12 2.6v3" transform="rotate(135 12 12)"/><path d="M12 2.6v3" transform="rotate(180 12 12)"/><path d="M12 2.6v3" transform="rotate(225 12 12)"/><path d="M12 2.6v3" transform="rotate(270 12 12)"/><path d="M12 2.6v3" transform="rotate(315 12 12)"/></svg></button>
+<div id="parts">
+  <section class="part tarot"><div class="above"><div class="today"><img src="../cards/three-of-wands.jpg" alt="Three of Wands">
+    ${[["expansion", "-12%", "8%"], ["progress", "-16%", "33%"], ["exploration", "-13%", "58%"], ["foresight", "113%", "14%"], ["opportunity", "116%", "48%"]].map(([w, l, t], i) => `<em class="fd-word" style="--l:${l};--tt:${t};animation-delay:${i * 0.12}s,${-i}s">${w}</em>`).join("")}
+    <div class="cotd named"><span class="cotd-name">Three of Wands</span><span class="cotd-sub">Card of the day</span><span class="cotd-line"><i></i><b></b><i></i></span><span class="cotd-say">I trust what I have set in motion.</span></div></div></div>
+    <button class="way"><i></i><canvas></canvas><span>Tarot</span><small>Three of Wands</small></button></section>
+  <section class="part sky"><div class="above"><div class="now"></div></div><button class="way"><i></i><canvas></canvas><span>Astrology</span><small><u></u></small></button></section>
+  <section class="part dream"><div class="above"><div class="dreambox"><b><span class="long">Last night's dream</span><span class="short">Last night</span></b><small></small><textarea aria-label="Last night's dream" placeholder="What did you dream?"></textarea><button class="pill">Save dream</button></div></div>
+    <button class="way"><i></i><canvas></canvas><span>Dream Roarnle</span><small></small></button></section>
+</div><div id="dots"><button aria-label="Tarot"></button><button aria-label="Astrology"></button><button aria-label="Dream Roarnle"></button></div></div>`;
+const BOTH = LAY === "both", STACK = LAY === "lines" || LAY === "ones" || BOTH, page = $("page"), parts = $("parts"), cells = [...document.querySelectorAll(".part")];
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, LITE = matchMedia("(pointer: coarse)").matches;
+const TAU = Math.PI * 2, VS = "\uFE0E", SVG_NS = "http://www.w3.org/2000/svg";
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const rnd = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+const gold = (a) => `rgba(201,169,110,${a})`, pale = (a) => `rgba(245,226,184,${a})`;
+function starSprite(paint) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  paint(c.getContext("2d"));
+  return c;
+}
+const GLOW = starSprite((g) => {
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, "rgba(255,232,185,.7)");
+  r.addColorStop(0.25, "rgba(236,211,160,.22)");
+  r.addColorStop(1, "rgba(236,211,160,0)");
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+});
+const GLINT = starSprite((g) => {
+  for (const [x0, y0, x1, y1] of [[0, 32, 64, 32], [32, 0, 32, 64]]) {
+    const l = g.createLinearGradient(x0, y0, x1, y1);
+    l.addColorStop(0, "rgba(255,240,210,0)");
+    l.addColorStop(0.5, "rgba(255,240,210,1)");
+    l.addColorStop(1, "rgba(255,240,210,0)");
+    g.strokeStyle = l; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  }
+});
+/*WIDE*/ const ROAM = [0, 0, 0, 0, 0];   // (cards, -, dreams: how far to each side; how much they roam, 0 to 1; how far the dreams go when they do)
+  const sprite = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); return c; };
+  const puff = (rgb) => sprite(128, 128, (g) => {
+    const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, `rgba(${rgb},.5)`); r.addColorStop(0.45, `rgba(${rgb},.18)`); r.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  });
+  const WARM = puff("226,178,104"), INK = puff("8,6,13");
+  const stamp = (x, img, cx, cy, w, h = w, a = 1) => { x.globalAlpha = clamp(a); x.drawImage(img, cx - w / 2, cy - h / 2, w, h); x.globalAlpha = 1; };
+  const spark = (x, cx, cy, r, a) => { if (a > 0.02) stamp(x, GLINT, cx, cy, r * 2, r * 2, a); };
+
+  // The sleeping bear off the card backs.
+  const BEAR = [[170,418,183,425,195,435,204,447,210,461,206,475,195,486,186,498],[616,418,601,427,589,439,580,453,578,469,588,482,599,495,608,509],[323,580,308,574,291,572,275,575,261,584],[526,582,511,575,494,571,477,575,463,584],[496,613,481,619,466,626,457,637,461,652,466,667,472,683,477,698,482,713,485,729,486,745,486,761,484,777,479,793,470,806,456,814,445,825,436,838,422,846,407,850,391,851,375,850,360,844,347,834,342,819,356,813,372,809,387,803,399,793],[295,615,310,620,325,625,340,624,350,612,362,602,375,593,390,589,405,591,419,598,431,608,443,618,454,629],[332,631,328,647,323,662,317,677,313,692,309,707,304,723,301,738,301,754,302,770,306,786,313,800,324,811,339,817],[157,688,158,703,160,719,164,735,169,750,174,765,180,779,188,793,197,806,207,819,218,831,229,842,241,853,253,863,266,872,279,882,292,891,305,900,318,909,331,919,343,929,354,940,364,953,373,966,381,979,392,991,403,982,412,969,421,956,431,943,442,932,454,921,467,912,480,902,493,893,506,884,519,875,531,865,544,855,556,845,567,833,578,822,588,809,597,796,605,783,613,768,618,754,623,738,627,723,629,707,630,691],[395,802,412,807,428,811,445,815],[679,833,679,817,677,801,676,785,676,769,676,753,677,737,677,721,677,705,677,689,674,673,671,657,668,642,663,626,657,611,652,596,646,581,641,566,639,550,642,535,649,520,656,506,663,491,669,476,671,460,671,444,667,429,660,414,650,402,639,391,624,384,608,384,593,388,579,396,566,405,554,415,541,425,525,429,510,426,494,422,479,418,463,415,447,415,431,416,415,419,399,421,383,421,368,419,352,416,336,414,320,415,304,419,289,423,273,428,257,429,243,422,231,412,218,402,205,393,191,386,175,383,159,386,145,394,134,406,125,419,119,433,116,449,118,465,121,481,126,496,133,510,141,524,147,539,149,555,145,570,139,585,133,600,127,615,123,630,118,646,115,662,112,677,111,693,110,709,110,725,110,742,111,758,112,774,111,790,110,806,109,822,112,837],[377,707,393,705,408,706,422,714,431,728,429,744,415,741,415,754,408,768,395,778,382,770,372,757,378,742,363,746,356,731,363,716,377,707]];
+  const HEAD = 9;
+
+  // ── Three living scenes, each drawn in a box w by h; hot (0 to 1) is a finger or mouse on it ──
+
+  // ── Astrology: a thin ring, the twelve signs, and a globe of three circles turning
+  // round a small eclipse, with a planet and its trail on each ──
+  // the signs as pen lines, in a box 100 by 100
+  const loop = (X, Y, r) => `M${X + r} ${Y}A${r} ${r} 0 1 1 ${X - r} ${Y}A${r} ${r} 0 1 1 ${X + r} ${Y}`;
+  const SIGNS = [
+    "M50 88L50 38C50 14 38 9 30 13C19 19 21 36 32 39M50 88L50 38C50 14 62 9 70 13C81 19 79 36 68 39",
+    "M22 12C27 34 38 42 50 42C62 42 73 34 78 12" + loop(50, 64, 22),
+    "M22 15C38 25 62 25 78 15M22 85C38 75 62 75 78 85M38 22L38 78M62 22L62 78",
+    loop(31, 42, 11) + "M20 42C22 18 60 12 83 29" + loop(69, 58, 11) + "M80 58C78 82 40 88 17 71",
+    loop(31, 60, 11) + "M40 53C32 36 34 13 53 13C74 13 71 36 65 52C59 68 58 86 70 86C76 86 80 82 81 77",
+    "M14 22C22 20 25 26 25 34L25 76M25 34C27 18 43 18 43 34L43 76M43 34C45 18 61 18 61 34L61 70C61 82 68 88 77 90M61 44C70 31 86 38 82 53C78 68 65 78 52 85",
+    "M17 82L83 82M17 66L39 66C26 55 29 28 50 28C71 28 74 55 61 66L83 66",
+    "M14 22C22 20 25 26 25 34L25 76M25 34C27 18 43 18 43 34L43 76M43 34C45 18 61 18 61 34L61 70C61 84 74 86 87 74M76 72L87 74L87 85",
+    "M20 80L80 20M52 20L80 20L80 48M30 46L54 70",
+    "M17 22C26 21 29 29 29 40L29 70M29 40C31 20 49 19 49 38L49 68C49 82 42 89 32 88M49 64C54 47 79 48 79 65C79 82 54 82 49 64",
+    "M14 44L28 31L42 44L56 31L70 44L84 31M14 69L28 56L42 69L56 56L70 69L84 56",
+    "M27 13C46 36 46 64 27 87M73 13C54 36 54 64 73 87M22 50L78 50",
+  ].map((d) => new Path2D(d));
+  function skyScene() {
+    const LINE = "#f0d49a", LIT = "#fff0cd", Q = [Math.cos(0.4), Math.sin(0.4)];   // Q: the globe is seen from a little above
+    // (the ring's glow and the eclipse's rays are made once: they cost nothing while they turn)
+    const halo = sprite(480, 480, (g) => { g.strokeStyle = LINE; g.lineWidth = 2; for (const [b, a] of [[30, 0.9], [10, 0.7]]) { g.shadowColor = `rgba(255,205,120,${a})`; g.shadowBlur = b; g.beginPath(); g.arc(240, 240, 200, 0, TAU); g.stroke(); } });
+    const corona = sprite(300, 300, (g) => {
+      g.scale(0.5, 0.5); g.translate(300, 300); g.globalCompositeOperation = "lighter";
+      const r = g.createRadialGradient(0, 0, 150, 0, 0, 298); [[0, "rgba(255,226,165,.75)"], [0.12, "rgba(250,205,130,.36)"], [0.4, "rgba(226,170,95,.12)"], [1, "rgba(226,170,95,0)"]].forEach(([p, c]) => r.addColorStop(p, c)); g.fillStyle = r; g.fillRect(-300, -300, 600, 600);
+      for (let i = 0; i < 110; i++) {
+        const a = rnd(i) * TAU, l = 190 + rnd(i + 200) ** 2 * 108, wide = 0.012 + rnd(i + 400) * 0.035, f = g.createRadialGradient(0, 0, 165, 0, 0, l); f.addColorStop(0, "rgba(255,226,170,.17)"); f.addColorStop(1, "rgba(255,226,170,0)");
+        g.fillStyle = f; g.beginPath(); g.moveTo(Math.cos(a - wide) * 165, Math.sin(a - wide) * 165); g.lineTo(Math.cos(a) * l, Math.sin(a) * l); g.lineTo(Math.cos(a + wide) * 165, Math.sin(a + wide) * 165); g.fill();
+      }
+    });
+    const HOOPS = [[0.35, 0], [1.2, 1.1], [1.35, 2.5]].map(([lean, off]) => ({ lx: Math.cos(lean), ly: Math.sin(lean), off })), N = 72;   // the three circles: how each leans, and where it starts
+    const PL = [[3.3, 1.7, "#f0dcae"], [2.5, 1.9, "#b9c3d6"], [1.7, 2.5, "#dcb983"]];   // speed, size, colour; the last one wears a ring
+    let spin = 0, turn = 0, go = 1, moon = 1200, P = [];
+    return (x, w, h, t, dt, hot) => {
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.475, k = Math.sqrt(R / 57), r = R * 0.6, fast = 1 + hot * 3.2;
+      spin += dt * 0.00005 * fast; turn += dt * 0.00026 * fast; go += dt * 0.001 * fast; moon += dt * (1 + hot * 1.6);
+      const dot = (X, Y, s, a, c) => { stamp(x, GLOW, X, Y, s * 8, s * 8, a); x.globalAlpha = a; x.fillStyle = c; x.beginPath(); x.arc(X, Y, s, 0, TAU); x.fill(); x.globalAlpha = 1; };
+      stamp(x, WARM, cx, cy, R * 2.2, R * 2.2, 0.3 + hot * 0.3); stamp(x, halo, cx, cy, R * 2.4, R * 2.4, 0.7 + hot * 0.3);
+      x.strokeStyle = LINE; x.lineWidth = 1.3 * k; x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.stroke();
+      // the signs, each brighter as a planet passes
+      const from = P.map(([X, Y]) => Math.atan2(Y - cy, X - cx));
+      for (let i = 0; i < 12; i++) {
+        const a = -i / 12 * TAU - spin, near = Math.max(0, ...from.map((b) => 1 - Math.abs(((a - b) % TAU + TAU * 1.5) % TAU - Math.PI) / 0.45)), X = cx + Math.cos(a) * R * 0.81, Y = cy + Math.sin(a) * R * 0.81, size = R * 0.215 * (1 + near * 0.2) / 100;
+        stamp(x, GLOW, X, Y, R * 0.52, R * 0.52, near);
+        x.save(); x.translate(X, Y); x.rotate(a + Math.PI / 2); x.scale(size, size); x.translate(-50, -50); x.globalAlpha = 0.72 + near * 0.28; x.strokeStyle = LIT; x.lineCap = x.lineJoin = "round"; x.lineWidth = 1.05 * k / size; x.stroke(SIGNS[i]); x.restore();
+      }
+      // where a point on a circle stands on the screen, and how near it is (-1 to 1)
+      const put = (a, o) => {
+        const X = Math.cos(a) * o.lx, Y = Math.cos(a) * o.ly, Z = Math.sin(a), c = Math.cos(turn + o.off), s = Math.sin(turn + o.off), Z2 = Z * c - X * s;
+        return [cx + (X * c + Z * s) * r, cy + (Y * Q[0] - Z2 * Q[1]) * r, Y * Q[1] + Z2 * Q[0]];
+      };
+      const at = (i) => go * PL[i][0] * 0.3 + i * 2; P = HOOPS.map((o, i) => put(at(i), o));
+      const half = (front) => {
+        x.lineCap = "butt";
+        HOOPS.forEach((o, i) => {
+          x.strokeStyle = LINE; x.lineWidth = k * (front ? 1 : 0.75);
+          for (let n = 0; n < N; n += 3) { const z = put((n + 1.5) / N * TAU, o)[2]; if (z > 0 !== front) continue; x.globalAlpha = front ? 0.5 + 0.3 * z : 0.28; x.beginPath(); for (let m = 0; m < 4; m++) { const b = put((n + m) / N * TAU, o); x.lineTo(b[0], b[1]); } x.stroke(); }
+          x.strokeStyle = LIT; x.lineWidth = 1.6 * k;   // (the light a planet leaves behind it)
+          for (let n = 0; n < 14; n++) { const a = put(at(i) - n * 0.085, o), b = put(at(i) - (n + 1.05) * 0.085, o); if (a[2] + b[2] > 0 !== front) continue; x.globalAlpha = (1 - n / 14) ** 1.4 * (front ? 1 : 0.6); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); }
+        });
+        P.forEach(([X, Y, Z], i) => {
+          if (Z > 0 !== front) return; const [, size, c] = PL[i], s = size * k * (1 + Z * 0.25); dot(X, Y, s, 0.85 + Z * 0.15, c);
+          if (i === 2) { x.strokeStyle = c; x.lineWidth = 0.7 * k; x.beginPath(); x.ellipse(X, Y, s * 1.9, s * 0.6, -0.35, 0, TAU); x.stroke(); }
+        });
+      };
+      half(false);
+      // light joins two planets as they come into aspect
+      for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) {
+        const d = Math.abs(((Math.atan2(P[i][1] - cy, P[i][0] - cx) - Math.atan2(P[j][1] - cy, P[j][0] - cx)) / TAU * 360 + 900) % 360 - 180), near = 1 - Math.min(...[60, 90, 120, 180].map((a) => Math.abs(d - a))) / 13;
+        if (near <= 0) continue; x.strokeStyle = LIT; x.globalAlpha = Math.min(1, near * 1.6) * 0.85; x.lineWidth = 0.9 * k; x.beginPath(); x.moveTo(P[i][0], P[i][1]); x.lineTo(P[j][0], P[j][1]); x.stroke();
+      }
+      x.globalAlpha = 1;
+      // the eclipse: rays, the Sun's edge, the dark Moon over it, and a bead of light going round
+      const e = R * 0.2, a = moon / 3600, off = e * (0.022 + 0.016 * Math.sin(moon / 2100)), z = e / 165 * 600 * (1 + 0.02 * Math.sin(t / 1700) + hot * 0.06), bx = cx + Math.cos(a) * e, by = cy + Math.sin(a) * e;
+      for (const [way, al] of [[moon / 26000, 0.7], [-moon / 34000, 0.4]]) { x.save(); x.translate(cx, cy); x.rotate(way); stamp(x, corona, 0, 0, z, z, al + hot * 0.3); x.restore(); }
+      x.fillStyle = "#ffedc4"; x.beginPath(); x.arc(cx, cy, e, 0, TAU); x.fill(); x.fillStyle = "#0b0813"; x.beginPath(); x.arc(cx - Math.cos(a) * off, cy - Math.sin(a) * off, e - 0.64 * k, 0, TAU); x.fill();
+      stamp(x, GLOW, bx, by, e, e, 1); spark(x, bx, by, e * (0.42 + hot * 0.12), 1); dot(bx, by, 1.28 * k, 1, LIT);
+      half(true);
+    };
+  }
+
+  // ── Tarot is cards flying round a star; Dream Roarnle is the bear asleep, melting into stardust and dreaming (only Astrology is a wheel) ──
+  const starAt = (g, X, Y, R, r) => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU - Math.PI / 2, d = i % 2 ? r : R; g.lineTo(X + Math.cos(a) * d, Y + Math.sin(a) * d); } g.closePath(); g.fill(); };
+  // The four suits (cup, sword, wand, pentacle), in a box from -25 to 25.
+  const SUITS = [
+    (g) => { g.beginPath(); g.moveTo(-15, -20); g.lineTo(15, -20); g.bezierCurveTo(15, 4, 7, 7, 0, 7); g.bezierCurveTo(-7, 7, -15, 4, -15, -20); g.moveTo(0, 7); g.lineTo(0, 20); g.moveTo(-10, 21); g.lineTo(10, 21); g.stroke(); },
+    (g) => { g.beginPath(); g.moveTo(0, -25); g.lineTo(4, -18); g.lineTo(4, 9); g.lineTo(-4, 9); g.lineTo(-4, -18); g.closePath(); g.moveTo(-13, 10); g.lineTo(13, 10); g.moveTo(0, 10); g.lineTo(0, 23); g.stroke(); },
+    (g) => { g.beginPath(); g.moveTo(0, 24); g.lineTo(0, -22); g.moveTo(0, 8); g.quadraticCurveTo(12, 6, 13, -6); g.quadraticCurveTo(3, -4, 0, 8); g.moveTo(0, -3); g.quadraticCurveTo(-12, -5, -13, -17); g.quadraticCurveTo(-3, -15, 0, -3); g.stroke(); },
+    (g) => { g.beginPath(); g.arc(0, 0, 22, 0, TAU); g.stroke(); g.beginPath(); for (let i = 0; i < 5; i++) { const a = i * 2 / 5 * TAU; g.lineTo(Math.sin(a) * 21, -Math.cos(a) * 21); } g.closePath(); g.stroke(); },
+  ];
+  // Tarot: six small cards fly every which way round a bright star, over it and under it, tumbling as they go: a star on the back, a suit on the face.
+  function cardFlight() {
+    const cards = Array.from({ length: 6 }, (_, i) => { const a = i / 6 * TAU, m = (n) => rnd(i * 7 + n); return { i, m, x: Math.cos(a) * 0.6, y: Math.sin(a) * 0.6, vx: 0, vy: 0, z: 0, trail: [] }; });
+    let T = 0, dropped = 0;
+    // one small step, in seconds; places are measured from the star, 1 being the edge
+    const step = (s) => {
+      T += s; const mark = T - dropped > 0.05; if (mark) dropped = T;
+      for (const c of cards) {
+        const { m } = c, way = m(1) * TAU + 2.7 * Math.sin(T * (0.5 + m(2) * 0.5) + m(3) * TAU) + 2.1 * Math.sin(T * (1.1 + m(4) * 0.7) + m(5) * TAU), go = 0.62 + 0.3 * Math.sin(T * (0.7 + m(6)) + m(3) * 9);   // (where it wants to go keeps changing, and how fast)
+        let wx = Math.cos(way) * go, wy = Math.sin(way) * go; const d = Math.hypot(c.x, c.y) || 0.01;
+        const pull = d > 0.6 ? (0.6 - d) * 9 : d < 0.34 ? (0.34 - d) * 2.5 : 0; wx += c.x / d * pull; wy += c.y / d * pull;   // (kept near the star, but not sitting on it)
+        for (const o of cards) if (o !== c) { const X = c.x - o.x, Y = c.y - o.y, l = Math.hypot(X, Y) || 0.01; if (l < 0.62) { const f = (0.62 - l) * 3 / l; wx += X * f; wy += Y * f; } }   // (cards shy away from each other)
+        c.vx += (wx - c.vx) * Math.min(1, s * 2.6); c.vy += (wy - c.vy) * Math.min(1, s * 2.6);
+      }
+      for (const c of cards) { c.x += c.vx * s; c.y += c.vy * s; c.z = Math.sin(T * (0.55 + c.m(2) * 0.6) + c.i * 1.05); if (mark) { c.trail.unshift([c.x, c.y]); c.trail.length = Math.min(c.trail.length, 9); } }
+    };
+    for (let n = 0; n < 150; n++) step(0.02);
+    return (x, w, h, t, dt, hot) => {
+      for (let left = dt / 1000 * (0.8 + hot * 1.3) * (ROAM[0] ? 0.62 : 1); left > 0; left -= 0.02) step(Math.min(0.02, left));
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.475, k = Math.sqrt(R / 57), H = R * 0.55, W = H * 0.6, SX = Math.max(1, (ROAM[0] - W * 0.7) / (R * 0.85)), RX = R * SX, RY = R * (SX > 1 ? Math.max(0.8, 1 - (SX - 1) * 0.3) : 1);
+      stamp(x, WARM, cx, cy, R * 2.2, R * 2.2, 0.5 + hot * 0.4);
+      const card = (c) => {
+        const X = cx + c.x * RX, Y = cy + c.y * RY, { i, m, z } = c;
+        x.lineCap = "round"; x.strokeStyle = pale(1); let px = X, py = Y;   // (the light it leaves behind it)
+        c.trail.forEach(([a, b], n) => { const X2 = cx + a * RX, Y2 = cy + b * RY; x.globalAlpha = 0.5 * (1 - n / 9) ** 1.5; x.lineWidth = 1.3 * k * (1 - n / 11); x.beginPath(); x.moveTo(px, py); x.lineTo(X2, Y2); x.stroke(); px = X2; py = Y2; }); x.globalAlpha = 1;
+        const turn = T * (0.5 + m(4) * 0.55) * (i % 2 ? 1 : -1) + i * 1.05, slow = turn - 0.4 * Math.sin(2 * turn), f = Math.cos(slow), wide = Math.max(0.06, Math.abs(f));   // (slow while it faces you, quick on its edge)
+        x.save(); x.translate(X, Y); x.rotate(0.55 * Math.sin(T * (0.6 + m(5) * 0.7) + m(1) * TAU) + c.vx * 0.45); x.scale(1 + z * 0.14, 1 + z * 0.14); stamp(x, INK, 0, 0, W * wide * 1.9, H * 1.5, 0.8); x.scale(wide, 1);
+        x.beginPath(); x.roundRect(-W / 2, -H / 2, W, H, W * 0.13); x.fillStyle = f > 0 ? "#33244a" : "#251a38"; x.fill(); x.strokeStyle = "#f0d49a"; x.lineWidth = 1.25 * k; x.stroke();
+        if (R > 90) { x.beginPath(); x.roundRect(-W * 0.41, -H * 0.445, W * 0.82, H * 0.89, W * 0.09); x.strokeStyle = gold(0.5); x.lineWidth = 0.6 * k; x.stroke(); }
+        x.strokeStyle = x.fillStyle = "#f8e4b4"; if (f > 0) { const q = W * 0.0135; x.scale(q, q); x.lineWidth = 4; x.lineCap = x.lineJoin = "round"; SUITS[i % 4](x); } else starAt(x, 0, 0, W * 0.36, W * 0.085);
+        x.restore();
+      };
+      const order = [...cards].sort((a, b) => a.z - b.z);
+      order.forEach((c) => { if (c.z <= 0) card(c); });
+      // the star
+      stamp(x, GLOW, cx, cy, R * 1.5, R * 1.5, 1); spark(x, cx, cy, R * (0.42 + 0.04 * Math.sin(t / 600) + hot * 0.08), 1); x.fillStyle = "#fff3d2"; starAt(x, cx, cy, R * 0.2, R * 0.05);
+      order.forEach((c) => { if (c.z > 0) card(c); });
+    };
+  }
+  // ── The sleeping bear, and its dreams: dots of light rise off its head into a picture made of stars, which keeps turning into the next one. ──
+  const ease = (p) => { p = clamp(p); return p * p * (3 - 2 * p); };
+  // The bear is drawn point by point, so its parts can move: breath, ears, eyes.
+  // Its outline runs from one shoulder, up round the head and down to the other; below them it fades into dust.
+  const NECK = BEAR[HEAD].slice(18, 166), bearBody = (g, move = (a, b) => [a, b]) => { g.beginPath(); g.moveTo(800, 960); g.quadraticCurveTo(706, 800, ...move(NECK[0], NECK[1])); for (let k = 2; k < NECK.length; k += 2) g.lineTo(...move(NECK[k], NECK[k + 1])); g.quadraticCurveTo(80, 800, -14, 960); };
+  const BEAR_STARS = sprite(960, 720, (g) => { g.translate(480 - 393, 360 - 690); bearBody(g); g.closePath(); g.clip(); for (let i = 0; i < 130; i++) { g.fillStyle = pale(0.12 + rnd(i + 8) * 0.45); g.beginPath(); g.arc(-40 + rnd(i) * 866, 440 + rnd(i + 90) * 560, 1 + rnd(i + 5) ** 4 * 3.6, 0, TAU); g.fill(); } });
+  const BEAR_GILT = "#ecc98a";
+  function sleeper(x, X, Y, tall, t, hot) {
+    const s = tall / 615, cyc = (t / 4200) % 1, breath = cyc < 0.42 ? ease(cyc / 0.42) : 1 - ease((cyc - 0.42) / 0.58);
+    const ear = (px, py) => { const left = px < 393, w = clamp((548 - py) / 90) * clamp((left ? 275 - px : px - 512) / 70), a = (left ? 1 : -1) * (1 - breath) * 0.035 * w + (left ? 1 : -1) * hot * 0.16 * w, ox = left ? 222 : 564, oy = 505, c = Math.cos(a), n = Math.sin(a); return [ox + (px - ox) * c - (py - oy) * n, oy + (px - ox) * n + (py - oy) * c]; };
+    const line = (i, move) => { const p = BEAR[i]; x.beginPath(); for (let k = 0; k < p.length; k += 2) x.lineTo(...move(p[k], p[k + 1])); };
+    x.save(); x.translate(X, Y); x.rotate((breath - 0.5) * 0.035); x.translate(0, tall / 2); x.scale(s * (1 + breath * 0.022), s * (1 + breath * 0.045)); x.translate(-393, -991);
+    x.fillStyle = "#120d20"; bearBody(x, ear); x.closePath(); x.fill(); x.drawImage(BEAR_STARS, 393 - 480, 690 - 360, 960, 720);
+    x.lineCap = x.lineJoin = "round"; x.strokeStyle = BEAR_GILT; x.lineWidth = 9.5; bearBody(x, ear); x.stroke(); for (const i of [0, 1]) { line(i, ear); x.stroke(); }
+    // the eyebrows
+    for (const i of [2, 3]) { line(i, (a, b) => [a, b]); x.stroke(); }
+    // The eyes are the two short lines at the top of the muzzle. Shut, each is that one line; open (while it is touched), a small star, like the ones it dreams with.
+    const open = ease(hot * 1.3), drop = breath * -4, soft = (a, b) => [a, b + drop * clamp((b - 580) / 160)];
+    for (const [ox, oy, mx, my, ix, iy, d] of [[294, 614, 318, 625, 341, 624, -1], [497, 613, 474, 623, 458, 636, 1]]) {
+      const [OX, OY] = soft(ox, oy), [MX, MY] = soft(mx, my), [IX, IY] = soft(ix, iy), cx = 393 + d * 84, cy = 615; x.fillStyle = BEAR_GILT;
+      // the line draws in to a point, and the star grows there
+      const go = (X, Y) => [X + (cx - X) * open, Y + (cy - Y) * open]; if (open < 0.98) { x.globalAlpha = Math.min(1, (1 - open) * 3); x.beginPath(); x.moveTo(...go(OX, OY)); x.quadraticCurveTo(...go(MX, MY), ...go(IX, IY)); x.stroke(); x.globalAlpha = 1; }
+      if (open > 0.02) { const flare = open * (1 + hot * (0.45 + 0.12 * Math.sin(t / 160 + d))); stamp(x, GLOW, cx, cy, 90 * flare, 90 * flare, open * 0.7 + hot * 0.3); starAt(x, cx, cy, 30 * flare, 8 * flare); }
+    }
+    // muzzle and mouth move as one, so their lines stay joined
+    for (const i of [4, 5, 6, 8]) { const p = BEAR[i]; x.beginPath(); for (let k = i === 4 || i === 5 ? 6 : 0; k < p.length; k += 2) x.lineTo(...soft(p[k], p[k + 1])); x.stroke(); }
+    line(10, (a, b) => [a, b + drop]); x.stroke();
+    // its breath, a little mist each time it breathes out
+    if (cyc > 0.45) { const p = (cyc - 0.45) / 0.55; for (const d of [-1, 1]) for (let i = 0; i < 3; i++) stamp(x, GLOW, 393 + d * (30 + p * (90 + i * 34)), 772 + p * (46 + i * 10), 60 + p * 110, 50 + p * 80, Math.sin(p * Math.PI) * 0.34); }
+    x.restore();
+  }
+  // What it dreams of, each a few lines from star to star, in a box from -1 to 1.
+  const round = (X, Y, r, n) => Array.from({ length: n + 1 }, (_, i) => [X + Math.sin(i % n / n * TAU) * r, Y - Math.cos(i % n / n * TAU) * r]), both = (l) => [l, l.map(([X, Y]) => [-X, Y])];
+  const DREAMS = [
+    [round(0, -0.55, 0.38, 7), [[0, -0.17], [0, 0.3], [0, 0.62], [0, 0.96], [0.42, 0.96]], [[0, 0.62], [0.36, 0.62]]],   // a key
+    [[[0, -0.38], [0, 0.08], [0, 0.6]], ...both([[0, -0.25], [0.36, -0.8], [0.92, -0.76], [0.86, -0.14], [0.4, 0.08], [0, 0.08]]), ...both([[0.4, 0.08], [0.72, 0.44], [0.46, 0.86], [0, 0.3]]), ...both([[0, -0.38], [0.2, -0.92]])],   // a butterfly
+    [[[-0.95, 0.42], [-0.55, 0.88], [0.52, 0.88], [0.95, 0.42], [0, 0.42], [-0.95, 0.42]], [[0, 0.42], [0, -0.96], [0.74, 0.2], [0, 0.2]], [[0, -0.66], [-0.52, 0.2], [0, 0.2]]],   // a boat
+    [[[-1, 0], [-0.55, -0.43], [0, -0.58], [0.55, -0.43], [1, 0], [0.55, 0.43], [0, 0.58], [-0.55, 0.43], [-1, 0]], round(0, 0, 0.27, 6), [[0, -0.58], [0, -0.94]], ...both([[0.55, -0.43], [0.74, -0.78]])],   // an eye
+    [[[1, -0.04], [0.74, -0.22], [0.42, -0.08], [0.1, -0.2], [-0.24, -0.92], [-0.36, -0.14], [-0.96, 0.12], [-0.62, 0.3], [-0.9, 0.58], [-0.2, 0.38], [0.36, 0.32], [0.74, 0.08], [1, -0.04]]],   // a bird
+    [[[-0.72, 0.88], [-0.72, -0.08], [0, -0.82], [0.72, -0.08], [0.72, 0.88], [-0.72, 0.88]], [[-0.2, 0.88], [-0.2, 0.28], [0.2, 0.28], [0.2, 0.88]]],   // a house
+    [[[-0.95, 0], [-0.5, -0.42], [0.06, -0.42], [0.5, 0], [0.06, 0.42], [-0.5, 0.42], [-0.95, 0]], [[0.5, 0], [0.98, -0.44], [0.86, 0], [0.98, 0.44], [0.5, 0]], [[-0.56, -0.08]]],   // a fish
+    [[[-0.8, 0.6], [-0.94, -0.42], [-0.42, 0.08], [0, -0.74], [0.42, 0.08], [0.94, -0.42], [0.8, 0.6], [0, 0.6], [-0.8, 0.6]]],   // a crown
+  ].map((lines) => {
+    const stars = [], joins = [], find = ([X, Y]) => { let i = stars.findIndex((o) => Math.hypot(o[0] - X, o[1] - Y) < 0.02); if (i < 0) i = stars.push([X, Y]) - 1; return i; };
+    lines.forEach((l) => l.forEach((p, i) => { const b = find(p); if (i) joins.push([find(l[i - 1]), b]); }));
+    return { stars, joins };
+  });
+  // A dream that never ends: the stars of one picture glide over and become the next. X0, Y0, V: where it hangs and how big; brow: the height its thoughts rise from.
+  function dreamer() {
+    const LONG = 5200, MOST = Math.max(...DREAMS.map((d) => d.stars.length)); let T = 2000;
+    const dot = (x, X, Y, z, a, glow) => { stamp(x, GLOW, X, Y, z * glow, z * glow, a); x.globalAlpha = clamp(a); x.fillStyle = "#fff0cd"; x.beginPath(); x.arc(X, Y, z, 0, TAU); x.fill(); x.globalAlpha = 1; };
+    return (x, X0, Y0, V, brow, k, dt, hot) => {
+      T += dt * (1 + hot * 2.2);
+      // its thoughts: dots that never stop rising from its forehead into the picture
+      const end = Y0 + V * 0.95; stamp(x, GLOW, X0, brow, V * 1.3, V * 0.86, 0.55 + hot * 0.3);
+      for (let i = 0; i < 13; i++) { const e = (T / 3000 + i / 13) % 1; dot(x, X0 + Math.sin(e * 5.2 - T / 900) * V * 0.17 * Math.sin(e * Math.PI) + (rnd(i + 61) * 2 - 1) * V * (0.12 + 0.3 * e ** 1.8), brow + (end - brow) * e, (0.55 + rnd(i + 17) ** 2 * 0.95) * k, Math.min(1, e * 7) * Math.min(1, (1 - e) * 4), 7); }
+      // the picture, swaying a little as if it hung in the air
+      const all = T / LONG, n = Math.floor(all), u = all - n, A = DREAMS[n % DREAMS.length], B = DREAMS[(n + 1) % DREAMS.length], yaw = Math.sin(T / 1700) * 0.55, wide = Math.cos(yaw), deep = Math.sin(yaw) * 0.12, roll = 0.07 * Math.sin(T / 2300);
+      const at = ([X, Y]) => [X0 + (X * wide - Y * roll) * V, Y0 + (Y + X * (roll + deep)) * V];
+      stamp(x, GLOW, X0, Y0, V * 3, V * 3, 0.4 + hot * 0.2);
+      // the lines draw back into their stars before these leave, and grow again between the stars of the next picture
+      const lines = (D, f) => { if (f <= 0) return; x.lineCap = "round"; x.strokeStyle = "#f0d49a"; x.lineWidth = 1.2 * k; x.globalAlpha = 0.9; x.beginPath(); D.joins.forEach(([i, j], m) => { const g = ease(f * 1.6 - m / D.joins.length * 0.6); if (g <= 0) return; const p = at(D.stars[i]), q = at(D.stars[j]); x.moveTo(...p); x.lineTo(p[0] + (q[0] - p[0]) * g, p[1] + (q[1] - p[1]) * g); }); x.stroke(); x.globalAlpha = 1; };
+      lines(A, 1 - (u - 0.46) / 0.12); lines(B, (u - 0.86) / 0.14);
+      for (let i = 0; i < MOST; i++) {   // (a picture with fewer stars has some two deep)
+        const e = ease((u - 0.56 - rnd(i + 4) * 0.12) / 0.26), p = A.stars[i % A.stars.length], q = B.stars[i % B.stars.length], bend = Math.sin(e * Math.PI), dx = q[0] - p[0], dy = q[1] - p[1];
+        const [X, Y] = at([p[0] + dx * e - dy * bend * 0.45, p[1] + dy * e + dx * bend * 0.45]), z = (1.05 + rnd(i + 3) * 0.45) * k;
+        dot(x, X, Y, z, 1, 6 + bend * 5); if (i < A.stars.length) spark(x, X, Y, z * (2.6 + Math.sin(T / 420 + i * 2)), 0.8 * (1 - e)); if (i < B.stars.length) spark(x, X, Y, z * (2.6 + Math.sin(T / 420 + i * 2)), 0.8 * e);
+      }
+    };
+  }
+  // Many dreams at once, all over the sky round the bear. They wander, are drawn to one another and shy away again;
+  // coming close, they pass stars across; when they meet they flare, swing round each other, and one becomes something new.
+  function manyDreams() {
+    const N = 5, LOOKS = [null, null, null, null, 1, null, -1, null];   // (which way the bird and the fish face as they are drawn)
+    const all = Array.from({ length: N }, (_, i) => ({ i, d: i, to: -1, u: 0, x: 0, y: 0, vx: 0, vy: 0, bump: 0, rest: 1 + i, face: 1 })); let next = N, T = 0, ready = false, seen = [];
+    const m = (i, n) => rnd(i * 13 + n + 300);
+    const step = (s, box) => {
+      T += s; const { A, up, low, bx, by, bc, V } = box;
+      for (const o of all) {
+        const way = m(o.i, 1) * TAU + 2.4 * Math.sin(T * (0.13 + m(o.i, 2) * 0.12) + m(o.i, 3) * TAU) + 1.6 * Math.sin(T * (0.29 + m(o.i, 4) * 0.2) + o.i), go = V * (0.75 + 0.35 * Math.sin(T * 0.4 + o.i * 2));
+        let wx = Math.cos(way) * go * 1.3, wy = Math.sin(way) * go * 0.9 + (Math.abs(o.x) > bx * 0.8 ? V * 0.3 : 0);
+        wx += (Math.max(0, -A * 0.86 - o.x) - Math.max(0, o.x - A * 0.86)) * 2.2; wy += (Math.max(0, up + 6 - o.y) - Math.max(0, o.y - low + 6)) * 3;   // (kept in the sky)
+        const ex = o.x / bx, ey = (o.y - bc) / by, e = Math.hypot(ex, ey) || 0.01; if (e < 1.12) { const f = (1.12 - e) * V * 7; wx += ex / e * f; wy += ey / e * f * 0.8 - (Math.abs(ex) < 0.7 ? f * 0.25 : 0); }   // (round the bear, not over its face)
+        for (const q of all) if (q !== o) {
+          const X = q.x - o.x, Y = q.y - o.y, l = Math.hypot(X, Y) || 0.01, a = Math.min(o.i, q.i) * 7 + Math.max(o.i, q.i), like = Math.sin(T * 0.21 + a * 2.4);
+          const f = l < V * 2.15 ? (V * 2.15 - l) * -5 : like > 0 ? like * V * 0.55 * clamp(1 - l / (V * 9)) : like * V * 0.5 * clamp(1 - l / (V * 5)); wx += X / l * f; wy += Y / l * f;
+          if (l < V * 4 && o.bump > 0 && q.bump > 0) { wx += -Y / l * V * 1.7 * o.bump; wy += X / l * V * 1.7 * o.bump; }   // (they swing round each other)
+          if (o.i < q.i && l < V * 2.45 && o.rest <= 0 && q.rest <= 0) {
+            o.bump = q.bump = 1; o.rest = q.rest = 4.5; const c = o.to < 0 && (q.to >= 0 || m(next, 9) < 0.5) ? o : q;
+            if (c.to < 0) { do next++; while (all.some((z) => z.d === next % DREAMS.length || z.to === next % DREAMS.length)); c.to = next % DREAMS.length; c.u = 0; }
+          }
+        }
+        o.vx += (wx - o.vx) * Math.min(1, s * 1.5); o.vy += (wy - o.vy) * Math.min(1, s * 1.5);
+      }
+      for (const o of all) {
+        o.x += o.vx * s; o.y += o.vy * s; o.bump = Math.max(0, o.bump - s / 2); o.rest -= s; if (o.to >= 0 && (o.u += s / 2.4) >= 1) { o.d = o.to; o.to = -1; }
+        const look = LOOKS[o.d]; o.face += ((look && Math.abs(o.vx) > 2 ? Math.sign(o.vx) * look : o.face < 0 ? -1 : 1) - o.face) * Math.min(1, s * 2.5);
+      }
+    };
+    const star = (x, X, Y, z, a, glow) => { stamp(x, GLOW, X, Y, z * glow, z * glow, a); x.globalAlpha = clamp(a); x.fillStyle = "#fff0cd"; x.beginPath(); x.arc(X, Y, z, 0, TAU); x.fill(); x.globalAlpha = 1; };
+    // cx, cy: the middle of the drawing; m0: the button's size; reach: how far to each side the sky goes; show: 0 gone, 1 all there; brow: where thoughts leave the bear
+    return (x, cx, cy, m0, reach, V, brow, k, dt, hot, show) => {
+      const box = { A: Math.max(20, reach - V * 1.1), up: -m0 * 0.33, low: m0 * 0.36, bx: m0 * 0.43 + V * 0.6, by: m0 * 0.33 + V * 0.5, bc: m0 * 0.15, V };
+      if (!ready) { ready = true; all.forEach((o, i) => { o.x = [-0.85, -0.5, 0.05, 0.55, 0.88][i] * box.A; o.y = [0.6, -0.8, -1, -0.6, 0.7][i] * box.low; }); for (let n = 0; n < 60; n++) step(0.05, box); }
+      for (let left = Math.min(0.1, dt / 1000) * (1 + hot * 1.2); left > 0; left -= 0.034) step(Math.min(0.034, left), box);
+      const spot = (o) => [cx + o.x * show, cy + (o.y + Math.sin(T * 0.9 + o.i * 2) * 2) * show];
+      // stars passing between two that are close
+      for (const o of all) for (const q of all) if (o.i < q.i) {
+        const [X, Y] = spot(o), [X2, Y2] = spot(q), l = Math.hypot(X2 - X, Y2 - Y), near = clamp(1 - (l - V * 2.2) / (V * 2.6)); if (near <= 0) continue;
+        const nx = -(Y2 - Y) / l, ny = (X2 - X) / l, bow = V * 0.55 * Math.sin(T * 0.5 + o.i);
+        for (let i = 0; i < 6; i++) { const e = (T * 0.32 + i / 6) % 1, b = Math.sin(e * Math.PI); star(x, X + (X2 - X) * e + nx * bow * b, Y + (Y2 - Y) * e + ny * bow * b, (0.6 + 0.5 * rnd(i + o.i)) * k, near * b * show, 7); }
+      }
+      // thoughts, rising from its forehead to whichever dream is nearest
+      const near = all.reduce((a, o) => Math.hypot(o.x, o.y + m0 * 0.2) < Math.hypot(a.x, a.y + m0 * 0.2) - (seen === o ? 14 : 0) ? o : a, seen.i >= 0 ? seen : all[0]); seen = near;
+      stamp(x, GLOW, cx, brow, V * 2.2, V * 1.4, 0.5 * show);
+      for (let i = 0; i < 9; i++) { const e = (T / 3 + i / 9) % 1, [X, Y] = spot(near); star(x, cx + (X - cx) * e ** 1.3 + Math.sin(e * 5 - T) * V * 0.14 * Math.sin(e * Math.PI), brow + (Y - brow) * e - Math.sin(e * Math.PI) * V * 0.5, (0.55 + rnd(i + 17) * 0.6) * k, Math.min(1, e * 6) * Math.min(1, (1 - e) * 3) * 0.85 * show, 7); }
+      for (const o of all) {
+        const [X0, Y0] = spot(o), flare = ease(o.bump), v = V * show * (1 + 0.1 * Math.sin(o.bump * Math.PI)), yaw = Math.sin(T * 0.55 + o.i * 1.9) * 0.45, wide = Math.cos(yaw) * o.face, roll = 0.1 * Math.sin(T * 0.43 + o.i) + flare * 0.18;
+        const A = DREAMS[o.d], B = o.to >= 0 ? DREAMS[o.to] : A, u = o.to >= 0 ? o.u : 0, at = ([a, b]) => [X0 + (a * wide - b * roll) * v, Y0 + (b + a * roll) * v];
+        stamp(x, GLOW, X0, Y0, v * 3.2, v * 3.2, 0.35 + flare * 0.5);
+        const lines = (D, f) => { if (f <= 0) return; x.lineCap = "round"; x.strokeStyle = "#f0d49a"; x.lineWidth = 1.1 * k; x.globalAlpha = 0.9 * show; x.beginPath(); D.joins.forEach(([i, j], n) => { const g = ease(f * 1.6 - n / D.joins.length * 0.6); if (g <= 0) return; const p = at(D.stars[i]), q = at(D.stars[j]); x.moveTo(...p); x.lineTo(p[0] + (q[0] - p[0]) * g, p[1] + (q[1] - p[1]) * g); }); x.stroke(); x.globalAlpha = 1; };
+        if (o.to < 0) lines(A, 1); else { lines(A, 1 - u / 0.25); lines(B, (u - 0.72) / 0.28); }
+        for (let i = 0; i < (o.to < 0 ? A.stars.length : Math.max(A.stars.length, B.stars.length)); i++) {
+          const e = ease((u - 0.2 - rnd(i + 4) * 0.14) / 0.42), p = A.stars[i % A.stars.length], q = B.stars[i % B.stars.length], b = Math.sin(e * Math.PI), dx = q[0] - p[0], dy = q[1] - p[1], [X, Y] = at([p[0] + dx * e - dy * b * 0.45, p[1] + dy * e + dx * b * 0.45]), z = (0.85 + rnd(i + 3) * 0.4) * k;
+          star(x, X, Y, z, show, 6 + flare * 5); if (!LITE || i % 2) spark(x, X, Y, z * (2.3 + flare * 2 + Math.sin(T * 2.4 + i * 2)), 0.75 * show);
+        }
+        // the flare of a meeting: a ring of stars thrown outward
+        if (o.bump > 0) for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + o.i, d = v * (1 + (1 - o.bump) * 1.1); star(x, X0 + Math.cos(a) * d, Y0 + Math.sin(a) * d, 0.8 * k * o.bump, o.bump * show * 0.9, 7); }
+      }
+    };
+  }
+  // Dream Roarnle: the bear asleep on nothing at all. Below its chin it melts into gold dust.
+  function dreamBear() {
+    const dream = dreamer(), many = manyDreams(), sheet = document.createElement("canvas"), g = sheet.getContext("2d"), GRAINS = LITE ? 60 : 90;
+    return (x, w, h, t, dt, hot) => {
+      const cx = w / 2, R = Math.min(w, h) * 0.475 / 0.9, cy = h / 2 - R * 0.2, k = Math.sqrt(R / 57), tall = R * 1.2, Y = cy + R * 0.45 - R * 0.06 * ease(hot) + Math.sin(t / 1900) * R * 0.02;
+      const at = (p) => Y + tall / 2 + (p - 991) * tall / 615, top = at(735), end = at(905);   // (at: where a height in the bear's own drawing falls here)
+      const show = ROAM[2] > 0 ? clamp(ROAM[3] * 2 - 1) : 0, alone = 1 - clamp(ROAM[3] * 2); if (show > 0) many(x, cx, h / 2, h, ROAM[4], R * 0.26, at(500), k, dt, hot, show);
+      stamp(x, WARM, cx, cy + R * 0.2, R * 2.3, R * 2.1, 0.45 + hot * 0.4);
+      // the bear is drawn aside first, so its lower edge can be faded out (the sheet only ever grows, so touching the button doesn't remake it)
+      const r = x.getTransform().a, side = w * 0.1, W = Math.ceil((w + side * 2) * r), H = Math.ceil((h + side) * r); if (sheet.width < W || sheet.height < H) { sheet.width = Math.ceil(W * 1.08); sheet.height = Math.ceil(H * 1.08); }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, sheet.width, sheet.height); g.setTransform(r, 0, 0, r, side * r, 0); sleeper(g, cx, Y, tall, t, hot);
+      const f = g.createLinearGradient(0, top, 0, end); f.addColorStop(0, "rgba(0,0,0,0)"); f.addColorStop(0.55, "rgba(0,0,0,.45)"); f.addColorStop(1, "#000"); g.globalCompositeOperation = "destination-out"; g.fillStyle = f;
+      g.beginPath(); g.rect(-w, top, w * 3, h * 2); g.ellipse(cx, at(745), R * 0.27, R * 0.25, 0, 0, TAU); g.fill("evenodd");   // (the muzzle stays whole)
+      x.drawImage(sheet, 0, 0, W, H, -side, 0, W / r, H / r);
+      // the dust, sinking and thinning
+      for (let i = 0; i < GRAINS; i++) {
+        const p = (t / (5200 + rnd(i) * 4200) + rnd(i + 30)) % 1, off = rnd(i + 60) * 2 - 1, X = cx + off * R * (0.62 + 0.2 * p) + Math.sin(t / 1300 + i) * R * 0.03, Z = at(745 - off * off * 20 + (1 - Math.abs(off)) * 110) + p * R * 0.42, a = Math.sin(Math.min(1, p * 5) * Math.PI / 2) * (1 - p) ** 1.3 * (0.4 + 0.6 * rnd(i + 90)), z = (0.4 + rnd(i + 120) ** 3 * 1.1) * k;
+        stamp(x, GLOW, X, Z, z * 7, z * 7, a * 0.7); x.fillStyle = `rgba(250,226,172,${a})`; x.beginPath(); x.arc(X, Z, z, 0, TAU); x.fill();
+      }
+      if (alone > 0) dream(x, cx, cy - R * 0.6, R * 0.31 * alone, at(500), k, dt, hot);
+    };
+  }
+
+const dot = (x, y, r = 0.55) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+const RUNE_D = [
+  "M9 2C2 3 2 13 9 14" + dot(7, 8),                                   // crescent and star
+  "M6 8C1 6 2 0 6 1C10 2 9 6 6 8C2 10 2 16 6 15C10 14 10 10 6 8",      // the knot
+  "M9 5C9 1 3 1 3 5C3 8 9 8 9 5C9 10 7 14 3 16",                      // the hook
+  "M2 14L10 2" + dot(9, 10),                                          // the shard
+  "M9 2C4 2 4 7 7 7C3 7 3 13 9 13M2 1L11 15",                         // the struck echo
+  "M6 1L11 8L6 15L1 8ZM6 5L8 8L6 11L4 8Z",                            // the seal
+  "M9 1C5 1 5 6 6 9C7 12 5 15 2 14" + dot(9, 12),                     // the long s
+  "M1 4L5 14L11 1M3 9H9",                                             // the barred check
+  "M2 3C2 10 10 10 10 3M6 1V15M3 15H9",                               // the trident
+  "M4 1C10 4 10 12 3 15" + dot(3, 7),                                 // the turned j
+  "M6 1C1 5 1 11 3 15M6 1C11 5 11 11 9 15M6 4V8" + dot(6, 11, 1.5),   // the arch and orb
+  "M3 1V9C3 15 10 15 10 9V5" + dot(6, 5),                             // the cup
+  "M2 3L7 8L2 13M6 3L11 8L6 13",                                      // the twin chevron
+  "M1 2C4 6 5 10 6 15C7 9 9 4 12 3" + dot(10, 9),                     // the reed
+  "M6 15V7C6 2 1 1 1 5M6 7C6 2 11 1 11 5",                            // the horns
+  "M10 3C5 0 2 5 6 8C10 11 7 16 2 13" + dot(10, 14),                  // the serpent
+  "M3 15V5C3 1 9 1 9 5C9 8 5 8 5 5",                                  // the curl
+  "M2 9V5C2 1 10 1 10 5V9M6 1V15M4 12H8",                             // the gate
+];
+const SKY_BODIES = ["Sun","Moon","Mercury","Venus","Mars","Jupiter","Saturn","Uranus","Neptune","Pluto"];
+const GLYPHS = { Sun: "☉", Moon: "☽", Mercury: "☿", Venus: "♀", Mars: "♂", Jupiter: "♃",
+  Saturn: "♄", Uranus: "♅", Neptune: "♆", Pluto: "♇", Chiron: "⚷" };
+const SIGN_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"];
+const asText = (g) => g + "\uFE0E";
+const WR = { runesOut: 147, runesIn: 133, zOut: 128, zIn: 108, planet: 94, core: 34 };
+const WHEEL = { svg: null, planets: {}, signs: [], moon: null, hot: null, cols: null };
+const wheelXY = (lon, r) => { const a = Math.PI + lon * Math.PI / 180; return [r * Math.cos(a), -r * Math.sin(a)]; };
+
+function svgEl(parent, tag, attrs = {}, txt) {
+  const e = document.createElementNS(SVG_NS, tag);
+  Object.entries(attrs).forEach(([a, v]) => e.setAttribute(a, v));
+  if (txt != null) e.textContent = txt;
+  parent.append(e);
+  return e;
+}
+
+// The circles every wheel shares: the turning runes, and the zodiac's two lines.
+function wheelRings(svg) {
+  const ring = (r, cls = "w-line") => svgEl(svg, "circle", { r, class: cls });
+
+  // The turning band of runes, between two circles, broken by small node circles.
+  const band = svgEl(svg, "g", { class: "w-runes" });
+  const mid = (WR.runesOut + WR.runesIn) / 2, n = 48;
+  for (let i = 0; i < n; i++) {
+    const deg = i * 360 / n, a = deg * Math.PI / 180;
+    const x = mid * Math.cos(a), y = mid * Math.sin(a);
+    if (i % 8 === 0) { svgEl(band, "circle", { cx: x, cy: y, r: 1.3, class: "w-node" }); continue; }
+    svgEl(band, "path", { d: RUNE_D[(i * 7) % RUNE_D.length], class: "w-rune",
+      transform: `translate(${x} ${y}) rotate(${deg + 90}) scale(.25) translate(-6 -8)` });
+  }
+  ring(WR.runesOut, "w-line w-runering"); ring(WR.runesIn, "w-faint w-runering");
+  ring(WR.zOut); ring(WR.zIn);
+}
+
+function buildWheel() {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "-150 -150 300 300");
+  svg.setAttribute("class", "sky-wheel");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "Zodiac chart");
+  wheelRings(svg);
+
+  // The zodiac band: a line where each sign begins, a small tick every 10°.
+  for (let d = 0; d < 360; d += 10) {
+    const [x1, y1] = wheelXY(d, WR.zIn), [x2, y2] = wheelXY(d, d % 30 ? WR.zIn + 3 : WR.zOut);
+    svgEl(svg, "line", { x1, y1, x2, y2, class: d % 30 ? "w-faint" : "w-line" });
+  }
+  SIGN_GLYPHS.forEach((g, i) => {
+    const [x, y] = wheelXY(i * 30 + 15, (WR.zOut + WR.zIn) / 2);
+    WHEEL.signs[i] = svgEl(svg, "text", { x, y, class: "w-sign" }, asText(g));
+  });
+
+  // The hexagram, its points on the zodiac's inner line, and the small circle at the centre.
+  const hex = [0, 1].map((t) => [0, 1, 2].map((k) => wheelXY(90 + t * 60 + k * 120, WR.zIn)));
+  hex.forEach((pts) => svgEl(svg, "polygon", { points: pts.map((p) => p.join(",")).join(" "), class: "w-hex" }));
+  svgEl(svg, "circle", { r: WR.core, class: "w-faint" });
+
+  // The planets: each turns round the centre, so a step makes it glide.
+  const layer = svgEl(svg, "g");
+  SKY_BODIES.forEach((body) => {
+    const orbit = svgEl(layer, "g", { class: "w-orbit" });
+    svgEl(orbit, "line", { x1: -WR.zIn, y1: 0, x2: -WR.zIn + 6, y2: 0, class: "w-tick" });
+    const arm = svgEl(orbit, "g", { class: "w-arm" });
+    const glyph = svgEl(arm, "text", { class: "w-planet" }, asText(GLYPHS[body]));
+    WHEEL.planets[body] = { orbit, arm, glyph, turn: null };
+  });
+
+  // The Moon in the middle: a hairline circle with its lit part filled.
+  WHEEL.moon = svgEl(svg, "g", { class: "w-moon" });
+  WHEEL.svg = svg;
+}
+
+// The lit part of a Moon of radius r centred on 0, 0, for a phase angle (0 new, 180 full).
+function moonLitPath(angle, r) {
+  const a = angle * Math.PI / 180, rx = Math.abs(Math.cos(a)) * r, gibbous = Math.cos(a) < 0;
+  return `M0 ${-r} A${r} ${r} 0 0 1 0 ${r} A${rx} ${r} 0 0 ${gibbous ? 1 : 0} 0 ${-r} Z`;
+}
+
+// Where each planet's glyph sits so none are closer than `gap` degrees: planets that crowd
+// together fan out side by side along the ring, centred on where they really are.
+function spreadLons(lons, gap) {
+  const n = lons.length;
+  if (n < 2) return lons.slice();
+  const order = lons.map((_, i) => i).sort((a, b) => lons[a] - lons[b]);
+  // Start just after the widest empty stretch, so no group straddles 0°.
+  let start = 0, widest = -1;
+  order.forEach((i, k) => {
+    const g = (lons[order[(k + 1) % n]] - lons[i] + 360) % 360;
+    if (g > widest) { widest = g; start = (k + 1) % n; }
+  });
+  const seq = order.slice(start).concat(order.slice(0, start));
+  const base = lons[seq[0]];
+  const pos = seq.map((i) => (lons[i] - base + 360) % 360);
+  const first = (g) => g.c - (g.to - g.from) * gap / 2;
+  const last = (g) => g.c + (g.to - g.from) * gap / 2;
+  const groups = pos.map((c, k) => ({ from: k, to: k, c }));
+  for (let k = 0; k < groups.length - 1;) {
+    const a = groups[k], b = groups[k + 1];
+    if (first(b) - last(a) < gap) {
+      const run = pos.slice(a.from, b.to + 1);
+      groups.splice(k, 2, { from: a.from, to: b.to, c: run.reduce((s, v) => s + v, 0) / run.length });
+      k = Math.max(0, k - 1);
+    } else k++;
+  }
+  const out = [];
+  groups.forEach((g) => { for (let k = g.from; k <= g.to; k++) out[seq[k]] = base + first(g) + (k - g.from) * gap; });
+  return out;
+}
+
+function updateWheel(bodies, phase, opening) {
+  // Planets near each other sit side by side; the tick on the ring still marks the true spot.
+  const shown = spreadLons(bodies.map((b) => b.lon), 10);
+  bodies.forEach((b, i) => {
+    const r = WR.planet, shift = ((b.lon - shown[i]) % 360 + 540) % 360 - 180;
+    const p = WHEEL.planets[b.body];
+    p.sign = b.sign;
+    p.glyph.classList.toggle("retro", b.retro);
+    // Turn the short way round from where it was (signs run anticlockwise on screen, against the way CSS turns).
+    const target = -b.lon;
+    const turn = p.turn == null || opening ? target : p.turn + ((((target - p.turn) % 360) + 540) % 360) - 180;
+    const set = () => {
+      p.turn = turn;
+      p.orbit.style.transform = `rotate(${turn}deg)`;
+      p.arm.style.transform = `rotate(${shift}deg) translateX(${-r}px)`;
+      p.glyph.style.transform = `rotate(${-turn - shift}deg)`;
+    };
+    if (opening && !calm) {
+      // Opening: each planet sweeps in from further round, near the centre.
+      p.orbit.style.transition = p.arm.style.transition = p.glyph.style.transition = "none";
+      p.orbit.style.transform = `rotate(${turn - 120}deg)`;
+      p.arm.style.transform = "rotate(0deg) translateX(-10px)";
+      p.glyph.style.transform = `rotate(${120 - turn}deg)`;
+      p.orbit.style.opacity = 0;
+      p.orbit.getBoundingClientRect();
+      p.orbit.style.transition = p.arm.style.transition = p.glyph.style.transition = "";
+      p.orbit.style.opacity = "";
+      requestAnimationFrame(set);
+    } else set();
+  });
+  WHEEL.moon.innerHTML = `<g${phase > 180 ? ' transform="scale(-1 1)"' : ""}><path class="lit" d="${moonLitPath(phase, 15)}"/></g>` +
+    `<circle class="rim" r="15"/>`;
+}
+
+
+const HOLE_SHEETS = new Map();
+function holeSheets(px) {
+  if (!HOLE_SHEETS.has(px)) {
+    if (HOLE_SHEETS.size > 3) HOLE_SHEETS.delete(HOLE_SHEETS.keys().next().value);
+    const sheet = () => { const c = document.createElement("canvas"); c.width = c.height = px; return [c, c.getContext("2d")]; };
+    HOLE_SHEETS.set(px, [sheet(), sheet()]);
+  }
+  return HOLE_SHEETS.get(px);
+}
+// (`sharp`: at most how many pixels to a point its working pictures are
+// drawn at, which are redrawn whole every frame: no sharper than the canvas
+// they're drawn onto.)
+function holeArt(hr, sharp = 3) {
+  const TAU = Math.PI * 2, TILT = 0.32, TIP = -0.22;
+  // (at most three times the page's sharpness: the light is soft, and a phone has to keep up)
+  const box = Math.ceil(hr * 8), k = Math.min(3, sharp, Math.min(devicePixelRatio || 1, 2) * 2), px = Math.ceil(box * k);
+  const [[D, dx], [N, nx]] = holeSheets(px);
+  const conic = !!dx.createConicGradient;
+  const arms = Array.from({ length: 10 }, (_, i) => ({
+    a: (i / 10) * TAU + Math.random() * 0.5, ph: Math.random(), span: 0.8 + Math.random() * 0.7, hot: i % 3 === 0,
+  }));
+  const at = (x, s = 1) => x.setTransform(k * s, 0, 0, k * s, px / 2, px / 2);
+  // An arc whose light fades to nothing at both ends.
+  const fadedArc = (x, r, from, span, rgb, a, w) => {
+    if (a <= 0.01) return;
+    if (conic) {
+      const g = x.createConicGradient(from, 0, 0), f = span / TAU;
+      g.addColorStop(0, `rgba(${rgb}, 0)`);
+      g.addColorStop(f * 0.5, `rgba(${rgb}, ${a})`);
+      g.addColorStop(f, `rgba(${rgb}, 0)`);
+      g.addColorStop(1, `rgba(${rgb}, 0)`);
+      x.strokeStyle = g;
+    } else x.strokeStyle = `rgba(${rgb}, ${a * 0.6})`;
+    x.lineWidth = w;
+    x.beginPath(); x.arc(0, 0, r, from, from + span); x.stroke();
+  };
+
+  // The disc, face on, then tipped and flattened.
+  function disc(ms, h, r) {
+    dx.setTransform(1, 0, 0, 1, 0, 0);
+    dx.clearRect(0, 0, px, px);
+    at(dx); dx.rotate(TIP); dx.scale(1, TILT);
+    const R1 = r * 3.1, s = (v) => v / R1;
+    const g = dx.createRadialGradient(0, 0, 0, 0, 0, R1);
+    g.addColorStop(0, "rgba(200, 150, 255, 0)");
+    g.addColorStop(s(r * 1.05), "rgba(200, 150, 255, 0)");
+    g.addColorStop(s(r * 1.28), `rgba(225, 185, 255, ${0.62 * h})`);
+    g.addColorStop(s(r * 1.75), `rgba(165, 100, 255, ${0.3 * h})`);
+    g.addColorStop(s(r * 2.5), `rgba(130, 70, 240, ${0.1 * h})`);
+    g.addColorStop(1, "rgba(120, 60, 230, 0)");
+    dx.fillStyle = g;
+    dx.beginPath(); dx.arc(0, 0, R1, 0, TAU); dx.fill();
+    // Fine streaks drifting inward, each a short arc fading at its ends;
+    // the nearer the middle, the faster round.
+    dx.globalCompositeOperation = "lighter";
+    dx.lineCap = "round";
+    arms.forEach((w) => {
+      const u = (ms / 1500 + w.ph) % 1;   // 0 at the rim of the disc, 1 at the dark
+      const rr = r * (2.8 - 1.6 * u * u);
+      const turn = w.a + (ms / 1000) * 2.4 * Math.pow((r * 1.3) / rr, 1.5) + u * 2.2;
+      const a = Math.sin(Math.PI * u) * h * (w.hot ? 0.95 : 0.55);
+      fadedArc(dx, rr, turn, w.span * (1 - 0.35 * u), w.hot ? "245, 228, 255" : "195, 140, 255", a, 0.7 + 0.9 * u);
+    });
+    // Brighter on the side turning towards you.
+    dx.globalCompositeOperation = "destination-in";
+    at(dx); dx.rotate(TIP);
+    const side = dx.createLinearGradient(-R1, 0, R1, 0);
+    side.addColorStop(0, "rgba(0, 0, 0, 1)");
+    side.addColorStop(1, "rgba(0, 0, 0, .42)");
+    dx.fillStyle = side;
+    dx.fillRect(-R1, -R1, 2 * R1, 2 * R1);
+    dx.globalCompositeOperation = "source-over";
+    // Its near half, for passing in front of the dark: faded in softly
+    // across the middle, not cut.
+    nx.setTransform(1, 0, 0, 1, 0, 0);
+    nx.clearRect(0, 0, px, px);
+    nx.globalAlpha = 0.55;
+    nx.drawImage(D, 0, 0);
+    nx.globalAlpha = 1;
+    // (its inner edge, the brightest part, again: a slim band of light across the dark)
+    at(nx); nx.rotate(TIP); nx.scale(1, TILT);
+    const band = nx.createRadialGradient(0, 0, r, 0, 0, r * 1.75);
+    band.addColorStop(0, "rgba(235, 210, 255, 0)");
+    band.addColorStop(0.12, `rgba(240, 222, 255, ${0.8 * h})`);
+    band.addColorStop(0.35, `rgba(200, 150, 255, ${0.35 * h})`);
+    band.addColorStop(1, "rgba(160, 100, 255, 0)");
+    nx.globalCompositeOperation = "lighter";
+    nx.fillStyle = band;
+    nx.beginPath(); nx.arc(0, 0, r * 1.75, 0, TAU); nx.fill();
+    nx.globalCompositeOperation = "destination-in";
+    at(nx); nx.rotate(TIP);
+    const near = nx.createLinearGradient(0, r * 0.08, 0, r * 0.42);
+    near.addColorStop(0, "rgba(0, 0, 0, 0)");
+    near.addColorStop(1, "rgba(0, 0, 0, 1)");
+    nx.fillStyle = near;
+    nx.fillRect(-R1, -R1, 2 * R1, 2 * R1);
+    nx.globalCompositeOperation = "source-over";
+  }
+
+  return {
+    box,
+    draw(ctx, ms, h, grow) {
+      if (h <= 0.003) return;
+      const r = hr * (0.3 + 0.7 * grow);
+      disc(ms, h, r);
+      ctx.save();
+      // A faint shadow round it, as if it dims the air.
+      const sh = ctx.createRadialGradient(0, 0, r * 0.9, 0, 0, r * 2.6);
+      sh.addColorStop(0, `rgba(2, 1, 6, ${0.4 * h})`);
+      sh.addColorStop(1, "rgba(2, 1, 6, 0)");
+      ctx.fillStyle = sh;
+      ctx.beginPath(); ctx.arc(0, 0, r * 2.6, 0, TAU); ctx.fill();
+      // The whole disc (its far side shows beyond the dark).
+      ctx.drawImage(D, -box / 2, -box / 2, box, box);
+      // The dark: deep to the edge, then falling away quickly but softly.
+      const dk = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.14);
+      dk.addColorStop(0, `rgba(2, 1, 6, ${h})`);
+      dk.addColorStop(0.72, `rgba(2, 1, 6, ${h})`);
+      dk.addColorStop(0.86, `rgba(3, 1, 9, ${0.94 * h})`);
+      dk.addColorStop(0.94, `rgba(8, 3, 20, ${0.45 * h})`);
+      dk.addColorStop(1, "rgba(8, 3, 20, 0)");
+      ctx.fillStyle = dk;
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.14, 0, TAU); ctx.fill();
+      // The far side's light, bent up over the top of the dark, and fainter
+      // under the bottom.
+      ctx.rotate(TIP);
+      ctx.lineCap = "round";
+      ctx.shadowColor = `rgba(180, 120, 255, ${0.7 * h})`;
+      ctx.shadowBlur = LITE ? 0 : Math.max(3, r * 0.25);
+      fadedArc(ctx, r * 1.07, Math.PI + 0.2, Math.PI - 0.4, "195, 145, 255", 0.32 * h, Math.max(1.5, r * 0.16));
+      fadedArc(ctx, r * 1.05, Math.PI + 0.35, Math.PI - 0.7, "240, 225, 255", 0.45 * h, 0.7);
+      fadedArc(ctx, r * 1.04, 0.5, Math.PI - 1, "185, 135, 255", 0.18 * h, Math.max(1, r * 0.08));
+      ctx.shadowBlur = 0;
+      ctx.rotate(-TIP);
+      // The near half of the disc, passing in front.
+      ctx.drawImage(N, -box / 2, -box / 2, box, box);
+      // The thin ring of light caught right at the edge, brighter on the near-turning side.
+      ctx.shadowColor = `rgba(190, 130, 255, ${0.8 * h})`;
+      ctx.shadowBlur = LITE ? 0 : 3;
+      if (conic) {
+        const ring = ctx.createConicGradient(Math.PI + TIP, 0, 0);
+        ring.addColorStop(0, `rgba(250, 242, 255, ${0.9 * h})`);
+        ring.addColorStop(0.3, `rgba(215, 180, 255, ${0.45 * h})`);
+        ring.addColorStop(0.5, `rgba(190, 150, 255, ${0.18 * h})`);
+        ring.addColorStop(0.7, `rgba(215, 180, 255, ${0.45 * h})`);
+        ring.addColorStop(1, `rgba(250, 242, 255, ${0.9 * h})`);
+        ctx.strokeStyle = ring;
+      } else ctx.strokeStyle = `rgba(235, 215, 255, ${0.6 * h})`;
+      ctx.lineWidth = 0.75;
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.restore();
+    },
+  };
+}
+
+
+// ── The chart of the moment: the real sky, right now ──
+const now = new Date(), later = new Date(+now + 3600e3), lonOf = (b, d) => b === "Moon" ? Astronomy.EclipticGeoMoon(d).lon : b === "Sun" ? Astronomy.SunPosition(d).elon : Astronomy.Ecliptic(Astronomy.GeoVector(b, d, true)).elon;
+const NAMES = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+const bodies = SKY_BODIES.map((body) => { const lon = lonOf(body, now); return { body, lon, sign: Math.floor(lon / 30) % 12, retro: ((lonOf(body, later) - lon + 540) % 360) - 180 < 0 }; });
+const planets = document.createElement("div"); planets.className = "planets";
+const PLANET = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter"];
+PLANET.forEach((name, i) => { const at = bodies[i], box = document.createElement("div"); box.insertAdjacentHTML("beforeend", `<b>${name}</b><small>${Math.floor(at.lon % 30)}° ${NAMES[at.sign]}</small>`); planets.append(box); });
+// They circle the black hole, all at one slow pace so they never meet, and their words stay upright.
+const ROUND = 140, HOLE_R = 28;   // (seconds to go once round; the biggest the hole is drawn)
+const hole = document.createElement("button"); hole.className = "hole"; hole.setAttribute("aria-label", "Open Astrology"); hole.innerHTML = "<canvas></canvas>"; planets.append(hole);
+const say = document.createElement("div"); say.className = "say"; page.append(say);
+let hush = 0; const tell = (s) => { say.textContent = s; say.classList.add("on"); clearTimeout(hush); hush = setTimeout(() => say.classList.remove("on"), 1600); };
+const holeC = hole.querySelector("canvas"), holeX = holeC.getContext("2d"), art = holeArt(HOLE_R, Math.min(devicePixelRatio || 1, 2)), orbiting = [...planets.children].slice(0, 6);
+let holeR = 20;
+const seat = (t, rx, ry, r, pt) => {
+  const turn = calm ? 0 : t / 1000 / ROUND * TAU; planets.style.setProperty("--pt", `${pt}px`); holeR = r; hole.style.setProperty("--hr", `${r.toFixed(1)}px`);
+  orbiting.forEach((n, i) => { const a = -Math.PI / 2 + i / 6 * TAU - turn; n.style.setProperty("--x", `${(Math.cos(a) * rx).toFixed(2)}px`); n.style.setProperty("--y", `${(Math.sin(a) * ry).toFixed(2)}px`); });
+};
+const drawHole = (t, ratio) => { const side = HOLE_R * 8, z = holeR / HOLE_R; sized(holeC, side, side, ratio); holeX.setTransform(ratio, 0, 0, ratio, 0, 0); holeX.clearRect(0, 0, side, side); holeX.translate(side / 2, side / 2); holeX.scale(z, z); art.draw(holeX, t, 1, 1); };
+const nowBox = document.querySelector(".now"), sunIn = NAMES[bodies[0].sign], moonIn = NAMES[bodies[1].sign];
+nowBox.append(planets); nowBox.insertAdjacentHTML("beforeend", `<div class="cap"><b><span class="long">Chart of the day</span><span class="short">Chart of the day</span></b><small>${now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</small></div>`);
+document.querySelector(".dreambox small").textContent = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+
+// ── The three backgrounds, one picture worked out by the graphics chip ──
+const FS = `precision highp float;
+uniform vec2 size; uniform float fine, t, look, stacked, span, off, narrow; uniform vec2 heart, one, two, three; uniform float sep, unit, lean1, lean3, raise, big, head;
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p) { vec2 i = floor(p), u = fract(p); u = u * u * (3. - 2. * u); return mix(mix(hash(i), hash(i + vec2(1., 0.)), u.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1.)), u.x), u.y); }
+mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
+float fbm(vec2 p) { float v = 0., a = .5; for (int i = 0; i < 5; i++) { v += a * noise(p); p = rot(.6) * p * 2.03 + 7.1; a *= .5; } return v; }
+
+// 1 and 2: smoke lit by embers, a galaxy, northern lights
+vec3 ember(vec2 p, float h) {
+  vec2 a = vec2(p.x * 2.4, p.y * 1.5 + t * .035); vec2 w = vec2(fbm(a), fbm(a + 5.2));
+  float s = fbm(a * 1.2 + w * 2.6), torn = smoothstep(.32, .8, s), low = smoothstep(.1, 1.05, h);
+  vec3 c = mix(vec3(.055, .028, .05), vec3(.15, .042, .04), low);
+  c += mix(vec3(.34, .055, .075), vec3(.8, .34, .1), low * low * (.35 + w.y)) * torn * (.2 + .55 * low);
+  return c + vec3(.9, .42, .13) * exp(-(1. - h) * 6.) * .2 * (.5 + w.x);
+}
+// (glow: how bright its arms are, wide: how far they reach)
+vec3 arms(vec2 p, float glow, float wide) {
+  vec2 d = (p - heart) / wide; d = rot(-.35) * d; d.y *= 1.35; float r = length(d) + .001, th = atan(d.y, d.x);
+  float n = fbm(d * 5. + 3.), fine2 = fbm(d * 15. - 2.), arm = pow(.5 + .5 * cos(2. * th - 5.2 * log(r + .05) + t * .05 + n * 1.7), 2.);
+  vec3 tint = mix(vec3(.72, .5, .84), vec3(.2, .27, .82), smoothstep(.04, .5, r)); tint = mix(tint, vec3(.86, .45, .62), smoothstep(.55, .8, n) * .45);
+  return tint * arm * exp(-r * 2.5) * (.18 + 1.05 * n + .55 * fine2 * fine2) * smoothstep(.0, .2, r) * glow + vec3(.95, .8, .62) * exp(-r * r * 60.) * .2 + vec3(.24, .22, .6) * exp(-r * 2.6) * .16 * glow;
+}
+vec3 galaxy(vec2 p, float h) { return mix(vec3(.03, .034, .1), vec3(.048, .04, .125), h) + (sep < 1.5 ? arms(p, 1.4, stacked > .5 ? .95 : 1.05) : sep < 2.5 ? vec3(0.) : arms(p, 1.2, 1.25)); }
+vec3 aurora(vec2 p, float h) {
+  vec3 c = mix(vec3(.02, .045, .075), vec3(.035, .06, .1), h);
+  for (int i = 0; i < 3; i++) {
+    float f = float(i), line = -.02 + f * .17 + (fbm(vec2(p.x * 1.5 + f * 7.3, t * .03 + f)) - .5) * .75, up = line - p.y;
+    float ray = .3 + .9 * fbm(vec2(p.x * 13. + f * 9. + sin(p.y * 2. + t * .1) * .5, t * .07 + f * 3.));
+    float lit = smoothstep(-.045, .02, up) * exp(-max(up, 0.) * (3.4 - f * .5)) * ray;
+    c += mix(vec3(.16, .62, .56), vec3(.42, .3, .72), smoothstep(.0, .42, up)) * lit * (.52 - f * .1);
+  }
+  float m = fbm(vec2(p.x * 1.8 - t * .02, p.y * 4.)); return c + vec3(.24, .34, .48) * m * smoothstep(.62, 1.1, h) * .6;
+}
+// 3: a hall of candles, a mountain top under turning stars, a lake in a pine wood
+vec3 hall(vec2 p, float h) {
+  vec3 c = mix(vec3(.05, .024, .036), vec3(.13, .05, .035), h); float warm = fbm(vec2(p.x * 2., p.y * 2. - t * .02));
+  c += vec3(.62, .25, .08) * exp(-length(p * vec2(1.1, .8) - vec2(0., .36)) * 2.6) * (.4 + .6 * warm);
+  float fold = .5 + .5 * sin(p.x * 34. + sin(p.x * 11.) * 1.6 + sin(p.y * 2.) * .5); c *= .72 + .4 * fold * smoothstep(1.05, .1, h);   // (velvet, falling in folds)
+  return c;
+}
+vec3 peak(vec2 p, float h) {
+  vec2 d = p - heart; float r = length(d), th = atan(d.y, d.x) / 6.28318 + .5, ring = floor(r * 105.), id = hash(vec2(ring, 3.7));
+  float a = fract(th * floor(2. + id * 3.) + id * 7. + t * .0035), len = .25 + .5 * hash(vec2(ring, 9.1)), in1 = abs(fract(r * 105.) - .5);
+  float trail = smoothstep(.0, .02, a) * smoothstep(len, len * .25, a) * smoothstep(.42, .1, in1) * step(.4, hash(vec2(ring, 1.3)));
+  vec3 c = mix(vec3(.03, .034, .1), vec3(.13, .1, .24), smoothstep(.2, .85, h));
+  c += mix(vec3(.75, .8, 1.), vec3(1., .82, .52), step(.6, id)) * trail * (.08 + .22 * smoothstep(.12, .5, r)) * smoothstep(.95, .5, h);
+  for (int i = 0; i < 3; i++) { float f = float(i), top = .66 + f * .1 - (abs(fract(p.x * (1.1 + f * .5) + .5 + f * .37) - .5) * -.34 + .1) - (fbm(vec2(p.x * 5. + f * 11., f)) - .5) * .2;
+    float in2 = smoothstep(top - .0025, top + .0025, h); vec3 rock = mix(vec3(.105, .09, .2), vec3(.022, .02, .05), f * .5); rock += vec3(.5, .42, .5) * exp(-(h - top) * 34.) * .11 * (1. - f * .3); c = mix(c, rock, in2); }
+  return c;
+}
+float pines(float x, float n, float seed) { float i = floor(x * n), f = fract(x * n) - .5, tall = .5 + .5 * hash(vec2(i, seed)), y = 1. - abs(f) * 2.; return tall * (y + .16 * fract(y * 6.)) ; }
+vec3 wood(vec2 p, float h) {
+  float shore = .7, y = h < shore ? h : 2. * shore - h, wob = h < shore ? 0. : (noise(vec2(p.x * 7., h * 90. - t * .5)) - .5) * .02; float x = p.x + wob;
+  vec3 c = mix(vec3(.02, .036, .075), vec3(.12, .2, .29), smoothstep(.0, shore, y));
+  c += vec3(.2, .36, .42) * smoothstep(.35, .75, fbm(vec2(x * 2.2 - t * .015, y * 5.))) * smoothstep(.2, shore, y) * .38;
+  for (int i = 0; i < 3; i++) { float f = float(i), top = shore - .015 - (.2 - f * .035) * max(pines(x + f * .31, 9. + f * 3., f), pines(x + .053 + f * .2, 7. + f * 2., f + 4.)) * (.55 + 1.3 * smoothstep(.05, .5, abs(p.x + (f - 1.) * .05)));
+    c = mix(c, mix(vec3(.07, .125, .175), vec3(.012, .022, .04), f * .5), smoothstep(top - .002, top + .002, y)); c += vec3(.2, .32, .38) * fbm(vec2(x * 3. + t * .02 + f, y * 9.)) * exp(-abs(y - shore + .03) * 22.) * .17; }
+  if (h > shore) c = c * .62 + vec3(.02, .035, .05);
+  return c;
+}
+vec3 world(float k, vec2 p, float h) {
+  if (look > 2.5) return k < .5 ? hall(p, h) : k < 1.5 ? peak(p, h) : wood(p, h);
+  float side = sep < 1.5 ? .86 : sep < 2.5 ? .8 : .64; return k < .5 ? ember(p, h) * side : k < 1.5 ? galaxy(p, h) : aurora(p, h) * side;
+}
+float box(vec2 p, vec2 b, float r) { vec2 d = abs(p) - b + r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }
+// a pointed arch: p from its middle, b half its size
+float arch(vec2 p, vec2 b) {
+  float spring = -b.y + min(b.x * 1.5, b.y * .8), rise = spring + b.y, R = (b.x * b.x + rise * rise) / (2. * b.x);
+  if (p.y > spring) return max(abs(p.x) - b.x, p.y - b.y);
+  return length(vec2(abs(p.x) + R - b.x, p.y - spring)) - R;
+}
+// one, two, three: where each part starts and how long it is
+vec2 inside(vec2 px, vec2 part) { return (stacked > .5 ? vec2(px.x - size.x * .5, px.y - part.x - part.y * .5) : vec2(px.x - part.x - part.y * .5, px.y - (size.y + head) * .5)) / unit; }
+float high(vec2 px, vec2 part) { return stacked > .5 ? (px.y - part.x) / part.y : (px.y - head) / (size.y - head); }
+void main() {
+  vec2 px = vec2(gl_FragCoord.x, size.y * fine - gl_FragCoord.y) / fine; float l = stacked > .5 ? px.y : px.x;
+  float eh = high(px, two); vec3 c = ember(inside(px, two), stacked > .5 ? mix(.42 + .58 * smoothstep(-.1, .7, eh), eh, big) : eh) * .92;
+  // Each join is half one sky and half the other exactly on the line, and the change is as wide on both sides of it.
+  // (mixed as light, not as paint, so the join is never darker than its two skies)
+  // (lean1, lean3, raise: measured, so that the colours are seen to change right on the thirds, though red glows stronger than blue)
+  float torn = (fbm(px / unit * 1.8 + vec2(t * .012, -t * .018)) - .48) * 1.1, melt = two.y * .27;
+  float w1 = smoothstep(-1., 1., (two.x - l) / melt + torn - lean1), w3 = smoothstep(-1., 1., (l - two.x - two.y) / melt + torn - lean3);
+  c *= c;
+  if (w1 > 0.) { vec3 o = galaxy(inside(px, one), high(px, one)); c = mix(c, o * o, w1); }
+  if (w3 > 0.) { vec3 o = aurora(inside(px, three) + vec2(0., raise), high(px, three)); c = mix(c, o * o, w3); }
+  // the title's own sky: a still, dark night with gold dust hanging in it, melting into what is under it
+  float w0 = step(px.y, head);
+  if (w0 > 0.) { vec2 q = px / unit; float haze = fbm(vec2(q.x * 2.2 + t * .012, q.y * 5.)); vec2 m = vec2((px.x - size.x * .5) / (size.x * .34), (px.y - head * .5) / (head * .62));
+    vec3 o = vec3(.036, .029, .042) + vec3(.5, .34, .15) * exp(-dot(m, m)) * (.1 + .34 * haze * haze) + vec3(.2, .14, .08) * smoothstep(.45, .85, haze) * .22; c = mix(c, o * o, w0); }
+  c = sqrt(c);
+  float peakc = max(c.r, max(c.g, c.b)); c *= 1. / (1. + peakc * .55);
+  gl_FragColor = vec4(c + (hash(px) - .5) / 130., 1.);
+}`;
+const bg = $("bg"), gl = bg.getContext("webgl", { alpha: false, antialias: false, preserveDrawingBuffer: q.has("measure") }), P = gl.createProgram(), spots = {};
+for (const [k, s] of [[gl.VERTEX_SHADER, "attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }"], [gl.FRAGMENT_SHADER, FS]]) { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); gl.attachShader(P, o); }
+gl.linkProgram(P); gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+const pl = gl.getAttribLocation(P, "p"); gl.enableVertexAttribArray(pl); gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0);
+const set = (o) => { for (const n in o) { const l = spots[n] ??= gl.getUniformLocation(P, n), v = o[n]; if (l) typeof v === "number" ? gl.uniform1f(l, v) : gl.uniform2fv(l, v); } };
+
+// ── Lights over them: stars, embers, candles, fireflies, and the starfall between the places ──
+const fx = $("fx"), X = fx.getContext("2d"), EMBER = puff("255,150,70"), FIREFLY = puff("214,240,170"), FLAME = puff("255,190,100");
+function lights(t, C, w, h) {
+  const s = t / 1000, small = w < 700;
+  X.clearRect(0, 0, w, h);
+  for (let i = 0; i < w * HEADS / 1100; i++) { const x = (rnd(i + 700) * w + s * (1 + 2 * rnd(i + 701))) % w, y = 4 + rnd(i + 702) * (HEADS - 8) + Math.sin(s * 0.3 + i) * 3, z = 0.4 + rnd(i + 703) ** 4 * 0.9, a = 0.25 + 0.6 * Math.abs(Math.sin(s * (0.3 + rnd(i) * 0.5) + i)); stamp(X, GLOW, x, y, z * 9, z * 9, a * 0.7); X.fillStyle = `rgba(245,214,150,${a})`; X.beginPath(); X.arc(x, y, z * 0.7, 0, TAU); X.fill(); }
+  // (the sky behind is drawn a little coarser than the screen: these two slivers keep the edge under the title perfectly crisp)
+  const f = bg.height / h; for (const [from, to] of [[HEADS - 5, HEADS - 3], [HEADS + 3, HEADS]]) X.drawImage(bg, 0, Math.round(from * f), bg.width, 1, 0, to, w, 3);
+  X.save(); X.beginPath(); X.rect(0, HEADS, w, h); X.clip();
+  C.forEach((c, k) => {
+    if (c.x > w || c.x + c.w < 0 || c.y > h || c.y + c.h < 0) return;
+    const area = c.w * c.h, inn = LOOK === 2 ? 14 : 0;
+    X.save(); if (LOOK === 2) { X.beginPath(); X.rect(c.x + inn, c.y + inn, c.w - inn * 2, c.h - inn * 2); X.clip(); }
+    const star = (n, high, a0) => { for (let i = 0; i < n; i++) { const x = c.x + rnd(i + k * 500) * c.w, y = c.y + rnd(i + k * 500 + 0.4) ** 1.2 * c.h * high, z = 0.4 + rnd(i + 0.2) ** 6 * 1.3; stamp(X, GLOW, x, y, z * 7, z * 7, a0 * (0.4 + 0.6 * rnd(i + 0.9)) * (0.65 + 0.35 * Math.sin(s * (0.6 + rnd(i) * 1.4) + i))); X.fillStyle = `rgba(255,250,235,${a0 * (0.35 + 0.6 * rnd(i + 0.9))})`; X.beginPath(); X.arc(x, y, z * 0.7, 0, TAU); X.fill(); } };
+    if (LOOK < 3) {
+      if (k === 0) for (let i = 0; i < area / 9000; i++) { const p = (s * (0.02 + rnd(i) * 0.03) + rnd(i + 3)) % 1, x = c.x + rnd(i + 9) * c.w + Math.sin(p * 8 + i) * 14, y = c.y + c.h * (1.02 - p * 0.95), z = 0.6 + rnd(i + 5) ** 3 * 1.6, a = Math.sin(p * Math.PI) * (0.6 + 0.4 * Math.sin(s * 3 + i)); stamp(X, EMBER, x, y, z * 11, z * 11, a); X.fillStyle = `rgba(255,214,150,${a})`; X.beginPath(); X.arc(x, y, z * 0.7, 0, TAU); X.fill(); }
+      if (k === 1) star(area / 1700, 1, 1);
+      if (k === 2) star(area / 6500, 0.75, 0.75);
+    } else {
+      if (k === 0) for (let i = 0; i < (small ? 13 : 24); i++) {   // candles hanging in the air, small ones far away
+        const low = i % 3 > 0 || STACK, z = low ? 0.5 + rnd(i + 2) * 0.5 : 0.35, sc = z * Math.min(1.15, Math.sqrt(area) / 700) * 1.25, side = i % 2 ? 1 : -1, x = c.x + c.w * (0.5 + side * (low ? 0.2 + 0.27 * rnd(i + 11) : 0.43 + 0.05 * rnd(i + 11))), y = c.y + c.h * (STACK ? 0.12 + 0.6 * rnd(i + 21) : low ? 0.58 + 0.3 * rnd(i + 21) : 0.06 + 0.4 * rnd(i + 21)) + Math.sin(s * 0.5 + i) * 5, W = 7 * sc, H = (24 + rnd(i) * 22) * sc, f = 0.85 + 0.15 * Math.sin(s * 9 + i * 3) * Math.sin(s * 5.3 + i), lean = Math.sin(s * 2 + i) * 1.4 * sc;
+        const g = X.createLinearGradient(0, y, 0, y + H); g.addColorStop(0, `rgba(255,214,150,${0.95 * z})`); g.addColorStop(0.3, `rgba(190,130,84,${0.75 * z})`); g.addColorStop(1, "rgba(90,50,40,0)"); X.fillStyle = g; X.beginPath(); X.roundRect(x - W / 2, y, W, H, W * 0.3); X.fill();
+        stamp(X, FLAME, x, y - 8 * sc, 120 * sc, 120 * sc, 0.62 * f * z); X.fillStyle = `rgba(255,240,200,${0.4 + 0.6 * z})`; X.beginPath(); X.moveTo(x + lean, y - 19 * sc * f); X.quadraticCurveTo(x + 5 * sc, y - 5 * sc, x, y - 1.5 * sc); X.quadraticCurveTo(x - 5 * sc, y - 5 * sc, x + lean, y - 19 * sc * f); X.fill();
+      }
+      if (k === 1) star(area / 9000, 0.55, 0.8);
+      if (k === 2) { star(area / 6000, 0.42, 0.75); for (let i = 0; i < (small ? 12 : 26); i++) { const x = c.x + c.w * (rnd(i + 4) + 0.04 * Math.sin(s * 0.3 + i * 2)), y = c.y + c.h * (0.5 + 0.42 * rnd(i + 7) + 0.02 * Math.sin(s * 0.4 + i)), a = Math.max(0, Math.sin(s * (0.5 + rnd(i) * 0.5) + i * 2)); stamp(X, FIREFLY, x, y, 26, 26, a * 0.8); X.fillStyle = `rgba(240,250,205,${a})`; X.beginPath(); X.arc(x, y, 1.1, 0, TAU); X.fill(); } }
+    }
+    X.restore();
+    const down = STACK, at = (o, p) => down ? [c.x + p * c.w, c.y + o] : [c.x + o, c.y + p * c.h];
+    if (false) for (let i = 0; i < (small ? 26 : 60); i++) { const [x, y] = at((rnd(i + 31) + rnd(i + 32) - 1) * (down ? c.h : c.w) * 0.2, rnd(i + 33 + k * 90)), z = 0.4 + rnd(i + 34) ** 5 * 1.2; stamp(X, GLOW, x, y, z * 8, z * 8, 0.35 + 0.5 * Math.abs(Math.sin(s * 0.5 + i))); }
+    if (false) { const [x, y] = at(0, 0.5); stamp(X, GLOW, x, y, 46, 46, 0.8); spark(X, x, y, small ? 9 : 14, 0.95); }
+    if (false) { const p = (s / 26 + k * 0.4) % 1, side = k === 1 ? 1 : -1, off = (e) => -side * 0.065 * Math.sin((down ? (c.x + e * c.w) / w : (c.y + e * c.h) / h) * TAU + 0.4) * (down ? c.h : c.w); for (let n = 0; n < 14; n++) { const e = p - n * 0.006; if (e < 0) break; const [x, y] = at(off(e), e), a = Math.sin(p * Math.PI) * (1 - n / 14); stamp(X, GLOW, x, y, 30 - n * 1.6, 30 - n * 1.6, a * 0.7); if (!n) spark(X, x, y, small ? 8 : 12, a); } }
+    // a thin fall of starlight where two places meet
+    if (false) for (let i = 0; i < (STACK ? 90 : 150); i++) {
+      const p = (s * (0.018 + rnd(i) * 0.03) + rnd(i + 40)) % 1, o = (rnd(i + 60) + rnd(i + 61) + rnd(i + 62) - 1.5) * (small ? 14 : 30) + Math.sin(p * 9 + i) * 2.5, a = Math.sin(p * Math.PI) ** 0.6 * (0.35 + 0.65 * rnd(i + 80)) * (0.7 + 0.3 * Math.sin(s * 2 + i)), z = 0.4 + rnd(i + 90) ** 4 * 1.5;
+      const [x, y] = STACK ? [c.x + p * c.w, c.y + o * 0.6] : [c.x + o, c.y + p * c.h]; stamp(X, GLOW, x, y, z * 9, z * 9, a); X.fillStyle = `rgba(255,238,200,${a})`; X.beginPath(); X.arc(x, y, z * 0.8, 0, TAU); X.fill();
+    }
+  });
+  X.restore();
+}
+
+document.querySelector(".way u").textContent = `Moon in ${moonIn}`;
+const bar = document.createElement("div"); bar.id = "bar"; page.append(bar);
+// ── All three, and one big ──
+// big: 0 all three, 1 one part fills the screen; which: the part in front (it passes through halves as it glides)
+const SLOT = [1, 0, 2], ORDER = [1, 0, 2];   // (Tarot, Astrology, Dream Roarnle: which place each stands in; and who stands in each place)
+let ruled = 0, HEADS = BOTH ? 58 : 135;   // the title has all the space above its own separator, and not a hair more
+const rule = () => { const n = document.querySelector(".title-star").getBoundingClientRect(); if (n.height) { HEADS = Math.round(n.top + n.height / 2); page.style.setProperty("--head", `${HEADS}px`); } };
+rule(); document.fonts.ready.then(rule); [200, 1500].forEach((n) => setTimeout(rule, n)); addEventListener("resize", () => requestAnimationFrame(() => requestAnimationFrame(rule)));
+const V = { big: 0, which: 1 }; let glide = null, boxes = null, place = null;
+if (BOTH) {
+  const add = (n, cls = "") => { n.classList.add("it", ...cls.split(" ").filter(Boolean)); page.append(n); return n; }, make = (tag, cls, html = "") => { const n = document.createElement(tag); n.innerHTML = html; return add(n, cls); };
+  const W3 = [...document.querySelectorAll(".way")].map((b) => add(b)), card = add(document.querySelector(".today img")), wheel = add(planets), mini = card.cloneNode(); mini.className = "mini"; W3[0].classList.add("t"); W3[0].append(mini);
+  // the gaps between the three buttons are even, and Tarot stands in the very middle
+  const SMALL = 84, FS = 0.95; let wides = [SMALL, SMALL, SMALL];
+  const measure = () => { wides = W3.map((b) => { const n = b.querySelector("span"), g = document.createRange(); g.selectNodeContents(n); return Math.max(SMALL, g.getBoundingClientRect().width / parseFloat(getComputedStyle(n).fontSize) * 16 * FS); }); };
+  document.fonts.ready.then(measure); setTimeout(measure, 1500);
+  const stand = (w) => { const [t0, a0, d0] = wides, g = Math.min((w / 2 - t0 / 2 - Math.max(a0, d0)) - 10, 60); return [w / 2, w / 2 - t0 / 2 - g - a0 / 2, w / 2 + t0 / 2 + g + d0 / 2]; };
+  const NAMED = ["Tarot", "Astrology", "Dream Roarnle"], info = NAMED.map((n, k) => make("div", "info", k < 1 ? `<button class="pill open">Open ${n}</button>` : ""));
+  info[0].prepend(document.querySelector(".today .cotd")); info[1].prepend(document.querySelector(".cap"));
+  const dream = document.querySelector(".dreambox"), row = document.createElement("div"); row.className = "row"; info[2].append(dream); row.append(dream.querySelector(".pill")); row.insertAdjacentHTML("beforeend", `<button class="pill open">All dreams</button>`); dream.append(row);
+  const ask = make("button", "ask", "What did you dream?"), back = make("button", "back", "‹ All"), rail = make("div", "rail"), bead = make("div", "bead");
+  const go = (big, which = V.which) => { if (!V.big && big) V.which = which; document.activeElement?.blur?.(); glide = { t: performance.now(), from: { ...V }, to: { big, which }, ms: calm ? 1 : big === V.big ? 620 : 760 }; };
+  const lerp = (a, b, p) => a + (b - a) * p, near = (k) => clamp(1 - Math.abs(V.which - SLOT[k]) * 1.7);
+  const put = (n, x, y, sc = 1, a = 1, touch = a > 0.6) => { n.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) translate(-50%,-50%) scale(${sc.toFixed(4)})`; n.style.opacity = a.toFixed(3); n.style.visibility = a < 0.01 ? "hidden" : ""; n.style.pointerEvents = touch ? "" : "none"; };
+  place = (t, w, h) => {
+    if (glide) { const p = clamp((t - glide.t) / glide.ms), e = p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2; V.big = lerp(glide.from.big, glide.to.big, e); V.which = lerp(glide.from.which, glide.to.which, e); if (p === 1) glide = null; }
+    const z = V.big, HEAD = HEADS, s = (h - HEAD) / 3, BAR = 150, room = h - BAR - 74, mid = w / 2, off = (k) => (SLOT[k] - V.which) * (h - HEAD), bar = stand(w);
+    boxes = [0, 1, 2].map((k) => ({ x: 0, y: HEAD + lerp(SLOT[k] * s, off(k), z), w, h: lerp(s, h - HEAD, z) }));
+    // where each picture stands: [all three: y, size] and [big: y, size]
+    const c0 = Math.min(s - 74, 178), pl = Math.min(s - 66, 170), b0 = Math.min(s * 0.74, 190);
+    const y0 = [HEAD + s + (s - c0 - 52) / 2 + c0 / 2, HEAD + (s - pl - 30) / 2 + pl / 2, HEAD + 3 * s - 80 - b0 / 2];
+    const cardH = card.offsetHeight || 258, ring = 336, tall = [cardH + 16 + 126, ring + 8 + 104], top = tall.map((n) => 74 + Math.max(2, (room - n) / 2));
+    put(card, mid, lerp(y0[0], top[0] + cardH / 2 + off(0), z), lerp(c0 / cardH, 1, z), 1, false);
+    seat(t, lerp(Math.min(122, w * 0.325), Math.min(118, w * 0.31), z), lerp(pl / 2 - 21, 124, z), lerp(20, 28, z), lerp(12, 15, z)); put(wheel, mid, lerp(y0[1], top[1] + ring / 2 + off(1), z), 1, 1, false);
+    const shown = clamp((z - 0.55) / 0.45), under = [top[0] + cardH + 14, top[1] + ring + 8];
+    info.forEach((n, k) => put(n, mid, (k < 2 ? under[k] + n.offsetHeight / 2 : 74 + room / 2) + off(k) + (1 - z) * 30, 1, shown * near(k)));
+    page.style.setProperty("--bh", `${Math.min(230, room - 190)}px`);
+    put(ask, mid, lerp(y0[2] + b0 / 2 + 48, 74 + room / 2, z), 1, clamp(1 - z * 2.2));
+    // the pictures that go down to be the three buttons
+    const m0 = [c0 * 1.06, pl, b0], small = SMALL;
+    W3.forEach((b, k) => {
+      const m = lerp(m0[k], small, z), x = lerp(mid, bar[k], z), y = lerp(y0[k], h - 88, z), lit = lerp(1, 0.62 + 0.38 * near(k), z);
+      b.style.setProperty("--m", `${m.toFixed(2)}px`); b.style.setProperty("--fs", `${lerp(1.25, FS, z)}rem`);
+      b.style.transform = `translate(${x.toFixed(2)}px,${(y - m / 2).toFixed(2)}px) translateX(-50%)`; b.style.opacity = lit;
+      b.querySelector("small").style.opacity = k === 1 ? 0 : clamp(1 - z * 2.5); if (k === 1) b.querySelector("canvas").style.opacity = clamp(z * 1.6 - 0.6);
+    });
+    mini.style.height = `${(lerp(c0, 60, z)).toFixed(2)}px`;
+    const n0 = Math.floor(clamp(V.which, 0, 1.999)), bx = lerp(bar[ORDER[n0]], bar[ORDER[n0 + 1]], V.which - n0);
+    put(back, 0, 0, 1, shown); back.style.transform = ""; rail.style.opacity = shown;
+    bead.style.transform = `translate(${bx - 3}px,${h - 149}px) rotate(45deg)`; bead.style.opacity = shown;
+  };
+  // touch: a tap on a third brings it up; then the buttons, or a swipe, move between them
+  let down = null; const text = document.querySelector("textarea");
+  page.addEventListener("pointerdown", (e) => { down = e.target === text ? null : [e.clientX, e.clientY]; });
+  page.addEventListener("pointerup", (e) => {
+    if (!down) return; const dx = e.clientX - down[0], dy = e.clientY - down[1], far = Math.abs(dx) > Math.abs(dy) ? dx : dy; down = null;
+    if (Math.abs(far) < 40) return; if (V.big < 0.5) return;
+    const to = Math.round(V.which) - Math.sign(far); if (to >= 0 && to < 3) go(1, to); page.dataset.swiped = 1; setTimeout(() => delete page.dataset.swiped, 60);
+  });
+  page.addEventListener("click", (e) => {
+    if (page.dataset.swiped || glide) return; const k = W3.findIndex((b) => b.contains(e.target)), big = V.big > 0.5;
+    if (e.target.closest(".gear") || hole.contains(e.target)) return;
+    if (!big) { go(1, k >= 0 ? SLOT[k] : e.target === ask ? 2 : clamp(Math.floor((e.clientY - HEADS) / (innerHeight - HEADS) * 3), 0, 2)); return; }
+    if (e.target === back) { go(0); return; }
+    if (e.target.closest(".open")) { tell(`This opens ${V.which === 2 ? "your dreams" : `the ${NAMED[ORDER[V.which]]} page`}`); return; }
+    if (e.target.closest(".row .pill")) { tell("This saves the dream"); return; }
+    if (k >= 0) { if (SLOT[k] === Math.round(V.which)) tell(`This opens the ${NAMED[k]} page`); else go(1, SLOT[k]); }
+  });
+  if (q.has("open")) { V.big = 1; V.which = +q.get("open"); }
+  window.V = V;
+}
+if (LAY === "tabs") {   // tap a button to bring its part up; the lit one opens its page
+  cells.forEach((c, k) => { const b = c.querySelector(".way"); bar.append(b); b.addEventListener("click", () => parts.scrollTo({ left: k * parts.clientWidth, behavior: calm ? "auto" : "smooth" })); });
+}
+if (STACK && !BOTH) {
+  const done = document.createElement("button"); done.id = "done"; done.textContent = "‹ Back"; page.append(done);
+  const ta = document.querySelector("textarea"), stop = () => { page.classList.remove("writing"); ta.blur(); };
+  ta.addEventListener("focus", () => page.classList.add("writing")); done.addEventListener("click", stop); document.querySelector(".dreambox .pill").addEventListener("click", stop);
+}
+
+hole.addEventListener("click", () => { if (!page.dataset.swiped) tell("This opens the Astrology page"); });
+
+// ── The clock ──
+const SCENES = [cardFlight(), skyScene(), dreamBear()], ways = [...document.querySelectorAll(".way")], hot = [0, 0, 0], want = [0, 0, 0];
+ways.forEach((b, k) => { b.addEventListener("pointerenter", () => { want[k] = 1; }); ["pointerleave", "pointercancel"].forEach((e) => b.addEventListener(e, () => { want[k] = 0; })); });
+const input = document.querySelector("textarea"); input.addEventListener("focus", () => { want[2] = 0.7; }); input.addEventListener("blur", () => { want[2] = 0; });   // (the bear stirs while you write)
+const dots = [...$("dots").children]; dots.forEach((d, k) => d.addEventListener("click", () => parts.scrollTo({ left: k * parts.clientWidth, behavior: calm ? "auto" : "smooth" })));
+const sized = (c, w, h, r) => { const W = Math.round(w * r), H = Math.round(h * r); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } };
+let last = 0, drew = -1e9;
+function frame(t) {
+  requestAnimationFrame(frame); if (document.hidden || (calm && t - drew < 500)) return;
+  const dt = Math.min(60, t - last), w = innerWidth, h = innerHeight, ratio = Math.min(devicePixelRatio || 1, 2); last = t; page.classList.toggle("narrow", w < 700); if (ruled !== w) { ruled = w; rule(); }
+  if (place) place(t, w, h); drawHole(calm ? 60000 : t, ratio); const box = boxes || cells.map((c) => { const b = c.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; }), stack = STACK, unit = LAY === "tabs" ? Math.sqrt(w * h) : Math.sqrt(w * h / 3) * (1 + V.big * 0.55), part = (b) => (stack ? [b.y, b.h] : [b.x, b.w]);
+  if (LAY === "tabs") { const at = Math.round(-box[0].x / w); ways.forEach((b, k) => b.classList.toggle("on", k === at)); }
+  if (!BOTH) { const W0 = nowBox.parentElement.clientWidth, H0 = Math.min((h * 0.79 - HEADS - 140) / 1.28, W0 * 0.8); page.style.setProperty("--w", `${H0}px`); seat(t, Math.min(W0 * 0.33, Math.max(H0 * 0.46, 132)), H0 * 0.42, clamp(H0 * 0.09, 20, 28), 15); }
+  const wb = planets.getBoundingClientRect(), sb = box[1], heart = [(wb.left + wb.width / 2 - sb.x - sb.w / 2) / unit, (wb.top + wb.height / 2 - sb.y - sb.h / 2) / unit];
+  const fine = LITE ? 0.6 : LOOK === 1 ? 0.75 : 1; sized(bg, w, h, fine); gl.viewport(0, 0, bg.width, bg.height);
+  set({ size: [w, h], head: HEADS, fine, t: calm ? 40 : 40 + t / 1000 % 4000, look: LOOK, sep: SEP, stacked: +stack, unit, lean1: stack ? 0.65 * (1 - V.big) + 1.7 * V.big * (clamp(V.which) * 2 - 1) : 0.1, lean3: stack ? -0.75 * (1 - V.big) + 1.7 * V.big * (1 - clamp(V.which - 1) * 2) : 0.4, raise: stack ? 0.16 * (1 - V.big) : 0, ...(page.classList.contains("writing") ? { one: [-3 * h, h], two: [-1.4 * h, h], three: [0, h] } : { one: part(box[1]), two: part(box[0]), big: V.big, three: part(box[2]) }), narrow: +(w < 700), heart }); gl.drawArrays(gl.TRIANGLES, 0, 3); drew = t;
+  sized(fx, w, h, ratio); X.setTransform(ratio, 0, 0, ratio, 0, 0); lights(calm ? 40000 : t, box, w, h);
+  // (how far to each side the cards and the dreams may go; as small buttons they keep to themselves)
+  const half = BOTH ? w / 2 : LAY === "cols" && w >= 700 ? Math.min(230, w / 6 - 14) : 0;
+  [0, 2].forEach((k) => { ROAM[k] = half * (1 - V.big); ways[k].style.setProperty("--wide", `${(Math.max(0, half - ways[k].querySelector("canvas").clientHeight / 2) * (1 - V.big)).toFixed(1)}px`); }); ROAM[3] = half ? 1 - V.big : 0; ROAM[4] = half;
+  ways.forEach((b, k) => {
+    hot[k] += (want[k] - hot[k]) * Math.min(1, dt / 160);
+    const c = b.querySelector("canvas"), all = c.clientHeight, broad = c.clientWidth, side = all / 1.6, x = c.getContext("2d"); sized(c, broad, all, ratio); x.setTransform(ratio, 0, 0, ratio, 0, 0); x.clearRect(0, 0, broad, all); x.globalAlpha = 1;
+    x.save(); x.translate((broad - side) / 2, (all - side) / 2); SCENES[k](x, side, side, calm ? 60000 : t, calm ? 0 : dt, hot[k]); x.restore();
+  });
+}
+requestAnimationFrame(frame);
+}
+</script></body></html>

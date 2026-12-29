@@ -39,7 +39,9 @@ function burnFronts(parts, C, { mode = "build", at = 0, fly = BURN_FX.fly, build
     if (nl < 8) { nx = 1; ny = 0; } else { nx /= nl; ny /= nl; }
     const ext = Math.abs(hw * nx) + Math.abs(hh * ny), span = Math.abs(hw * ny) + Math.abs(hh * nx);
     const near = Math.hypot(Math.min(Math.max(C.x, b.left), b.right) - C.x, Math.min(Math.max(C.y, b.top), b.bottom) - C.y);
-    return { el, b, cx, cy, nx, ny, ext, span, near, ox: cx - box.left, oy: cy - box.top, p: -1,
+    // (a piece shown smaller than it's laid out, as the home page's deck is: its clipping is in its own measure)
+    const turned = getComputedStyle(el).transform, m = turned === "none" ? null : new DOMMatrix(turned), k = m && m.b === 0 && m.a > 0 ? m.a : 1;
+    return { el, b, k, cx, cy, nx, ny, ext, span, near, ox: cx - box.left, oy: cy - box.top, p: -1,
       ph: [r(0, TAU), r(0, TAU), r(0, TAU)], round: Math.min(hw, hh, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0) };
   }).filter(Boolean);
   const farthest = Math.max(1, ...pieces.map((pc) => pc.near));
@@ -61,7 +63,7 @@ function burnFronts(parts, C, { mode = "build", at = 0, fly = BURN_FX.fly, build
     if (!burning && pc.p >= 1) { s.clipPath = ""; return; }
     if (burning && pc.p >= 1) { s.clipPath = "inset(50% 50% 50% 50%)"; return; }
     const S = pc.span + 40, end = burning ? pc.ext + 120 : -pc.ext - 120, pts = [];
-    const pt = (al, x) => `${(pc.ox + al * pc.nx - x * pc.ny).toFixed(1)}px ${(pc.oy + al * pc.ny + x * pc.nx).toFixed(1)}px`;
+    const pt = (al, x) => `${((pc.ox + al * pc.nx - x * pc.ny) / pc.k).toFixed(1)}px ${((pc.oy + al * pc.ny + x * pc.nx) / pc.k).toFixed(1)}px`;
     for (let j = 0; j <= STEPS; j++) { const x = -S + (2 * S * j) / STEPS; pts.push(pt(frontAt(pc, pc.p, x), x)); }
     pts.push(pt(end, S), pt(end, -S));
     s.clipPath = `polygon(${pts.join(", ")})`;

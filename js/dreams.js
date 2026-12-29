@@ -83,6 +83,17 @@ async function flushDream(leaving) {
   if (!ok) DR.dirty = true;
   return ok;
 }
+// Saved as a finished dream; false if it couldn't be (then it's as it was).
+async function finishDream(d) {
+  clearTimeout(DR.timer);
+  const was = d.finished;
+  Object.assign(d, { finished: true, edited: Date.now() });
+  DR.dirty = false;
+  if (await keepDream(d)) return true;
+  Object.assign(d, { finished: was });
+  DR.dirty = true;
+  return false;
+}
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { flushDream(true); return; }
   // Back the next morning with nothing typed: the page is for the new night.
@@ -132,19 +143,22 @@ const dreamField = makeStarfield($("dreamStars"), dreamSkyShown, galaxySky.make(
 addEventListener("resize", () => { if (dreamSkyShown()) { dreamField.size(); if (calm) dreamField.draw(0); } });
 document.addEventListener("visibilitychange", () => dreamField.start());
 
+// The unfinished dream, brought out to go on with: here, and in the box on the home page (js/home-three.js).
+async function bringDraft() {
+  await flushDream();
+  if (!await loadDreams()) return;
+  await fillDayCards();
+  if (!DR.draft?.words.trim()) {
+    const left = [...DREAMS.dreams.values()].filter((d) => !d.finished).sort((a, b) => b.edited - a.edited)[0];
+    DR.draft = left ? structuredClone(left) : freshDream();
+  } else dreamsCatchUp();
+}
 async function openDreams() {
   $("dreamBody").replaceChildren();
   bloomFromButton($("dreams"), $("dreamsBtn"));
   dreamField.size();
   dreamField.start();
-  await flushDream();
-  if (await loadDreams()) {
-    await fillDayCards();
-    if (!DR.draft?.words.trim()) {
-      const left = [...DREAMS.dreams.values()].filter((d) => !d.finished).sort((a, b) => b.edited - a.edited)[0];
-      DR.draft = left ? structuredClone(left) : freshDream();
-    } else dreamsCatchUp();
-  }
+  await bringDraft();
   goDream("write", { shown: 5 });
 }
 
@@ -252,12 +266,8 @@ function renderDreams() {
   });
   save.addEventListener("click", async () => {
     if (!d.words.trim()) return;
-    clearTimeout(DR.timer);
     save.disabled = true;
-    const was = d.finished;
-    Object.assign(d, { finished: true, edited: Date.now() });
-    DR.dirty = false;
-    if (!await keepDream(d)) { Object.assign(d, { finished: was }); DR.dirty = true; save.disabled = false; return; }
+    if (!await finishDream(d)) { save.disabled = false; return; }
     document.activeElement?.blur();
     if (DR.page === "write") DR.draft = freshDream();
     goDream("dream", { id: d.id });

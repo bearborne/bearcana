@@ -284,7 +284,7 @@ function makeStarfield(canvas, shown, look) {
       x.globalAlpha = 0.8 * w * w * w;
       x.drawImage(GLINT, X - k, Y - k, k * 2, k * 2);
     }
-    if (!calm) {
+    if (!calm && !(sky && $("home").dataset.place === "home" && !inSheet)) {
       // Now and then, a shooting star: a short gold streak, gone in a moment.
       if (t > f.next) {
         if (f.next && t - f.next < 1000) {
@@ -343,8 +343,8 @@ function makeStarfield(canvas, shown, look) {
 }
 
 const homeSky = makeStarfield($("sky"), homeShown, (() => {   // (the Tarot page is the same screen, with the other pages' sky)
-  const home = galaxySky.make("stardust"), tarot = galaxySky.make("mist");
-  return { draw: (...o) => ($("home").dataset.place === "home" ? home : tarot).draw(...o) };
+  const mist = galaxySky.make("mist");
+  return { draw: (...o) => $("home").dataset.place === "home" ? !!galaxySky.home?.() : mist.draw(...o) };   // (the home page draws its own three: js/home-three.js)
 })());
 const sizeSky = () => homeSky.size();
 const drawSky = (t) => homeSky.draw(t);
@@ -941,7 +941,8 @@ function dawnReveal(mid) {
   };
   const sky = screen("sky dawn-sky"), halo = screen("dawn-halo");
   halo.style.zIndex = ++Z;
-  $("sky").after(sky);
+  const homeStars = $("homeStars");
+  (homeStars || $("sky")).after(sky);
   document.body.append(halo);
   const lens = document.createElement("div");
   lens.className = "dawn-lens";
@@ -951,7 +952,7 @@ function dawnReveal(mid) {
   // The stars fade while it's day; as the night comes back they're there
   // again behind it (the day still covers them beyond it).
   const at = (ms) => Math.min(1, ms / DAWN_END);
-  $("sky").animate([{ opacity: 1 }, { opacity: 1, offset: at(DAWN_PEAK) }, { opacity: 0.12, offset: at(DAWN_PEAK + 500) },
+  for (const n of [$("sky"), homeStars]) n?.animate([{ opacity: 1 }, { opacity: 1, offset: at(DAWN_PEAK) }, { opacity: 0.12, offset: at(DAWN_PEAK + 500) },
     { opacity: 0.12, offset: at(DAWN_PEAK + DUSK.night[0]) }, { opacity: 1, offset: at(DAWN_PEAK + DUSK.night[1] - 250) }, { opacity: 1 }],
     { duration: DAWN_END, easing: "ease-in-out" });
   setTimeout(() => {

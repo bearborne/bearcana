@@ -3377,18 +3377,89 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 .dream-counts { margin-top: 16px; text-align: center; }
 .dream-page .dream-counts .related-name { font-size: .78rem; }
 .pattern-link { display: block; margin: 0 auto 14px; padding: 8px 14px; }
-/* The home page's lower half: the galaxy and the three ways in (js/home-galaxy.js),
-   and the Tarot page, which is the same screen with data-place="tarot" */
-#home[data-place=home] { padding-bottom: 0; }
+/* The home page: three skies, three ways in (js/home-three.js puts every piece
+   in place), and the Tarot page, which is the same screen with data-place="tarot" */
+#home[data-place=home] { position: relative; height: 100vh; height: 100dvh; min-height: 0; padding: 0; overflow: hidden; touch-action: none; }
 #home[data-place=home] :is(.place-bar, .spread-list, .home-links, .options),
-#home[data-place=tarot] :is(.home-head, .doors, .gear) { display: none; }
-#home :is(.home-head, .float-deck, .cotd) { z-index: 1; }
-.doors { flex: 1 1 0; z-index: 0; width: 100vw; min-height: 180px; margin-inline: -16px; }
-.doors canvas { position: absolute; left: 0; top: -120px; display: block; width: 100%; height: calc(100% + 120px); pointer-events: none; }
-.light { position: absolute; inset: -120px 0 0; overflow: hidden; pointer-events: none; opacity: .42; }   /* (faint: the sky has a glow of its own, js/galaxy-sky.js) */
-.doors .light canvas { top: 0; height: 100%; will-change: transform, opacity; }
-.door { position: absolute; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: manipulation; }
-.door:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+#home[data-place=tarot] :is(.home-head, .doors, .gear, .three-sky, .title-sky, .three-stars) { display: none; }
+/* the title's own sky ends in one clean line, right at the title's separator */
+.three-sky { top: var(--head, 60px); height: calc(100% - var(--head, 60px)); opacity: 0; transition: opacity 1s ease-out; }
+.three-sky.lit { opacity: 1; }
+.title-sky { height: var(--head, 60px); background: radial-gradient(34% 62% at 50% 50%, rgba(122, 84, 42, .3), transparent), radial-gradient(22% 90% at 18% 70%, rgba(90, 62, 34, .16), transparent), radial-gradient(26% 80% at 80% 20%, rgba(90, 62, 34, .14), transparent), #0b0910; }
+#home[data-place=home] > .home-head { position: absolute; z-index: 2; left: 0; right: 0; top: 0; margin: calc(env(safe-area-inset-top) + 16px) 0 0; pointer-events: none; }
+#home[data-place=home]:not(.three-wide) .home-head h1 { font-size: 1.75rem; }
+#home[data-place=home]:is(:not(.three-wide), .three-short) .bear-stars { display: none; }
+#home.three-wide[data-place=home] > .home-head { margin-top: calc(env(safe-area-inset-top) + 24px); }
+#home.three-short[data-place=home] > .home-head { margin-top: calc(env(safe-area-inset-top) + 8px); }
+#home.three-wide .bear-stars { width: 120px; height: 42px; }
+#home[data-place=home] > .doors { position: absolute; inset: 0; z-index: 1; }
+.doors > * { position: absolute; left: 0; top: 0; }
+html:not(.back-ready) .doors { opacity: 0; }
+.doors { transition: opacity .6s ease-out; }
+.way { z-index: 1; will-change: transform; }
+.door { position: relative; display: block; padding: 0; border: 0; background: none; touch-action: manipulation; }
+.door:focus-visible { outline: 1px solid var(--gold); outline-offset: 6px; }
+.door i { display: block; width: var(--m); height: var(--m); margin: 0 auto; }
+.door canvas { position: absolute; pointer-events: none; }
+.way-name { display: block; position: relative; font: var(--fs)/1.2 "IM Fell English SC", var(--serif); letter-spacing: .03em; color: #e6ca90; text-shadow: 0 0 6px #08060d, 0 0 14px #08060d, 0 1px 2px #08060d; white-space: nowrap; }
+.way-note { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap; font: .86rem/1.3 var(--read); color: #d6c9ae; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.way:not(.way-0) .way-note, .three-wide .way-note { display: none; }
+.mini { position: absolute; left: 50%; top: calc(var(--m) / 2); aspect-ratio: 54 / 92; transform: translate(-50%, -50%); border-radius: 3px; background: #19102d center / cover; box-shadow: 0 0 10px 1px rgba(255, 214, 130, .45); opacity: 0; }
+.mini.reversed { rotate: 180deg; }
+/* the deck and its words, put in place whole */
+#home[data-place=home] > .float-deck { position: absolute; z-index: 2; left: 0; top: 0; margin: 0; }
+#home[data-place=home] > .cotd { position: absolute; z-index: 2; left: 0; top: 0; margin: 0; width: max-content; max-width: min(100%, 33rem); }
+#home[data-place=home] > .cotd:not(.named) { translate: 0 12px; }   /* (clear of the fan's low corners) */
+.three-wide > .cotd { max-width: 32vw !important; }
+.three-short .cotd :is(.cotd-say, .cotd-line) { display: none; }
+#home[data-place=home] .fd-words { opacity: var(--words, 1); }
+/* the planets, each a name and where it is now, circling the way in: the lesser black hole */
+.planets { z-index: 2; width: 0; height: 0; }
+.planet { position: absolute; left: 0; top: 0; text-align: center; white-space: nowrap; pointer-events: none; will-change: transform; }
+.planet b { display: block; font: 400 calc(var(--pt) * 1.36)/1.1 "IM Fell English SC", var(--serif); letter-spacing: .06em; color: #ecc98a; text-shadow: 0 0 6px #08060d, 0 0 14px #08060d, 0 1px 2px #08060d; }
+.planet small { display: block; font: calc(var(--pt) * .96)/1.25 var(--read); color: #d9d3e6; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.hole { position: absolute; left: 0; top: 0; width: calc(var(--hr) * 2 + 18px); height: calc(var(--hr) * 2 + 18px); padding: 0; transform: translate(-50%, -50%); background: none; border: 0; border-radius: 50%; pointer-events: auto; touch-action: manipulation; }
+.hole canvas { position: absolute; left: 50%; top: 50%; width: 224px; height: 224px; margin: -112px 0 0 -112px; pointer-events: none; transition: scale .4s ease-out; }
+/* (a thin gold ring round it; now and then it sends out a ripple) */
+.hole::before, .hole::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(236, 201, 138, .75); border-radius: 50%; }
+.hole::after { animation: hole-call 3.6s ease-out infinite; }
+@keyframes hole-call { 0%, 35% { transform: scale(1); opacity: 0; } 45% { opacity: .8; } 100% { transform: scale(1.5); opacity: 0; } }
+.hole:focus-visible { outline: 1px solid var(--gold); outline-offset: 5px; }
+.hole:active { scale: .94; }
+@media (hover: hover) { .hole:hover canvas { scale: 1.1; } }
+.chart-day { z-index: 2; width: max-content; text-align: center; }
+.chart-day b, .dreambox b { display: block; font: 400 1.25rem/1.2 var(--serif); letter-spacing: .05em; color: #f3dfae; text-shadow: 0 0 14px rgba(201, 169, 110, .4), 0 1px 3px #000; }
+.chart-day small, .dreambox small { display: block; margin-top: 3px; font: .92rem/1.35 var(--read); color: #d6c9ae; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+/* the box for the night's dream; on a phone's first view, one line that opens it */
+.dreambox { z-index: 2; width: min(19.5rem, 88vw); text-align: center; }
+.three-wide .dreambox { width: min(21rem, 27vw); }
+.three-short .dreambox small { display: none; }
+.dreambox textarea { display: block; width: 100%; height: var(--bh); margin: 12px 0; padding: 14px 16px; resize: none; background: rgba(12, 10, 22, .5); color: var(--ink); border: 1px solid rgba(201, 169, 110, .5); border-radius: 4px; outline: 0; font: 1.05rem/1.6 var(--read); -webkit-user-select: text; user-select: text; touch-action: pan-y; transition: border-color .3s, box-shadow .3s; }
+.three-short .dreambox textarea { margin: 5px 0; padding: 6px 12px; }
+.dreambox textarea:focus { border-color: #e6ca90; box-shadow: 0 0 26px rgba(230, 202, 144, .16); }
+.dreambox textarea::placeholder { color: #b9af9a; font-style: italic; opacity: 1; }
+.dream-row { display: flex; justify-content: center; gap: 10px; }
+.three-wide .dream-row .star-btn:last-child { display: none; }
+.ask { z-index: 2; width: 260px; height: 44px; padding: 0 4px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none; border: 0; border-bottom: 1px solid; border-image: linear-gradient(90deg, transparent, rgba(230, 202, 144, .75), transparent) 1; color: #e4d6b6; font: italic 1.05rem var(--read); text-shadow: 0 1px 3px #000, 0 0 10px #08060d; }
+.doors > .back-all { z-index: 4; left: 8px; top: calc(env(safe-area-inset-top) + 9px); height: 44px; padding: 0 10px; color: var(--gold); font: 1rem var(--read); }
+.rail { left: 8% !important; right: 8%; height: 1px; background: linear-gradient(90deg, transparent, rgba(201, 169, 110, .55), transparent); }
+.bead { width: 6px; height: 6px; background: #f3dfae; box-shadow: 0 0 9px 2px rgba(255, 220, 150, .7); }
+.safe-probe { width: 0; height: env(safe-area-inset-bottom); visibility: hidden; }
+/* A name between two threads of gold that fade away at their ends, a star at each side; now and then a light runs along the threads */
+.star-btn { z-index: 2; position: relative; min-height: 48px; padding: 11px 32px 12px; border: 0; overflow: hidden; color: #ecc98a; font: 1.2rem/1.2 "IM Fell English SC", var(--serif); letter-spacing: .06em; white-space: nowrap; text-shadow: 0 0 6px #08060d, 0 1px 2px #08060d; transition: color .3s, scale .2s, opacity .3s;
+  background: linear-gradient(90deg, transparent, rgba(236, 201, 138, .85) 30% 70%, transparent) 50% 0 / 100% 1px no-repeat, linear-gradient(90deg, transparent, rgba(236, 201, 138, .85) 30% 70%, transparent) 50% 100% / 100% 1px no-repeat, radial-gradient(closest-side, rgba(10, 7, 18, .5), transparent) 50% 50% / 100% 100% no-repeat; }
+.doors > .star-btn { position: absolute; transition: color .3s, scale .2s; }
+.star-btn::before { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill='%23f3dfae' d='M7 0 L8.1 5.9 L14 7 L8.1 8.1 L7 14 L5.9 8.1 L0 7 L5.9 5.9Z'/%3E%3C/svg%3E") 7px 50% / 13px 13px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill='%23f3dfae' d='M7 0 L8.1 5.9 L14 7 L8.1 8.1 L7 14 L5.9 8.1 L0 7 L5.9 5.9Z'/%3E%3C/svg%3E") calc(100% - 7px) 50% / 13px 13px no-repeat; animation: star-btn-twinkle 3.4s ease-in-out infinite; }
+.star-btn::after { content: ""; position: absolute; left: 0; top: 0; width: 46px; height: 100%; background: radial-gradient(closest-side, #fff6dc, transparent) 0 -2px / 100% 5px no-repeat, radial-gradient(closest-side, #fff6dc, transparent) 0 calc(100% + 2px) / 100% 5px no-repeat; transform: translateX(-60px); animation: star-btn-light 5.5s ease-in-out infinite; }
+.star-btn:focus-visible { color: #fff0cd; outline: 1px solid var(--gold); outline-offset: 3px; }
+@media (hover: hover) { .star-btn:hover { color: #fff0cd; text-shadow: 0 0 14px rgba(255, 220, 150, .75), 0 1px 2px #08060d; } }
+.star-btn:active { scale: .96; color: #fff0cd; }
+.star-btn:disabled { opacity: .45; }
+.dream-row .star-btn { padding: 11px 26px 12px; font-size: 1.1rem; }
+.three-short .dream-row .star-btn { min-height: 40px; padding-block: 7px; }
+@keyframes star-btn-twinkle { 50% { opacity: .45; } }
+@keyframes star-btn-light { 0%, 45% { transform: translateX(-60px); } 100% { transform: translateX(260px); } }
+@media (prefers-reduced-motion: reduce) { .star-btn::before, .star-btn::after, .hole::after { animation: none; } }
 /* The opening of a section, over everything while it plays */
 .fly { position: fixed; inset: 0; z-index: 9000; width: 100%; height: 100%; }
 #home > .gear { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top) + 10px); right: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--gold); opacity: .8; }
