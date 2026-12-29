@@ -495,7 +495,7 @@
     boxes = [0, 1, 2].map((k) => ({ x: 0, y: HEAD + lerp(SLOT[k] * s, off(k), z), w, h: lerp(s, area, z) }));
     // where each picture stands: [all three: y, size] and [big: y, size]
     const c0 = Math.min(s - 74, 178), pl = Math.min(s - 66, 170), b0 = Math.min(s * 0.74, 190) - FOOT * 0.7;
-    const y0 = [HEAD + s + (s - c0 - 52) / 2 + c0 / 2, HEAD + (s - pl - 30) / 2 + pl / 2, h - FOOT - 80 - b0 / 2];
+    const y0 = [HEAD + s + (s - c0 - 52) / 2 + c0 * 0.43, HEAD + (s - pl - 30) / 2 + pl / 2, h - FOOT - 80 - b0 / 2];
     const ch = clamp((room - labelH - 86) / 1.12, 90, Math.min(230, w * 0.5)), cardH = ch * 1.12, orb = Math.min(124, (room - 110) / 2 - 20), tall = [cardH + 14 + labelH + 14 + 48, orb * 2 + 40 + 8 + 50], from = tall.map((n) => top + Math.max(2, (room - n) / 2));
     sizeDeck(ch, w); const shown = clamp((z - 0.55) / 0.45), c1 = from[0] + cardH / 2 + off(0);
     putDeck(mid, lerp(y0[0], c1, z), lerp(c0 / cardH, 1, z), Math.abs(off(0) * z) < h, z > 0.98 && near(0) > 0.9);
@@ -512,7 +512,7 @@
       o.note.style.opacity = clamp(1 - z * 2.5).toFixed(3); o.canvas.style.opacity = k === 1 ? clamp(z * 1.6 - 0.6).toFixed(3) : "";
       o.b.setAttribute("aria-label", z < 0.5 || SLOT[k] !== Math.round(V.which) ? NAMES[k] : `Open ${NAMES[k]}`);
     });
-    ways[0].b.style.setProperty("--under", (1 - z).toFixed(3));   // (the card's name stands between the picture and "Tarot"; as a small button there is only "Tarot")
+    ways[0].b.style.setProperty("--under", (1 - z).toFixed(3)); ways[0].b.style.setProperty("--drop", `${(c0 * 0.085).toFixed(1)}px`);   // (--drop: clear of the fan's low corners. The card's name stands between the picture and "Tarot"; as a small button there is only "Tarot")
     mini.style.height = `${lerp(c0, 60, z).toFixed(2)}px`; mini.style.opacity = clamp(z * 3).toFixed(3);
     const n0 = Math.floor(clamp(V.which, 0, 1.999)), bx = lerp(bar[ORDER[n0]], bar[ORDER[n0 + 1]], V.which - n0);
     back.style.opacity = rail.style.opacity = bead.style.opacity = shown.toFixed(3); back.style.visibility = shown ? "" : "hidden"; rail.style.transform = `translateY(${h - BAR + 4}px)`; bead.style.transform = `translate(${(bx - 3).toFixed(2)}px,${h - BAR + 1}px) rotate(45deg)`;

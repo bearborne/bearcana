@@ -3402,10 +3402,10 @@ html:not(.back-ready) .doors { opacity: 0; }
 .door i { display: block; width: var(--m); height: var(--m); margin: 0 auto; }
 .door canvas { position: absolute; pointer-events: none; }
 .way-name { display: block; position: relative; font: var(--fs)/1.2 "IM Fell English SC", var(--serif); letter-spacing: .03em; color: #e6ca90; text-shadow: 0 0 6px #08060d, 0 0 14px #08060d, 0 1px 2px #08060d; white-space: nowrap; }
-.way-note { position: absolute; left: 50%; top: calc(var(--m) + 3px); transform: translateX(-50%); white-space: nowrap; font: .86rem/1.3 var(--read); color: #d6c9ae; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.way-note { position: absolute; left: 50%; top: calc(var(--m) + var(--drop, 0px)); transform: translateX(-50%); white-space: nowrap; font: .86rem/1.3 var(--read); color: #d6c9ae; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
 .way:not(.way-0) .way-note, .three-wide .way-note { display: none; }
 /* the card of the day's name comes first, right under its card, then "Tarot" */
-#home:not(.three-wide) .way-0 .way-name { transform: translateY(calc(var(--under, 1) * 1.25rem)); }
+#home:not(.three-wide) .way-0 .way-name { transform: translateY(calc(var(--under, 1) * (1.1rem + var(--drop, 0px)))); }
 .mini { position: absolute; left: 50%; top: calc(var(--m) / 2); aspect-ratio: 54 / 92; transform: translate(-50%, -50%); border-radius: 3px; background: #19102d center / cover; box-shadow: 0 0 10px 1px rgba(255, 214, 130, .45); opacity: 0; }
 .mini.reversed { rotate: 180deg; }
 /* the deck and its words, put in place whole */
