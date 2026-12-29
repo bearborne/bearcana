@@ -695,10 +695,10 @@ function playGreatHole(snap, dpr, colours = null, cardRects = [], way = HOME_WAY
   setTimeout(finish, SWALLOWED + 150);   // (even if the page's frames are paused)
 }
 
-// Home's parts, top to bottom (those showing).
+// Home's parts, top to bottom (those showing). The title stays: it's printed on its paper.
 function homeParts() {
   const home = $("home");
-  return [home.querySelector(".home-head"), $("floatDeck"), $("cotd"), home.querySelector(".home-sub"),
+  return [$("floatDeck"), $("cotd"), home.querySelector(".home-sub"),
     ...home.querySelectorAll(".doors > :not(.planets), .planets > *"),
     ...$("spreadList").children, ...(home.querySelector(".home-links")?.children || []), ...$("options").children]
     .filter((p) => p && p.getClientRects().length && getComputedStyle(p).visibility !== "hidden");

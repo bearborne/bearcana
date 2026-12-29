@@ -1,4 +1,4 @@
-// The home page: the title in a dark sky of its own, and under it three equal
+// The home page: the title on ivory paper with an engraved sun, and under it three equal
 // parts that melt into one another, each with its own sky and its own way in:
 // Astrology (a galaxy, with the planets circling a black hole), Tarot (ember
 // smoke, with the card of the day) and Dream Roarnle (northern lights, with the
@@ -10,8 +10,8 @@
 // The deck, the reveal and its words are js/home.js's own: here they are only put in place.
 // Picked from labs/home-three-parts-mockups-round17.html.
 //
-// Layers, from the back: the three skies (graphics chip), the title's sky, the
-// stars over them, and the line drawings (every other frame on a phone).
+// Layers, from the back: the three skies (graphics chip), the title's paper
+// (graphics chip too; picked from labs/home-title-mockups-round9.html, 2), the stars over them, and the line drawings (every other frame on a phone).
 // Everything stops while the home page is hidden or covered.
 // Part of the app; the files in js/ load in the order listed in index.html.
 (() => {
@@ -37,6 +37,7 @@
 
   // How far the cards and the dreams may roam, set as the page is laid out: cards, -, dreams (px each side of the middle), how much (0 to 1), and how far when they do.
   const ROAM = [0, 0, 0, 0, 0];
+  let flown = null;   // how far the small cards have come out (0: tucked behind the fan of the card of the day, 1: flying)
 
   // ── Three living scenes, each drawn in a box w by h; hot (0 to 1) is a finger or mouse on it ──
 
@@ -149,20 +150,20 @@
     for (let n = 0; n < 150; n++) step(0.02);
     return (x, w, h, t, dt, hot) => {
       for (let left = dt / 1000 * (0.8 + hot * 1.3) * (ROAM[0] ? 0.62 : 1); left > 0; left -= 0.02) step(Math.min(0.02, left));
-      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.475, k = Math.sqrt(R / 57), H = R * 0.55, W = H * 0.6, SX = Math.max(1, (ROAM[0] - W * 0.7) / (R * 0.85)), RX = R * SX, RY = R * (SX > 1 ? Math.max(0.8, 1 - (SX - 1) * 0.3) : 1);
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.475, k = Math.sqrt(R / 57), H = R * 0.55, W = H * 0.6, SX = Math.max(1, (ROAM[0] - W * 0.7) / (R * 0.85)), RX = R * SX, RY = R * (SX > 1 ? Math.max(0.8, 1 - (SX - 1) * 0.3) : 1), out = ease(flown ?? 1);
       stamp(x, WARM, cx, cy, R * 2.2, R * 2.2, 0.5 + hot * 0.4);
       const card = (c) => {
-        const X = cx + c.x * RX, Y = cy + c.y * RY, { i, m, z } = c;
+        const X = cx + c.x * RX * out, Y = cy + c.y * RY * out, { i, m, z } = c;
         x.lineCap = "round"; x.strokeStyle = pale(1); let px = X, py = Y;   // (the light it leaves behind it)
-        c.trail.forEach(([a, b], n) => { const X2 = cx + a * RX, Y2 = cy + b * RY; x.globalAlpha = 0.5 * (1 - n / 9) ** 1.5; x.lineWidth = 1.3 * k * (1 - n / 11); x.beginPath(); x.moveTo(px, py); x.lineTo(X2, Y2); x.stroke(); px = X2; py = Y2; }); x.globalAlpha = 1;
+        c.trail.forEach(([a, b], n) => { const X2 = cx + a * RX * out, Y2 = cy + b * RY * out; x.globalAlpha = 0.5 * (1 - n / 9) ** 1.5; x.lineWidth = 1.3 * k * (1 - n / 11); x.beginPath(); x.moveTo(px, py); x.lineTo(X2, Y2); x.stroke(); px = X2; py = Y2; }); x.globalAlpha = 1;
         const turn = T * (0.5 + m(4) * 0.55) * (i % 2 ? 1 : -1) + i * 1.05, slow = turn - 0.4 * Math.sin(2 * turn), f = Math.cos(slow), wide = Math.max(0.06, Math.abs(f));   // (slow while it faces you, quick on its edge)
-        x.save(); x.translate(X, Y); x.rotate(0.55 * Math.sin(T * (0.6 + m(5) * 0.7) + m(1) * TAU) + c.vx * 0.45); x.scale(1 + z * 0.14, 1 + z * 0.14); stamp(x, INK, 0, 0, W * wide * 1.9, H * 1.5, 0.8); x.scale(wide, 1);
+        x.save(); x.translate(X, Y); x.rotate(0.55 * Math.sin(T * (0.6 + m(5) * 0.7) + m(1) * TAU) + c.vx * 0.45); x.scale((1 + z * 0.14) * out, (1 + z * 0.14) * out); stamp(x, INK, 0, 0, W * wide * 1.9, H * 1.5, 0.8); x.scale(wide, 1);
         x.beginPath(); x.roundRect(-W / 2, -H / 2, W, H, W * 0.13); x.fillStyle = f > 0 ? "#33244a" : "#251a38"; x.fill(); x.strokeStyle = "#f0d49a"; x.lineWidth = 1.25 * k; x.stroke();
         if (R > 90) { x.beginPath(); x.roundRect(-W * 0.41, -H * 0.445, W * 0.82, H * 0.89, W * 0.09); x.strokeStyle = gold(0.5); x.lineWidth = 0.6 * k; x.stroke(); }
         x.strokeStyle = x.fillStyle = "#f8e4b4"; if (f > 0) { const q = W * 0.0135; x.scale(q, q); x.lineWidth = 4; x.lineCap = x.lineJoin = "round"; SUITS[i % 4](x); } else starAt(x, 0, 0, W * 0.36, W * 0.085);
         x.restore();
       };
-      const order = [...cards].sort((a, b) => a.z - b.z);
+      const order = out < 0.01 ? [] : [...cards].sort((a, b) => a.z - b.z);
       order.forEach((c) => { if (c.z <= 0) card(c); });
       // the star
       stamp(x, GLOW, cx, cy, R * 1.5, R * 1.5, 1); spark(x, cx, cy, R * (0.42 + 0.04 * Math.sin(t / 600) + hot * 0.08), 1); x.fillStyle = "#fff3d2"; starAt(x, cx, cy, R * 0.2, R * 0.05);
@@ -388,14 +389,51 @@
       c = sqrt(c); c *= 1. / (1. + max(c.r, max(c.g, c.b)) * .55);
       gl_FragColor = vec4(c + (hash(px) - .5) / 130., 1.);
     }`;
-  const bg = el("canvas", "sky three-sky"), titleSky = el("div", "sky title-sky"), fx = el("canvas", "sky three-stars");
+  // ── The title: an engraved sun on ivory paper, turning slowly, its light going out in rings; ink letters turn to gold as a ring passes ──
+  // (the strip is 60 units high, x from its middle; pic holds the letters: sharp, a little soft, and very soft)
+  const PAPER = `
+    precision highp float; uniform vec2 size, cog; uniform float fine, t; uniform sampler2D pic;
+    #define TAU 6.2831853
+    float hash(vec2 p) { p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+    float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+    float fbm(vec2 p) { float v = 0., a = .5; for (int i = 0; i < 3; i++) { v += a * noise(p); p = mat2(.825, .565, -.565, .825) * p * 2.03 + 7.1; a *= .5; } return v; }
+    float spark(vec2 p, float cell, float seed, float many) {
+      float s = 0.; vec2 b = floor(p / cell);
+      for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) { vec2 i = b + vec2(x, y); float h = hash(i + seed); if (h > many) continue;
+        vec2 q = abs(p - (i + .2 + .6 * vec2(hash(i + seed + 3.), hash(i + seed + 7.))) * cell); float on = pow(max(0., sin(t * (1.2 + 2. * hash(i + 5.)) + h * 900.)), 6.), z = cell * (.16 + .2 * hash(i + 9.)) * on;
+        s = max(s, on * smoothstep(1., 0., (sqrt(q.x) + sqrt(q.y)) / sqrt(z + .001) - .25)); }
+      return min(s, 1.);
+    }
+    void main() {
+      vec2 at = gl_FragCoord.xy / fine, p = vec2(at.x - size.x * .5, size.y - at.y) * 60. / size.y; float px = 60. / size.y / fine;
+      vec3 n = texture2D(pic, vec2(at.x / size.x, 1. - at.y / size.y)).rgb;
+      float clear = max(smoothstep(.03, .42, n.b), .9 * smoothstep(22., 8., length(p - cog)));   // (the rays leave room for the name and the gear)
+      vec2 d = p - vec2(0., 60.); float r = length(d), beat = .5 + .5 * sin(t * .7);
+      vec3 c = (vec3(226, 213, 186) + 18. * exp(-length(d * vec2(1., 1.5)) / 120.) * (.78 + .28 * beat)) * (.97 + .075 * fbm(p / 14.));
+      // the rays: every sixth long and straight, every sixth wavy, fine ones between
+      float a = atan(-d.y, d.x) / TAU * 240. + t * .55, id = floor(a + .5), k = mod(id, 6.); if (k == 3.) a += sin(r / 5.5 - t * 1.6) * .55 * min(1., 60. / r);
+      float off = abs(a - id) / 240. * TAU * r, wide = k == 0. ? .42 : k == 3. ? .38 : .22, lit = k == 0. ? .5 : k == 3. ? .42 : .19, wave = pow(.5 + .5 * cos((r - t * 24.) / 90. * TAU), 6.);
+      float line = smoothstep(wide + px * .7, wide - px * .3, off) * lit * (.75 + 1.1 * wave) * smoothstep(10.4, 14.3, r) * (1. - .93 * clear);
+      float ring = smoothstep(px, 0., abs(r - 6.5) - .22) * .75 + smoothstep(px, 0., abs(r - 8.3) - .16) * .5 + smoothstep(px, 0., abs(r - 9.4) - .12) * .35;
+      c = mix(c, vec3(58, 42, 34), min(.95, line + ring * (.55 + .3 * beat)));
+      // the letters: ink, gilded behind each ring of light, brightest at its uneven front, with a few sparkles
+      vec3 gold = vec3(190, 132, 38); float w = fract((t * 24. - r) / 90. - (fbm(p / 9.) - .5) * .16);
+      float on = smoothstep(0., .05, w) * smoothstep(.62, .2, w), front = smoothstep(0., .03, w) * smoothstep(.13, .04, w);
+      c = mix(c, mix(vec3(26, 20, 22), gold * (.92 + .22 * noise(p * vec2(.8, 2.6))) + vec3(48, 69, 81) * front, on), n.r);
+      c = mix(c, gold, spark(p, 9., 2., .7) * smoothstep(.3, .05, w) * (1. - n.r) * smoothstep(.02, .3, n.b));
+      c = mix(c, vec3(255, 246, 214), n.r * on * spark(p, 7., 6., .6));
+      gl_FragColor = vec4(c / 255. + (hash(gl_FragCoord.xy) - .5) / 110., 1.);
+    }`;
+  const bg = el("canvas", "sky three-sky"), titleSky = el("div", "sky title-sky"), paper = el("canvas"), fx = el("canvas", "sky three-stars");
   [bg, titleSky, fx].forEach((n) => n.setAttribute("aria-hidden", "true"));
-  $("sky").after(bg, titleSky, fx); fx.id = "homeStars";
-  const skies = (() => {
+  titleSky.append(paper); $("sky").after(bg, titleSky, fx); fx.id = "homeStars";
+  // a canvas painted by the graphics chip, with one of the two programs above
+  const chip = (bg, FS, name) => {
     const gl = bg.getContext("webgl", { alpha: false, antialias: false }); if (!gl) return null;
-    const aside = gl.getExtension("KHR_parallel_shader_compile"); let P, spots, built, failed = false;
+    let aside, P, spots, built, failed = false, held = null;
     const start = () => {
-      built = false; spots = {}; P = gl.createProgram();
+      aside = gl.getExtension("KHR_parallel_shader_compile"); built = false; held = null; spots = {};   // (asked for each time: a chip that comes back has forgotten it)
+      P = gl.createProgram();
       for (const [k, s] of [[gl.VERTEX_SHADER, "attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }"], [gl.FRAGMENT_SHADER, FS]]) { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(P, o); }
       gl.bindAttribLocation(P, 0, "p"); gl.linkProgram(P);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -409,8 +447,13 @@
       ready() {
         if (failed || gl.isContextLost()) return false; if (built) return true;
         if (aside && !gl.getProgramParameter(P, aside.COMPLETION_STATUS_KHR)) return false;
-        if (!gl.getProgramParameter(P, gl.LINK_STATUS)) { console.error("Error: home sky shader", gl.getProgramInfoLog(P), ...gl.getAttachedShaders(P).map((o) => gl.getShaderInfoLog(o))); failed = true; return false; }
+        if (!gl.getProgramParameter(P, gl.LINK_STATUS)) { console.error(`Error: home ${name} shader`, gl.getProgramInfoLog(P), ...gl.getAttachedShaders(P).map((o) => gl.getShaderInfoLog(o))); failed = true; return false; }
         gl.useProgram(P); return (built = true);
+      },
+      // The one picture a program may use; key: what it was made for, so it's made only when that changes (or the chip was lost).
+      picture(key, make) {
+        if (held === key) return; held = key; const { w, h, data } = make(); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+        [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
       },
       draw(o) {
         const w = Math.max(1, Math.round(o.size[0] * o.fine)), h = Math.max(1, Math.round(o.size[1] * o.fine)); if (bg.width !== w || bg.height !== h) { bg.width = w; bg.height = h; }
@@ -418,14 +461,14 @@
         for (const n in o) { const l = n in spots ? spots[n] : (spots[n] = gl.getUniformLocation(P, n)), v = o[n]; if (l) typeof v === "number" ? gl.uniform1f(l, v) : gl.uniform2fv(l, v); }
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       } };
-  })();
+  };
+  const skies = chip(bg, FS, "sky"), press = chip(paper, PAPER, "title");
 
-  // ── Lights over them: gold dust round the title, embers, stars ──
+  // ── Lights over them: embers, stars ──
   const EMBER = puff("255,150,70");
   function lights(x, t, C, w, h) {
     const s = t / 1000, point = (X, Y, z, a, rgb, img, glow) => { stamp(x, img, X, Y, z * glow, z * glow, a); x.fillStyle = `rgba(${rgb},${a.toFixed(3)})`; x.beginPath(); x.arc(X, Y, z * 0.7, 0, TAU); x.fill(); };
     x.clearRect(0, 0, w, h);
-    for (let i = 0; i < w * HEAD / 1100; i++) point((rnd(i + 700) * w + s * (1 + 2 * rnd(i + 701))) % w, 4 + rnd(i + 702) * (HEAD - 8) + Math.sin(s * 0.3 + i) * 3, 0.4 + rnd(i + 703) ** 4 * 0.9, 0.25 + 0.6 * Math.abs(Math.sin(s * (0.3 + rnd(i) * 0.5) + i)), "245,214,150", GLOW, 9);
     x.save(); x.beginPath(); x.rect(0, HEAD, w, h); x.clip();
     C.forEach((c, k) => {
       if (c.x > w || c.x + c.w < 0 || c.y > h || c.y + c.h < 0) return; const area = c.w * c.h;
@@ -458,7 +501,7 @@
   const ask = make("button", "ask", "What did you dream?"), back = make("button", "back-all link", "‹ All"), rail = make("div", "rail"), bead = make("div", "bead"), safe = make("div", "safe-probe");
 
   // ── Where everything goes ──
-  let W = 0, H = 0, HEAD = 60, FOOT = 0, wide = false, boxes = null, dirty = true, glide = null, holeR = 20, labelH = 0, orbit = [120, 60], heart = [0, 0];
+  let W = 0, H = 0, HEAD = 76, FOOT = 0, wide = false, boxes = null, dirty = true, glide = null, holeR = 20, labelH = 0, orbit = [120, 60], heart = [0, 0];
   const V = { big: 0, which: 1 };   // big: 0 all three, 1 one part fills the screen; which: the part in front (it passes through halves as it glides)
   const lerp = (a, b, p) => a + (b - a) * p, near = (k) => clamp(1 - Math.abs(V.which - SLOT[k]) * 1.7);
   const put = (n, x, y, sc = 1, a = 1, touch = a > 0.6) => {
@@ -488,6 +531,25 @@
     FOOT = Math.max(0, safe.offsetHeight - 10); labelH = label.offsetHeight;
     wides = ways.map(({ name }) => { const g = document.createRange(); g.selectNodeContents(name); const now = g.getBoundingClientRect().width / parseFloat(getComputedStyle(name).fontSize); return Math.max(SMALL, now * 16 * FSIZE); });
     home.style.setProperty("--head", `${HEAD}px`); dirty = true;
+    // where the name stands on its paper, from the page's own letters (hidden once the printed ones show)
+    const sheet = home.querySelector(".home-head").getBoundingClientRect(), h1 = home.querySelector(".home-head h1"), r = h1.getBoundingClientRect(), g = $("dataBtn").getBoundingClientRect(), css = getComputedStyle(h1), size = parseFloat(css.fontSize);
+    plate = { h: sheet.height, x: r.left - sheet.left, y: r.top - sheet.top + r.height / 2, size, gap: parseFloat(css.letterSpacing), font: `700 ${size}px ${css.fontFamily}`, cog: [(g.left + g.width / 2 - sheet.left - W / 2) * 60 / sheet.height, (g.top + g.height / 2 - sheet.top) * 60 / sheet.height] };
+  };
+  let plate = null, printedAt = -1e9;
+  const letters = (fine) => {
+    const w = Math.round(W * fine), h = Math.round(plate.h * fine), g = sprite(w, h, () => {}).getContext("2d"), word = "BEARCANA"; g.font = plate.font; g.fillStyle = "#fff";
+    const m = g.measureText(word), base = plate.y + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2, cap = m.actualBoundingBoxAscent, wide = m.width + plate.gap * 7;
+    g.setTransform(fine, 0, 0, fine, 0, 0); [...word].forEach((c, i) => g.fillText(c, plate.x + g.measureText(word.slice(0, i + 1)).width - g.measureText(c).width + i * plate.gap, base)); g.setTransform(1, 0, 0, 1, 0, 0);
+    const alpha = (g) => g.getImageData(0, 0, w, h).data, sharp = alpha(g);
+    // the room round the name: one soft pool, a little deeper at the letters
+    g.fillStyle = "rgba(255,255,255,.3)"; g.clearRect(0, 0, w, h); g.fillRect((plate.x - 6) * fine, (base - cap) * fine, (wide + 12) * fine, cap * fine);
+    const pool = alpha(sprite(w, h, (x) => { x.shadowColor = "#fff"; x.shadowBlur = plate.h * 0.36 * fine; x.shadowOffsetX = w * 2; for (let i = 0; i < 3; i++) x.drawImage(g.canvas, -w * 2, 0); }).getContext("2d"));
+    const data = new Uint8Array(w * h * 4); for (let i = 0; i < data.length; i += 4) { data[i] = sharp[i + 3]; data[i + 2] = pool[i + 3]; data[i + 3] = 255; } return { w, h, data };
+  };
+  const printTitle = (t) => {
+    if (!plate) return; if (!press?.ready()) { home.classList.remove("title-inked"); return; } const fine = Math.min(devicePixelRatio || 1, 3); printedAt = t;
+    press.picture([W, plate.h, plate.x, plate.y, plate.size, fine, document.fonts.check(plate.font, "BEARCN")].join(), () => letters(fine));
+    press.draw({ size: [W, plate.h], fine, t: calm ? 40 : 40 + t / 1000 % 4000, cog: plate.cog }); home.classList.add("title-inked");
   };
 
   function placeStack(t) {
@@ -529,8 +591,8 @@
     const bh = Math.round(clamp(Math.min(h * 0.26, freeD - 130), 44, 260)); box.style.setProperty("--bh", `${bh}px`); put(box, X[2], top + freeD / 2);
     [openTarot, ask].forEach((n) => { n.style.visibility = "hidden"; }); [back, rail, bead].forEach((n) => { n.style.opacity = 0; n.style.visibility = "hidden"; }); mini.style.opacity = 0;
   }
-  const glideTo = (big, which = V.which) => {
-    if (!V.big && big) V.which = which; document.activeElement?.blur?.(); glide = { t: performance.now(), from: { ...V }, to: { big, which }, ms: calm ? 1 : big === V.big ? 620 : 760 };
+  const glideTo = (big, which = V.which, then = null) => {   // (then: what to do once it's there)
+    if (!V.big && big) V.which = which; document.activeElement?.blur?.(); glide = { t: performance.now(), from: { ...V }, to: { big, which }, ms: calm ? 1 : big === V.big ? 620 : 760, then };
   };
 
   // ── What the page says, looked at again now and then ──
@@ -637,6 +699,9 @@
   home.addEventListener("click", (e) => {   // (caught on its way in, so a swipe never presses what it ends on)
     if (atHome() && performance.now() - swiped < 80) { e.stopPropagation(); e.preventDefault(); }
   }, true);
+  // A tap on the fan, or on "Reveal card of the day" under it, brings Tarot up and then turns the card; one on "Tarot" or the sky only brings it up.
+  const asksReveal = (e) => !todaysCard() && !e.target.closest(".way-name") && [...deck.querySelectorAll(".fd-card"), ways[0].note].some((n) => { const b = n.getBoundingClientRect(); return e.clientX > b.left - 6 && e.clientX < b.right + 6 && e.clientY > b.top - 6 && e.clientY < b.bottom + 6; });
+  const turnCard = () => { if (atHome() && !home.hidden && V.big === 1 && V.which === SLOT[0] && !glide && !todaysCard()) revealCardOfTheDay(); };
   home.addEventListener("click", (e) => {
     if (!atHome() || flying || glide || e.target.closest(".gear")) return;
     const k = buttons.findIndex((b) => b.contains(e.target)), big = V.big > 0.5;
@@ -644,6 +709,7 @@
     if (openTarot.contains(e.target)) { enter(0); return; }
     if (allDreams.contains(e.target)) { enter(2); return; }
     if (wide) { if (k >= 0) enter(k); return; }
+    if (!big && asksReveal(e)) { glideTo(1, SLOT[0], turnCard); return; }
     if (!big) { if (k >= 0) glideTo(1, SLOT[k]); else if (e.target === ask) glideTo(1, 2); else if (e.clientY > HEAD) glideTo(1, clamp(Math.floor((e.clientY - HEAD) / (H - HEAD) * 3), 0, 2)); return; }
     if (e.target === back) { glideTo(0); return; }
     if (k >= 0) { if (SLOT[k] === Math.round(V.which)) enter(k); else glideTo(1, SLOT[k]); }
@@ -672,6 +738,7 @@
   const drawWays = (t, dt) => {
     const half = wide ? Math.min(230, W / 6 - 14) : W / 2, z = wide ? 0 : V.big, r = PX(2);
     ROAM[0] = ROAM[2] = half * (1 - z); ROAM[3] = 1 - z; ROAM[4] = half;   // (how far to each side the cards and the dreams may go; as small buttons they keep to themselves)
+    const free = wide || faceIs ? 1 : clamp(z * 2 - 1); flown = flown === null || calm || !(wide || faceIs) ? free : Math.min(1, flown + dt / 1400);   // (on a phone the fan fills the middle: the small cards wait behind it until the card of the day is turned)
     ways.forEach(({ canvas, m }, k) => {
       if (k === 1 && canvas.style.opacity === "0.000") return;
       const all = m * (k ? 1.6 : 2.08), side = all / 1.6, reach = k === 1 ? 0 : Math.max(0, half - all / 2) * (1 - z), broad = all + reach * 2;
@@ -688,12 +755,13 @@
     if (!W) { measure(); if (!W) return; }
     if (calm && !dirty && !glide && t - last < 400) return;   // (less motion asked for: a still picture, looked at again now and then)
     const dt = Math.min(60, t - last); last = t; look(t);
-    if (glide) { const p = clamp((t - glide.t) / glide.ms), e = p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2; V.big = lerp(glide.from.big, glide.to.big, e); V.which = lerp(glide.from.which, glide.to.which, e); dirty = true; if (p === 1) { glide = null; if (V.big && V.which === 2) fetchDraft(); } }
+    if (glide) { const p = clamp((t - glide.t) / glide.ms), e = p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2; V.big = lerp(glide.from.big, glide.to.big, e); V.which = lerp(glide.from.which, glide.to.which, e); dirty = true; if (p === 1) { const { then } = glide; glide = null; if (V.big && V.which === 2) fetchDraft(); if (then) setTimeout(then, 60); } }
     const moved = dirty; if (dirty) { dirty = false; if (wide) placeWide(); else placeStack(t); }
     const d = label.style.getPropertyValue("--day"); if (d !== dawn) { dawn = d; doors.style.opacity = d ? (1 - 0.85 * +d).toFixed(3) : ""; }   // (the reveal's day outshines them)
     for (let k = 0; k < 3; k++) hot[k] += (want[k] - hot[k]) * Math.min(1, dt / 160);
     turnPlanets(t);
     if (moved || t - skyAtT > PACE) drawSkies(t);
+    if (t - printedAt > (LITE ? 38 : 28)) printTitle(t);
     if (!moved && LITE && t - painted < 26) return;   // (a phone redraws the line drawings every other frame)
     const since = Math.min(60, t - painted); painted = t; const T = calm ? 60000 : t;
     lights(sized(fx, W, H, PX(2)), T, boxes, W, H); drawWays(T, calm ? 0 : since);
@@ -709,6 +777,6 @@
   $("tarotBack").addEventListener("click", () => go("home"));
   galaxySky.now = () => ({ W: world() });   // (the other pages' skies take its colours, js/galaxy-sky.js)
   galaxySky.home = () => !!skies && !skies.failed;   // (this page has its own sky, so the plain stars rest)
-  addEventListener("resize", () => { W = 0; measure(); }); document.fonts.ready.then(measure); [300, 1500].forEach((n) => setTimeout(measure, n));
+  addEventListener("resize", () => { W = 0; measure(); }); document.fonts.ready.then(measure); document.fonts.load("700 1em Unbounded", "BEARCN").then(measure, () => {}); [300, 1500].forEach((n) => setTimeout(measure, n));
   measure(); requestAnimationFrame(tick);
 })();

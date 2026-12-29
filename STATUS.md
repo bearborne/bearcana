@@ -1,6 +1,10 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-29: on the phone's home page the small flying cards stay behind the fan until the card of the day is revealed, then fly round it (`flown` in `js/home-three.js`). One tap on the fan or "Reveal card of the day" opens Tarot and then turns the card; a tap on "Tarot" only opens it (`asksReveal`). Checked at phone size on the PC; not on a phone. Cache tarot-v226, committed, not pushed.**
+
+**2026-12-29: new home page title: big black "Bearcana" (Unbounded typeface) on ivory paper with a slowly turning engraved sun; the ink turns to gold as each ring of light passes (`PAPER` and `printTitle` in `js/home-three.js`, picked from `labs/home-title-mockups-round9.html`, 2). The constellation over the name is gone. Also fixed: the home skies and title come back if a phone takes the graphics chip away. Checked in phone, tablet and computer size on the PC; not on a phone. Cache tarot-v224, committed, not pushed.**
+
 **2026-12-29: on the phone's home page the card of the day's name now comes right under its card, with "Tarot" below it (`--under` in `js/home-three.js`, `.way-0 .way-name` in `style.css`). Six title backgrounds to pick from: `labs/home-title-mockups.html` (none is in the app yet). Checked at phone size on the live site; not on a phone. Cache tarot-v223, committed and pushed.**
 
 **2026-12-29: the home page bear moves in its sleep again: ears flick, nose sniffs, eyes open, blink and shut, and its breath shows over the dust. They were lost in v210; now they run on their own clock (`IDLE` in `js/home-three.js`). Checked frame by frame at phone size on the PC; not on a phone. Cache tarot-v221, committed and pushed.**

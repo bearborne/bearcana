@@ -187,57 +187,35 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ── 1. Choose a spread ───────────────────── */
 
-/* The name: wide gilt small caps under the stars of Scorpius
-   (twinkling, joined by hairlines), over a small four-pointed star between
-   two fading hairlines. While the card of the day's light passes, --day
-   (0 to 1, see dawnReveal) turns its gold towards ink, so it reads on the
-   bright sky. */
+/* The name: black ink on a strip of ivory paper with an engraved sun, over a
+   small four-pointed star on the paper's lower edge. js/home-three.js prints
+   the paper and the ink (as the sun's light passes, the ink turns to gold) and
+   measures the name from here; until it can, the plain letters show. */
 .home-head {
-  --title-ink: #14244a;
-  --title-gold: color-mix(in srgb, var(--gold) calc(100% - var(--day, 0) * 100%), var(--title-ink));
-  --title-line: color-mix(in srgb, rgba(201, 169, 110, .45) calc(100% - var(--day, 0) * 100%), rgba(20, 36, 74, .6));
+  --strip: 76px;
+  --name: min(46px, (100vw - 112px) / 8.1);   /* (clear of the gear on both sides) */
+  height: var(--strip);
   display: grid;
-  justify-items: center;
-  text-align: center;
-  margin: 10px 0 12px;
+  place-items: center;
 }
 .home-head h1 {
   margin: 0;
-  font-family: "IM Fell English SC", var(--serif);
-  font-weight: normal;
-  font-size: clamp(2.2rem, 9.4vw, 3rem);
-  line-height: 1.05;
-  letter-spacing: .26em;
-  padding-left: .26em;   /* (so the spacing after the last letter doesn't push it off centre) */
-  background: linear-gradient(180deg,
-    color-mix(in srgb, #f6e4ad calc(100% - var(--day, 0) * 100%), var(--title-ink)) 0%,
-    color-mix(in srgb, #e2c483 calc(100% - var(--day, 0) * 100%), var(--title-ink)) 38%,
-    var(--title-gold) 55%,
-    color-mix(in srgb, #ac843e calc(100% - var(--day, 0) * 100%), var(--title-ink)) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 calc(var(--day, 0) * 6px) rgba(255, 255, 255, calc(var(--day, 0) * .7)));
+  font: 700 var(--name)/1 Unbounded, "Arial Black", sans-serif;
+  letter-spacing: .12em;
+  margin-right: -.12em;   /* (so the spacing after the last letter doesn't push it off centre) */
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #1a1416;
 }
+.title-inked .home-head h1 { color: rgba(20, 36, 74, var(--day, 0)); }   /* (printed on the paper instead; the reveal's bright sky covers that, so there these letters show: --day, see dawnReveal) */
 /* The title waits for its own font (js/core.js, .title-ready): shown at
-   once, it came up in a stand-in font and then changed to IM Fell. */
+   once, it came up in a stand-in font and then changed to its own. */
 html:not(.title-ready) .home-head h1 { opacity: .002; will-change: opacity; }   /* (not 0, and on a layer of its own: drawn ahead, so the fade runs on the graphics card, smooth while the page is still busy waking) */
 html.title-fading .home-head h1 { transition: opacity .5s ease-out; will-change: opacity; }
-.bear-stars { width: 160px; height: 56px; overflow: visible; margin-bottom: 4px; }
-.bear-line { fill: none; stroke: var(--title-line); stroke-width: .7; }
-.bear-stars circle {
-  fill: color-mix(in srgb, #fff3d6 calc(100% - var(--day, 0) * 100%), var(--title-ink));
-  filter: drop-shadow(0 0 3px rgba(255, 220, 160, calc(.9 - var(--day, 0) * .9)));
-  animation: bear-twinkle 3.4s ease-in-out infinite;
-}
-/* (Antares, its heart: a little warmer, and steady) */
-.bear-stars circle.heart { fill: color-mix(in srgb, #ffd9a8 calc(100% - var(--day, 0) * 100%), var(--title-ink)); animation: none; }
-@keyframes bear-twinkle { 50% { opacity: .45; } }
-.title-star { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
-.title-star i { width: 84px; height: 1px; background: linear-gradient(90deg, transparent, var(--title-line)); }
+.title-star { position: absolute; left: 0; right: 0; bottom: -7.5px; display: flex; justify-content: center; align-items: center; gap: 8px; }
+.title-star i { width: 84px; height: 1px; background: linear-gradient(90deg, transparent, #be8426); }
 .title-star i:last-child { transform: scaleX(-1); }
-.title-star svg { width: 15px; height: 15px; fill: color-mix(in srgb, #e7cf9a calc(100% - var(--day, 0) * 100%), var(--title-ink)); }
-@media (prefers-reduced-motion: reduce) { .bear-stars circle { animation: none; } }
+.title-star svg { width: 15px; height: 15px; fill: #be8426; }
 .home-sub { margin: 4px 0 10px; text-align: center; color: var(--muted); font-style: italic; }
 
 /* The night sky behind the home screen */
@@ -3382,16 +3360,15 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 #home[data-place=home] { position: relative; height: 100vh; height: calc(100dvh + var(--short, 0px)); min-height: 0; padding: 0; overflow: hidden; touch-action: none; }
 #home[data-place=home] :is(.place-bar, .spread-list, .home-links, .options),
 #home[data-place=tarot] :is(.home-head, .doors, .gear, .three-sky, .title-sky, .three-stars) { display: none; }
-/* the title's own sky ends in one clean line, right at the title's separator */
-.three-sky { top: var(--head, 60px); height: calc(100% + var(--short, 0px) - var(--head, 60px)); opacity: 0; transition: opacity 1s ease-out; }
+/* the title's paper ends in one clean line, right at the title's star (above it, the strip behind a phone's clock stays dark) */
+.three-sky { top: var(--head, 76px); height: calc(100% + var(--short, 0px) - var(--head, 76px)); opacity: 0; transition: opacity 1s ease-out; }
 .three-sky.lit { opacity: 1; }
-.title-sky { height: var(--head, 60px); background: radial-gradient(34% 62% at 50% 50%, rgba(122, 84, 42, .3), transparent), radial-gradient(22% 90% at 18% 70%, rgba(90, 62, 34, .16), transparent), radial-gradient(26% 80% at 80% 20%, rgba(90, 62, 34, .14), transparent), #0b0910; }
-#home[data-place=home] > .home-head { position: absolute; z-index: 2; left: 0; right: 0; top: 0; margin: calc(env(safe-area-inset-top) + 16px) 0 0; pointer-events: none; }
-#home[data-place=home]:not(.three-wide) .home-head h1 { font-size: 1.75rem; }
-#home[data-place=home]:is(:not(.three-wide), .three-short) .bear-stars { display: none; }
-#home.three-wide[data-place=home] > .home-head { margin-top: calc(env(safe-area-inset-top) + 24px); }
-#home.three-short[data-place=home] > .home-head { margin-top: calc(env(safe-area-inset-top) + 8px); }
-#home.three-wide .bear-stars { width: 120px; height: 42px; }
+.title-sky { height: var(--head, 76px); background: linear-gradient(#e8dcc0, #e8dcc0) 0 env(safe-area-inset-top) no-repeat #0b0910; }
+.title-sky canvas { position: absolute; left: 0; top: env(safe-area-inset-top); width: 100%; height: calc(100% - env(safe-area-inset-top)); opacity: 0; }
+.title-inked .title-sky canvas { opacity: 1; }
+#home[data-place=home] > .home-head { position: absolute; z-index: 2; left: 0; right: 0; top: env(safe-area-inset-top); pointer-events: none; }
+#home.three-wide > .home-head { --strip: 135px; --name: min(92px, (100vw - 200px) / 8.1); }
+#home.three-short > .home-head { --strip: 84px; --name: 52px; }
 #home[data-place=home] > .doors { position: absolute; inset: 0; z-index: 1; }
 .doors > * { position: absolute; left: 0; top: 0; }
 html:not(.back-ready) .doors { opacity: 0; }
@@ -3443,7 +3420,7 @@ html:not(.back-ready) .doors { opacity: 0; }
 .dream-row { display: flex; justify-content: center; gap: 10px; }
 .three-wide .dream-row .star-btn:last-child { display: none; }
 .ask { z-index: 2; width: 260px; height: 44px; padding: 0 4px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none; border: 0; border-bottom: 1px solid; border-image: linear-gradient(90deg, transparent, rgba(230, 202, 144, .75), transparent) 1; color: #e4d6b6; font: italic 1.05rem var(--read); text-shadow: 0 1px 3px #000, 0 0 10px #08060d; }
-.doors > .back-all { z-index: 4; left: 8px; top: calc(env(safe-area-inset-top) + 9px); height: 44px; padding: 0 10px; color: var(--gold); font: 1rem var(--read); }
+.doors > .back-all { z-index: 4; left: 6px; top: calc(env(safe-area-inset-top) + 9px); height: 44px; padding: 0 6px; color: #3a2a22; text-shadow: none; font: 1rem var(--read); }
 .rail { left: 8% !important; right: 8%; height: 1px; background: linear-gradient(90deg, transparent, rgba(201, 169, 110, .55), transparent); }
 .bead { width: 6px; height: 6px; background: #f3dfae; box-shadow: 0 0 9px 2px rgba(255, 220, 150, .7); }
 .safe-probe { width: 0; height: env(safe-area-inset-bottom); visibility: hidden; }
@@ -3467,7 +3444,7 @@ html:not(.back-ready) .doors { opacity: 0; }
 #home > .gear { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top) + 10px); right: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--gold); opacity: .8; }
 .gear svg { width: 23px; height: 23px; transition: transform .6s; }
 @media (hover: hover) { #home > .gear:hover { opacity: 1; } .gear:hover svg { transform: rotate(45deg); } }
-#home > .gear[style*="--day"] { color: var(--ink-day); }
+#home[data-place=home] > .gear { color: #3a2a22; }
 #home[data-place=tarot] { padding-top: calc(env(safe-area-inset-top) + 56px); padding-bottom: 12px; }
 #home > .place-bar { position: absolute; top: calc(env(safe-area-inset-top) + 12px); left: 16px; right: 16px; }
 #home[data-place=tarot] .cotd { margin-bottom: 18px; }
