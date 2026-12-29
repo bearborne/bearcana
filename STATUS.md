@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-29: the home page bear moves in its sleep again: ears flick, nose sniffs, eyes open, blink and shut, and its breath shows over the dust. They were lost in v210; now they run on their own clock (`IDLE` in `js/home-three.js`). Checked frame by frame at phone size on the PC; not on a phone. Cache tarot-v221, committed and pushed.**
+
 **2026-12-29: the home page's three skies are back: the gap fix (v219) had stretched the title band over them (`.sky` in `style.css`). Checked in phone and computer size on the PC. Cache tarot-v220, committed and pushed. The bottom gap is gone on the home page on the real iPhone.**
 
 **2026-12-29: the empty strip at the bottom of the iPhone app: the phone reports a height 48 short, so `js/core.js` measures it (`--short`, `fullHeight()`) and every full-screen layer reaches down over it. Checked on the PC with a pretend short phone; not on a phone. Cache tarot-v219, committed and pushed.**

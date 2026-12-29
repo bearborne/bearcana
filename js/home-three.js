@@ -171,22 +171,24 @@
   }
   // ── The sleeping bear, and its dreams: dots of light rise off its head into a picture made of stars, which keeps turning into the next one. ──
   const ease = (p) => { p = clamp(p); return p * p * (3 - 2 * p); };
-  // The bear is drawn point by point, so its parts can move: breath, ears, eyes.
+  // The bear is drawn point by point, so its parts can move: breath, ears, eyes, nose.
   // Its outline runs from one shoulder, up round the head and down to the other; below them it fades into dust.
   const NECK = BEAR[BEAR_HEAD].slice(18, 166), bearBody = (g, move = (a, b) => [a, b]) => { g.beginPath(); g.moveTo(800, 960); g.quadraticCurveTo(706, 800, ...move(NECK[0], NECK[1])); for (let k = 2; k < NECK.length; k += 2) g.lineTo(...move(NECK[k], NECK[k + 1])); g.quadraticCurveTo(80, 800, -14, 960); };
   const BEAR_STARS = sprite(960, 720, (g) => { g.translate(480 - 393, 360 - 690); bearBody(g); g.closePath(); g.clip(); for (let i = 0; i < 130; i++) { g.fillStyle = pale(0.12 + rnd(i + 8) * 0.45); g.beginPath(); g.arc(-40 + rnd(i) * 866, 440 + rnd(i + 90) * 560, 1 + rnd(i + 5) ** 4 * 3.6, 0, TAU); g.fill(); } });
-  const BEAR_GILT = "#ecc98a";
+  // What it does in its sleep, over and over, on a clock of its own (whatever its dream is doing): its ears flick, its nose sniffs, its eyes open, blink and sink shut.
+  const BEAR_GILT = "#ecc98a", IDLE = 12000, BREATH = 4200, twitch = (u, at, n = 3) => { const p = (u - at) / 0.075; return p > 0 && p < 1 ? Math.sin(p * TAU * n) * (1 - p) : 0; };
   function sleeper(x, X, Y, tall, t, hot) {
-    const s = tall / 615, cyc = (t / 4200) % 1, breath = cyc < 0.42 ? ease(cyc / 0.42) : 1 - ease((cyc - 0.42) / 0.58);
-    const ear = (px, py) => { const left = px < 393, w = clamp((548 - py) / 90) * clamp((left ? 275 - px : px - 512) / 70), a = (left ? 1 : -1) * (1 - breath) * 0.035 * w + (left ? 1 : -1) * hot * 0.16 * w, ox = left ? 222 : 564, oy = 505, c = Math.cos(a), n = Math.sin(a); return [ox + (px - ox) * c - (py - oy) * n, oy + (px - ox) * n + (py - oy) * c]; };
+    const s = tall / 615, cyc = (t / BREATH) % 1, breath = cyc < 0.42 ? ease(cyc / 0.42) : 1 - ease((cyc - 0.42) / 0.58);
+    const u = (t / IDLE) % 1, ears = [twitch(u, 0.05) + twitch(u, 0.74, 4), twitch(u, 0.1, 2) + twitch(u, 0.82, 4)], sniff = (twitch(u, 0.3) + twitch(u, 0.9)) * 9;
+    const ear = (px, py) => { const left = px < 393, w = clamp((548 - py) / 90) * clamp((left ? 275 - px : px - 512) / 70), a = (left ? -1 : 1) * ears[left ? 0 : 1] * 0.2 * w + (left ? 1 : -1) * (1 - breath) * 0.035 * w + (left ? 1 : -1) * hot * 0.16 * w, ox = left ? 222 : 564, oy = 505, c = Math.cos(a), n = Math.sin(a); return [ox + (px - ox) * c - (py - oy) * n, oy + (px - ox) * n + (py - oy) * c]; };
     const line = (i, move) => { const p = BEAR[i]; x.beginPath(); for (let k = 0; k < p.length; k += 2) x.lineTo(...move(p[k], p[k + 1])); };
     x.save(); x.translate(X, Y); x.rotate((breath - 0.5) * 0.035); x.translate(0, tall / 2); x.scale(s * (1 + breath * 0.022), s * (1 + breath * 0.045)); x.translate(-393, -991);
     x.fillStyle = "#120d20"; bearBody(x, ear); x.closePath(); x.fill(); x.drawImage(BEAR_STARS, 393 - 480, 690 - 360, 960, 720);
     x.lineCap = x.lineJoin = "round"; x.strokeStyle = BEAR_GILT; x.lineWidth = 9.5; bearBody(x, ear); x.stroke(); for (const i of [0, 1]) { line(i, ear); x.stroke(); }
     // the eyebrows
     for (const i of [2, 3]) { line(i, (a, b) => [a, b]); x.stroke(); }
-    // The eyes are the two short lines at the top of the muzzle. Shut, each is that one line; open (while it is touched), a small star, like the ones it dreams with.
-    const open = ease(hot * 1.3), drop = breath * -4, soft = (a, b) => [a, b + drop * clamp((b - 580) / 160)];
+    // The eyes are the two short lines at the top of the muzzle. Shut, each is that one line; open (sleepily now and then, and while it is touched), a small star, like the ones it dreams with.
+    const blink = 1 - Math.max(0, 1 - Math.abs(u - 0.51) / 0.012), open = Math.max(ease((u - 0.4) / 0.07) * (1 - ease((u - 0.61) / 0.07)) * blink, ease(hot * 1.3)), drop = breath * -4, soft = (a, b) => [a, b + drop * clamp((b - 580) / 160)];
     for (const [ox, oy, mx, my, ix, iy, d] of [[294, 614, 318, 625, 341, 624, -1], [497, 613, 474, 623, 458, 636, 1]]) {
       const [OX, OY] = soft(ox, oy), [MX, MY] = soft(mx, my), [IX, IY] = soft(ix, iy), cx = 393 + d * 84, cy = 615; x.fillStyle = BEAR_GILT;
       // the line draws in to a point, and the star grows there
@@ -195,9 +197,7 @@
     }
     // muzzle and mouth move as one, so their lines stay joined
     for (const i of [4, 5, 6, 8]) { const p = BEAR[i]; x.beginPath(); for (let k = i === 4 || i === 5 ? 6 : 0; k < p.length; k += 2) x.lineTo(...soft(p[k], p[k + 1])); x.stroke(); }
-    line(10, (a, b) => [a, b + drop]); x.stroke();
-    // its breath, a little mist each time it breathes out
-    if (cyc > 0.45) { const p = (cyc - 0.45) / 0.55; for (const d of [-1, 1]) for (let i = 0; i < 3; i++) stamp(x, GLOW, 393 + d * (30 + p * (90 + i * 34)), 772 + p * (46 + i * 10), 60 + p * 110, 50 + p * 80, Math.sin(p * Math.PI) * 0.34); }
+    line(10, (a, b) => [a + sniff * 0.5, b + drop - Math.abs(sniff)]); x.stroke();
     x.restore();
   }
   // What it dreams of, each a few lines from star to star, in a box from -1 to 1.
@@ -319,6 +319,8 @@
         const p = (t / (5200 + rnd(i) * 4200) + rnd(i + 30)) % 1, off = rnd(i + 60) * 2 - 1, X = cx + off * R * (0.62 + 0.2 * p) + Math.sin(t / 1300 + i) * R * 0.03, Z = at(745 - off * off * 20 + (1 - Math.abs(off)) * 110) + p * R * 0.42, a = Math.sin(Math.min(1, p * 5) * Math.PI / 2) * (1 - p) ** 1.3 * (0.4 + 0.6 * rnd(i + 90)), z = (0.4 + rnd(i + 120) ** 3 * 1.1) * k;
         stamp(x, GLOW, X, Z, z * 7, z * 7, a * 0.7); x.fillStyle = `rgba(250,226,172,${a})`; x.beginPath(); x.arc(X, Z, z, 0, TAU); x.fill();
       }
+      // its breath, a little mist each time it breathes out (drawn last, or the fading edge would take it away)
+      const out = ((t / BREATH) % 1 - 0.45) / 0.55, q = tall / 615; if (out > 0) for (const d of [-1, 1]) for (let i = 0; i < 3; i++) stamp(x, GLOW, cx + d * (30 + out * (90 + i * 34)) * q, at(772 + out * (46 + i * 10)), (60 + out * 110) * q, (50 + out * 80) * q, Math.sin(out * Math.PI) * 0.75);
       if (alone > 0) dream(x, cx, cy - R * 0.6, R * 0.31 * alone, at(500), k, dt, hot);
     };
   }
