@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-29: new app icon, "Deep night": a purple tarot card with the app's sleeping bear under a star (picked from `labs/app-icon-amethyst.html`, 9). The old one is `icon-versions/icon@2026-12-29_before-deep-night.svg`. Checked on the PC; not on a phone. The browser tab shows the card alone, no background. Cache tarot-v217, committed, not pushed.**
+
 **2026-12-29: the home page swirl is toned to the sky above it: dusty lavender and indigo, softer heart, for every card's colours (the galaxy shader in `js/home-galaxy.js`). Checked on the PC at computer size; not on a phone. Cache tarot-v216, committed, not pushed.**
 
 **2026-12-29: new skies in the galaxy's colours (`js/galaxy-sky.js`, picked from `labs/home-sky-mockups.html`): rising stardust on the home page, coloured mist behind Tarot, Astrology and Dream Roarnle. The Tarot page shows the card of the day in place of the flying cards. The two stars between the home buttons are gone, and card borders are smooth lines (`.cback::before`). Checked on the PC; not on a phone. Cache tarot-v215, committed, not pushed.**
