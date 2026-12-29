@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bearcana title: six backgrounds</title>
+<style>
+  body { margin: 0; background: #0b0910; color: #e6ca90; font: 16px/1.4 Georgia, serif; }
+  main { display: flex; flex-wrap: wrap; gap: 26px 20px; justify-content: center; padding: 18px 10px 40px; }
+  figure { margin: 0; } figcaption { padding: 0 2px 8px; font-size: 19px; }
+  .cut { position: relative; overflow: hidden; border-radius: 10px; width: 375px; height: 300px; }
+  .cut iframe { border: 0; width: 375px; height: 740px; }
+  .wide .cut { width: 700px; height: 210px; } .wide iframe { width: 1400px; height: 820px; transform: scale(.5); transform-origin: 0 0; }
+  nav { display: flex; gap: 10px; justify-content: center; padding-top: 18px; }
+  nav button { font: inherit; color: inherit; background: none; border: 1px solid #c9a96e88; border-radius: 99px; padding: 8px 20px; } nav .on { background: #c9a96e33; }
+  .one { position: fixed; inset: 0; display: flex; flex-direction: column; padding: env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 8px); } .one iframe { flex: 1; width: 100%; border: 0; } .one p { margin: 6px 0; text-align: center; } .one nav { padding: 0 8px; gap: 5px; } .one nav button { flex: 1; padding: 9px 0; }
+</style>
+</head>
+<body>
+<script>
+// The real home page with a different title background in each. ?look=0..6 shows one, whole (0: as it is now).
+(() => {
+const LOOKS = ["Now", "1. Open sky", "2. Warm glow", "3. Star river", "4. Scorpius", "5. Curved edge", "6. Tarot card"];
+const q = new URLSearchParams(location.search), look = q.get("look");
+if (look === null) {
+  const show = (wide) => {
+    document.body.innerHTML = `<nav><button>Phone</button><button>Computer</button></nav><main class="${wide ? "wide" : ""}">${LOOKS.map((n, i) => `<figure><figcaption>${n}</figcaption><div class="cut"><iframe src="?look=${i}"></iframe></div></figure>`).join("")}</main>`;
+    document.querySelectorAll("nav button").forEach((b, i) => { b.classList.toggle("on", !!i === wide); b.onclick = () => show(!!i); });
+  };
+  // on a phone: one at a time, the whole screen, with the numbers along the bottom (seven at once would be too much for it)
+  const one = (i) => {
+    document.body.innerHTML = `<div class="one"><iframe src="?look=${i}"></iframe><p>${LOOKS[i]}</p><nav>${LOOKS.map((n, k) => `<button class="${k === i ? "on" : ""}">${k || "Now"}</button>`).join("")}</nav></div>`;
+    document.querySelectorAll("nav button").forEach((b, k) => { b.onclick = () => one(k); });
+  };
+  if (innerWidth < 760) one(1); else show(q.has("wide"));
+} else (async () => {
+  const N = +look, open = N >= 1 && N <= 4, get = (u) => fetch(u, { cache: "no-store" }).then((r) => r.text());
+  let [page, js] = await Promise.all([get("../index.html"), get("../js/home-three.js")]);
+  const swap = (a, b) => { if (js.split(a).length !== 2) throw Error("not found once: " + a); js = js.replace(a, () => b); };
+  if (open) {   // the three skies run all the way up, behind the title
+    swap("part = (b) => (wide ? [b.x, b.w] : [b.y - HEAD, b.h])", "part = (b) => (wide ? [b.x, b.w] : [b.y, b.h])");
+    swap("size: [W, area]", "size: [W, H]");
+    swap("(heart[1] - S.y - S.h / 2) / unit", "(heart[1] - (wide ? H / 2 : S.y + S.h / 2)) / unit");
+    swap(`"245,214,150", GLOW, 9)`, `"255,250,235", GLOW, 8)`);
+  }
+  swap("$(\"sky\").after(bg, titleSky, fx);", "$(\"sky\").after(bg, titleSky, fx); setTimeout(() => window.dressTitle(titleSky), 0); [700, 2500].forEach((n) => setTimeout(() => window.dressTitle(titleSky), n)); addEventListener(\"resize\", () => setTimeout(() => window.dressTitle(titleSky), 60));");
+  const css = [
+    "",
+    ".title-sky { height: calc(var(--head) * 1.5); background: linear-gradient(rgba(6,5,14,.6), transparent); }",
+    ".title-sky { height: calc(var(--head) * 2.3); background: radial-gradient(min(52%, 330px) 50% at 50% 27%, rgba(226,150,66,.42), rgba(170,86,60,.2) 45%, transparent), linear-gradient(rgba(6,5,14,.45), transparent 60%); }",
+    ".title-sky { height: calc(var(--head) * 2.2); background: linear-gradient(rgba(6,5,14,.5), transparent 70%); }",
+    ".title-sky { height: calc(var(--head) * 1.6); background: linear-gradient(rgba(6,5,14,.6), transparent); } #home .home-head .bear-stars { display: none !important; }",
+    ".title-sky { height: calc(var(--head) + 4px); background: none; } .title-star i { visibility: hidden; } .three-sky { top: calc(var(--head) - 26px) !important; height: calc(100% - var(--head) + 26px) !important; }",
+    ".title-sky { background: radial-gradient(60% 130% at 50% 40%, #3d2a59, #281b3d 70%, #21162f); } .title-star i { visibility: hidden; }",
+  ][N] + (open ? " .three-sky { top: 0 !important; height: 100% !important; }" : "") + " .title-sky svg, .title-sky canvas { position: absolute; left: 0; top: 0; }";
+  const dress = `window.dressTitle = (box) => {
+    const N = ${N}, W = box.clientWidth, HD = parseFloat(getComputedStyle(document.getElementById("home")).getPropertyValue("--head")) || 60; box.innerHTML = "";
+    const rnd = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }, svg = (h, inner) => { box.innerHTML = '<svg width="' + W + '" height="' + h + '" viewBox="0 0 ' + W + ' ' + h + '" fill="none">' + inner + '</svg>'; };
+    if (N === 3) {
+      const c = document.createElement("canvas"), H = box.clientHeight, r = 2; c.width = W * r; c.height = H * r; c.style.width = W + "px"; c.style.height = H + "px"; box.append(c); const x = c.getContext("2d"); x.scale(r, r);
+      const mid = (p) => HD * (.78 - .46 * p + .1 * Math.sin(p * 9)), g = (i) => (rnd(i) + rnd(i + .37) + rnd(i + .71) - 1.5) / 1.5;
+      for (let i = 0; i < 90; i++) { const p = i / 89, X = p * W, Y = mid(p) + g(i + 50) * HD * .16, R = HD * (.34 + rnd(i + 9) * .3), a = .075 * Math.sin(Math.PI * Math.min(1, .12 + p * .9)), t = ["196,160,232", "150,140,235", "240,196,140"][i % 3], f = x.createRadialGradient(X, Y, 0, X, Y, R); f.addColorStop(0, "rgba(" + t + "," + a + ")"); f.addColorStop(1, "rgba(" + t + ",0)"); x.fillStyle = f; x.fillRect(X - R, Y - R, R * 2, R * 2); }
+      for (let i = 0; i < W * 1.7; i++) { const p = rnd(i + 200), Y = mid(p) + g(i + 400) * HD * .52, z = .25 + rnd(i + 600) ** 7 * 1.1; x.fillStyle = (rnd(i + 5) < .3 ? "rgba(255,222,166," : "rgba(244,238,255,") + (.25 + .6 * rnd(i + 700)) + ")"; x.beginPath(); x.arc(p * W, Y, z, 0, 7); x.fill(); }
+    }
+    if (N === 4) { const s = document.querySelector(".bear-stars").cloneNode(true), h = HD * 1.12; s.setAttribute("style", "display:block !important; position:absolute; left:50%; top:" + HD * .04 + "px; height:" + h + "px; width:" + h * 158 / 55 + "px; margin:0; transform:translateX(-50%); opacity:.62"); s.setAttribute("class", "bear-sky"); box.append(s); s.querySelectorAll("polyline").forEach((l) => l.setAttribute("style", "fill:none;stroke:rgba(214,182,122,.6);stroke-width:.6")); s.querySelectorAll("circle").forEach((l) => l.setAttribute("style", "fill:#fff3d6;filter:drop-shadow(0 0 2px rgba(255,220,160,.9))")); }
+    if (N === 5) { const e = HD - 17, arc = (d) => "M0 " + (e + d) + "Q" + W / 2 + " " + (HD + 17 + d) + " " + W + " " + (e + d); svg(HD + 6, '<defs><linearGradient id="nt" x2="0" y2="1"><stop stop-color="#0a0817"/><stop offset="1" stop-color="#1b1433"/></linearGradient><linearGradient id="gl"><stop stop-color="#c9a96e" stop-opacity=".15"/><stop offset=".5" stop-color="#e7cf9a"/><stop offset="1" stop-color="#c9a96e" stop-opacity=".15"/></linearGradient></defs><path d="' + arc(0) + 'V0H0Z" fill="url(#nt)"/><path d="' + arc(0) + '" stroke="url(#gl)"/><path d="' + arc(-5) + '" stroke="url(#gl)" stroke-width=".6" opacity=".6"/>'); }
+    if (N === 6) { const b = HD - .5, m = 7, k = 9, R = W - m, d = b - 5.5; svg(HD, '<path d="M0 ' + b + 'H' + W + '" stroke="#e0bf82"/><path d="M' + m + ' 0V' + (d - k) + 'A' + k + ' ' + k + ' 0 0 1 ' + (m + k) + ' ' + d + 'H' + (R - k) + 'A' + k + ' ' + k + ' 0 0 1 ' + R + ' ' + (d - k) + 'V0" stroke="#f0d49a" stroke-opacity=".5" stroke-width=".8"/>'); }
+  };`;
+  page = page.replace(/<head>/, `<head><base href="${new URL("../", location.href)}">`).replace("</head>", () => `<style>${css}</style><script>${dress}<\/script></head>`)
+    .replace(/<script src="js\/home-three\.js"><\/script>/, () => `<script>${js.replace(/<\/script/g, "<\\/script")}\n<\/script>`);
+  Object.defineProperty(navigator, "serviceWorker", { value: { register: () => Promise.resolve(), addEventListener() {} }, configurable: true });
+  document.open(); document.write(page); document.close();
+})();
+})();
+</script>
+</body>
+</html>

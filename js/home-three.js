@@ -512,6 +512,7 @@
       o.note.style.opacity = clamp(1 - z * 2.5).toFixed(3); o.canvas.style.opacity = k === 1 ? clamp(z * 1.6 - 0.6).toFixed(3) : "";
       o.b.setAttribute("aria-label", z < 0.5 || SLOT[k] !== Math.round(V.which) ? NAMES[k] : `Open ${NAMES[k]}`);
     });
+    ways[0].b.style.setProperty("--under", (1 - z).toFixed(3));   // (the card's name stands between the picture and "Tarot"; as a small button there is only "Tarot")
     mini.style.height = `${lerp(c0, 60, z).toFixed(2)}px`; mini.style.opacity = clamp(z * 3).toFixed(3);
     const n0 = Math.floor(clamp(V.which, 0, 1.999)), bx = lerp(bar[ORDER[n0]], bar[ORDER[n0 + 1]], V.which - n0);
     back.style.opacity = rail.style.opacity = bead.style.opacity = shown.toFixed(3); back.style.visibility = shown ? "" : "hidden"; rail.style.transform = `translateY(${h - BAR + 4}px)`; bead.style.transform = `translate(${(bx - 3).toFixed(2)}px,${h - BAR + 1}px) rotate(45deg)`;
