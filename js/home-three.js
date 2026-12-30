@@ -283,7 +283,7 @@
       const f = g.createLinearGradient(0, top, 0, end); f.addColorStop(0, "rgba(0,0,0,0)"); f.addColorStop(0.55, "rgba(0,0,0,.45)"); f.addColorStop(1, "#000"); g.globalCompositeOperation = "destination-out"; g.fillStyle = f;
       g.beginPath(); g.rect(-w, top, w * 3, h * 2); g.ellipse(cx, at(745), R * 0.27, R * 0.25, 0, 0, TAU); g.fill("evenodd");   // (the muzzle stays whole)
       x.drawImage(sheet, 0, 0, W, H, -side, 0, W / r, H / r);
-      // the dust, sinking and thinning (on a computer it falls on the lines to write on, right down to the last)
+      // the dust, sinking and thinning (on a computer it falls through the words, right down to where the last row ends)
       for (let i = 0; i < GRAINS; i++) {
         const p = (t / (5200 + rnd(i) * 4200) * (den ? 0.6 : 1) + rnd(i + 30)) % 1, off = rnd(i + 60) * 2 - 1, X = cx + off * (den ? R * 0.6 + (den.half - R * 0.6) * p : R * (0.62 + 0.2 * p)) + Math.sin(t / 1300 + i) * R * 0.03, Z = at(745 - off * off * 20 + (1 - Math.abs(off)) * 110) + p * (den ? den.end - at(860) : R * 0.42), a = Math.sin(Math.min(1, p * 5) * Math.PI / 2) * (1 - p) ** (den ? 0.8 : 1.3) * (0.4 + 0.6 * rnd(i + 90)), z = (0.4 + rnd(i + 120) ** 3 * 1.1) * k;
         stamp(x, GLOW, X, Z, z * 7, z * 7, a * 0.7); x.fillStyle = `rgba(250,226,172,${a})`; x.beginPath(); x.arc(X, Z, z, 0, TAU); x.fill();
@@ -517,6 +517,12 @@
   const openTarot = make("button", "star-btn", "Open Tarot");
   const box = make("div", "dreambox"), night = make("b", "", "Last night", box), nightDate = make("small", "", "", box), text = make("textarea", "", "", box), row = make("div", "dream-row", "", box), save = make("button", "star-btn", "Save dream", row), allDreams = make("button", "star-btn", "All dreams", row);
   text.placeholder = "What did you dream?"; text.setAttribute("aria-label", "What did you dream?");
+  // On a computer one thin line lies under the words. ghost: an unseen copy of the box with no height, which tells how tall the words are
+  const ghost = make("textarea", "ghost", "", box), wordLine = make("div", "word-line", "", box); ghost.tabIndex = -1; ghost.readOnly = true; ghost.setAttribute("aria-hidden", "true"); wordLine.setAttribute("aria-hidden", "true");
+  const sinkLine = () => {
+    if (!wide) return; ghost.value = text.value; const rows = parseFloat(box.style.getPropertyValue("--rows")) || 32, tall = clamp(ghost.scrollHeight, 32, rows);
+    wordLine.style.transform = `translateY(${text.offsetTop + tall + 4}px) scaleX(${text.value.trim() ? 1 : 0.62})`;
+  };
   const ask = make("button", "ask", "What did you dream?"), back = make("button", "back-all link", "‹ All"), rail = make("div", "rail"), bead = make("div", "bead"), safe = make("div", "safe-probe");
 
   // ── Where everything goes ──
@@ -696,11 +702,11 @@
     // Astrology is one figure: the wheel with the names round it and the day under it
     const pt = short ? 12 : Math.min(15, col / 31), cap = short ? 0 : 74, words = pt * 2.7 + 14, R = Math.max(36, Math.min(col / 2 - pt * 6.6 - 17, (room - cap) / 2 - words - 6, 170)), y1 = top + (room - cap) / 2;
     ring(X[1], y1, R, pt); put(day, X[1], y1 + R + words + 44, 1, cap ? 1 : 0, false); putTop(1, X[1], y1, 0, 0, 0, title);
-    // Dream Roarnle is one figure: the bear, its dust falling into the lines you write on, and the star that becomes "Save dream".
+    // Dream Roarnle is one figure: the bear, its dust falling through the words you write, the one line under them, and the star that becomes "Save dream".
     // S: px for each unit of the bear's own drawing (ears 383, chin 851)
     const S = clamp(Math.min(room * 0.00062, col * 0.00085), 0.15, 0.42), md = S * 971.05, half = Math.min(col * 0.66, 360) / 2, heads = short ? 28 : 52, slot = short ? 48 : 72;
     const lines = clamp(Math.floor((room - 532 * S - heads - slot) / 40), 1, 4), all = 532 * S + heads + lines * 40 + slot, y2 = top + Math.max(0, (room - all) / 2), T0 = y2 - 313 * S, py = (p) => T0 + (p - 69.85) * S, write = py(915), end = write + heads + lines * 40;
-    box.style.setProperty("--bh", `${lines * 40}px`); box.style.setProperty("--row", `${(heads + lines * 40 + slot / 2).toFixed(1)}px`); put(box, X[2], (write + end) / 2);
+    box.style.setProperty("--bh", `${lines * 40}px`); box.style.setProperty("--rows", `${Math.floor(lines * 40 / 32) * 32}px`); box.style.setProperty("--row", `${(heads + lines * 40 + slot / 2).toFixed(1)}px`); put(box, X[2], (write + end) / 2); sinkLine();
     putTop(2, X[2], T0 + md / 2, md, 620 * S, py(905) - y2, y2);
     const V = Math.min(30, col * 0.062), mid = T0 + md / 2, keep = (a, b, side) => ({ bx: side + V, by: (b - a) / 2 + V, bc: (a + b) / 2 - mid }), sky = top - 6;
     den = { V, half: half * 0.92, up: top + V - mid, low: end + 20 - mid, clear: [keep(py(905), end, half), keep(y2, py(830), 300 * S)], end: end - T0, star: end + slot / 2 - T0, sky, tall: h - sky, T0 };
@@ -735,7 +741,7 @@
 
   // ── The box for the night's dream: the journal's own unfinished dream (js/dreams.js) ──
   const showDraft = () => {
-    const d = DR.draft, words = d && !d.finished ? d.words : ""; if (text.value !== words) text.value = words; save.disabled = !words.trim();
+    const d = DR.draft, words = d && !d.finished ? d.words : ""; if (text.value !== words) { text.value = words; sinkLine(); } save.disabled = !words.trim();
     const date = d?.date || dayKey(), name = nightName(date), when = dayFrom(date).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
     if (night.textContent !== name) night.textContent = name; if (nightDate.textContent !== when) nightDate.textContent = when; nightDate.hidden = name === when;
     const line = words.trim() ? firstWords(words) : "What did you dream?"; if (ask.textContent !== line) ask.textContent = line;
@@ -747,12 +753,12 @@
   };
   text.addEventListener("focus", fetchDraft);
   text.addEventListener("input", () => {
-    if (!DR.draft) DR.draft = freshDream(); const d = DR.draft; d.words = text.value; save.disabled = !d.words.trim(); dreamTyped(d);
+    if (!DR.draft) DR.draft = freshDream(); const d = DR.draft; d.words = text.value; save.disabled = !d.words.trim(); sinkLine(); dreamTyped(d);
   });
   text.addEventListener("blur", () => { flushDream(); setTimeout(measure, 300); });
   save.addEventListener("click", async () => {
     const d = DR.draft; if (!d?.words.trim() || save.disabled) return; save.disabled = true;
-    if (await finishDream(d)) { DR.draft = freshDream(); text.value = ""; text.blur(); showDraft(); toast("Dream saved"); }
+    if (await finishDream(d)) { DR.draft = freshDream(); text.value = ""; sinkLine(); text.blur(); showDraft(); toast("Dream saved"); }
     else { save.disabled = false; toast("Couldn't save on this device"); }
   });
   addEventListener("load", () => setTimeout(fetchDraft, 2700));   // (just after the journal itself is loaded)

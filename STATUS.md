@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-31: computer's home page: the four lines under the dream are now one thin gold line under the words, sinking a step with each new row (`sinkLine` in `js/home-three.js`; picked from `labs/dream-writing-mockups.html`, 2). Phone layout unchanged. Checked in four window sizes on the PC. Cache tarot-v248, committed, not pushed.**
+
 **2026-12-30: two phone fixes on the home page after the reveal: the rest of the fan always goes, even if the card back's picture is slow to load (`dustToWords` in `js/home.js`); a reversed card of the day's small picture stands on the Tarot button instead of below it (`.mini.reversed` in `style.css`). Checked in phone size on the PC; not on a phone. Cache tarot-v247, committed and pushed.**
 
 **2026-12-30: computer's home page: the bear and the dream writing are one figure, its gold dust falling into thin lines you write on (`den` and `placeWide` in `js/home-three.js`; picked from `labs/dream-together-mockups.html`, 3); the star under them turns into "Save dream" once there are words. The three names stand on one line across the top, and the Tarot and dream stars are level. Phone layout unchanged. Checked in five window sizes on the PC; not on a phone. Cache tarot-v246, committed and pushed.**

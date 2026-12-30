@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dream Roarnle: where you write, without the lines</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Literata&display=swap">
+<style>
+  body { margin: 0; background: #15131c; color: #d6c9ae; font: 16px/1.4 "Literata", Georgia, serif; }
+  nav { padding: 8px 10px; border-bottom: 1px solid rgba(201,169,110,.3); display: grid; gap: 4px; justify-content: center; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; }
+  button { min-height: 40px; background: none; border: 0; border-bottom: 1px solid transparent; padding: 2px; color: #a8977a; font: inherit; cursor: pointer; }
+  button[aria-pressed=true] { color: #f6e4ad; border-color: #c9a96e; }
+  #ideas button { font: 1.1rem "IM Fell English SC", serif; }
+  #about { text-align: center; min-height: 1.4em; }
+  #stage { margin: 12px auto; overflow: hidden; }
+  iframe { border: 0; display: block; transform-origin: 0 0; background: #000; }
+  .bare nav { display: none; } .bare #stage { margin: 0; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="row" id="ideas"></div>
+  <div id="about">This page only works through the local server: <a style="color:#f6e4ad" href="http://localhost:8776/labs/dream-writing-mockups.html">open it here</a></div>
+  <div class="row" id="faces"></div>
+</nav>
+<div id="stage"><iframe title="Home page"></iframe></div>
+
+<!-- These go inside a copy of the home page (its code is dream-writing-home-three.js, taken 2026-12-30), in memory only: nothing in the app is changed and no dream is saved. -->
+<script type="text/plain" id="css">
+.three-wide .dreambox textarea, .three-wide .dreambox textarea:focus { background: none; line-height: 32px; padding: var(--pad, 0px) 6% 0; -webkit-mask: none; mask: none; caret-color: #f3dfae; box-sizing: border-box; transition: none; }
+.three-wide .dreambox textarea.measure { position: absolute; left: 0; top: 0; height: 0 !important; padding-top: 0 !important; visibility: hidden; pointer-events: none; }
+.three-wide .dreambox svg { position: absolute; left: 50%; overflow: visible; pointer-events: none; z-index: -1; }
+.three-wide .dream-row .star-btn { background: none; } .three-wide .dream-row .star-btn::after { display: none; }
+.one { position: absolute; left: 0; right: 0; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(240, 212, 154, .8), transparent); transition: top .7s cubic-bezier(.3, 0, .2, 1), transform .7s, opacity .4s; opacity: .75; }
+textarea:focus ~ .one { opacity: 1; }
+.moon path { fill: none; stroke-width: 1.3; transition: stroke-dashoffset .8s; }
+.moon { opacity: .8; transition: opacity .4s; } textarea:focus ~ .moon { opacity: 1; }
+.four path { fill: #fff0cd; transform-box: fill-box; transform-origin: center; animation: glint 5s ease-in-out infinite; }
+.four path:nth-child(2) { animation-delay: -1.3s; } .four path:nth-child(3) { animation-delay: -3.7s; } .four path:nth-child(4) { animation-delay: -2.4s; }
+.four { opacity: .8; transition: opacity .4s; } textarea:focus ~ .four { opacity: 1; }
+@keyframes glint { 50% { opacity: .45; transform: scale(.72); } }
+@media (prefers-reduced-motion: reduce) { .four path { animation: none; } }
+</script>
+<script type="text/plain" id="mock">
+(() => {
+  const box = document.querySelector(".dreambox"), ta = box.querySelector("textarea"), I = window.IDEA, NS = "http://www.w3.org/2000/svg";
+  const ghost = ta.cloneNode(); ghost.className = "measure"; ghost.tabIndex = -1; ghost.removeAttribute("aria-label"); ghost.setAttribute("aria-hidden", "true"); box.append(ghost);
+  let extra = null, seen = "";
+  const glint = (x, y, s) => `M${x} ${y - s}Q${x} ${y} ${x + s} ${y}Q${x} ${y} ${x} ${y + s}Q${x} ${y} ${x - s} ${y}Q${x} ${y} ${x} ${y - s}Z`;
+  const draw = () => {
+    ghost.value = ta.value || "x"; const bh = parseFloat(box.style.getPropertyValue("--bh")) || 160, tall = Math.min(bh, Math.max(32, ghost.scrollHeight)), full = !!ta.value.trim(), w = ta.offsetWidth, y0 = ta.offsetTop, star = parseFloat(box.style.getPropertyValue("--row"));
+    const key = [bh, tall, full, w, y0, star].join(); if (key === seen || !w || !star) return; seen = key;
+    ta.style.setProperty("--pad", I === 1 ? "4px" : `${Math.floor((bh - tall) / 2)}px`);
+    if (I === 1) { if (!extra) { extra = document.createElement("div"); extra.className = "one"; box.append(extra); } extra.style.top = `${y0 + Math.min(bh, tall + 8)}px`; extra.style.transform = `scaleX(${full ? 1 : 0.62})`; }
+    if (I === 2) {
+      const R = w * 0.53, top = y0 - 6, deep = star - top, gap = full ? 88 : 30;
+      if (!extra) { extra = document.createElementNS(NS, "svg"); extra.setAttribute("class", "moon"); extra.innerHTML = `<defs><linearGradient id="mg" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop offset="0" stop-color="#f0d49a" stop-opacity="0"/><stop offset=".55" stop-color="#f0d49a" stop-opacity=".75"/><stop offset="1" stop-color="#f6e2b4"/></linearGradient></defs><path stroke="url(#mg)"/><path stroke="url(#mg)"/>`; box.append(extra); }
+      extra.style.top = `${top}px`; extra.setAttribute("width", 1); extra.setAttribute("height", deep); const g = extra.querySelector("linearGradient"); g.setAttribute("y1", 0); g.setAttribute("y2", deep);
+      extra.querySelectorAll("path").forEach((p, i) => { const s = i ? 1 : -1; p.setAttribute("d", `M0 ${deep}C${s * R * 0.62} ${deep} ${s * R} ${deep * 0.62} ${s * R} 0`); const l = p.getTotalLength(); p.style.strokeDasharray = `${l} ${l * 2}`; p.style.strokeDashoffset = -gap; });
+    }
+    if (I === 3) {
+      if (!extra) { extra = document.createElementNS(NS, "svg"); extra.setAttribute("class", "four"); box.append(extra); }
+      const a = w * 0.52, b = bh - 2; extra.style.top = `${y0}px`; extra.setAttribute("width", 1); extra.setAttribute("height", bh);
+      extra.innerHTML = [[-a, 2, 12], [a, 2, 9], [a, b, 12], [-a, b, 9]].map((p) => `<path d="${glint(...p)}"/>`).join("");
+    }
+  };
+  ta.addEventListener("input", draw); setInterval(draw, 200); draw();
+})();
+</script>
+
+<script>
+const IDEAS = [
+  ["Only words", "Nothing at all. Your words float in the falling dust and grow from the middle."],
+  ["One line", "A single thin line under your words. It sinks a step each time you fill a row."],
+  ["Moon cradle", "One thin curve holds your words, and the star sits at its lowest point."],
+  ["Four stars", "Four small stars mark the corners of a page that isn't drawn."],
+  ["As now", "The app today, to compare."],
+];
+const LAST = IDEAS.length - 1, asked = new URLSearchParams(location.search), now = { idea: +(asked.get("i") || 1) - 1, full: asked.has("full") };
+if (asked.has("bare")) document.body.classList.add("bare");
+const frame = document.querySelector("iframe"), stage = document.getElementById("stage");
+const text = (id) => document.getElementById(id).textContent;
+const load = async () => {
+  let [page, js] = await Promise.all(["../index.html", "dream-writing-home-three.js"].map((u) => fetch(u, { cache: "no-store" }).then((r) => r.text())));
+  js = `dreamTyped = () => {}; flushDream = async () => {}; bringDraft = async () => {}; finishDream = async () => true;\n` + js;
+  if (now.idea < LAST) js += "\n" + text("mock");
+  if (now.full) js += `\nsetTimeout(() => { const t = document.querySelector(".dreambox textarea"); t.value = "I was in a house by the sea with too many doors. Behind one of them my grandmother was feeding a small white bird."; t.dispatchEvent(new Event("input")); }, 2500);`;
+  // (only the writing works here; nothing else on the page can be pressed)
+  js += `\naddEventListener("click", (e) => { if (!e.target.closest(".dreambox textarea")) { e.stopPropagation(); e.preventDefault(); } }, true);`;
+  // (a card for the picture; nothing is kept, so your own card of the day is untouched)
+  const pretend = `const get = Storage.prototype.getItem; Storage.prototype.setItem = () => {}; Storage.prototype.removeItem = () => {}; Storage.prototype.getItem = function (k) { return k === "tarot-cotd" ? JSON.stringify({ day: dayStamp(), name: "Nine of Pentacles", reversed: false }) : get.call(this, k); };`;
+  page = page.replace(/<head>/i, () => `<head><base href="${new URL("..", location.href)}"><script>${pretend}<\/script>`);
+  if (now.idea < LAST) page = page.replace(/<\/head>/i, () => `<style>${text("css")}</style></head>`);
+  const parts = page.split(/<script[^>]*src="js\/home-three\.js[^"]*"[^>]*><\/script>/); if (parts.length !== 2) throw new Error("script tag not found");
+  const d = frame.contentDocument; d.open(); d.write(parts[0] + "<script>window.IDEA = " + now.idea + ";\n" + js.replace(/<\/script/g, "<\\/script") + "<\/script>" + parts[1]); d.close();
+};
+const fit = () => { const w = +(asked.get("w") || 1440), h = +(asked.get("h") || 860), s = Math.min(1, document.documentElement.clientWidth / w); frame.width = w; frame.height = h; frame.style.transform = `scale(${s})`; stage.style.width = `${w * s}px`; stage.style.height = `${h * s}px`; };
+const button = (to, words, on, press) => { const b = document.createElement("button"); b.textContent = words; b.setAttribute("aria-pressed", on); b.onclick = press; document.getElementById(to).append(b); };
+const go = (change) => { Object.assign(now, change); const q = new URLSearchParams({ i: now.idea + 1 }); if (now.full) q.set("full", ""); location.search = q; };
+const show = () => {
+  ["ideas", "faces"].forEach((n) => { document.getElementById(n).textContent = ""; });
+  IDEAS.forEach(([n], i) => button("ideas", i === LAST ? n : `${i + 1}. ${n}`, i === now.idea, () => go({ idea: i })));
+  [[false, "Empty"], [true, "With a dream written"]].forEach(([v, n]) => button("faces", n, v === now.full, () => go({ full: v })));
+  document.getElementById("about").textContent = IDEAS[now.idea][1];
+};
+if (location.protocol.startsWith("http")) { addEventListener("resize", fit); fit(); show(); load().catch((e) => { console.error(e.message); document.getElementById("about").textContent = e.message; }); }
+</script>
+</body>
+</html>

@@ -3420,13 +3420,19 @@ html:not(.back-ready) .doors { opacity: 0; }
 .dreambox textarea::placeholder { color: #b9af9a; font-style: italic; opacity: 1; }
 .dream-row { display: flex; justify-content: center; gap: 10px; }
 .three-wide .dream-row .star-btn:last-child { display: none; }
-/* on a computer: no box, only thin gold lines that the bear's dust falls on; "Save dream" comes in place of the star once there are words */
+/* on a computer: no box, only one thin gold line under the words, which sinks a step with each new row (sinkLine in js/home-three.js); "Save dream" comes in place of the star once there are words */
 .three-wide .dreambox b { height: 28px; }
 .three-wide .dreambox small { height: 24px; margin: 0; }
 .three-wide .dreambox small[hidden] { display: block; visibility: hidden; }
-.three-wide .dreambox textarea, .three-wide .dreambox textarea:focus { margin: 0; padding: 0 10%; border: 0; border-radius: 0; box-shadow: none; line-height: 40px; text-align: center; text-shadow: 0 1px 3px #000, 0 0 10px #08060d; scrollbar-width: none;
-  background: repeating-linear-gradient(transparent 0 39px, rgba(236, 201, 138, .5) 39px 40px) local; -webkit-mask: linear-gradient(90deg, transparent, #000 10% 90%, transparent); mask: linear-gradient(90deg, transparent, #000 10% 90%, transparent); }
-.three-wide .dreambox textarea:focus { background-image: repeating-linear-gradient(transparent 0 39px, rgba(246, 222, 165, .85) 39px 40px); background-attachment: local; }
+.three-wide .dreambox textarea, .three-wide .dreambox textarea:focus { height: var(--rows, var(--bh)); margin: 0 0 calc(var(--bh) - var(--rows, var(--bh))); padding: 0 6%; border: 0; border-radius: 0; box-shadow: none; background: none; caret-color: #f3dfae; line-height: 32px; text-align: center; text-shadow: 0 1px 3px #000, 0 0 10px #08060d; scrollbar-width: none;
+}
+.three-wide .dreambox textarea.ghost { position: absolute; left: 0; top: 0; height: 0; visibility: hidden; pointer-events: none; }
+.word-line { display: none; position: absolute; left: 0; right: 0; top: 0; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(240, 212, 154, .8), transparent); opacity: .75; transition: transform .7s cubic-bezier(.3, 0, .2, 1), opacity .4s; }
+.three-wide .word-line { display: block; }
+.dreambox textarea:focus ~ .word-line { opacity: 1; }
+#home:not(.three-wide) .ghost { display: none; }
+.three-wide .dream-row .star-btn { background: none; }   /* (its own thin lines would crowd the one under the words) */
+.three-wide .dream-row .star-btn::after { display: none; }
 .three-wide .dream-row { position: absolute; left: 0; right: 0; top: var(--row); transform: translateY(-50%); }
 .three-wide .dream-row .star-btn { transition: color .3s, scale .2s, opacity .4s; }
 .three-wide .dream-row .star-btn:disabled { opacity: 0; }
