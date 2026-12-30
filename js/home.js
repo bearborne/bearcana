@@ -1214,6 +1214,7 @@ function dustToWords(mid, pick, t0) {
     if (ended) return;
     ended = true;
     under.remove(); over.remove();
+    cards.forEach((cd) => cd.el.classList.add("gone"));   // (whatever happened to the crumbling, none stays behind)
     if (!words && mid.isConnected) gather(0);
     words?.forEach(show);
   }
@@ -1241,7 +1242,7 @@ function dustToWords(mid, pick, t0) {
     // The cards crumbling.
     cards.forEach((cd) => {
       if (t < cd.start || cd.p >= 1) return;
-      if (!cd.g) { if (!art) return; capture(cd); }
+      if (!cd.g) { if (!art && t < cd.start + 250) return; capture(cd); }   // (its picture not here yet, on a slow connection: it goes as plain night blue)
       const g = cd.g, p = smooth((t - cd.start) / DUST.crumble) * 0.6 + 0.4 * clamp((t - cd.start) / DUST.crumble);
       shed(g, cd.p, p);
       cd.p = p;

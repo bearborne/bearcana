@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-30: two phone fixes on the home page after the reveal: the rest of the fan always goes, even if the card back's picture is slow to load (`dustToWords` in `js/home.js`); a reversed card of the day's small picture stands on the Tarot button instead of below it (`.mini.reversed` in `style.css`). Checked in phone size on the PC; not on a phone. Cache tarot-v247, committed and pushed.**
+
 **2026-12-30: computer's home page: the bear and the dream writing are one figure, its gold dust falling into thin lines you write on (`den` and `placeWide` in `js/home-three.js`; picked from `labs/dream-together-mockups.html`, 3); the star under them turns into "Save dream" once there are words. The three names stand on one line across the top, and the Tarot and dream stars are level. Phone layout unchanged. Checked in five window sizes on the PC; not on a phone. Cache tarot-v246, committed and pushed.**
 
 **2026-12-30: home page: Tarot is one figure in the middle of its part (card of the day, its words, the star, "Tarot"), and each keyword of the card flies round it on a small card with a star, one endless swirl over, down, behind and up again with loops, flips and a thin gold dust trail (`flyKeys`, `dustTrails`), faster while the mouse is on the card ("The keyword cards" in `js/home-three.js`; picked from `labs/tarot-together-mockups.html`, 6). They are hidden until the reveal, whose gold dust now gathers into them (`window.keywordCards`, `js/home.js`). Replaces the bare flying cards (`cardFlight()`). Checked in computer and phone sizes on the PC; not on a phone. cache tarot-v245, committed, not pushed.**

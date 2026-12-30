@@ -3383,7 +3383,7 @@ html:not(.back-ready) .doors { opacity: 0; }
 /* the card of the day's name comes first, right under its card, then "Tarot" */
 #home:not(.three-wide) .way-0 .way-name { transform: translateY(calc(var(--under, 1) * (1.1rem + var(--drop, 0px)))); }
 .mini { position: absolute; left: 50%; top: calc(var(--m) / 2); aspect-ratio: 54 / 92; transform: translate(-50%, -50%); border-radius: 3px; background: #19102d center / cover; box-shadow: 0 0 10px 1px rgba(255, 214, 130, .45); opacity: 0; }
-.mini.reversed { rotate: 180deg; }
+.mini.reversed { transform: translate(-50%, -50%) rotate(180deg); }   /* (not `rotate`: that turns the centring round too, and throws it off its place) */
 /* the deck and its words, put in place whole */
 #home[data-place=home] > .float-deck { position: absolute; z-index: 2; left: 0; top: 0; margin: 0; }
 #home[data-place=home] > .cotd { position: absolute; z-index: 2; left: 0; top: 0; margin: 0; width: max-content; max-width: min(100%, 33rem); }
