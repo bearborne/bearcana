@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarot: card of the day and Tarot as one</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Literata&display=swap">
+<style>
+  body { margin: 0; background: #15131c; color: #d6c9ae; font: 16px/1.4 "Literata", Georgia, serif; }
+  nav { padding: 8px 10px; border-bottom: 1px solid rgba(201,169,110,.3); display: grid; gap: 4px; justify-content: center; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; }
+  button { min-height: 40px; background: none; border: 0; border-bottom: 1px solid transparent; padding: 2px; color: #a8977a; font: inherit; cursor: pointer; }
+  button[aria-pressed=true] { color: #f6e4ad; border-color: #c9a96e; }
+  #ideas button { font: 1.1rem "IM Fell English SC", serif; }
+  #about { text-align: center; min-height: 1.4em; }
+  #stage { margin: 12px auto; overflow: hidden; }
+  iframe { border: 0; display: block; transform-origin: 0 0; background: #000; pointer-events: none; }
+  .bare nav { display: none; } .bare #stage { margin: 0; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="row" id="ideas"></div>
+  <div id="about">This page only works through the local server: <a style="color:#f6e4ad" href="http://localhost:8776/labs/tarot-together-mockups.html">open it here</a></div>
+  <div class="row" id="faces"></div>
+</nav>
+<div id="stage"><iframe title="Home page"></iframe></div>
+
+<!-- These go inside a copy of the home page's own code (tarot-together-home-three.js, taken 2026-12-30), in memory only: nothing in the app is changed. -->
+<script type="text/plain" id="layout">
+    // One group, in the middle of the section. IDEA: 0 circling, 1 star between, 2 title above, 3 rays behind; 4 as now; 5, 6, 7 the keywords on the small cards (placed like 1)
+    window.MOCK = null; const idea = window.IDEA;
+    if (idea !== 4) {
+      const nameH = fs * 19, low = h - foot, inLine = idea === 3, above = idea === 2, gap = idea === 1 || idea > 4 ? 62 : above ? 16 : 14;
+      const bottom = inLine ? low - name - 10 : low, ch = clamp(Math.min(h * 0.31, w * 0.18, (bottom - top - labelH - 22 - (inLine ? 0 : nameH + gap)) / 1.18), 60, 300); sizeDeck(ch, col);
+      const cardH = ch * 1.12, group = cardH + 18 + labelH + (inLine ? 0 : nameH + gap), y0 = top + Math.max(0, (bottom - top - group) / 2), c = y0 + (above ? nameH + gap : 0) + cardH / 2;
+      putDeck(X[0], c + 6, 1, 1, true); put(label, X[0], c + 6 + cardH / 2 + 12 + labelH / 2);
+      const under = c + 6 + cardH / 2 + 12 + labelH, nameTop = inLine ? low - name : above ? y0 : under + gap;
+      putWay(0, X[0], nameTop + m / 2, m, fs); ways[0].b.style.setProperty("--m", "0px");
+      window.MOCK = { idea, mid: c - nameTop, cardH, star: under + gap / 2 - c };   // (all from the card's middle)
+    }
+</script>
+<script type="text/plain" id="star">
+      const M = window.MOCK; x.fillStyle = "#fff3d2";
+      if (!M) starAt(x, cx, cy, R * (0.2 + hot * 0.05), R * 0.035);
+      else if (M.idea === 1 || M.idea > 4) starAt(x, cx, cy + M.star, 23, 3.6);
+      else if (M.idea === 3) {   // (four long rays from behind the card; the lower one stays short of the name)
+        const w2 = M.cardH * 0.3, h2 = M.cardH / 2, ray = (a, far, wide) => { x.save(); x.translate(cx, cy); x.rotate(a); const g = x.createLinearGradient(0, 0, 0, -far); g.addColorStop(0, "#fff3d2"); g.addColorStop(0.6, "rgba(255,226,160,.9)"); g.addColorStop(1, "rgba(255,226,160,0)"); x.fillStyle = g; x.beginPath(); x.moveTo(-wide, 0); x.lineTo(0, -far); x.lineTo(wide, 0); x.fill(); x.restore(); };
+        const beat = 1 + 0.05 * Math.sin(t / 2600); ray(0, (h2 + 62) * beat, 13); ray(Math.PI / 2, (w2 + 40) * beat, 13); ray(-Math.PI / 2, (w2 + 40) * beat, 13);
+        const slant = Math.atan2(w2, h2); for (const s of [-1, 1]) { ray(s * slant, (Math.hypot(w2, h2) + 34) * beat, 9); ray(Math.PI + s * slant, (Math.hypot(w2, h2) + 26) * beat, 9); }
+      }
+      const pick = M && M.idea > 4 && label.classList.contains("named") && todaysCard();
+      if (pick) {   // (one card for each keyword, three at most to a side, each floating about its own place)
+        const words = filled(keywordsFor(pick.card, pick.reversed)).slice(0, 6), H = clamp(M.cardH * 0.43, 60, 128), W = H * 0.62, look = M.idea - 5, face = getComputedStyle(document.querySelector(".cotd-say")).fontFamily;
+        const edge = ROAM[0] - W / 2 - 4, inner = M.cardH * 0.3 + W / 2 + 10; T += dt / 1000;
+        words.forEach((word, i) => {
+          const side = i % 2 ? -1 : 1, row = i >> 1, rows = side > 0 ? Math.ceil(words.length / 2) : words.length >> 1, v = row - (rows - 1) / 2, phase = i * 1.9;
+          const X = cx + side * lerp(inner, Math.max(inner, edge), rows > 2 && row !== 1 ? 0.35 : 0.8) + Math.sin(T * 0.31 + phase) * 5, Y = cy + v * (H + 20) + (rows === 2 ? 0 : -8) + Math.sin(T * 0.43 + phase * 1.7) * 7;
+          const a = look === 2 ? T * 0.42 + i * 1.25 : 0.42 * Math.sin(T * 0.4 + phase), turned = a - 0.42 * Math.sin(2 * a), f = Math.cos(turned), front = f > 0;
+          x.save(); x.translate(X, Y); x.rotate(side * 0.05 + 0.07 * Math.sin(T * 0.27 + phase)); x.transform(Math.max(0.02, Math.abs(f)), Math.sin(turned) * 0.07, 0, 1, 0, 0);
+          x.strokeStyle = "#ead3a0"; x.lineWidth = 1.1; x.beginPath(); x.roundRect(-W / 2, -H / 2, W, H, 5); x.fillStyle = "rgba(14,8,16,.5)"; x.fill(); x.stroke();
+          x.fillStyle = "#f6e4ad"; if (look === 1) starAt(x, 0, -H * 0.12, H * 0.13, H * 0.022); if (look === 2 && !front) starAt(x, 0, 0, H * 0.13, H * 0.022);
+          if (look < 2 || front) {
+            const lines = word.replace(/-/g, "- ").split(" "); let size = 14; const set = () => { x.font = `italic ${size}px ${face}`; return Math.max(...lines.map((l) => x.measureText(l).width)); }; const wide1 = set(); if (wide1 > W - 9) { size *= (W - 9) / wide1; set(); }
+            x.textAlign = "center"; x.textBaseline = "middle"; const mid = look === 1 ? H * 0.27 : 0; lines.forEach((l, n) => x.fillText(l, 0, mid + (n - (lines.length - 1) / 2) * size * 1.15));
+          }
+          x.restore();
+        });
+        return;
+      }
+      if (out < 0.01) return;
+</script>
+
+<script>
+const IDEAS = [
+  ["Circling", "The big star goes. The card of the day is the middle, and the small cards circle it."],
+  ["Star between", "The star comes up close and joins the card's words to Tarot."],
+  ["Title above", "Tarot is the heading, the card of the day hangs under it."],
+  ["Star behind", "The star shines out from behind the card. Tarot stays level with Astrology and Dream Roarnle."],
+  ["As now", "The app today, to compare."],
+  ["Word on the card", "One small card for each keyword, the word written in the middle. They sway but never turn away."],
+  ["Star and word", "Each small card has its star, with the keyword under it, like the name on a tarot card."],
+  ["Turning over", "The small cards turn slowly: a star on the back, the keyword on the front."],
+];
+const asked = new URLSearchParams(location.search), now = { idea: +(asked.get("i") || 1) - 1, down: asked.has("down") };
+if (asked.has("bare")) document.body.classList.add("bare");
+const frame = document.querySelector("iframe"), stage = document.getElementById("stage");
+const swap = (s, from, to) => { if (s.split(from).length !== 2) throw new Error("The home page has changed; not found: " + from); return s.replace(from, () => to); };
+const text = (id) => document.getElementById(id).textContent;
+const load = async () => {
+  let [page, js] = await Promise.all(["../index.html", "tarot-together-home-three.js"].map((u) => fetch(u, { cache: "no-store" }).then((r) => r.text())));
+  js = js.replace(/\r\n/g, "\n");
+  js = swap(js, "    // Astrology is one figure: the wheel with the names round it and the day under it", text("layout") + "    // Astrology is one figure: the wheel with the names round it and the day under it");
+  js = swap(js, `x.fillStyle = "#fff3d2"; starAt(x, cx, cy, R * (0.2 + hot * 0.05), R * 0.035); if (out < 0.01) return;`, text("star"));
+  js = swap(js, "if (ROAM[0] > 0 && !wide && Math.abs(c.x) < 0.62)", "if (window.IDEA !== 4 && Math.abs(c.x) < 0.62)");   // (clear of the card from the very start)
+  js = swap(js, "RY = R * (SX > 1 ?", "RY = window.MOCK ? window.MOCK.cardH * 0.62 : R * (SX > 1 ?");
+  js = swap(js, "const all = m * (k ? 1.6 : 2.08), side = all / 1.6,", "const M = k ? null : window.MOCK, all = M ? M.cardH * 2.3 : m * (k ? 1.6 : 2.08), side = m * (k ? 1 : 1.3),");
+  js = swap(js, "top: `${(m / 2 - all / 2).toFixed(1)}px`", "top: `${((M ? M.mid : m / 2) - all / 2).toFixed(1)}px`");
+  // (a card for the picture; nothing is kept, so your own card of the day is untouched)
+  const pretend = `const get = Storage.prototype.getItem; Storage.prototype.setItem = () => {}; Storage.prototype.removeItem = () => {}; Storage.prototype.getItem = function (k) { return k === "tarot-cotd" ? ${now.down ? "null" : 'JSON.stringify({ day: dayStamp(), name: "Nine of Pentacles", reversed: false })'} : get.call(this, k); };`;
+  page = page.replace(/<head>/i, () => `<head><base href="${new URL("..", location.href)}">${now.idea > 4 ? "<style>.fd-words { display: none; }</style>" : ""}<script>${pretend}<\/script>`);
+  const parts = page.split(/<script[^>]*src="js\/home-three\.js[^"]*"[^>]*><\/script>/); if (parts.length !== 2) throw new Error("script tag not found");
+  const d = frame.contentDocument; d.open(); d.write(parts[0] + "<script>window.IDEA = " + now.idea + ";\n" + js.replace(/<\/script/g, "<\\/script") + "<\/script>" + parts[1]); d.close();
+};
+const fit = () => { const w = 1440, h = 860, s = Math.min(1, document.documentElement.clientWidth / w); frame.width = w; frame.height = h; frame.style.transform = `scale(${s})`; stage.style.width = `${w * s}px`; stage.style.height = `${h * s}px`; };
+const button = (to, words, on, press) => { const b = document.createElement("button"); b.textContent = words; b.setAttribute("aria-pressed", on); b.onclick = press; document.getElementById(to).append(b); };
+const go = (change) => { Object.assign(now, change); const q = new URLSearchParams({ i: now.idea + 1 }); if (now.down) q.set("down", ""); location.search = q; };
+const show = () => {
+  ["ideas", "faces"].forEach((n) => { document.getElementById(n).textContent = ""; });
+  IDEAS.forEach(([n], i) => button("ideas", i === 4 ? n : `${i < 4 ? i + 1 : i}. ${n}`, i === now.idea, () => go({ idea: i })));
+  [[false, "Card turned"], [true, "Before the reveal"]].forEach(([v, n]) => button("faces", n, v === now.down, () => go({ down: v })));
+  document.getElementById("about").textContent = IDEAS[now.idea][1];
+};
+if (location.protocol.startsWith("http")) { addEventListener("resize", fit); fit(); show(); load().catch((e) => { document.getElementById("about").textContent = e.message; }); }
+</script>
+</body>
+</html>

@@ -15,4 +15,6 @@ class FreshFiles(http.server.SimpleHTTPRequestHandler):
 
 port = int(sys.argv[1]) if len(sys.argv) > 1 else 8771
 print(f"Serving on http://localhost:{port}/")
+# (the app asks for all its cards at once the first time: let them wait in line, or some are refused)
+http.server.ThreadingHTTPServer.request_queue_size = 256
 http.server.ThreadingHTTPServer(("127.0.0.1", port), FreshFiles).serve_forever()

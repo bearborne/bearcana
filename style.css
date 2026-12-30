@@ -187,35 +187,32 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ── 1. Choose a spread ───────────────────── */
 
-/* The name: black ink on a strip of ivory paper with an engraved sun, over a
-   small four-pointed star on the paper's lower edge. js/home-three.js prints
-   the paper and the ink (as the sun's light passes, the ink turns to gold) and
+/* The name: pale bone letters, right on the three skies. js/home-three.js prints
+   them (sunlight swells up inside them like a slow tide) and
    measures the name from here; until it can, the plain letters show. */
 .home-head {
   --strip: 76px;
-  --name: min(46px, (100vw - 112px) / 8.1);   /* (clear of the gear on both sides) */
+  --name: min(52px, (100vw - 116px) / 6.55);   /* (clear of the gear on both sides) */
   height: var(--strip);
   display: grid;
   place-items: center;
 }
 .home-head h1 {
   margin: 0;
-  font: 700 var(--name)/1 Unbounded, "Arial Black", sans-serif;
-  letter-spacing: .12em;
-  margin-right: -.12em;   /* (so the spacing after the last letter doesn't push it off centre) */
+  font: 400 var(--name)/1 "Julius Sans One", "Century Gothic", sans-serif;
+  letter-spacing: .16em;
+  margin-right: -.16em;   /* (so the spacing after the last letter doesn't push it off centre) */
   text-transform: uppercase;
   white-space: nowrap;
-  color: #1a1416;
+  color: #b0a58f;
 }
-.title-inked .home-head h1 { color: rgba(20, 36, 74, var(--day, 0)); }   /* (printed on the paper instead; the reveal's bright sky covers that, so there these letters show: --day, see dawnReveal) */
+.title-inked .home-head h1 { color: rgba(20, 36, 74, var(--day, 0)); }   /* (printed by the graphics chip instead; the reveal's bright sky covers that, so there these letters show: --day, see dawnReveal) */
 /* The title waits for its own font (js/core.js, .title-ready): shown at
    once, it came up in a stand-in font and then changed to its own. */
 html:not(.title-ready) .home-head h1 { opacity: .002; will-change: opacity; }   /* (not 0, and on a layer of its own: drawn ahead, so the fade runs on the graphics card, smooth while the page is still busy waking) */
 html.title-fading .home-head h1 { transition: opacity .5s ease-out; will-change: opacity; }
-.title-star { position: absolute; left: 0; right: 0; bottom: -7.5px; display: flex; justify-content: center; align-items: center; gap: 8px; }
-.title-star i { width: 84px; height: 1px; background: linear-gradient(90deg, transparent, #be8426); }
-.title-star i:last-child { transform: scaleX(-1); }
-.title-star svg { width: 15px; height: 15px; fill: #be8426; }
+/* (nothing to see: it marks where the three parts begin, js/home-three.js) */
+.title-star { position: absolute; left: 0; right: 0; bottom: 0; height: 0; }
 .home-sub { margin: 4px 0 10px; text-align: center; color: var(--muted); font-style: italic; }
 
 /* The night sky behind the home screen */
@@ -363,7 +360,7 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
    (see dustToWords), drawn on canvases of its own while it goes. */
 .fd-card.gone { visibility: hidden; }
 .dust-fx { position: absolute; pointer-events: none; }
-.fd-word.asleep { opacity: 0; }   /* (above the dawn behind them; the lifted card higher still) */
+:is(.fd-word, .key-card).asleep { opacity: 0; }   /* (above the dawn behind them; the lifted card higher still) */
 /* Hovering the floating deck: the card under the pointer rises a little in
    its place and glows; the others draw back, a touch smaller. Once the card
    of the day is revealed, only it answers the pointer; the rest stay still. */
@@ -3360,15 +3357,15 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 #home[data-place=home] { position: relative; height: 100vh; height: calc(100dvh + var(--short, 0px)); min-height: 0; padding: 0; overflow: hidden; touch-action: none; }
 #home[data-place=home] :is(.place-bar, .spread-list, .home-links, .options),
 #home[data-place=tarot] :is(.home-head, .doors, .gear, .three-sky, .title-sky, .three-stars) { display: none; }
-/* the title's paper ends in one clean line, right at the title's star (above it, the strip behind a phone's clock stays dark) */
-.three-sky { top: var(--head, 76px); height: calc(100% + var(--short, 0px) - var(--head, 76px)); opacity: 0; transition: opacity 1s ease-out; }
+/* the skies reach the very top, behind the title */
+.three-sky { opacity: 0; transition: opacity 1s ease-out; }
 .three-sky.lit { opacity: 1; }
-.title-sky { height: var(--head, 76px); background: linear-gradient(#e8dcc0, #e8dcc0) 0 env(safe-area-inset-top) no-repeat #0b0910; }
+.title-sky { height: var(--head, 76px); }
 .title-sky canvas { position: absolute; left: 0; top: env(safe-area-inset-top); width: 100%; height: calc(100% - env(safe-area-inset-top)); opacity: 0; }
 .title-inked .title-sky canvas { opacity: 1; }
 #home[data-place=home] > .home-head { position: absolute; z-index: 2; left: 0; right: 0; top: env(safe-area-inset-top); pointer-events: none; }
-#home.three-wide > .home-head { --strip: 135px; --name: min(92px, (100vw - 200px) / 8.1); }
-#home.three-short > .home-head { --strip: 84px; --name: 52px; }
+#home.three-wide > .home-head { --strip: 135px; --name: min(93px, (100vw - 200px) / 6.55); }
+#home.three-short > .home-head { --strip: 84px; --name: 58px; }
 #home[data-place=home] > .doors { position: absolute; inset: 0; z-index: 1; }
 .doors > * { position: absolute; left: 0; top: 0; }
 html:not(.back-ready) .doors { opacity: 0; }
@@ -3391,21 +3388,24 @@ html:not(.back-ready) .doors { opacity: 0; }
 #home[data-place=home] > .cotd:not(.named) { translate: 0 12px; }   /* (clear of the fan's low corners) */
 .three-wide > .cotd { max-width: 32vw !important; }
 .three-short .cotd :is(.cotd-say, .cotd-line) { display: none; }
-#home[data-place=home] .fd-words { opacity: var(--words, 1); }
-/* the planets, each a name and where it is now, circling the way in: the lesser black hole */
+/* its keywords fly round it on small cards instead (js/home-three.js, "The keyword cards") */
+#home[data-place=home] .fd-words { display: none; }
+.key-cards { z-index: 1; width: 0; height: 0; pointer-events: none; font-style: italic; }
+.key-card { position: absolute; left: 0; top: 0; box-sizing: border-box; width: 78px; height: 124px; will-change: transform; }
+.key-cards canvas { position: absolute; left: 0; top: 0; max-width: none; }
+.key-turn { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.key-back { transform: rotateY(180deg); }
+.key-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid #ead3a0; border-radius: 6px; background: rgba(14, 8, 16, .72); color: #f6e4ad; text-align: center; line-height: 1.12; }
+.key-card i { position: absolute; left: 50%; top: 38%; width: 30px; height: 30px; transform: translate(-50%, -50%); background: #fff3d2; clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%); }
+.key-card span { position: absolute; left: 0; right: 0; top: 77%; transform: translateY(-50%); }
+/* the planets, each a name and where it is now, circling the wheel, the way in to Astrology */
 .planets { z-index: 2; width: 0; height: 0; }
 .planet { position: absolute; left: 0; top: 0; text-align: center; white-space: nowrap; pointer-events: none; will-change: transform; }
 .planet b { display: block; font: 400 calc(var(--pt) * 1.36)/1.1 "IM Fell English SC", var(--serif); letter-spacing: .06em; color: #ecc98a; text-shadow: 0 0 6px #08060d, 0 0 14px #08060d, 0 1px 2px #08060d; }
 .planet small { display: block; font: calc(var(--pt) * .96)/1.25 var(--read); color: #d9d3e6; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
-.hole { position: absolute; left: 0; top: 0; width: calc(var(--hr) * 2 + 18px); height: calc(var(--hr) * 2 + 18px); padding: 0; transform: translate(-50%, -50%); background: none; border: 0; border-radius: 50%; pointer-events: auto; touch-action: manipulation; }
-.hole canvas { position: absolute; left: 50%; top: 50%; width: 224px; height: 224px; margin: -112px 0 0 -112px; pointer-events: none; transition: scale .4s ease-out; }
-/* (a thin gold ring round it; now and then it sends out a ripple) */
-.hole::before, .hole::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(236, 201, 138, .75); border-radius: 50%; }
-.hole::after { animation: hole-call 3.6s ease-out infinite; }
-@keyframes hole-call { 0%, 35% { transform: scale(1); opacity: 0; } 45% { opacity: .8; } 100% { transform: scale(1.5); opacity: 0; } }
-.hole:focus-visible { outline: 1px solid var(--gold); outline-offset: 5px; }
-.hole:active { scale: .94; }
-@media (hover: hover) { .hole:hover canvas { scale: 1.1; } }
+.wheel { position: absolute; left: 0; top: 0; width: calc(var(--wr) * 2); height: calc(var(--wr) * 2); padding: 0; transform: translate(-50%, -50%); background: none; border: 0; border-radius: 50%; pointer-events: auto; touch-action: manipulation; }
+.wheel canvas { position: absolute; left: 50%; top: 50%; width: calc(var(--wr) * 2.5264); height: calc(var(--wr) * 2.5264); max-width: none; transform: translate(-50%, -50%); pointer-events: none; }   /* (1.2 / .475: js/home-three.js, drawWays) */
+.wheel:focus-visible { outline: 1px solid var(--gold); outline-offset: 5px; }
 .chart-day { z-index: 2; width: max-content; text-align: center; }
 .chart-day b, .dreambox b { display: block; font: 400 1.25rem/1.2 var(--serif); letter-spacing: .05em; color: #f3dfae; text-shadow: 0 0 14px rgba(201, 169, 110, .4), 0 1px 3px #000; }
 .chart-day small, .dreambox small { display: block; margin-top: 3px; font: .92rem/1.35 var(--read); color: #d6c9ae; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
@@ -3420,7 +3420,7 @@ html:not(.back-ready) .doors { opacity: 0; }
 .dream-row { display: flex; justify-content: center; gap: 10px; }
 .three-wide .dream-row .star-btn:last-child { display: none; }
 .ask { z-index: 2; width: 260px; height: 44px; padding: 0 4px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none; border: 0; border-bottom: 1px solid; border-image: linear-gradient(90deg, transparent, rgba(230, 202, 144, .75), transparent) 1; color: #e4d6b6; font: italic 1.05rem var(--read); text-shadow: 0 1px 3px #000, 0 0 10px #08060d; }
-.doors > .back-all { z-index: 4; left: 6px; top: calc(env(safe-area-inset-top) + 9px); height: 44px; padding: 0 6px; color: #3a2a22; text-shadow: none; font: 1rem var(--read); }
+.doors > .back-all { z-index: 4; left: 6px; top: calc(env(safe-area-inset-top) + 9px); height: 44px; padding: 0 6px; color: #ecc98a; text-shadow: 0 1px 3px #000, 0 0 8px #000; font: 1rem var(--read); }
 .rail { left: 8% !important; right: 8%; height: 1px; background: linear-gradient(90deg, transparent, rgba(201, 169, 110, .55), transparent); }
 .bead { width: 6px; height: 6px; background: #f3dfae; box-shadow: 0 0 9px 2px rgba(255, 220, 150, .7); }
 .safe-probe { width: 0; height: env(safe-area-inset-bottom); visibility: hidden; }
@@ -3438,13 +3438,13 @@ html:not(.back-ready) .doors { opacity: 0; }
 .three-short .dream-row .star-btn { min-height: 40px; padding-block: 7px; }
 @keyframes star-btn-twinkle { 50% { opacity: .45; } }
 @keyframes star-btn-light { 0%, 45% { transform: translateX(-60px); } 100% { transform: translateX(260px); } }
-@media (prefers-reduced-motion: reduce) { .star-btn::before, .star-btn::after, .hole::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .star-btn::before, .star-btn::after { animation: none; } }
 /* The opening of a section, over everything while it plays */
 .fly { position: fixed; inset: 0; z-index: 9000; width: 100%; height: 100%; }
 #home > .gear { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top) + 10px); right: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--gold); opacity: .8; }
 .gear svg { width: 23px; height: 23px; transition: transform .6s; }
 @media (hover: hover) { #home > .gear:hover { opacity: 1; } .gear:hover svg { transform: rotate(45deg); } }
-#home[data-place=home] > .gear { color: #3a2a22; }
+#home[data-place=home] > .gear { color: #ecc98a; }
 #home[data-place=tarot] { padding-top: calc(env(safe-area-inset-top) + 56px); padding-bottom: 12px; }
 #home > .place-bar { position: absolute; top: calc(env(safe-area-inset-top) + 12px); left: 16px; right: 16px; }
 #home[data-place=tarot] .cotd { margin-bottom: 18px; }

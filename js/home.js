@@ -1167,7 +1167,7 @@ function dustToWords(mid, pick, t0) {
   // flock of the nearest grains (on its own side) to bring it to light.
   function gather(t) {
     showCotdWords(pick, false);
-    words = [...deck.querySelectorAll(".fd-word")].map((el, n) => {
+    words = (window.keywordCards?.(pick) || [...deck.querySelectorAll(".fd-word")]).map((el, n) => {   // (on the home page, the small cards that carry the words)
       el.classList.add("asleep");
       return { el, n, start: DUST.gather + n * 80, want: 0, came: 0, shown: false };
     });

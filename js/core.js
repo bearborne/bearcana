@@ -130,7 +130,7 @@ const BACK_ART = matchMedia("(prefers-reduced-motion: reduce)").matches ? "card-
     h.add("title-ready", "title-fading");
     setTimeout(() => h.remove("title-fading"), 800);
   };
-  if (document.fonts?.load) document.fonts.load('700 1em Unbounded', "BEARCANA").then(show, show);
+  if (document.fonts?.load) document.fonts.load('1em "Julius Sans One"', "BEARCANA").then(show, show);
   else show();
   setTimeout(show, 2500);
 }
