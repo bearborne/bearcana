@@ -37,6 +37,8 @@
 
   // How far the cards and the dreams may roam, set as the page is laid out: cards, -, dreams (px each side of the middle), how much (0 to 1), and how far when they do.
   const ROAM = [0, 0, 0, 0, 0];
+  // On a computer the bear and the lines to write on are one figure (placeWide): where they are, from the top of the bear's drawing. Nothing on a phone.
+  let den = null;
 
   // ── Three living scenes, each drawn in a box w by h; hot (0 to 1) is a finger or mouse on it ──
 
@@ -211,12 +213,12 @@
     const all = Array.from({ length: N }, (_, i) => ({ i, d: i, to: -1, u: 0, x: 0, y: 0, vx: 0, vy: 0, bump: 0, rest: 1 + i, face: 1 })); let next = N, T = 0, ready = false, seen = [];
     const m = (i, n) => rnd(i * 13 + n + 300);
     const step = (s, box) => {
-      T += s; const { A, up, low, bx, by, bc, V } = box;
+      T += s; const { A, up, low, bx, V, clear } = box, push = den ? 24 : 7, square = den ? 2 : 1;   // (square: 2 keeps them off the corners of the lines too)
       for (const o of all) {
         const way = m(o.i, 1) * TAU + 2.4 * Math.sin(T * (0.13 + m(o.i, 2) * 0.12) + m(o.i, 3) * TAU) + 1.6 * Math.sin(T * (0.29 + m(o.i, 4) * 0.2) + o.i), go = V * (0.75 + 0.35 * Math.sin(T * 0.4 + o.i * 2));
         let wx = Math.cos(way) * go * 1.3, wy = Math.sin(way) * go * 0.9 + (Math.abs(o.x) > bx * 0.8 ? V * 0.3 : 0);
         wx += (Math.max(0, -A * 0.86 - o.x) - Math.max(0, o.x - A * 0.86)) * 2.2; wy += (Math.max(0, up + 6 - o.y) - Math.max(0, o.y - low + 6)) * 3;   // (kept in the sky)
-        const ex = o.x / bx, ey = (o.y - bc) / by, e = Math.hypot(ex, ey) || 0.01; if (e < 1.12) { const f = (1.12 - e) * V * 7; wx += ex / e * f; wy += ey / e * f * 0.8 - (Math.abs(ex) < 0.7 ? f * 0.25 : 0); }   // (round the bear, not over its face)
+        for (const { bx, by, bc } of clear) { const ex = o.x / bx, ey = (o.y - bc) / by, e = Math.hypot(Math.abs(ex) ** square, Math.abs(ey) ** square) ** (1 / square) || 0.01; if (e < 1.12) { const f = (1.12 - e) * V * push; wx += ex / e * f; wy += ey / e * f * 0.8 - (Math.abs(ex) < 0.7 ? f * 0.25 : 0); } }   // (round the bear, not over its face)
         for (const q of all) if (q !== o) {
           const X = q.x - o.x, Y = q.y - o.y, l = Math.hypot(X, Y) || 0.01, a = Math.min(o.i, q.i) * 7 + Math.max(o.i, q.i), like = Math.sin(T * 0.21 + a * 2.4);
           const f = l < V * 2.15 ? (V * 2.15 - l) * -5 : like > 0 ? like * V * 0.55 * clamp(1 - l / (V * 9)) : like * V * 0.5 * clamp(1 - l / (V * 5)); wx += X / l * f; wy += Y / l * f;
@@ -236,7 +238,8 @@
     const star = (x, X, Y, z, a, glow) => { stamp(x, GLOW, X, Y, z * glow, z * glow, a); x.globalAlpha = clamp(a); x.fillStyle = "#fff0cd"; x.beginPath(); x.arc(X, Y, z, 0, TAU); x.fill(); x.globalAlpha = 1; };
     // cx, cy: the middle of the drawing; m0: the button's size; reach: how far to each side the sky goes; show: 0 gone, 1 all there; brow: where thoughts leave the bear
     return (x, cx, cy, m0, reach, V, brow, k, dt, hot, show) => {
-      const box = { A: Math.max(20, reach - V * 1.1), up: -m0 * 0.33, low: m0 * 0.36, bx: m0 * 0.43 + V * 0.6, by: m0 * 0.33 + V * 0.5, bc: m0 * 0.15, V };
+      const box = { A: Math.max(20, reach - V * 1.1), up: -m0 * 0.33, low: m0 * 0.36, bx: m0 * 0.43 + V * 0.6, by: m0 * 0.33 + V * 0.5, bc: m0 * 0.15, V }; if (den) Object.assign(box, { V: V = den.V, A: Math.max(20, reach - V * 1.1), up: den.up, low: den.low });
+      box.clear = den ? den.clear : [box];
       if (!ready) { ready = true; all.forEach((o, i) => { o.x = [-0.85, -0.5, 0.05, 0.55, 0.88][i] * box.A; o.y = [0.6, -0.8, -1, -0.6, 0.7][i] * box.low; }); for (let n = 0; n < 60; n++) step(0.05, box); }
       for (let left = Math.min(0.1, dt / 1000) * (1 + hot * 1.2); left > 0; left -= 0.034) step(Math.min(0.034, left), box);
       const spot = (o) => [cx + o.x * show, cy + (o.y + Math.sin(T * 0.9 + o.i * 2) * 2) * show];
@@ -267,6 +270,7 @@
   }
   // Dream Roarnle: the bear asleep on nothing at all. Below its chin it melts into gold dust.
   function dreamBear() {
+    let star = 1;   // (the star under the lines, on a computer: it gives way to "Save dream" once there are words)
     const dream = dreamer(), many = manyDreams(), sheet = document.createElement("canvas"), g = sheet.getContext("2d"), GRAINS = LITE ? 60 : 90;
     return (x, w, h, t, dt, hot) => {
       const cx = w / 2, R = Math.min(w, h) * 0.475 / 0.9, cy = h / 2 - R * 0.2, k = Math.sqrt(R / 57), tall = R * 1.2, Y = cy + R * 0.45 - R * 0.06 * ease(hot) + Math.sin(t / 1900) * R * 0.02;
@@ -279,13 +283,14 @@
       const f = g.createLinearGradient(0, top, 0, end); f.addColorStop(0, "rgba(0,0,0,0)"); f.addColorStop(0.55, "rgba(0,0,0,.45)"); f.addColorStop(1, "#000"); g.globalCompositeOperation = "destination-out"; g.fillStyle = f;
       g.beginPath(); g.rect(-w, top, w * 3, h * 2); g.ellipse(cx, at(745), R * 0.27, R * 0.25, 0, 0, TAU); g.fill("evenodd");   // (the muzzle stays whole)
       x.drawImage(sheet, 0, 0, W, H, -side, 0, W / r, H / r);
-      // the dust, sinking and thinning
+      // the dust, sinking and thinning (on a computer it falls on the lines to write on, right down to the last)
       for (let i = 0; i < GRAINS; i++) {
-        const p = (t / (5200 + rnd(i) * 4200) + rnd(i + 30)) % 1, off = rnd(i + 60) * 2 - 1, X = cx + off * R * (0.62 + 0.2 * p) + Math.sin(t / 1300 + i) * R * 0.03, Z = at(745 - off * off * 20 + (1 - Math.abs(off)) * 110) + p * R * 0.42, a = Math.sin(Math.min(1, p * 5) * Math.PI / 2) * (1 - p) ** 1.3 * (0.4 + 0.6 * rnd(i + 90)), z = (0.4 + rnd(i + 120) ** 3 * 1.1) * k;
+        const p = (t / (5200 + rnd(i) * 4200) * (den ? 0.6 : 1) + rnd(i + 30)) % 1, off = rnd(i + 60) * 2 - 1, X = cx + off * (den ? R * 0.6 + (den.half - R * 0.6) * p : R * (0.62 + 0.2 * p)) + Math.sin(t / 1300 + i) * R * 0.03, Z = at(745 - off * off * 20 + (1 - Math.abs(off)) * 110) + p * (den ? den.end - at(860) : R * 0.42), a = Math.sin(Math.min(1, p * 5) * Math.PI / 2) * (1 - p) ** (den ? 0.8 : 1.3) * (0.4 + 0.6 * rnd(i + 90)), z = (0.4 + rnd(i + 120) ** 3 * 1.1) * k;
         stamp(x, GLOW, X, Z, z * 7, z * 7, a * 0.7); x.fillStyle = `rgba(250,226,172,${a})`; x.beginPath(); x.arc(X, Z, z, 0, TAU); x.fill();
       }
       // its breath, a little mist each time it breathes out (drawn last, or the fading edge would take it away)
       const out = ((t / BREATH) % 1 - 0.45) / 0.55, q = tall / 615; if (out > 0) for (const d of [-1, 1]) for (let i = 0; i < 3; i++) stamp(x, GLOW, cx + d * (30 + out * (90 + i * 34)) * q, at(772 + out * (46 + i * 10)), (60 + out * 110) * q, (50 + out * 80) * q, Math.sin(out * Math.PI) * 0.75);
+      if (den) { star += ((save.disabled ? 1 : 0) - star) * Math.min(1, dt / 120); if (star > 0.01) { x.globalAlpha = clamp(star); x.fillStyle = "#fff3d2"; starAt(x, cx, den.star, 23 * (1 + 0.05 * Math.sin(t / 1300)), 3.9); x.globalAlpha = 1; } }
       if (alone > 0) dream(x, cx, cy - R * 0.6, R * 0.31 * alone, at(500), k, dt, hot);
     };
   }
@@ -653,6 +658,7 @@
   };
 
   function placeStack(t) {
+    den = null; ways.forEach((o) => { o.pic = null; });
     const w = W, h = H, z = V.big, area = h - HEAD, s = area / 3, BAR = 150 + FOOT, top = HEAD + 14, room = h - BAR - top, mid = w / 2, off = (k) => (SLOT[k] - V.which) * area, bar = stand(w);
     boxes = [0, 1, 2].map((k) => ({ x: 0, y: HEAD + lerp(SLOT[k] * s, off(k), z), w, h: lerp(s, area, z) }));
     // where each picture stands: [all three: y, size] and [big: y, size]
@@ -683,17 +689,27 @@
   function placeWide() {
     const w = W, h = H, col = w / 3, area = h - HEAD, short = h < 560, foot = (short ? 12 : 26) + FOOT, fs = short ? 1.05 : 1.45, name = fs * 19 + 6, X = [w / 2, w / 6, w * 5 / 6];
     boxes = [0, 1, 2].map((k) => ({ x: SLOT[k] * col, y: HEAD, w: col, h: area }));
-    const m = short ? 34 : 62, md = clamp(h * 0.27, 96, 250), top = HEAD + (short ? 4 : 14), low = h - foot, freeD = h - foot - name - md - 8 - top;
-    // Tarot is one figure too, in the middle of its part: the card of the day, its words, the star and the name
-    const ch = clamp(Math.min(h * 0.31, w * 0.18, (low - top - labelH - 22 - m - name) / 1.18), 60, 300); sizeDeck(ch, col);
-    const cardH = ch * 1.12, from = Math.max(top, (top + low - cardH - 18 - labelH - m - name) / 2), c = from + cardH / 2 + 6, words0 = c + cardH / 2 + 12, star = words0 + labelH + m / 2;
-    putDeck(X[0], c, 1, 1, true); put(label, X[0], words0 + labelH / 2);
+    // The three names stand on one line across the top; under it each part has the same room, and its figure in the middle of that.
+    const title = HEAD + (short ? 4 : 14), top = title + name + (short ? 4 : 12), low = h - foot, room = low - top, m = short ? 34 : 62;
+    // (the name is the top of each button; pic: where its drawing is, and how much of it can be pressed)
+    const putTop = (k, x, y, size, wide, high, from) => { const o = ways[k], st = o.b.style; putWay(k, x, title, 0, fs); o.m = size; o.at = [x, y]; o.pic = { y: y - title }; st.setProperty("--iw", `${wide.toFixed(1)}px`); st.setProperty("--ih", `${high.toFixed(1)}px`); st.setProperty("--iy", `${(from - title).toFixed(1)}px`); o.box.style.opacity = o.canvas.style.opacity = ""; o.b.setAttribute("aria-label", NAMES[k]); };
+    // Astrology is one figure: the wheel with the names round it and the day under it
+    const pt = short ? 12 : Math.min(15, col / 31), cap = short ? 0 : 74, words = pt * 2.7 + 14, R = Math.max(36, Math.min(col / 2 - pt * 6.6 - 17, (room - cap) / 2 - words - 6, 170)), y1 = top + (room - cap) / 2;
+    ring(X[1], y1, R, pt); put(day, X[1], y1 + R + words + 44, 1, cap ? 1 : 0, false); putTop(1, X[1], y1, 0, 0, 0, title);
+    // Dream Roarnle is one figure: the bear, its dust falling into the lines you write on, and the star that becomes "Save dream".
+    // S: px for each unit of the bear's own drawing (ears 383, chin 851)
+    const S = clamp(Math.min(room * 0.00062, col * 0.00085), 0.15, 0.42), md = S * 971.05, half = Math.min(col * 0.66, 360) / 2, heads = short ? 28 : 52, slot = short ? 48 : 72;
+    const lines = clamp(Math.floor((room - 532 * S - heads - slot) / 40), 1, 4), all = 532 * S + heads + lines * 40 + slot, y2 = top + Math.max(0, (room - all) / 2), T0 = y2 - 313 * S, py = (p) => T0 + (p - 69.85) * S, write = py(915), end = write + heads + lines * 40;
+    box.style.setProperty("--bh", `${lines * 40}px`); box.style.setProperty("--row", `${(heads + lines * 40 + slot / 2).toFixed(1)}px`); put(box, X[2], (write + end) / 2);
+    putTop(2, X[2], T0 + md / 2, md, 620 * S, py(905) - y2, y2);
+    const V = Math.min(30, col * 0.062), mid = T0 + md / 2, keep = (a, b, side) => ({ bx: side + V, by: (b - a) / 2 + V, bc: (a + b) / 2 - mid }), sky = top - 6;
+    den = { V, half: half * 0.92, up: top + V - mid, low: end + 20 - mid, clear: [keep(py(905), end, half), keep(y2, py(830), 300 * S)], end: end - T0, star: end + slot / 2 - T0, sky, tall: h - sky, T0 };
+    // Tarot is one figure: the card of the day, its words, and the star (level with the bear's: off is how far apart they would be)
+    const ch = clamp(Math.min(h * 0.31, w * 0.18, (room - labelH - 22 - m) / 1.18), 60, 300); sizeDeck(ch, col);
+    const cardH = ch * 1.12, tall = cardH + 18 + labelH + m, from0 = Math.max(top, (top + low - tall) / 2), off = end + slot / 2 - (from0 + tall - m / 2), drop = clamp(off, 0, 24);
+    const from = clamp(from0 + clamp(off - drop, -40, 40), top, Math.max(top, low - tall - drop)), c = from + cardH / 2 + 6, words0 = c + cardH / 2 + 12, star = words0 + labelH + m / 2 + drop;
+    putDeck(X[0], c, 1, 1, true); put(label, X[0], words0 + labelH / 2); putTop(0, X[0], star, m, m, m, star - m / 2);
     field = { x: X[0], y: c, h: cardH, kw: clamp(Math.min(cardH * 0.36, col / 2 - cardH * 0.3 - 20), 44, 78), box: [10 - col / 2, top - 6 - c, col / 2 - 10, low - c], blocks: [[-0.3 * cardH, -cardH / 2, 0.3 * cardH, cardH / 2], [-labelW / 2, cardH / 2, labelW / 2, cardH / 2 + 12 + labelH], [-50, cardH / 2, 50, low - c]], seen: 1 };
-    [m, 0, md].forEach((size, k) => { putWay(k, X[k], k ? h - foot - name - size / 2 : star, size, fs); ways[k].box.style.opacity = ""; ways[k].canvas.style.opacity = ""; ways[k].b.setAttribute("aria-label", NAMES[k]); });
-    // Astrology is one figure: the wheel with the names round it and the day under it, in the middle of all the room there is
-    const pt = short ? 12 : Math.min(15, col / 31), cap = short ? 0 : 74, words = pt * 2.7 + 14, room = h - foot - name - top - cap, R = Math.max(36, Math.min(col / 2 - pt * 6.6 - 17, room / 2 - words - 6, 170)), y1 = top + room / 2;
-    ring(X[1], y1, R, pt); put(day, X[1], y1 + R + words + 44, 1, cap ? 1 : 0, false);
-    const bh = Math.round(clamp(Math.min(h * 0.26, freeD - 130), 44, 260)); box.style.setProperty("--bh", `${bh}px`); put(box, X[2], top + freeD / 2);
     [openTarot, ask].forEach((n) => { n.style.visibility = "hidden"; }); [back, rail, bead].forEach((n) => { n.style.opacity = 0; n.style.visibility = "hidden"; }); mini.style.opacity = 0;
   }
   const glideTo = (big, which = V.which, then = null) => {   // (then: what to do once it's there)
@@ -782,7 +798,7 @@
     starPassage.play({ way: k, x, y, r: side * 0.505, reach: 0.475 / room, arms: ARMS[k], ring: k === 1,
       colours: { heart: rgb01(C.heart), body: tinted(C.mid, k), edge: tinted(C.rim, k) },
       draw: (g, n) => {
-        const kept = [...ROAM]; ROAM.fill(0); g.scale(n / all, n / all); g.translate((all - side) / 2, (all - side) / 2); (k === 1 ? wheelScene : SCENES[k])(g, side, side, performance.now(), 0, 1); kept.forEach((v, i) => { ROAM[i] = v; });
+        const kept = [...ROAM], home2 = den; ROAM.fill(0); den = null; g.scale(n / all, n / all); g.translate((all - side) / 2, (all - side) / 2); (k === 1 ? wheelScene : SCENES[k])(g, side, side, performance.now(), 0, 1); kept.forEach((v, i) => { ROAM[i] = v; }); den = home2;
       },
       burst: () => { gone = k; },
       open: () => { hidden = true; openPart(k); if (k) $(k === 1 ? "skySheet" : "dreams").getAnimations().forEach((a) => a.finish()); if (!k) hidden = false; },
@@ -850,8 +866,13 @@
     ROAM[2] = half * (1 - z); ROAM[3] = 1 - z; ROAM[4] = half;   // (how far to each side the dreams may go; as a small button they keep to themselves)
     ways.forEach(({ canvas, m }, k) => {
       if (k === 1 && (wide || canvas.style.opacity === "0.000")) return;   // (the big wheel stands for it)
+      const { pic } = ways[k];
+      if (k === 2 && den) {   // (its sky is the whole section)
+        const broad = W / 3 - 6, x = sized(canvas, broad, den.tall, r); Object.assign(canvas.style, { width: `${broad.toFixed(1)}px`, height: `${den.tall.toFixed(1)}px`, left: `calc(50% - ${(broad / 2).toFixed(1)}px)`, top: `${(den.sky - ways[k].at[1] + pic.y).toFixed(1)}px` });
+        ROAM[4] = broad / 2; x.clearRect(0, 0, broad, den.tall); if (gone === k) return; x.save(); x.translate((broad - m) / 2, den.T0 - den.sky); SCENES[k](x, m, m, t, dt, hot[k]); x.restore(); return;
+      }
       const all = m * 1.6, side = m, reach = k !== 2 ? 0 : Math.max(0, half - all / 2) * (1 - z), broad = all + reach * 2;
-      Object.assign(canvas.style, { width: `${broad.toFixed(1)}px`, height: `${all.toFixed(1)}px`, left: `calc(50% - ${(broad / 2).toFixed(1)}px)`, top: `${(m / 2 - all / 2).toFixed(1)}px` });
+      Object.assign(canvas.style, { width: `${broad.toFixed(1)}px`, height: `${all.toFixed(1)}px`, left: `calc(50% - ${(broad / 2).toFixed(1)}px)`, top: `${((pic ? pic.y : m / 2) - all / 2).toFixed(1)}px` });
       const x = sized(canvas, broad, all, r); x.clearRect(0, 0, broad, all); if (gone === k) return;
       x.save(); x.translate((broad - side) / 2, (all - side) / 2); SCENES[k](x, side, side, t, dt, hot[k]); x.restore();
     });

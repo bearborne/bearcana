@@ -3375,6 +3375,8 @@ html:not(.back-ready) .doors { opacity: 0; }
 .door:focus-visible { outline: 1px solid var(--gold); outline-offset: 6px; }
 .door i { display: block; width: var(--m); height: var(--m); margin: 0 auto; }
 .door canvas { position: absolute; pointer-events: none; }
+/* on a computer the name is on top, and what can be pressed of the drawing hangs under it (js/home-three.js, placeWide) */
+.three-wide .door i { position: absolute; left: 50%; top: var(--iy); width: var(--iw); height: var(--ih); transform: translateX(-50%); }
 .way-name { display: block; position: relative; font: var(--fs)/1.2 "IM Fell English SC", var(--serif); letter-spacing: .03em; color: #e6ca90; text-shadow: 0 0 6px #08060d, 0 0 14px #08060d, 0 1px 2px #08060d; white-space: nowrap; }
 .way-note { position: absolute; left: 50%; top: calc(var(--m) + var(--drop, 0px)); transform: translateX(-50%); white-space: nowrap; font: .86rem/1.3 var(--read); color: #d6c9ae; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
 .way:not(.way-0) .way-note, .three-wide .way-note { display: none; }
@@ -3411,14 +3413,23 @@ html:not(.back-ready) .doors { opacity: 0; }
 .chart-day small, .dreambox small { display: block; margin-top: 3px; font: .92rem/1.35 var(--read); color: #d6c9ae; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
 /* the box for the night's dream; on a phone's first view, one line that opens it */
 .dreambox { z-index: 2; width: min(19.5rem, 88vw); text-align: center; }
-.three-wide .dreambox { width: min(21rem, 27vw); }
-.three-short .dreambox small { display: none; }
+.three-wide .dreambox { width: min(22vw, 360px); }
+.three-short .dreambox small { display: none !important; }
 .dreambox textarea { display: block; width: 100%; height: var(--bh); margin: 12px 0; padding: 14px 16px; resize: none; background: rgba(12, 10, 22, .5); color: var(--ink); border: 1px solid rgba(201, 169, 110, .5); border-radius: 4px; outline: 0; font: 1.05rem/1.6 var(--read); -webkit-user-select: text; user-select: text; touch-action: pan-y; transition: border-color .3s, box-shadow .3s; }
-.three-short .dreambox textarea { margin: 5px 0; padding: 6px 12px; }
 .dreambox textarea:focus { border-color: #e6ca90; box-shadow: 0 0 26px rgba(230, 202, 144, .16); }
 .dreambox textarea::placeholder { color: #b9af9a; font-style: italic; opacity: 1; }
 .dream-row { display: flex; justify-content: center; gap: 10px; }
 .three-wide .dream-row .star-btn:last-child { display: none; }
+/* on a computer: no box, only thin gold lines that the bear's dust falls on; "Save dream" comes in place of the star once there are words */
+.three-wide .dreambox b { height: 28px; }
+.three-wide .dreambox small { height: 24px; margin: 0; }
+.three-wide .dreambox small[hidden] { display: block; visibility: hidden; }
+.three-wide .dreambox textarea, .three-wide .dreambox textarea:focus { margin: 0; padding: 0 10%; border: 0; border-radius: 0; box-shadow: none; line-height: 40px; text-align: center; text-shadow: 0 1px 3px #000, 0 0 10px #08060d; scrollbar-width: none;
+  background: repeating-linear-gradient(transparent 0 39px, rgba(236, 201, 138, .5) 39px 40px) local; -webkit-mask: linear-gradient(90deg, transparent, #000 10% 90%, transparent); mask: linear-gradient(90deg, transparent, #000 10% 90%, transparent); }
+.three-wide .dreambox textarea:focus { background-image: repeating-linear-gradient(transparent 0 39px, rgba(246, 222, 165, .85) 39px 40px); background-attachment: local; }
+.three-wide .dream-row { position: absolute; left: 0; right: 0; top: var(--row); transform: translateY(-50%); }
+.three-wide .dream-row .star-btn { transition: color .3s, scale .2s, opacity .4s; }
+.three-wide .dream-row .star-btn:disabled { opacity: 0; }
 .ask { z-index: 2; width: 260px; height: 44px; padding: 0 4px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none; border: 0; border-bottom: 1px solid; border-image: linear-gradient(90deg, transparent, rgba(230, 202, 144, .75), transparent) 1; color: #e4d6b6; font: italic 1.05rem var(--read); text-shadow: 0 1px 3px #000, 0 0 10px #08060d; }
 .doors > .back-all { z-index: 4; left: 6px; top: calc(env(safe-area-inset-top) + 9px); height: 44px; padding: 0 6px; color: #ecc98a; text-shadow: 0 1px 3px #000, 0 0 8px #000; font: 1rem var(--read); }
 .rail { left: 8% !important; right: 8%; height: 1px; background: linear-gradient(90deg, transparent, rgba(201, 169, 110, .55), transparent); }

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dream Roarnle: the bear and the writing as one</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Literata&display=swap">
+<style>
+  body { margin: 0; background: #15131c; color: #d6c9ae; font: 16px/1.4 "Literata", Georgia, serif; }
+  nav { padding: 8px 10px; border-bottom: 1px solid rgba(201,169,110,.3); display: grid; gap: 4px; justify-content: center; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; }
+  button { min-height: 40px; background: none; border: 0; border-bottom: 1px solid transparent; padding: 2px; color: #a8977a; font: inherit; cursor: pointer; }
+  button[aria-pressed=true] { color: #f6e4ad; border-color: #c9a96e; }
+  #ideas button { font: 1.1rem "IM Fell English SC", serif; }
+  #about { text-align: center; min-height: 1.4em; }
+  #stage { margin: 12px auto; overflow: hidden; }
+  iframe { border: 0; display: block; transform-origin: 0 0; background: #000; }
+  .bare nav { display: none; } .bare #stage { margin: 0; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="row" id="ideas"></div>
+  <div id="about">This page only works through the local server: <a style="color:#f6e4ad" href="http://localhost:8776/labs/dream-together-mockups.html">open it here</a></div>
+  <div class="row" id="faces"></div>
+</nav>
+<div id="stage"><iframe title="Home page"></iframe></div>
+
+<!-- These go inside a copy of the home page's own code (dream-together-home-three.js, taken 2026-12-30), in memory only: nothing in the app is changed and no dream is saved. -->
+<script type="text/plain" id="layout">
+    // One group, in the middle of the section, like Tarot: the bear and the page, a star (Save dream once there are words), the name.
+    // S: px for each unit of the bear's own drawing (ears 383, brow 500, chin 851)
+    const I = window.IDEA, room5 = low - top, S = clamp(room5 * 0.00052, 0.15, 0.42), md5 = S * 971.05, PW = Math.min(col * 0.66, 360), slot = 72, HEADS = short ? 28 : 50, above = I === 3 || I === 4;
+    const fixed = [417 * S + 58, 500 * S + 18, 560 * S, 535 * S + 74, 540 * S + 26][I], most = [190, 180, 160, 150, 130][I], bh5 = Math.round(clamp(room5 - fixed - HEADS - slot - name, 44, most * Math.max(1, S / 0.36)));
+    const body = fixed + HEADS + bh5, y5 = top + Math.max(0, (room5 - body - slot - name) / 2), end5 = y5 + body, star5 = end5 + slot / 2;
+    // T0: the top of the bear's drawing; words5: where the writing starts
+    const ear = [y5, y5, y5, end5 - (900 - 383) * S, end5 - (930 - 383) * S][I], T0 = ear - 313 * S, py = (p) => T0 + (p - 69.85) * S, words5 = [py(800) + 44, py(905), py(915), y5 + 62, y5][I];
+    putWay(2, X[2], star5, slot, fs);
+    box.style.width = `${PW - (I === 3 ? 34 : 0)}px`; box.style.setProperty("--bh", `${bh5}px`); box.style.setProperty("--row", `${(star5 - words5).toFixed(1)}px`); const boxH = HEADS + bh5; box.style.height = `${boxH}px`; put(box, X[2], words5 + boxH / 2);
+    const from5 = top - 80, mid5 = T0 + md5 / 2, rel = (y) => y - mid5, V5 = Math.min(30, col * 0.062), page5 = [[py(800), end5], [py(840), end5], [py(900), end5], [y5 + 40, end5], [y5, y5 + HEADS + bh5]][I], head5 = [py(383), py(830)];
+    const keep = ([a, b], half) => ({ bx: half + V5, by: (b - a) / 2 + V5, bc: rel((a + b) / 2) });
+    window.MOCK = { S, md: md5, from: from5, tall: low - from5, wayTop: star5 - slot / 2, T0, PW, V: V5, up: rel(top + V5), low: rel(end5 + 10), keep: [keep(page5, PW / 2), keep(head5, 300 * S)], pageTop: rel(page5[0]) + md5 / 2, pageEnd: rel(end5) + md5 / 2, top: rel(y5) + md5 / 2, star: rel(star5) + md5 / 2, words: rel(words5 + boxH) + md5 / 2, line: bh5 };
+</script>
+<script type="text/plain" id="paint">
+  // What is drawn with the bear: behind it, and in front. (cx: its middle; everything from the top of its drawing)
+  const GILT5 = "#ecc98a", thin = (x, w = 1.3, a = 0.8) => { x.strokeStyle = `rgba(236,201,138,${a})`; x.lineWidth = w; x.lineCap = x.lineJoin = "round"; };
+  const risingWords = (x, cx, from, to, t, spread) => { for (let i = 0; i < 16; i++) { const e = (t / 5200 + i / 16) % 1, a = Math.min(1, e * 6) * Math.min(1, (1 - e) * 3), X = cx + (rnd(i + 61) * 2 - 1) * spread * e ** 1.4 + Math.sin(e * 5 - t / 1100 + i) * 5, Y = from + (to - from) * e, z = 0.6 + rnd(i + 17) * 0.8; stamp(x, GLOW, X, Y, z * 8, z * 8, a); x.fillStyle = `rgba(255,240,205,${a})`; x.beginPath(); x.arc(X, Y, z, 0, TAU); x.fill(); } };
+  const mockBack = (x, cx, t) => {
+    const M = window.MOCK, I = window.IDEA, l = cx - M.PW / 2, r = cx + M.PW / 2, py = (p) => (p - 69.85) * M.S;
+    if (I === 0) { x.beginPath(); x.roundRect(l, M.pageTop, M.PW, M.pageEnd - M.pageTop, 6); x.fillStyle = "rgba(12,10,22,.5)"; x.fill(); thin(x); x.stroke(); }
+    if (I === 3) {   // a pointed window, a star at its tip
+      const s = M.top + M.PW * 0.42, e = M.pageEnd; x.beginPath(); x.moveTo(l, e); x.lineTo(l, s); x.bezierCurveTo(l, s - M.PW * 0.26, cx - M.PW * 0.2, M.top + 22, cx, M.top); x.bezierCurveTo(cx + M.PW * 0.2, M.top + 22, r, s - M.PW * 0.26, r, s); x.lineTo(r, e); x.closePath(); x.fillStyle = "rgba(12,10,22,.45)"; x.fill(); thin(x); x.stroke();
+      x.fillStyle = "#fff3d2"; stamp(x, GLOW, cx, M.top, 46, 46, 0.7); starAt(x, cx, M.top, 11, 2.4); risingWords(x, cx, py(470), M.words - 8, t, M.PW * 0.3);
+    }
+    if (I === 4) { risingWords(x, cx, py(470), M.words + 6, t, M.PW * 0.42); }
+  };
+  const mockFront = (x, cx, t) => {
+    const M = window.MOCK, I = window.IDEA, S = M.S, py = (p) => (p - 69.85) * S;
+    if (I === 0) for (const d of [-1, 1]) {   // its paws, over the edge of the page
+      x.save(); x.translate(cx + d * 232 * S, py(800)); x.scale(S * d, S); x.beginPath(); x.moveTo(-62, 0); x.bezierCurveTo(-60, -52, 60, -52, 62, 0); x.bezierCurveTo(66, 62, 30, 66, 0, 66); x.bezierCurveTo(-30, 66, -66, 62, -62, 0); x.closePath(); x.fillStyle = "#120d20"; x.fill(); x.strokeStyle = GILT5; x.lineWidth = 9.5; x.lineCap = "round"; x.stroke(); for (const n of [-20, 20]) { x.beginPath(); x.moveTo(n, 30); x.lineTo(n, 62); x.stroke(); } x.restore();
+    }
+    const full = !save.disabled, a = M.show = (M.show ?? 0) + ((full ? 0 : 1) - (M.show ?? 0)) * 0.1; if (window.STAR === undefined) window.STAR = 1; window.STAR += ((full ? 0 : 1) - window.STAR) * 0.4;
+    x.globalAlpha = clamp(window.STAR); x.fillStyle = "#fff3d2"; const beat = 1 + 0.05 * Math.sin(t / 1300); starAt(x, cx, M.star, 23 * beat, 3.6); x.globalAlpha = 1;
+  };
+  // For "Its own body": the outline runs on past the shoulders and closes round the page.
+  const longBody = (x, ear, squash) => {
+    const M = window.MOCK, half = M.PW / 2 / M.S, L = 393 - half, R = 393 + half, end = M.pageEnd / M.S + 69.85, c = 46, lift = (y) => (y < 991 ? 991 + (y - 991) * squash : y), n = NECK; const E = (a, b) => { const [X, Y] = ear(a, b); return [X, lift(Y)]; };
+    x.beginPath(); x.moveTo(393, end); x.lineTo(R - c, end); x.quadraticCurveTo(R, end, R, end - c); x.lineTo(R, 1010); x.bezierCurveTo(R, 860, 690, 850, ...E(n[0], n[1])); for (let k = 2; k < n.length; k += 2) x.lineTo(...E(n[k], n[k + 1])); x.bezierCurveTo(96, 850, L, 860, L, 1010); x.lineTo(L, end - c); x.quadraticCurveTo(L, end, L + c, end); x.closePath();
+  };
+</script>
+<script type="text/plain" id="css">
+  .dreambox textarea { margin: 0; }
+  .dreambox small { margin-top: 2px; }
+  .dreambox b { height: 1.5rem; }
+  .dreambox small { height: 1.5rem; }
+  .dreambox .dream-row { position: absolute; left: 0; right: 0; top: var(--row); transform: translateY(-50%); }
+  .dreambox .star-btn { transition: opacity .4s; }
+  .dreambox .star-btn:disabled { opacity: 0; }
+  .dreambox textarea, .dreambox textarea:focus { background: none; border-color: transparent; box-shadow: none; padding: 8px 22px; scrollbar-width: thin; scrollbar-color: rgba(201,169,110,.4) transparent; }
+  .i2 .dreambox textarea { padding: 0 14px; line-height: 40px; background: repeating-linear-gradient(transparent 0 39px, rgba(236,201,138,.5) 39px 40px) local; -webkit-mask: linear-gradient(90deg, transparent, #000 14% 86%, transparent); mask: linear-gradient(90deg, transparent, #000 14% 86%, transparent); text-align: center; }
+  .i3 .dreambox textarea, .i4 .dreambox textarea { text-align: center; }
+  .i4 .dreambox textarea { font-size: 1.2rem; text-shadow: 0 1px 3px #000, 0 0 10px #08060d; }
+</script>
+
+<script>
+const IDEAS = [
+  ["Asleep on the page", "The bear sleeps with its chin and paws on the top edge of the page you write on."],
+  ["Its own body", "The bear's gold outline runs on and becomes the page. You write inside the bear."],
+  ["Dust into lines", "No box. The bear's gold dust falls and settles into the lines you write on."],
+  ["Window", "One pointed window: the bear asleep at the bottom, your dream above its head."],
+  ["Only words", "No box and no lines. Your words hang over the sleeping bear, as its dream."],
+  ["As now", "The app today, to compare."],
+];
+const asked = new URLSearchParams(location.search), now = { idea: +(asked.get("i") || 1) - 1, full: asked.has("full") };
+if (asked.has("bare")) document.body.classList.add("bare");
+const frame = document.querySelector("iframe"), stage = document.getElementById("stage");
+const swap = (s, from, to) => { if (s.split(from).length !== 2) throw new Error("The home page has changed; not found: " + from); return s.replace(from, () => to); };
+const text = (id) => document.getElementById(id).textContent;
+const load = async () => {
+  let [page, js] = await Promise.all(["../index.html", "dream-together-home-three.js"].map((u) => fetch(u, { cache: "no-store" }).then((r) => r.text())));
+  js = js.replace(/\r\n/g, "\n");
+  if (now.idea < 5) {
+    const bodyIdea = now.idea === 1, pageIdea = now.idea === 0;
+    js = swap(js, "const bh = Math.round(clamp(Math.min(h * 0.26, freeD - 130), 44, 260)); box.style.setProperty(\"--bh\", `${bh}px`); put(box, X[2], top + freeD / 2);", text("layout"));
+    js = swap(js, "  // Dream Roarnle: the bear asleep on nothing at all.", text("paint") + "  // Dream Roarnle: the bear asleep on nothing at all.");
+    // the dreams keep to the section, clear of the page and the head
+    js = swap(js, "bc: m0 * 0.15, V };", "bc: m0 * 0.15, V }; if (window.MOCK) Object.assign(box, { V: V = MOCK.V, A: reach - V * 1.1, up: MOCK.up, low: MOCK.low });");
+    js = swap(js, "const ex = o.x / bx, ey = (o.y - bc) / by, e = Math.hypot(ex, ey) || 0.01; if (e < 1.12)", "for (const { bx, by, bc } of MOCK.keep) { const ex = o.x / bx, ey = (o.y - bc) / by, e = Math.hypot(ex ** 2, ey ** 2) ** 0.5 || 0.01; if (e < 1.12)");
+    js = swap(js, "const f = (1.12 - e) * V * 7;", "const f = (1.12 - e) * V * 24;");
+    js = swap(js, "- (Math.abs(ex) < 0.7 ? f * 0.25 : 0); }", "- (Math.abs(ex) < 0.7 ? f * 0.25 : 0); } }");
+    js = swap(js, "      // the bear is drawn aside first", "      if (window.MOCK) mockBack(x, cx, t);\n      // the bear is drawn aside first");
+    js = swap(js, "H = Math.ceil((h + side) * r);", `H = Math.ceil((h + side${bodyIdea ? " + MOCK.pageEnd" : ""}) * r);`);
+    if (bodyIdea || pageIdea) js = swap(js, " - R * 0.06 * ease(hot) + Math.sin(t / 1900) * R * 0.02;", ";");
+  }
+  if (now.idea === 1) {
+    js = swap(js, "side = w * 0.1, W = Math.ceil", "side = w * 0.4, W = Math.ceil");
+    js = swap(js, "x.rotate((breath - 0.5) * 0.035); x.translate(0, tall / 2); x.scale(s * (1 + breath * 0.022), s * (1 + breath * 0.045)); x.translate(-393, -991);", "x.translate(0, tall / 2); x.scale(s, s); x.translate(-393, -991); const sq = 1 + breath * 0.045;");
+    js = swap(js, `x.fillStyle = "#120d20"; bearBody(x, ear); x.closePath(); x.fill();`, `const fade5 = x.createLinearGradient(0, 780, 0, 1060); fade5.addColorStop(0, "#120d20"); fade5.addColorStop(1, "rgba(18,13,32,.6)"); x.fillStyle = fade5; longBody(x, ear, sq); x.fill(); x.save(); x.clip();`);
+    js = swap(js, "x.drawImage(BEAR_STARS, 393 - 480, 690 - 360, 960, 720);", "x.drawImage(BEAR_STARS, 393 - 480, 690 - 360, 960, 720); x.restore();");
+    js = swap(js, "x.lineWidth = 9.5; bearBody(x, ear); x.stroke();", "x.lineWidth = 9.5; longBody(x, ear, sq); x.stroke(); x.translate(0, 991); x.scale(1, sq); x.translate(0, -991);");
+    js = swap(js, `g.fill("evenodd");`, "");
+  }
+  if (now.idea === 0) js = swap(js, `g.fillStyle = f;`, `g.fillStyle = f; { g.fillStyle = "#000"; g.beginPath(); g.rect(-w, at(800), w * 3, h * 2); g.ellipse(cx, at(732), 99 * tall / 615, 124 * tall / 615, 0, 0, TAU); g.clip("evenodd"); g.fillRect(-w, at(800), w * 3, h * 2); }`), js = swap(js, `g.beginPath(); g.rect(-w, top, w * 3, h * 2); g.ellipse(cx, at(745), R * 0.27, R * 0.25, 0, 0, TAU); g.fill("evenodd");`, "");
+  if (now.idea < 5) {
+    js = swap(js, "if (alone > 0) dream(x, cx,", "if (window.MOCK) mockFront(x, cx, t);\n      if (alone > 0) dream(x, cx,");
+    if (now.idea === 2) js = swap(js, "X = cx + off * R * (0.62 + 0.2 * p)", "X = cx + off * lerp(R * 0.6, MOCK.PW * 0.46, p)"), js = swap(js, "+ p * R * 0.42, a = Math.sin(Math.min(1, p * 5) * Math.PI / 2) * (1 - p) ** 1.3", "+ p * (MOCK.pageEnd - at(860)), a = Math.sin(Math.min(1, p * 5) * Math.PI / 2) * (1 - p) ** 0.8");
+    // the drawing is as tall as the section
+    js = swap(js, "const all = m * 1.6, side = m, reach", "const M = k === 2 && wide && window.MOCK; if (M) { const broad = W / 3 - 6; Object.assign(canvas.style, { width: `${broad}px`, height: `${M.tall}px`, left: `calc(50% - ${broad / 2}px)`, top: `${M.from - M.wayTop}px` }); ROAM[4] = broad / 2; const x = sized(canvas, broad, M.tall, r); x.clearRect(0, 0, broad, M.tall); if (gone === k) return; x.save(); x.translate((broad - M.md) / 2, M.T0 - M.from); SCENES[2](x, M.md, M.md, t, dt, hot[2]); x.restore(); return; }\n      const all = m * 1.6, side = m, reach");
+  }
+  js = `dreamTyped = () => {}; flushDream = async () => {}; bringDraft = async () => {}; finishDream = async () => true;\n` + js;
+  if (now.full) js += `\nsetTimeout(() => { const t = document.querySelector(".dreambox textarea"); t.value = "I was in a house by the sea with too many doors. Behind one of them my grandmother was feeding a small white bird."; t.dispatchEvent(new Event("input")); }, 3200);`;
+  // (only the writing works here; nothing else on the page can be pressed)
+  js += `\naddEventListener("click", (e) => { if (!e.target.closest(".dreambox")) { e.stopPropagation(); e.preventDefault(); } }, true);`;
+  // (a card for the picture; nothing is kept, so your own card of the day is untouched)
+  const pretend = `const get = Storage.prototype.getItem; Storage.prototype.setItem = () => {}; Storage.prototype.removeItem = () => {}; Storage.prototype.getItem = function (k) { return k === "tarot-cotd" ? JSON.stringify({ day: dayStamp(), name: "Nine of Pentacles", reversed: false }) : get.call(this, k); };`;
+  page = page.replace(/<head>/i, () => `<head><base href="${new URL("..", location.href)}">${asked.has("bare") ? "<style>.three-sky, .doors { transition: none !important; }</style>" : ""}<script>${pretend}<\/script>`);
+  if (now.idea < 5) page = page.replace(/<\/head>/i, () => `<style>${text("css")}</style></head>`).replace(/<html/i, `<html data-mock="${now.idea}"`);
+  const parts = page.split(/<script[^>]*src="js\/home-three\.js[^"]*"[^>]*><\/script>/); if (parts.length !== 2) throw new Error("script tag not found");
+  const d = frame.contentDocument; d.open(); d.write(parts[0] + "<script>window.IDEA = " + now.idea + "; document.body.classList.add('i" + now.idea + "');\n" + js.replace(/<\/script/g, "<\\/script") + "<\/script>" + parts[1]); d.close();
+};
+const fit = () => { const w = +(asked.get("w") || 1440), h = +(asked.get("h") || 860), s = Math.min(1, document.documentElement.clientWidth / w); frame.width = w; frame.height = h; frame.style.transform = `scale(${s})`; stage.style.width = `${w * s}px`; stage.style.height = `${h * s}px`; };
+const button = (to, words, on, press) => { const b = document.createElement("button"); b.textContent = words; b.setAttribute("aria-pressed", on); b.onclick = press; document.getElementById(to).append(b); };
+const go = (change) => { Object.assign(now, change); const q = new URLSearchParams({ i: now.idea + 1 }); if (now.full) q.set("full", ""); location.search = q; };
+const show = () => {
+  ["ideas", "faces"].forEach((n) => { document.getElementById(n).textContent = ""; });
+  IDEAS.forEach(([n], i) => button("ideas", i === 5 ? n : `${i + 1}. ${n}`, i === now.idea, () => go({ idea: i })));
+  [[false, "Empty"], [true, "With a dream written"]].forEach(([v, n]) => button("faces", n, v === now.full, () => go({ full: v })));
+  document.getElementById("about").textContent = IDEAS[now.idea][1];
+};
+if (location.protocol.startsWith("http")) { addEventListener("resize", fit); fit(); show(); load().catch((e) => { console.error(e.message); document.getElementById("about").textContent = e.message; }); }
+</script>
+</body>
+</html>
