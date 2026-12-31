@@ -5,7 +5,7 @@
 // so a card you've never drawn still shows without internet. The fonts
 // (from Google) are saved the first time they load.
 
-const CACHE = "tarot-v251";
+const CACHE = "tarot-v254";
 // The birth form's town list: big, and the same from one release to the next, so
 // it has a copy of its own, saved the first time the form opens. Raise the
 // number only when places.json itself changes.

@@ -1159,6 +1159,7 @@ function dustToWords(mid, pick, t0) {
     cards.forEach((cd) => cd.el.classList.add("gone"));   // (whatever happened to the crumbling, none stays behind)
     if (!words && mid.isConnected) gather(0);
     words?.forEach(show);
+    window.keywordsLit?.();   // (they stay still a while from now, to be read)
   }
   // Where each word is this frame (they drift; measured once a frame).
   // (All together, before anything is changed this frame; and the words that

@@ -563,9 +563,11 @@
     if (!keys.length) return; pen.font = `italic 100px ${getComputedStyle(flock).fontFamily}`;
     for (const c of keys) { const wide1 = Math.max(...c.word.split(/(?<=-)| /).map((p) => pen.measureText(p).width)) / 100; c.n.style.fontSize = `${Math.min(15, (KEY_W - 9) / wide1).toFixed(2)}px`; }
   };
-  let keysOf = "";
+  // After a reveal they first float in place beside the card, softly up and down, facing you, long enough to read them all; then they lift off into their flight.
+  // still: how long they stand yet (ms); loose: 0 standing, 1 flying.
+  const READ = 7000; let still = 0, loose = 1, hover = 0, keysOf = "";
   const setKeys = (pick, dusty) => {   // (dusty: the reveal's gold dust brings them to light, js/home.js)
-    const of = pick ? cotdName(pick) : ""; if (of === keysOf) return; keysOf = of; flock.replaceChildren(dustC); motes = [];
+    const of = pick ? cotdName(pick) : ""; if (of === keysOf) return; keysOf = of; flock.replaceChildren(dustC); dustC.hidden = true; motes = []; still = 0; loose = 1;
     keys = !pick ? [] : filled(keywordsFor(pick.card, pick.reversed)).slice(0, 6).map((word, i, { length: count }) => {
       const n = el("div", "key-card"), body = el("div", "key-turn"); n.append(body); flock.append(n);
       for (const side of ["key-face", "key-face key-back"]) { const face = el("div", side); face.append(el("i"), el("span", "", word)); body.append(face); }   // (the word is on both sides, so it can be read whichever way it turns)
@@ -575,7 +577,10 @@
     risen = calm || dusty ? 1 : 0; fitKeys();
   };
   // For the reveal: the small cards, already in their places, for the dust to gather into.
-  window.keywordCards = (pick) => { if (!atHome() || !field) return null; setKeys(pick, true); flyKeys(0); return keys.map((c) => c.n); };
+  window.keywordCards = (pick) => { if (!atHome() || !field) return null; setKeys(pick, true);
+    if (!calm) { still = READ + 6000; loose = 0; keys.forEach((c) => { const n = Math.ceil((keys.length - c.i % 2) / 2), a = lerp(0.6, 2.4, n > 1 ? (c.i >> 1) / (n - 1) : 0.5); c.a = c.i % 2 ? TAU - a : a; c.spin = 0; }); }   // (each sets off from the side it stands on)
+    flyKeys(0); return keys.map((c) => c.n); };
+  window.keywordsLit = () => { still = Math.min(still, READ); };   // (the last word has come to light: the reading time starts)
   // Pointing at the card of the day, or at one of the small ones, makes them all fly faster (a mouse only).
   home.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { const b = home.getBoundingClientRect(); mouse = [e.clientX - b.left, e.clientY - b.top]; } });
   home.addEventListener("pointerleave", () => { mouse = null; });
@@ -592,8 +597,12 @@
     };
     const at = mouse && [(mouse[0] - F.x) * u, (mouse[1] - F.y) * u], on = at && ((Math.abs(at[0]) < 0.3 && Math.abs(at[1]) < 0.5) || keys.some((c) => Math.abs(at[0] - c.x) < hw && Math.abs(at[1] - c.y) < hh));
     rush += ((on ? 1 : 0) - rush) * Math.min(1, dt / 450);
-    const s = dt / 1000 * (1 + rush * 1.9);
-    if (calm) keys.forEach((c) => { const n = Math.ceil(keys.length / (c.i % 2 ? 2 : 1) / (c.i % 2 ? 1 : 2)); c.x = (c.i % 2 ? -1 : 1) * (inner + outer) / 2; c.y = lerp(-0.45, 0.45, n > 1 ? (c.i >> 1) / (n - 1) : 0.5); });
+    if (still > 0) still -= dt; else loose = Math.min(1, loose + dt / 2600);
+    hover += dt / 1000; const free = calm ? 0 : ease(loose), s = dt / 1000 * (1 + rush * 1.9) * free;
+    // where each stands to be read: a column on each side of the card, none over another; a little smaller if there isn't the height
+    const most = Math.ceil(keys.length / 2), foot = (inner + outer) / 2 - hw < words ? Math.min(b, F.blocks[1][1] * u) : b, AIR = 16 * u, step = Math.min(hh * 2 + AIR, (foot - t) / most), fit = Math.min(1, step / (hh * 2 + AIR)), centre = clamp(0, t + most * step / 2, foot - most * step / 2);
+    const stood = (c) => { const n = Math.ceil((keys.length - c.i % 2) / 2); return [(c.i % 2 ? -1 : 1) * (inner + outer) / 2, centre + ((c.i >> 1) - (n - 1) / 2) * step + (calm ? 0 : 5 * u * fit * Math.sin(hover * 1.5 + c.i * 1.1))]; };   // (each a little after the one before)
+    if (!free) keys.forEach((c) => { [c.x, c.y] = stood(c); });
     else for (const c of keys) {
       c.T += s;
       // always at much the same speed, however the way bends; a little slower or quicker to keep off the one in front or behind
@@ -604,16 +613,16 @@
       // now and then, at no set time, one loops the loop, rolling with it, or goes head over heels
       if (!c.trick && c.next < 0) { const beside = Math.abs(Math.sin(c.a)) > 0.75 && c.y > high + 0.3; c.trick = { what: beside && Math.random() < 0.6 ? "loop" : "flip", way: c.x > 0 ? 1 : -1, p: 0, long: 2.4 + Math.random() }; }
       if (c.trick) { const q = c.trick; q.p = Math.min(1, q.p + s / q.long); c[q.what] = q.way * TAU * ease(q.p); if (q.what === "loop") c.roll = c.loop; if (q.p === 1) { c.flip = c.loop = c.roll = 0; c.trick = null; c.next = 1.5 + Math.random() * 4; } }
-      const [x, y] = way(c, c.a), X = x - Math.sin(c.loop) * 0.09, Y = y - (1 - Math.cos(c.loop)) * 0.12; if (s && c.trail.length) { const e = Math.min(1, s * 5); c.vx += ((X - c.x) / s - c.vx) * e; c.vy += ((Y - c.y) / s - c.vy) * e; } c.x = X; c.y = Y;
+      const [x, y] = way(c, c.a), [x2, y2] = stood(c), X = lerp(x2, x - Math.sin(c.loop) * 0.09, free), Y = lerp(y2, y - (1 - Math.cos(c.loop)) * 0.12, free); if (s && c.trail.length) { const e = Math.min(1, s * 5); c.vx += ((X - c.x) / s - c.vx) * e; c.vy += ((Y - c.y) / s - c.vy) * e; } c.x = X; c.y = Y;
       c.spin += s * (c.i % 2 ? 1 : -1) * (0.55 + 0.7 * wave(c, 0, 0.6)); c.lean = c.roll + clamp(c.vx * 1.3, -0.45, 0.45) + 0.12 * Math.sin(c.T * 1.1 + c.m[3] * TAU);   // (it leans into the way it flies)
     }
     risen = Math.min(1, risen + dt / 1300); flock.style.opacity = (ease(risen) * F.seen).toFixed(3);
     for (const c of keys) {
-      const y = calm ? 0 : c.spin - 0.3 * Math.sin(2 * c.spin), x = calm ? 0 : c.flip + 0.28 * Math.sin(c.T * 0.8 + c.m[4] * TAU), near = calm ? 1 : 1 - 0.14 * Math.cos(c.a) ** 2;   // (further off as it goes over and behind)
+      const y = !free ? 0 : c.spin - 0.3 * Math.sin(2 * c.spin), x = (c.flip + 0.28 * Math.sin(c.T * 0.8 + c.m[4] * TAU)) * free, near = lerp(fit, 1 - 0.14 * Math.cos(c.a) ** 2, free);   // (further off as it goes over and behind)
       c.n.style.transform = `translate(${(F.x + c.x * F.h).toFixed(2)}px,${(F.y + c.y * F.h).toFixed(2)}px) translate(-50%,-50%) scale(${(k * near).toFixed(4)})`;
-      c.body.style.transform = `perspective(420px) rotate(${c.lean.toFixed(4)}rad) rotateX(${x.toFixed(4)}rad) rotateY(${y.toFixed(4)}rad)`;
+      c.body.style.transform = `perspective(420px) rotate(${(c.lean * free).toFixed(4)}rad) rotateX(${x.toFixed(4)}rad) rotateY(${y.toFixed(4)}rad)`;
     }
-    if (!calm) dustTrails(F, k, s);
+    if (free) dustTrails(F, k, s);
   };
   const dustTrails = (F, k, s) => {
     if (glide) { if (!dustC.hidden) { dustC.hidden = true; motes = []; keys.forEach((c) => { c.trail = []; }); } return; }   // (not while the page glides)
@@ -716,7 +725,8 @@
     const ch = tall / 1.15, cardH = ch * 1.12, sink = 6 + ch * 0.119; sizeDeck(ch, col); deck.style.setProperty("--sink", `${sink.toFixed(1)}px`);
     putDeck(X[0], line - sink, 1, 1, true); put(label, X[0], write + labelH / 2); putTop(0, X[0], line, 0, 0, 0, title);
     field = { x: X[0], y: line, h: cardH, kw: clamp(Math.min(cardH * 0.36, col / 2 - cardH * 0.3 - 20), 44, 78), box: [10 - col / 2, top - 6 - line, col / 2 - 10, low - line], blocks: [[-0.3 * cardH, -cardH / 2, 0.3 * cardH, cardH / 2], [-labelW / 2, write - line, labelW / 2, write - line + labelH], [-50, cardH / 2, 50, low - line]], seen: 1 };
-    [openTarot, ask].forEach((n) => { n.style.visibility = "hidden"; }); [back, rail, bead].forEach((n) => { n.style.opacity = 0; n.style.visibility = "hidden"; }); mini.style.opacity = 0;
+    put(openTarot, X[0], foots); ask.style.visibility = "hidden";   // (the way in to Tarot that leaves the card unturned; level with "Save dream")
+    [back, rail, bead].forEach((n) => { n.style.opacity = 0; n.style.visibility = "hidden"; }); mini.style.opacity = 0;
   }
   const glideTo = (big, which = V.which, then = null) => {   // (then: what to do once it's there)
     if (!V.big && big) V.which = which; document.activeElement?.blur?.(); glide = { t: performance.now(), from: { ...V }, to: { big, which }, ms: calm ? 1 : big === V.big ? 620 : 760, then };
@@ -728,9 +738,10 @@
     if (t - lookedAt < 400) return; lookedAt = t;
     const pick = todaysCard(), named = pick && label.classList.contains("named"), key = named ? cotdName(pick) : "";
     if (key !== faceIs) {
-      faceIs = key; ways[0].note.textContent = key || "Reveal card of the day"; noteW = ways[0].note.offsetWidth; setKeys(named ? pick : null); const img = named && pick.card.image;
+      faceIs = key; ways[0].note.textContent = key || "Reveal card of the day"; noteW = ways[0].note.offsetWidth; const img = named && pick.card.image;
       mini.style.backgroundImage = img ? `url("${pick.card.image.replace(/^cards\//, "cards/small/")}")` : ""; mini.classList.toggle("empty", !img); mini.classList.toggle("reversed", !!img && pick.reversed);
     }
+    if (!deck.querySelector(".dust-fx")) setKeys(named ? pick : null);   // (during a reveal its gold dust brings them, not before)
     if (label.offsetHeight !== labelH && !glide) { labelH = label.offsetHeight; labelW = label.offsetWidth; dirty = true; }
     if (Date.now() - skyAtMs > 60000) {
       skyAtMs = Date.now(); const now = new Date(); daySun.textContent = `Sun in ${SIGNS[zodiacAt(eclipticLon("Sun", now)).sign]}`;
@@ -826,7 +837,7 @@
     if (atHome() && performance.now() - swiped < 80) { e.stopPropagation(); e.preventDefault(); }
   }, true);
   // A tap on the fan, or on "Reveal card of the day" under it, brings Tarot up and then turns the card; one on "Tarot" or the sky only brings it up.
-  const asksReveal = (e) => !todaysCard() && !e.target.closest(".way-name") && [...deck.querySelectorAll(".fd-card"), ways[0].note].some((n) => { const b = n.getBoundingClientRect(); return e.clientX > b.left - 6 && e.clientX < b.right + 6 && e.clientY > b.top - 6 && e.clientY < b.bottom + 6; });
+  const asksReveal = (e) => !todaysCard() && !e.target.closest(".way-name") && [...deck.querySelectorAll(".fd-card"), ways[0].note].some((n) => { const b = n.getBoundingClientRect(); return e.clientX > b.left - 6 && e.clientX < b.right + 6 && e.clientY > b.top - 6 && e.clientY < b.bottom; });   // (nothing below the words reveals: "Tarot" is right there)
   const turnCard = () => { if (atHome() && !home.hidden && V.big === 1 && V.which === SLOT[0] && !glide && !todaysCard()) revealCardOfTheDay(); };
   home.addEventListener("click", (e) => {
     if (!atHome() || flying || glide || e.target.closest(".gear")) return;

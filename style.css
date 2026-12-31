@@ -3351,6 +3351,9 @@ html:not(.back-ready) .doors { opacity: 0; }
 .way-name { display: block; position: relative; font: 400 var(--fs)/1.2 "Cinzel", var(--serif); letter-spacing: var(--gap, .04em); margin-right: calc(var(--gap, .04em) * -1); text-transform: uppercase; color: #f3e6c8; text-shadow: 0 0 6px #08060d, 0 0 14px #08060d, 0 1px 2px #08060d; white-space: nowrap; }
 .way-note { position: absolute; left: 50%; top: calc(var(--m) + var(--drop, 0px)); transform: translateX(-50%); white-space: nowrap; font: .86rem/1.3 var(--read); color: #d6c9ae; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
 .way:not(.way-0) .way-note, .three-wide .way-note { display: none; }
+/* on a phone "Tarot" can be pressed well round its letters, so it is easy to go in without turning the card */
+#home:not(.three-wide) .way-0 .way-name::after { content: ""; position: absolute; inset: 0 calc(var(--under, 1) * -48px) calc(var(--under, 1) * -18px); }
+#home:not(.three-wide) .way-0 { z-index: 2; }   /* (over the bear's own button, which reaches up that far) */
 /* the card of the day's name comes first, right under its card, then "Tarot" */
 #home:not(.three-wide) .way-0 .way-name { transform: translateY(calc(var(--under, 1) * (1.1rem + var(--drop, 0px)))); }
 .mini { position: absolute; left: 50%; top: calc(var(--m) / 2); aspect-ratio: 54 / 92; transform: translate(-50%, -50%); border-radius: 3px; background: #19102d center / cover; box-shadow: 0 0 10px 1px rgba(255, 214, 130, .45); opacity: 0; }
@@ -3402,8 +3405,9 @@ html:not(.back-ready) .doors { opacity: 0; }
 .three-wide .word-line { display: block; }
 .dreambox textarea:focus ~ .word-line { opacity: 1; }
 #home:not(.three-wide) .ghost { display: none; }
-.three-wide .dream-row .star-btn { background: none; }   /* (its own thin lines would crowd the one under the words) */
-.three-wide .dream-row .star-btn::after { display: none; }
+.three-wide .dream-row .star-btn, .three-wide .doors > .star-btn { background: none; }   /* (its own thin lines would crowd the one under the words) */
+.three-wide .dream-row .star-btn::after, .three-wide .doors > .star-btn::after { display: none; }
+.three-wide .doors > .star-btn { font-size: 1.1rem; }
 .three-wide .dream-row { position: absolute; left: 0; right: 0; top: var(--row); transform: translateY(-50%); }
 .three-wide .dream-row .star-btn { transition: color .3s, scale .2s, opacity .4s; }
 .three-wide .dream-row .star-btn:disabled { opacity: 0; }
