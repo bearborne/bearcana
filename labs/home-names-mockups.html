@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home page: the three names on top</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Literata&display=swap">
+<style>
+  body { margin: 0; background: #15131c; color: #d6c9ae; font: 16px/1.4 "Literata", Georgia, serif; }
+  nav { padding: 6px 10px; border-bottom: 1px solid rgba(201,169,110,.3); }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 20px; }
+  button { min-height: 38px; background: none; border: 0; border-bottom: 1px solid transparent; padding: 2px; color: #a8977a; font: inherit; cursor: pointer; }
+  button[aria-pressed=true] { color: #f6e4ad; border-color: #c9a96e; }
+  #ideas button { font: 1.1rem "IM Fell English SC", serif; }
+  #about { text-align: center; }
+  #stage { margin: 0 auto; overflow: hidden; }
+  iframe { border: 0; display: block; transform-origin: 0 0; background: #000; }
+  .bare nav { display: none; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="row" id="ideas"></div>
+  <div id="about">This page only works through the local server: <a style="color:#f6e4ad" href="http://localhost:8776/labs/home-names-mockups.html">open it here</a></div>
+  <div class="row" id="states"></div>
+</nav>
+<div id="stage"><iframe title="Home page"></iframe></div>
+
+<!-- The real home page with its words hidden and these drawn in the same place. Nothing in the app is changed, and nothing is saved. -->
+<script>
+const CARD = "The Star";
+const IDEAS = [
+  ["Same as below", "The same letters and size as Chart, Card and Dream."],
+  ["A size up", "The same letters, larger, so the names lead."],
+  ["Line under", "Larger, with a thin gold line under each."],
+  ["Between lines", "A short gold line on each side of the name."],
+  ["One thread", "One gold line across the page, a star on each name."],
+  ["With a few words", "The name, and in italics what you do there."],
+  ["As now", "The names in the app today, to compare."],
+];
+const SAY = ["Draw the cards", "Read the sky", "Keep your dreams"];
+const T = '.names .way-name', STYLE = `
+  ${T} { font: 400 1.35rem/34px "Julius Sans One", sans-serif !important; letter-spacing: .3em !important; text-indent: .3em; text-transform: uppercase; color: #f3e6c8 !important; }
+  .n1 .way-name, .n2 .way-name, .n4 .way-name { font-size: 1.7rem !important; letter-spacing: .26em !important; text-indent: .26em; }
+  .n2 .way-name::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 190px; height: 1px; transform: translateX(-50%); background: linear-gradient(90deg, transparent, rgba(240,212,154,.8), transparent); }
+  .n3 .way-name::before, .n3 .way-name::after { content: ""; position: absolute; top: 50%; width: 44px; height: 1px; background: linear-gradient(90deg, transparent, rgba(240,212,154,.85)); }
+  .n3 .way-name::before { right: calc(100% + 8px); } .n3 .way-name::after { left: calc(100% + 8px); transform: scaleX(-1); }
+  .n4 .way-name { top: 10px; }
+  .n5 .way-name::after { content: attr(data-say); position: absolute; left: 50%; top: 32px; transform: translateX(-50%); font: italic 1.05rem/26px var(--read); letter-spacing: 0; text-indent: 0; text-transform: none; color: #e4d6b6; }
+  .thread, .node { position: absolute !important; z-index: 3; pointer-events: none; }
+  .thread { height: 1px; background: linear-gradient(90deg, transparent, rgba(240,212,154,.6) 12%, rgba(240,212,154,.6) 88%, transparent); }
+  .node { width: 18px; height: 18px; transform: translate(-50%, -50%); background: #fff3d2; clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%); }`;
+const asked = new URLSearchParams(location.search), $ = (n) => document.getElementById(n), frame = document.querySelector("iframe");
+let idea = +(asked.get("i") || 1) - 1, turned = asked.has("turned");
+if (asked.has("bare")) document.body.className = "bare";
+
+const words = () => {
+  const d = frame.contentDocument, home = d && d.getElementById("home"), names = d ? [...d.querySelectorAll(".way-name")] : []; if (!home || names.length < 3) return;
+  home.querySelectorAll(".thread, .node").forEach((n) => n.remove());
+  for (let i = 0; i < 6; i++) home.classList.toggle(`n${i}`, i === idea); home.classList.toggle("names", idea < 6);
+  names.forEach((n) => { n.dataset.say = SAY[["Tarot", "Astrology", "Dream Roarnle"].indexOf(n.textContent)]; });
+  if (idea !== 4) return;
+  const o = home.getBoundingClientRect(), at = names.map((n) => n.getBoundingClientRect()), xs = at.map((b) => b.left + b.width / 2 - o.left).sort((a, b) => a - b), y = at[0].top - o.top - 8;
+  const add = (cls, css) => { const n = d.createElement("div"); n.className = cls; n.style.cssText = css; home.append(n); };
+  add("thread", `left:${xs[0] - 130}px;width:${xs[2] - xs[0] + 260}px;top:${y}px`); xs.forEach((x) => add("node", `left:${x}px;top:${y + .5}px`));
+};
+const load = async () => {
+  let page = await fetch("../index.html", { cache: "no-store" }).then((r) => r.text());
+  const t = new Date(), saved = turned ? JSON.stringify({ day: `${t.getFullYear()}-${t.getMonth() + 1}-${t.getDate()}`, name: CARD, reversed: false }) : null;
+  const guard = `<script>{ const g = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { return k === "tarot-cotd" ? ${JSON.stringify(saved)} : g.call(this, k); }; Storage.prototype.setItem = Storage.prototype.removeItem = () => {}; }<\/script><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Julius+Sans+One&display=swap"><style>${STYLE} #floatDeck, #cotd, .dreambox { pointer-events: none !important; }</style>`;
+  page = page.replace(/<head>/i, () => `<head><base href="${new URL("..", location.href)}">${guard}`);
+  const d = frame.contentDocument; d.open(); d.write(page); d.close();
+};
+setInterval(() => { const d = frame.contentDocument, c = d && d.querySelector(".chart-day"), k = c && [idea, turned, frame.width, frame.height, c.getBoundingClientRect().top | 0, c.getBoundingClientRect().left | 0, c.textContent, d.querySelector(".planet small")?.textContent].join(); if (k && (k !== words.at || !d.querySelector(".names, .n-none") && idea < 6)) { words.at = k; words(); } }, 200);
+const fit = () => { const W = document.documentElement.clientWidth, w = Math.max(1100, W), h = Math.max(620, innerHeight - (asked.has("bare") ? 0 : document.querySelector("nav").offsetHeight)), s = W / w; frame.width = w; frame.height = h; frame.style.transform = `scale(${s})`; $("stage").style.height = `${h * s}px`; };
+const button = (to, text, on, press) => { const b = document.createElement("button"); b.textContent = text; b.setAttribute("aria-pressed", on); b.onclick = press; $(to).append(b); };
+const show = () => {
+  $("ideas").textContent = $("states").textContent = "";
+  IDEAS.forEach(([n], i) => button("ideas", i < 6 ? `${i + 1}. ${n}` : n, i === idea, () => { idea = i; show(); }));
+  [[false, "Before the reveal"], [true, "After the reveal"]].forEach(([v, n]) => button("states", n, v === turned, () => { if (v !== turned) { turned = v; show(); load(); } }));
+  $("about").textContent = IDEAS[idea][1];
+};
+if (location.protocol.startsWith("http")) { show(); fit(); addEventListener("resize", fit); load().catch((e) => { $("about").textContent = e.message; }); }
+</script>
+</body>
+</html>
