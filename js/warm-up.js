@@ -126,8 +126,6 @@
       lens.remove();
       wave.remove();
     },
-    // The card back the other cards crumble from, as a picture.
-    () => cardBackArt(),
     // The great circle's sigils, at the size the summary's portal uses
     // (they're kept once made).
     () => sigilsFor(Math.round(Math.min(innerWidth, fullHeight()) * 0.25)),

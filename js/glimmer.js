@@ -479,7 +479,7 @@ const STAR_GROUP = [0, 3, 1, 4, 2, 5, 3, 0, 4, 1, 5, 2, 0, 3, 1, 4, 2, 5];
     for (const c of cards.values()) {
       if (c.plain || !seen(c) || now - c.born < 500) continue;
       if (best) others = true;
-      if (!best || c.done < best.done || (c.done === best.done && c.order < best.order)) best = c;
+      if (!best || c.done < best.done) best = c;
     }
     if (!best || (!others && best.done && now - best.done < best.p.vt * 500)) return;
     turn = best;
@@ -493,7 +493,7 @@ const STAR_GROUP = [0, 3, 1, 4, 2, 5, 3, 0, 4, 1, 5, 2, 0, 3, 1, 4, 2, 5];
     for (const c of cards.values()) {
       if (!seen(c)) continue;
       any = true;
-      if (resting || now < c.next || c.deck?.classList.contains("dawning")) continue;
+      if (resting || now < c.next) continue;
       c.next = Math.max(c.next + EVERY, now + EVERY / 2);
       if (!c.x) {
         c.cv = document.createElement("canvas");
@@ -531,6 +531,8 @@ const STAR_GROUP = [0, 3, 1, 4, 2, 5, 3, 0, 4, 1, 5, 2, 0, 3, 1, 4, 2, 5];
   // Every card back, now and later, gets its sparkle.
   const dress = (c) => {
     if (c.querySelector(":scope > .glim")) return;
+    // The card of the day's fan is see-through and empty (js/bear-fan.js).
+    if (c.closest(".fd-card")) return;
     // The fan's cards lie over each other, so most of each is hidden: only
     // every other one gets glints, and none of them dust or the frame spark.
     const fan = c.matches(".fan-card");
@@ -551,27 +553,20 @@ const STAR_GROUP = [0, 3, 1, 4, 2, 5, 3, 0, 4, 1, 5, 2, 0, 3, 1, 4, 2, 5];
       pt: [R(70, 100), R(40, 60)], dp: [R(-100, 0), R(-60, 0)],
       fl: R(6, 10), dfl: R(-10, 0), fback: Math.random() < 0.5, ft: R(20, 38), dft: R(-38, 0),
     };
-    // On the home screen's fan, the bears take their turns right to left.
-    let order = 0;
-    const fd = c.closest(".fd-card");
-    if (fd && fd.parentNode) {
-      const all = [...fd.parentNode.children].filter((e) => e.classList.contains("fd-card"));
-      order = all.length - 1 - all.indexOf(fd);
-    }
     c.append(g);
     const now = performance.now();
     cards.set(g, { g, p, fan, born: now, next: now + Math.random() * EVERY, near: false, w: 0, h: 0, x: null, lit: 0, last: 0,
-      beat: 0, done: 0, order,
+      beat: 0, done: 0,
       // The deck and the fan you pick from stay empty sky with only their
       // glints: no bear, no constellations.
-      plain: fan || c.matches(".deck .cback"), host: c.closest(".tcard, .fd-card"), deck: c.closest("#floatDeck") });
+      plain: fan || c.matches(".deck .cback"), host: c.closest(".tcard") });
     near.observe(g);
     sized.observe(g);
   };
   if (!calm) {   // (with motion turned down, the card backs are still pictures)
     document.addEventListener("visibilitychange", wake);
     const touch = (e) => {
-      const at = e.target.closest?.(".cback, .fd-card"), g = at && at.querySelector(".glim"), c = (g && cards.get(g)) || null;
+      const at = e.target.closest?.(".cback"), g = at && at.querySelector(".glim"), c = (g && cards.get(g)) || null;
       if (c !== woken) { woken = c; wokenAt = performance.now(); }
     };
     addEventListener("pointerover", (e) => { if (e.pointerType === "mouse") touch(e); }, { passive: true });

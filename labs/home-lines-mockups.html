@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home page: one line for the three drawings</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Literata&display=swap">
+<style>
+  body { margin: 0; background: #15131c; color: #d6c9ae; font: 16px/1.4 "Literata", Georgia, serif; }
+  nav { padding: 6px 10px; border-bottom: 1px solid rgba(201,169,110,.3); text-align: center; }
+  #ideas { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 20px; }
+  button { min-height: 38px; background: none; border: 0; border-bottom: 1px solid transparent; padding: 2px; color: #a8977a; font: 1.1rem "IM Fell English SC", serif; cursor: pointer; }
+  button[aria-pressed=true] { color: #f6e4ad; border-color: #c9a96e; }
+  #stage { overflow: hidden; }
+  iframe { border: 0; display: block; transform-origin: 0 0; background: #000; }
+  .bare nav { display: none; }
+</style>
+</head>
+<body>
+<nav>
+  <div id="ideas"></div>
+  <div id="about">This page only works through the local server: <a style="color:#f6e4ad" href="http://localhost:8776/labs/home-lines-mockups.html">open it here</a></div>
+</nav>
+<div id="stage"><iframe title="Home page"></iframe></div>
+
+<!-- The real home page, with copies of its drawing code made by home-lines-make.py. Nothing in the app is changed, and nothing is saved. -->
+<script>
+const GOLD = "#f0d49a";
+const IDEAS = [
+  ["Fine", "One thin line everywhere. No glow.", { on: true, main: 1.5, fine: 1.5, glow: 0, ink: GOLD }],
+  ["Medium", "One medium line everywhere. No glow.", { on: true, main: 2.3, fine: 2.3, glow: 0, ink: GOLD }],
+  ["Medium, soft light", "One medium line, and the same faint light round all three.", { on: true, main: 2, fine: 2, glow: 1, ink: GOLD }],
+  ["Bold", "One strong line everywhere. No glow.", { on: true, main: 3.4, fine: 3.4, glow: 0, ink: GOLD }],
+  ["Strong outside, fine inside", "A strong outline on the wheel, cards and bear; thin lines for what is inside.", { on: true, main: 3, fine: 1.5, glow: 0, ink: GOLD }],
+  ["Title's colour", "A medium-thin line in the pale bone of the Bearcana title.", { on: true, main: 1.9, fine: 1.9, glow: 0, ink: "#f3e6c8" }],
+  ["As now", "The app today, to compare.", { on: false }],
+];
+const asked = new URLSearchParams(location.search), $ = (n) => document.getElementById(n), frame = document.querySelector("iframe");
+let idea = +(asked.get("i") || 1) - 1; if (asked.has("bare")) document.body.className = "bare";
+window.LK = { ...IDEAS[idea][2] };
+const load = async () => {
+  let page = await fetch("../index.html", { cache: "no-store" }).then((r) => r.text());
+  const guard = `<script>window.LK = parent.LK; { const g = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { return k === "tarot-cotd" ? null : g.call(this, k); }; Storage.prototype.setItem = Storage.prototype.removeItem = () => {}; }<\/script><style>#floatDeck, #cotd, .dreambox { pointer-events: none !important; }</style>`;
+  page = page.replace(/<head>/i, () => `<head><base href="${new URL("..", location.href)}">${guard}`);
+  for (const f of ["home-three", "bear-fan"]) { if (!page.includes(`src="js/${f}.js`)) throw new Error(`${f} not found`); page = page.replace(`src="js/${f}.js`, `src="labs/home-lines-${f}.js`); }
+  const d = frame.contentDocument; d.open(); d.write(page); d.close();
+};
+const fit = () => { const W = document.documentElement.clientWidth, phone = W < 600, w = phone ? W : Math.max(1100, W), h = Math.max(620, innerHeight - $("ideas").parentNode.offsetHeight), s = W / w; frame.width = w; frame.height = h; frame.style.transform = `scale(${s})`; $("stage").style.height = `${h * s}px`; };
+const show = () => {
+  $("ideas").textContent = "";
+  IDEAS.forEach(([n], i) => { const b = document.createElement("button"); b.textContent = i < 6 ? `${i + 1}. ${n}` : n; b.setAttribute("aria-pressed", i === idea); b.onclick = () => { idea = i; Object.assign(window.LK, IDEAS[i][2]); show(); }; $("ideas").append(b); });
+  $("about").textContent = IDEAS[idea][1];
+};
+if (location.protocol.startsWith("http")) { show(); fit(); addEventListener("resize", fit); load().catch((e) => { $("about").textContent = e.message; }); }
+</script>
+</body>
+</html>

@@ -463,26 +463,25 @@ function placeCotdWords() {
   });
 }
 
-// Under the card once it's revealed: its name as a title, "Card of the day"
-// beneath it, and a small ornament. On the reveal (`appear`) the name's
-// letters come out of a soft blur one by one and the ornament draws out.
+// The words under the fan: "Card" in the letters of the names on top (as "Chart" and "Dream" are, js/home-three.js),
+// and under it "Tap to reveal", or the card's name once it's turned. On the
+// reveal (`appear`) the name's letters come out of a soft blur one by one.
 function showCotdLabel(pick, appear = false) {
-  const label = $("cotd");
-  const name = el("span", "cotd-name");
-  pick.card.name.split(" ").forEach((w, wi) => {   // (grouped by word, so a long name wraps between words)
+  const label = $("cotd"), title = el("span", "part-word", "Card");
+  label.classList.toggle("named", !!pick);
+  if (!pick) {
+    label.replaceChildren(title, el("span", "part-say", "Tap to reveal"));
+    label.setAttribute("aria-label", "Reveal card of the day");
+    return;
+  }
+  const name = el("span", "part-say cotd-name");
+  cotdName(pick).split(" ").forEach((w, wi) => {   // (grouped by word, so a long name wraps between words)
     if (wi) name.append(" ");
     const group = el("span", "rpg-word");
     [...w].forEach((ch) => group.append(el("span", "rpg-letter", ch)));
     name.append(group);
   });
-  const sub = el("span", "cotd-sub", pick.reversed ? "Card of the day · Reversed" : "Card of the day");
-  const line = el("span", "cotd-line");
-  line.append(el("i"), el("b"), el("i"));
-  // …and, under the ornament, the card's line to carry with you, floating.
-  const said = lineFor(pick.card, pick.reversed);
-  const say = said ? el("span", "cotd-say", said) : null;
-  label.replaceChildren(name, sub, line, ...(say ? [say] : []));
-  label.classList.add("named");
+  label.replaceChildren(title, name);
   label.setAttribute("aria-label", `Card of the day: ${cotdName(pick)}`);
   $("floatDeck").setAttribute("aria-label", `Card of the day: ${cotdName(pick)}`);
   if (!appear || calm) return;
@@ -490,12 +489,6 @@ function showCotdLabel(pick, appear = false) {
   letters.forEach((s, i) => s.animate(
     [{ opacity: 0, filter: "blur(4px)", transform: "translateY(5px) scale(1.25)" }, { opacity: 1, filter: "blur(0)", transform: "none" }],
     { duration: 420, delay: 100 + i * 28 + wobble(14), easing: "ease-out", fill: "both" }));
-  sub.animate([{ opacity: 0, letterSpacing: ".45em" }, { opacity: 1, letterSpacing: ".25em" }],
-    { duration: 600, delay: 200 + letters.length * 28, easing: "ease-out", fill: "both" });
-  line.animate([{ transform: "scaleX(0)", opacity: 0 }, { transform: "scaleX(1)", opacity: 1 }],
-    { duration: 600, delay: 300 + letters.length * 28, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" });
-  say?.animate([{ opacity: 0, filter: "blur(4px)", translate: "0 8px" }, { opacity: 1, filter: "blur(0)", translate: "0 0" }],
-    { duration: 1100, delay: 700 + letters.length * 28, easing: "ease-out", fill: "backwards" });
 }
 
 // ── The home deck's entrance: the cards one by one ──────
@@ -545,9 +538,7 @@ function buildFloatDeck() {
     showCotdWords(pick, false);
   } else {
     box.setAttribute("aria-label", "Reveal card of the day");
-    $("cotd").textContent = "Reveal card of the day";
-    $("cotd").classList.remove("named");
-    $("cotd").removeAttribute("aria-label");
+    showCotdLabel(null);
   }
 }
 
@@ -914,7 +905,7 @@ function dawnReveal(mid) {
   // Where the card will be once lifted (.fd-card.lift: up 6px, 1.12 times
   // as big, from its bottom edge), within the deck's box.
   const h = b.height * 1.12;
-  const cx = b.left + b.width / 2 - d.left, cy = b.top + b.height / 2 - 0.06 * b.height - 6 - d.top;
+  const cx = b.left + b.width / 2 - d.left, cy = b.top + b.height / 2 - 0.06 * b.height - 6 - d.top + (parseFloat(deck.style.getPropertyValue("--sink")) || 0);   // (--sink: js/home-three.js)
   // The light round the card: room for its glow, never more than about 1400
   // pixels across (it's soft, and a phone has to keep up).
   const S = Math.ceil(h * 4.4), k = Math.min(PX(1.5), LITE ? 1 : 1.5, 1400 / S);
@@ -1036,33 +1027,6 @@ function dawnReveal(mid) {
 // that every word is whole by the time the night is)
 const DUST = { start: DAWN_PEAK + 70, stagger: 150, crumble: 1150, wake: DAWN_PEAK + DUSK.gold[0], gather: DAWN_PEAK + DUSK.gold[0] + 550 };
 
-// The card back as a picture, and its colours sampled small (for the dust).
-let backArt = null;
-function cardBackArt() {
-  if (!backArt) backArt = new Promise((done) => {
-    const img = new Image();
-    img.onload = () => {
-      const GW = 28, GH = 49;
-      let px = null;
-      try {
-        const c = document.createElement("canvas");
-        c.width = GW; c.height = GH;
-        // (read back at once: kept off the graphics card, or the whole page
-        // waits for it, up to seconds)
-        const x = c.getContext("2d", { willReadFrequently: true });
-        x.fillStyle = "#19102d";
-        x.fillRect(0, 0, GW, GH);
-        x.drawImage(img, 0, 0, GW, GH);
-        px = x.getImageData(0, 0, GW, GH).data;
-      } catch {}
-      done({ img, px, GW, GH });
-    };
-    img.onerror = () => done({ img: null, px: null, GW: 1, GH: 1 });
-    img.src = BACK_ART;
-  });
-  return backArt;
-}
-
 function dustToWords(mid, pick, t0) {
   const deck = $("floatDeck"), TAU = Math.PI * 2;
   const clamp = (v) => Math.min(1, Math.max(0, v));
@@ -1101,8 +1065,7 @@ function dustToWords(mid, pick, t0) {
     return { el, i, start: DUST.start + (Math.abs(i - 2) - 1) * DUST.stagger, g: null, p: 0 };
   });
   const dust = [];
-  let art = null, words = null, ended = false;
-  cardBackArt().then((a) => { art = a; });
+  let words = null, ended = false;
 
   // Takes a card's place: where it is, how big and turned, and its picture.
   function capture(cd) {
@@ -1112,24 +1075,7 @@ function dustToWords(mid, pick, t0) {
     const sc = b.width / (w * Math.abs(c) + h * Math.abs(s)) || 1;
     const g = { cx: b.left + b.width / 2, cy: b.top + b.height / 2, W: w * sc, H: h * sc, c, s,
       dir: Math.sign(b.left + b.width / 2 - C0.x) || 1, ph: [r(0, TAU), r(0, TAU), r(0, TAU)] };
-    const pic = document.createElement("canvas");
-    pic.width = Math.ceil(g.W * k); pic.height = Math.ceil(g.H * k);
-    const x = pic.getContext("2d");
-    x.scale(k, k);
-    x.beginPath();
-    x.roundRect ? x.roundRect(0, 0, g.W, g.H, 5 * sc) : x.rect(0, 0, g.W, g.H);
-    x.clip();
-    x.fillStyle = "#19102d";
-    x.fillRect(0, 0, g.W, g.H);
-    if (art?.img) x.drawImage(art.img, 0, 0, g.W, g.H);
-    // the gold line round it (style.css, .cback::before)
-    const ix = 0.025 * g.W + sc / 2, iy = 0.016 * g.H + sc / 2;
-    x.strokeStyle = "#c2a067";
-    x.lineWidth = sc;
-    x.beginPath();
-    x.roundRect ? x.roundRect(ix, iy, g.W - 2 * ix, g.H - 2 * iy, 3.5 * sc) : x.rect(ix, iy, g.W - 2 * ix, g.H - 2 * iy);
-    x.stroke();
-    g.pic = pic;
+    g.pic = bearFan.picture(cd.i, g.H, k);
     g.count = Math.round(Math.min(380, Math.max(160, (g.W * g.H) / 22)) * (LITE ? 0.6 : 1));
     cd.g = g;
     cd.el.classList.add("gone");   // (the picture takes its place)
@@ -1141,12 +1087,8 @@ function dustToWords(mid, pick, t0) {
     const rag = 0.075 * g.W * (Math.sin(ly * 0.09 + g.ph[0]) + 0.6 * Math.sin(ly * 0.23 + g.ph[1]) + 0.35 * Math.sin(ly * 0.53 + g.ph[2])) / 1.95;
     return -g.dir * g.W / 2 + g.dir * (p * g.W * 1.3 - 0.15 * g.W + rag + 0.08 * g.W * (ly / g.H));
   };
-  const colourAt = (g, lx, ly) => {
-    if (!art?.px) return [40, 30, 70];
-    const fx = clamp(lx / g.W + 0.5), fy = clamp(ly / g.H + 0.5);
-    const i = (Math.min(art.GH - 1, Math.floor(fy * art.GH)) * art.GW + Math.min(art.GW - 1, Math.floor(fx * art.GW))) * 4;
-    return [art.px[i], art.px[i + 1], art.px[i + 2]];
-  };
+  // The dust is the gold of the cards' own lines, some of it paler, some dim.
+  const DUSTS = [[234, 211, 160], [255, 243, 210], [168, 128, 78]], colour = () => DUSTS[Math.floor(Math.random() * 3)];
 
   // Its pieces lift off, where the front has just passed.
   function shed(g, p0, p1) {
@@ -1159,7 +1101,7 @@ function dustToWords(mid, pick, t0) {
       const ox0 = at.x - C0.x, oy0 = at.y - C0.y, ol = Math.hypot(ox0, oy0) || 1;
       const sp = r(120, 680) * (0.5 + 0.5 * Math.random());   // (some carried far, across the screen)
       dust.push({ x: at.x, y: at.y, vx: (ox0 / ol) * sp + r(-25, 25), vy: (oy0 / ol) * sp * 0.85 - r(10, 60),
-        born: -1, size: r(0.7, 2), col: colourAt(g, lx, ly), seed: r(0, TAU), word: -1, trail: [] });   // (born: stamped on its first frame)
+        born: -1, size: r(0.7, 2), col: colour(), seed: r(0, TAU), word: -1, trail: [] });   // (born: stamped on its first frame)
     }
   }
 
@@ -1207,7 +1149,7 @@ function dustToWords(mid, pick, t0) {
     w.el.style.filter = "";
   }
 
-  const ASH = [150, 140, 196], GOLD = [255, 222, 160];
+  const ASH = [176, 150, 124], GOLD = [255, 222, 160];
   const mix = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
   let last = null;
   function finish() {
@@ -1242,7 +1184,7 @@ function dustToWords(mid, pick, t0) {
     // The cards crumbling.
     cards.forEach((cd) => {
       if (t < cd.start || cd.p >= 1) return;
-      if (!cd.g) { if (!art && t < cd.start + 250) return; capture(cd); }   // (its picture not here yet, on a slow connection: it goes as plain night blue)
+      if (!cd.g) capture(cd);
       const g = cd.g, p = smooth((t - cd.start) / DUST.crumble) * 0.6 + 0.4 * clamp((t - cd.start) / DUST.crumble);
       shed(g, cd.p, p);
       cd.p = p;
@@ -1425,13 +1367,8 @@ async function revealCardOfTheDay() {
   label.classList.add("fade");
   mid.classList.add("lift");
   if (!calm) {
-    // (While the day breaks, the deck's card backs hold their sparkle still:
-    // they're going anyway, and their animating layers under the full-screen
-    // light made the reveal stutter.)
-    $("floatDeck").classList.add("dawning");
     dustToWords(mid, pick, performance.now());
     await dawnReveal(mid);
-    setTimeout(() => $("floatDeck").classList.remove("dawning"), DAWN_END);
   }
   mid.classList.add("turned", "revealed");
   if (!calm) cardFlare(mid.querySelector(".fd-flip > .cface"), 250);

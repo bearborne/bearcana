@@ -61,37 +61,36 @@
     "M27 13C46 36 46 64 27 87M73 13C54 36 54 64 73 87M22 50L78 50",
   ].map((d) => new Path2D(d));
   function skyScene() {
-    const LINE = "#f0d49a", LIT = "#fff0cd", Q = [Math.cos(0.4), Math.sin(0.4)];   // Q: the globe is seen from a little above
-    // (the ring's glow is made once: it costs nothing while the rest turns)
+    const LINE = HOME_GOLD, Q = [Math.cos(0.4), Math.sin(0.4)];   // Q: the globe is seen from a little above
+    // (the ring's glow, only under a finger or mouse, is made once: it costs nothing while the rest turns)
     const halo = sprite(480, 480, (g) => { g.strokeStyle = LINE; g.lineWidth = 2; for (const [b, a] of [[30, 0.9], [10, 0.7]]) { g.shadowColor = `rgba(255,205,120,${a})`; g.shadowBlur = b; g.beginPath(); g.arc(240, 240, 200, 0, TAU); g.stroke(); } });
     // The sun, in the same thin gold line as the wheel and the bear: the old sign for it (a ring with a point of light in it),
     // eight open blades, the four long ones tipped with stars, and eight wavy rays between them. (in a box where the ring's radius is 100)
     const spokes = (n, off, draw) => { const all = new Path2D(); for (let i = 0; i < n; i++) all.addPath(new Path2D(draw(i)), new DOMMatrix().rotate((i + off) / n * 360)); return all; };
     const BLADES = spokes(8, 0, (i) => `M-17 -122L0 ${i % 2 ? -205 : -262}L17 -122`), WAVES = spokes(8, 0.5, () => "M0 -122C-15 -138 -13 -150 0 -162C13 -174 13 -186 0 -202");
-    // e: the ring's radius; k: how thick the wheel's own lines are
-    const drawSun = (x, X, Y, e, k, t, turned, hot) => {
-      const beat = 0.5 + 0.5 * Math.sin(t / 1900), u = e / 100, line = (path, way, w, a, size = 1) => { x.save(); x.translate(X, Y); x.rotate(way); x.scale(u * size, u * size); x.globalAlpha = a; x.lineWidth = w * k / u / size; x.stroke(path); x.restore(); };
-      stamp(x, WARM, X, Y, e * 7, e * 7, 0.55 + beat * 0.2 + hot * 0.25); x.strokeStyle = LIT; x.lineCap = x.lineJoin = "round";
-      line(WAVES, -turned * 1.5, 0.85, 0.7, 1 + 0.04 * Math.sin(t / 830) + hot * 0.08); line(BLADES, turned, 1, 0.95, 1 + hot * 0.06);
-      x.strokeStyle = LINE; x.lineWidth = 1.3 * k; x.beginPath(); x.arc(X, Y, e, 0, TAU); x.stroke();
+    // e: the ring's radius; fine: how thick the lines are
+    const drawSun = (x, X, Y, e, fine, t, turned, hot) => {
+      const beat = 0.5 + 0.5 * Math.sin(t / 1900), u = e / 100, line = (path, way, a, size = 1) => { x.save(); x.translate(X, Y); x.rotate(way); x.scale(u * size, u * size); x.globalAlpha = a; x.lineWidth = fine / u / size; x.stroke(path); x.restore(); };
+      stamp(x, WARM, X, Y, e * 7, e * 7, hot * 0.25); x.strokeStyle = LINE; x.lineCap = x.lineJoin = "round";
+      line(WAVES, -turned * 1.5, 0.7, 1 + 0.04 * Math.sin(t / 830) + hot * 0.08); line(BLADES, turned, 0.95, 1 + hot * 0.06);
+      x.strokeStyle = LINE; x.lineWidth = fine; x.beginPath(); x.arc(X, Y, e, 0, TAU); x.stroke();
       for (let i = 0; i < 4; i++) { const a = turned + i / 4 * TAU, d = e * 2.62 * (1 + hot * 0.06); spark(x, X + Math.sin(a) * d, Y - Math.cos(a) * d, e * (0.34 + 0.08 * Math.sin(t / 700 + i * 2)), 0.95); }
-      stamp(x, GLOW, X, Y, e * 2.6, e * 2.6, 0.75 + beat * 0.25); spark(x, X, Y, e * (0.95 + beat * 0.12 + hot * 0.2), 1);
+      spark(x, X, Y, e * (0.95 + beat * 0.12 + hot * 0.2), 1);
     };
     const HOOPS = [[0.35, 0], [1.2, 1.1], [1.35, 2.5]].map(([lean, off]) => ({ lx: Math.cos(lean), ly: Math.sin(lean), off })), N = 72;   // the three circles: how each leans, and where it starts
     const PL = [[3.3, 1.7, "#f0dcae"], [2.5, 1.9, "#b9c3d6"], [1.7, 2.5, "#dcb983"]];   // speed, size, colour; the last one wears a ring
     let spin = 0, turn = 0, go = 1, P = [];
     return (x, w, h, t, dt, hot) => {
-      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.475, k = Math.sqrt(R / 57), r = R * 0.63, fast = 1 + hot * 3.2;
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.475, k = Math.sqrt(R / 57), fine = homeLine(R * 2), r = R * 0.63, fast = 1 + hot * 3.2;
       spin += dt * 0.00005 * fast; turn += dt * 0.00026 * fast; go += dt * 0.001 * fast;
       const dot = (X, Y, s, a, c) => { stamp(x, GLOW, X, Y, s * 8, s * 8, a); x.globalAlpha = a; x.fillStyle = c; x.beginPath(); x.arc(X, Y, s, 0, TAU); x.fill(); x.globalAlpha = 1; };
-      stamp(x, WARM, cx, cy, R * 2.2, R * 2.2, 0.3 + hot * 0.3); stamp(x, halo, cx, cy, R * 2.4, R * 2.4, 0.7 + hot * 0.3);
-      x.strokeStyle = LINE; x.lineWidth = 1.3 * k; x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.stroke();
-      // the signs, each brighter as a planet passes
+      stamp(x, WARM, cx, cy, R * 2.2, R * 2.2, hot * 0.3); stamp(x, halo, cx, cy, R * 2.4, R * 2.4, hot * 0.3);
+      x.strokeStyle = LINE; x.lineWidth = homeLine(R * 2, true); x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.stroke();
+      // the signs, each a little bigger as a planet passes
       const from = P.map(([X, Y]) => Math.atan2(Y - cy, X - cx));
       for (let i = 0; i < 12; i++) {
         const a = -i / 12 * TAU - spin, near = Math.max(0, ...from.map((b) => 1 - Math.abs(((a - b) % TAU + TAU * 1.5) % TAU - Math.PI) / 0.45)), X = cx + Math.cos(a) * R * 0.81, Y = cy + Math.sin(a) * R * 0.81, size = R * 0.215 * (1 + near * 0.2) / 100;
-        stamp(x, GLOW, X, Y, R * 0.52, R * 0.52, near);
-        x.save(); x.translate(X, Y); x.rotate(a + Math.PI / 2); x.scale(size, size); x.translate(-50, -50); x.globalAlpha = 0.72 + near * 0.28; x.strokeStyle = LIT; x.lineCap = x.lineJoin = "round"; x.lineWidth = 1.05 * k / size; x.stroke(SIGN_LINES[i]); x.restore();
+        x.save(); x.translate(X, Y); x.rotate(a + Math.PI / 2); x.scale(size, size); x.translate(-50, -50); x.strokeStyle = LINE; x.lineCap = x.lineJoin = "round"; x.lineWidth = fine / size; x.stroke(SIGN_LINES[i]); x.restore();
       }
       // where a point on a circle stands on the screen, and how near it is (-1 to 1)
       const put = (a, o) => {
@@ -102,9 +101,9 @@
       const half = (front) => {
         x.lineCap = "butt";
         HOOPS.forEach((o, i) => {
-          x.strokeStyle = LINE; x.lineWidth = k * (front ? 1 : 0.75);   // (the circles fade out where they cross the sun)
-          for (let n = 0; n < N; n += 2) { const [X, Y, z] = put((n + 1) / N * TAU, o), clear = clamp((Math.hypot(X - cx, Y - cy) / R - 0.3) / 0.2); if (z > 0 !== front || !clear) continue; x.globalAlpha = (front ? 0.5 + 0.3 * z : 0.28) * clear; x.beginPath(); for (let m = 0; m < 3; m++) { const b = put((n + m) / N * TAU, o); x.lineTo(b[0], b[1]); } x.stroke(); }
-          x.strokeStyle = LIT; x.lineWidth = 1.6 * k;   // (the light a planet leaves behind it)
+          x.strokeStyle = LINE; x.lineWidth = fine;   // (the circles fade out where they cross the sun)
+          for (let n = 0; n < N; n += 2) { const [X, Y, z] = put((n + 1) / N * TAU, o), clear = clamp((Math.hypot(X - cx, Y - cy) / R - 0.3) / 0.2); if (z > 0 !== front || !clear) continue; x.globalAlpha = (front ? 0.85 : 0.5) * clear; x.beginPath(); for (let m = 0; m < 3; m++) { const b = put((n + m) / N * TAU, o); x.lineTo(b[0], b[1]); } x.stroke(); }
+          x.strokeStyle = LINE; x.lineWidth = fine;   // (the light a planet leaves behind it)
           for (let n = 0; n < 14; n++) { const a = put(at(i) - n * 0.085, o), b = put(at(i) - (n + 1.05) * 0.085, o); if (a[2] + b[2] > 0 !== front) continue; x.globalAlpha = (1 - n / 14) ** 1.4 * (front ? 1 : 0.6) * clamp((Math.hypot(a[0] - cx, a[1] - cy) / R - 0.2) / 0.25, 0.15); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); }
         });
         P.forEach(([X, Y, Z], i) => {
@@ -116,11 +115,11 @@
       // light joins two planets as they come into aspect
       for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) {
         const d = Math.abs(((Math.atan2(P[i][1] - cy, P[i][0] - cx) - Math.atan2(P[j][1] - cy, P[j][0] - cx)) / TAU * 360 + 900) % 360 - 180), near = 1 - Math.min(...[60, 90, 120, 180].map((a) => Math.abs(d - a))) / 13;
-        if (near <= 0) continue; x.strokeStyle = LIT; x.globalAlpha = Math.min(1, near * 1.6) * 0.85; x.lineWidth = 0.9 * k; x.beginPath(); x.moveTo(P[i][0], P[i][1]); x.lineTo(P[j][0], P[j][1]); x.stroke();
+        if (near <= 0) continue; x.strokeStyle = LINE; x.globalAlpha = Math.min(1, near * 1.6) * 0.85; x.lineWidth = fine; x.beginPath(); x.moveTo(P[i][0], P[i][1]); x.lineTo(P[j][0], P[j][1]); x.stroke();
       }
       x.globalAlpha = 1;
       // the sun, brighter under a finger or mouse
-      drawSun(x, cx, cy, R * 0.17, k, t, spin * 1.4, hot);
+      drawSun(x, cx, cy, R * 0.17, fine, t, spin * 1.4, hot);
       half(true);
     };
   }
@@ -134,8 +133,8 @@
     (g) => { g.beginPath(); g.moveTo(0, 24); g.lineTo(0, -22); g.moveTo(0, 8); g.quadraticCurveTo(12, 6, 13, -6); g.quadraticCurveTo(3, -4, 0, 8); g.moveTo(0, -3); g.quadraticCurveTo(-12, -5, -13, -17); g.quadraticCurveTo(-3, -15, 0, -3); g.stroke(); },
     (g) => { g.beginPath(); g.arc(0, 0, 22, 0, TAU); g.stroke(); g.beginPath(); for (let i = 0; i < 5; i++) { const a = i * 2 / 5 * TAU; g.lineTo(Math.sin(a) * 21, -Math.cos(a) * 21); } g.closePath(); g.stroke(); },
   ];
-  // Tarot: one star. (Its cards, one for each keyword of the card of the day, fly on their own: see "The keyword cards".)
-  const tarotStar = (x, w, h, t, dt, hot) => { const R = Math.min(w, h) * 0.475 * (wide ? 4 : 1); x.fillStyle = "#fff3d2"; starAt(x, w / 2, h / 2, R * (0.2 + hot * 0.05), R * 0.033); };
+  // Tarot: one star, on the phone's button. (Its cards, one for each keyword of the card of the day, fly on their own: see "The keyword cards".)
+  const tarotStar = (x, w, h, t, dt, hot) => { const R = Math.min(w, h) * 0.475; x.fillStyle = "#fff3d2"; starAt(x, w / 2, h / 2, R * (0.2 + hot * 0.05), R * 0.033); };
   // ── The sleeping bear, and its dreams: dots of light rise off its head into a picture made of stars, which keeps turning into the next one. ──
   const ease = (p) => { p = clamp(p); return p * p * (3 - 2 * p); };
   // The bear is drawn point by point, so its parts can move: breath, ears, eyes, nose.
@@ -143,7 +142,7 @@
   const NECK = BEAR[BEAR_HEAD].slice(18, 166), bearBody = (g, move = (a, b) => [a, b]) => { g.beginPath(); g.moveTo(800, 960); g.quadraticCurveTo(706, 800, ...move(NECK[0], NECK[1])); for (let k = 2; k < NECK.length; k += 2) g.lineTo(...move(NECK[k], NECK[k + 1])); g.quadraticCurveTo(80, 800, -14, 960); };
   const BEAR_STARS = sprite(960, 720, (g) => { g.translate(480 - 393, 360 - 690); bearBody(g); g.closePath(); g.clip(); for (let i = 0; i < 130; i++) { g.fillStyle = pale(0.12 + rnd(i + 8) * 0.45); g.beginPath(); g.arc(-40 + rnd(i) * 866, 440 + rnd(i + 90) * 560, 1 + rnd(i + 5) ** 4 * 3.6, 0, TAU); g.fill(); } });
   // What it does in its sleep, over and over, on a clock of its own (whatever its dream is doing): its ears flick, its nose sniffs, its eyes open, blink and sink shut.
-  const BEAR_GILT = "#ecc98a", IDLE = 12000, BREATH = 4200, twitch = (u, at, n = 3) => { const p = (u - at) / 0.075; return p > 0 && p < 1 ? Math.sin(p * TAU * n) * (1 - p) : 0; };
+  const BEAR_GILT = HOME_GOLD, IDLE = 12000, BREATH = 4200, twitch = (u, at, n = 3) => { const p = (u - at) / 0.075; return p > 0 && p < 1 ? Math.sin(p * TAU * n) * (1 - p) : 0; };
   function sleeper(x, X, Y, tall, t, hot) {
     const s = tall / 615, cyc = (t / BREATH) % 1, breath = cyc < 0.42 ? ease(cyc / 0.42) : 1 - ease((cyc - 0.42) / 0.58);
     const u = (t / IDLE) % 1, ears = [twitch(u, 0.05) + twitch(u, 0.74, 4), twitch(u, 0.1, 2) + twitch(u, 0.82, 4)], sniff = (twitch(u, 0.3) + twitch(u, 0.9)) * 9;
@@ -151,7 +150,7 @@
     const line = (i, move) => { const p = BEAR[i]; x.beginPath(); for (let k = 0; k < p.length; k += 2) x.lineTo(...move(p[k], p[k + 1])); };
     x.save(); x.translate(X, Y); x.rotate((breath - 0.5) * 0.035); x.translate(0, tall / 2); x.scale(s * (1 + breath * 0.022), s * (1 + breath * 0.045)); x.translate(-393, -991);
     x.fillStyle = "#120d20"; bearBody(x, ear); x.closePath(); x.fill(); x.drawImage(BEAR_STARS, 393 - 480, 690 - 360, 960, 720);
-    x.lineCap = x.lineJoin = "round"; x.strokeStyle = BEAR_GILT; x.lineWidth = 9.5; bearBody(x, ear); x.stroke(); for (const i of [0, 1]) { line(i, ear); x.stroke(); }
+    x.lineCap = x.lineJoin = "round"; x.strokeStyle = BEAR_GILT; x.lineWidth = homeLine(tall * 0.85, true) / s; bearBody(x, ear); x.stroke(); x.lineWidth = homeLine(tall * 0.85) / s; for (const i of [0, 1]) { line(i, ear); x.stroke(); }
     // the eyebrows
     for (const i of [2, 3]) { line(i, (a, b) => [a, b]); x.stroke(); }
     // The eyes are the two short lines at the top of the muzzle. Shut, each is that one line; open (sleepily now and then, and while it is touched), a small star, like the ones it dreams with.
@@ -270,13 +269,12 @@
   }
   // Dream Roarnle: the bear asleep on nothing at all. Below its chin it melts into gold dust.
   function dreamBear() {
-    let star = 1;   // (the star under the lines, on a computer: it gives way to "Save dream" once there are words)
     const dream = dreamer(), many = manyDreams(), sheet = document.createElement("canvas"), g = sheet.getContext("2d"), GRAINS = LITE ? 60 : 90;
     return (x, w, h, t, dt, hot) => {
       const cx = w / 2, R = Math.min(w, h) * 0.475 / 0.9, cy = h / 2 - R * 0.2, k = Math.sqrt(R / 57), tall = R * 1.2, Y = cy + R * 0.45 - R * 0.06 * ease(hot) + Math.sin(t / 1900) * R * 0.02;
       const at = (p) => Y + tall / 2 + (p - 991) * tall / 615, top = at(735), end = at(905);   // (at: where a height in the bear's own drawing falls here)
       const show = ROAM[2] > 0 ? clamp(ROAM[3] * 2 - 1) : 0, alone = 1 - clamp(ROAM[3] * 2); if (show > 0) many(x, cx, h / 2, h, ROAM[4], R * 0.26, at(500), k, dt, hot, show);
-      stamp(x, WARM, cx, cy + R * 0.2, R * 2.3, R * 2.1, 0.45 + hot * 0.4);
+      const warm = cy + R * 0.2; stamp(x, WARM, cx, warm, den ? Math.min(R * 2.3, ROAM[4] * 2) : R * 2.3, den ? Math.min(R * 2.1, (warm + den.T0 - den.sky) * 2) : R * 2.1, 0.45 + hot * 0.4);   // (on a computer it ends inside the bear's own part, or its cut edge shows)
       // the bear is drawn aside first, so its lower edge can be faded out (the sheet only ever grows, so touching the button doesn't remake it)
       const r = x.getTransform().a, side = w * 0.1, W = Math.ceil((w + side * 2) * r), H = Math.ceil((h + side) * r); if (sheet.width < W || sheet.height < H) { sheet.width = Math.ceil(W * 1.08); sheet.height = Math.ceil(H * 1.08); }
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, sheet.width, sheet.height); g.setTransform(r, 0, 0, r, side * r, 0); sleeper(g, cx, Y, tall, t, hot);
@@ -290,7 +288,6 @@
       }
       // its breath, a little mist each time it breathes out (drawn last, or the fading edge would take it away)
       const out = ((t / BREATH) % 1 - 0.45) / 0.55, q = tall / 615; if (out > 0) for (const d of [-1, 1]) for (let i = 0; i < 3; i++) stamp(x, GLOW, cx + d * (30 + out * (90 + i * 34)) * q, at(772 + out * (46 + i * 10)), (60 + out * 110) * q, (50 + out * 80) * q, Math.sin(out * Math.PI) * 0.75);
-      if (den) { star += ((save.disabled ? 1 : 0) - star) * Math.min(1, dt / 120); if (star > 0.01) { x.globalAlpha = clamp(star); x.fillStyle = "#fff3d2"; starAt(x, cx, den.star, 23 * (1 + 0.05 * Math.sin(t / 1300)), 3.9); x.globalAlpha = 1; } }
       if (alone > 0) dream(x, cx, cy - R * 0.6, R * 0.31 * alone, at(500), k, dt, hot);
     };
   }
@@ -513,9 +510,10 @@
   const PLANETS = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter"], ROUND = 240, WHEEL = 0.475, wheelScene = skyScene();   // (seconds to go once round; the wheel's radius in the box it is drawn in)
   const planets = make("div", "planets"), orbiting = PLANETS.map((name) => { const n = make("div", "planet", "", planets); n.append(el("b", "", name), el("small")); return n; });
   const wheel = make("button", "wheel", "", planets), wheelC = make("canvas", "", "", wheel); wheel.setAttribute("aria-label", "Open Astrology");
-  const day = make("div", "chart-day"), dayDate = (day.append(el("b", "", "Chart of the day"), el("small")), day.lastChild);
+  const day = make("div", "chart-day"), daySun = (day.append(el("b", "part-word", "Chart"), el("small", "part-say")), day.lastChild);
   const openTarot = make("button", "star-btn", "Open Tarot");
-  const box = make("div", "dreambox"), night = make("b", "", "Last night", box), nightDate = make("small", "", "", box), text = make("textarea", "", "", box), row = make("div", "dream-row", "", box), save = make("button", "star-btn", "Save dream", row), allDreams = make("button", "star-btn", "All dreams", row);
+  const box = make("div", "dreambox"), night = make("b", "part-word", "Dream", box), nightDate = make("small", "", "", box), text = make("textarea", "", "", box), row = make("div", "dream-row", "", box), save = make("button", "star-btn", "Save dream", row), allDreams = make("button", "star-btn", "All dreams", row);
+  nightDate.hidden = true;
   text.placeholder = "What did you dream?"; text.setAttribute("aria-label", "What did you dream?");
   // On a computer one thin line lies under the words. ghost: an unseen copy of the box with no height, which tells how tall the words are
   const ghost = make("textarea", "ghost", "", box), wordLine = make("div", "word-line", "", box); ghost.tabIndex = -1; ghost.readOnly = true; ghost.setAttribute("aria-hidden", "true"); wordLine.setAttribute("aria-hidden", "true");
@@ -632,7 +630,7 @@
   };
 
   // The gaps between the three buttons are even, and Tarot stands in the very middle.
-  const SMALL = 84, FSIZE = 0.95; let wides = [SMALL, SMALL, 108];
+  const SMALL = 84, FSIZE = 0.74; let wides = [SMALL, SMALL, 108];
   const stand = (w) => { const [t0, a0, d0] = wides, g = Math.min((w / 2 - t0 / 2 - Math.max(a0, d0)) - 10, 60); return [w / 2, w / 2 - t0 / 2 - g - a0 / 2, w / 2 + t0 / 2 + g + d0 / 2]; };
   // Everything that has to be measured, all at once: never while something moves.
   const measure = () => {
@@ -671,7 +669,7 @@
     const c0 = Math.min(s - 74, 178), pl = Math.min(s - 66, 170), b0 = Math.min(s * 0.74, 190) - FOOT * 0.7;
     const y0 = [HEAD + s + (s - c0 - 52) / 2 + c0 * 0.43, HEAD + (s - pl - 30) / 2 + pl / 2, h - FOOT - 80 - b0 / 2];
     const ch = clamp((room - labelH - 86) / 1.12, 90, Math.min(230, w * 0.5)), cardH = ch * 1.12, from = top + Math.max(2, (room - cardH - 76 - labelH) / 2);
-    sizeDeck(ch, w); const shown = clamp((z - 0.55) / 0.45), c1 = from + cardH / 2 + off(0);
+    sizeDeck(ch, w); deck.style.setProperty("--sink", "0px"); const shown = clamp((z - 0.55) / 0.45), c1 = from + cardH / 2 + off(0);
     const dy = lerp(y0[0], c1, z), dh = lerp(c0, cardH, z), under = dh / 2 + lerp(4, 8, z);
     field = { x: mid, y: dy, h: dh, kw: lerp(60, 70, z), box: [6 - mid, boxes[0].y + lerp(6, 14, z) - dy, mid - 6, lerp(HEAD + s * 2 - 4, c1 + cardH / 2 + 8, z) - dy], blocks: [[-0.3 * dh, -dh / 2, 0.3 * dh, dh / 2], [-lerp(noteW / 2 + 4, w, z), under, lerp(noteW / 2 + 4, w, z), under + 999]], seen: lerp(1, near(0), z) };
     putDeck(mid, dy, dh / cardH,  Math.abs(off(0) * z) < h, z > 0.98 && near(0) > 0.9);
@@ -683,7 +681,7 @@
     // the pictures that go down to be the three buttons
     const m0 = [c0 * 1.06, pl, b0];
     ways.forEach((o, k) => {
-      putWay(k, lerp(mid, bar[k], z), lerp(y0[k], h - 88 - FOOT, z), lerp(m0[k], SMALL, z), lerp(1.25, FSIZE, z)); o.box.style.opacity = lerp(1, 0.62 + 0.38 * near(k), z).toFixed(3);
+      putWay(k, lerp(mid, bar[k], z), lerp(y0[k], h - 88 - FOOT, z), lerp(m0[k], SMALL, z), lerp(1.2, FSIZE, z)); o.box.style.opacity = lerp(1, 0.62 + 0.38 * near(k), z).toFixed(3);
       o.note.style.opacity = clamp(1 - z * 2.5).toFixed(3); o.canvas.style.opacity = k === 1 ? clamp(z * 1.6 - 0.6).toFixed(3) : "";
       o.b.setAttribute("aria-label", z < 0.5 || SLOT[k] !== Math.round(V.which) ? NAMES[k] : `Open ${NAMES[k]}`);
     });
@@ -693,29 +691,31 @@
     back.style.opacity = rail.style.opacity = bead.style.opacity = shown.toFixed(3); back.style.visibility = shown ? "" : "hidden"; rail.style.transform = `translateY(${h - BAR + 4}px)`; bead.style.transform = `translate(${(bx - 3).toFixed(2)}px,${h - BAR + 1}px) rotate(45deg)`;
   }
   function placeWide() {
-    const w = W, h = H, col = w / 3, area = h - HEAD, short = h < 560, foot = (short ? 12 : 26) + FOOT, fs = short ? 1.05 : 1.45, name = fs * 19 + 6, X = [w / 2, w / 6, w * 5 / 6];
+    const w = W, h = H, col = w / 3, area = h - HEAD, short = h < 560, foot = (short ? 12 : 26) + FOOT, fs = short ? 1.2 : 1.7, name = fs * 19 + 6, X = [w / 2, w / 6, w * 5 / 6];
     boxes = [0, 1, 2].map((k) => ({ x: SLOT[k] * col, y: HEAD, w: col, h: area }));
-    // The three names stand on one line across the top; under it each part has the same room, and its figure in the middle of that.
-    const title = HEAD + (short ? 4 : 14), top = title + name + (short ? 4 : 12), low = h - foot, room = low - top, m = short ? 34 : 62;
+    // Everything stands on shared lines across the page: the three names; the three figures (the wheel, the fan or its card, the bear), equally tall and
+    // on one middle line; and the words under them.
+    const title = HEAD + (short ? 4 : 14), top = title + name + (short ? 4 : 12), low = h - foot, room = low - top;
+    const pt = short ? 12 : Math.min(15, col / 31), words = pt * 2.7 + 14, heads = (short ? 28 : 32) + (short || nightDate.hidden ? 0 : 24), slot = short ? 48 : 72;   // (words: the room the planets' names take round the wheel)
+    const spare = room - words * 2 - 8 - slot, most = Math.min(340, (col / 2 - pt * 6.6 - 17) * 2, col * 0.6);   // (what the figures and the words under them share, and how tall a figure can be)
+    const lines = clamp(Math.floor((spare - heads - most) / 40), 1, 4), under = Math.max(heads + lines * 40, short ? 0 : labelH + 6), tall = clamp(spare - under, 72, most);
+    const from = top + words + Math.max(0, (spare - under - tall) / 2), line = from + tall / 2, write = from + tall + words + 8, end = write + under, foots = end + slot / 2;   // (foots: the middle of "Save dream")
     // (the name is the top of each button; pic: where its drawing is, and how much of it can be pressed)
     const putTop = (k, x, y, size, wide, high, from) => { const o = ways[k], st = o.b.style; putWay(k, x, title, 0, fs); o.m = size; o.at = [x, y]; o.pic = { y: y - title }; st.setProperty("--iw", `${wide.toFixed(1)}px`); st.setProperty("--ih", `${high.toFixed(1)}px`); st.setProperty("--iy", `${(from - title).toFixed(1)}px`); o.box.style.opacity = o.canvas.style.opacity = ""; o.b.setAttribute("aria-label", NAMES[k]); };
     // Astrology is one figure: the wheel with the names round it and the day under it
-    const pt = short ? 12 : Math.min(15, col / 31), cap = short ? 0 : 74, words = pt * 2.7 + 14, R = Math.max(36, Math.min(col / 2 - pt * 6.6 - 17, (room - cap) / 2 - words - 6, 170)), y1 = top + (room - cap) / 2;
-    ring(X[1], y1, R, pt); put(day, X[1], y1 + R + words + 44, 1, cap ? 1 : 0, false); putTop(1, X[1], y1, 0, 0, 0, title);
-    // Dream Roarnle is one figure: the bear, its dust falling through the words you write, the one line under them, and the star that becomes "Save dream".
+    ring(X[1], line, tall / 2, pt); put(day, X[1], write + 32, 1, short ? 0 : 1, false); putTop(1, X[1], line, 0, 0, 0, title);
+    // Dream Roarnle is one figure: the bear, its dust falling through the words you write, the one line under them, and "Save dream" once there are words.
     // S: px for each unit of the bear's own drawing (ears 383, chin 851)
-    const S = clamp(Math.min(room * 0.00062, col * 0.00085), 0.15, 0.42), md = S * 971.05, half = Math.min(col * 0.66, 360) / 2, heads = short ? 28 : 52, slot = short ? 48 : 72;
-    const lines = clamp(Math.floor((room - 532 * S - heads - slot) / 40), 1, 4), all = 532 * S + heads + lines * 40 + slot, y2 = top + Math.max(0, (room - all) / 2), T0 = y2 - 313 * S, py = (p) => T0 + (p - 69.85) * S, write = py(915), end = write + heads + lines * 40;
-    box.style.setProperty("--bh", `${lines * 40}px`); box.style.setProperty("--rows", `${Math.floor(lines * 40 / 32) * 32}px`); box.style.setProperty("--row", `${(heads + lines * 40 + slot / 2).toFixed(1)}px`); put(box, X[2], (write + end) / 2); sinkLine();
-    putTop(2, X[2], T0 + md / 2, md, 620 * S, py(905) - y2, y2);
+    const S = tall / 522, md = S * 971.05, half = Math.min(col * 0.66, 360) / 2, T0 = from - 313 * S, py = (p) => T0 + (p - 69.85) * S;
+    box.style.setProperty("--bh", `${lines * 40}px`); box.style.setProperty("--rows", `${Math.floor(lines * 40 / 32) * 32}px`); box.style.setProperty("--row", `${(foots - write).toFixed(1)}px`); put(box, X[2], write + (heads + lines * 40) / 2); sinkLine();
+    putTop(2, X[2], T0 + md / 2, md, 620 * S, tall, from);
     const V = Math.min(30, col * 0.062), mid = T0 + md / 2, keep = (a, b, side) => ({ bx: side + V, by: (b - a) / 2 + V, bc: (a + b) / 2 - mid }), sky = top - 6;
-    den = { V, half: half * 0.92, up: top + V - mid, low: end + 20 - mid, clear: [keep(py(905), end, half), keep(y2, py(830), 300 * S)], end: end - T0, star: end + slot / 2 - T0, sky, tall: h - sky, T0 };
-    // Tarot is one figure: the card of the day, its words, and the star (level with the bear's: off is how far apart they would be)
-    const ch = clamp(Math.min(h * 0.31, w * 0.18, (room - labelH - 22 - m) / 1.18), 60, 300); sizeDeck(ch, col);
-    const cardH = ch * 1.12, tall = cardH + 18 + labelH + m, from0 = Math.max(top, (top + low - tall) / 2), off = end + slot / 2 - (from0 + tall - m / 2), drop = clamp(off, 0, 24);
-    const from = clamp(from0 + clamp(off - drop, -40, 40), top, Math.max(top, low - tall - drop)), c = from + cardH / 2 + 6, words0 = c + cardH / 2 + 12, star = words0 + labelH + m / 2 + drop;
-    putDeck(X[0], c, 1, 1, true); put(label, X[0], words0 + labelH / 2); putTop(0, X[0], star, m, m, m, star - m / 2);
-    field = { x: X[0], y: c, h: cardH, kw: clamp(Math.min(cardH * 0.36, col / 2 - cardH * 0.3 - 20), 44, 78), box: [10 - col / 2, top - 6 - c, col / 2 - 10, low - c], blocks: [[-0.3 * cardH, -cardH / 2, 0.3 * cardH, cardH / 2], [-labelW / 2, cardH / 2, labelW / 2, cardH / 2 + 12 + labelH], [-50, cardH / 2, 50, low - c]], seen: 1 };
+    den = { V, half: half * 0.92, up: top + V * 1.4 - mid, low: end + 20 - mid, clear: [keep(py(905), end, half), keep(from, py(830), 300 * S)], end: end - T0, sky, tall: h - sky, T0 };
+    // Tarot is one figure: the card of the day and its words. The fan stands lower than the card that rises out of it,
+    // so that card sinks a little as it rises (--sink), and each is on the middle line.
+    const ch = tall / 1.15, cardH = ch * 1.12, sink = 6 + ch * 0.119; sizeDeck(ch, col); deck.style.setProperty("--sink", `${sink.toFixed(1)}px`);
+    putDeck(X[0], line - sink, 1, 1, true); put(label, X[0], write + labelH / 2); putTop(0, X[0], line, 0, 0, 0, title);
+    field = { x: X[0], y: line, h: cardH, kw: clamp(Math.min(cardH * 0.36, col / 2 - cardH * 0.3 - 20), 44, 78), box: [10 - col / 2, top - 6 - line, col / 2 - 10, low - line], blocks: [[-0.3 * cardH, -cardH / 2, 0.3 * cardH, cardH / 2], [-labelW / 2, write - line, labelW / 2, write - line + labelH], [-50, cardH / 2, 50, low - line]], seen: 1 };
     [openTarot, ask].forEach((n) => { n.style.visibility = "hidden"; }); [back, rail, bead].forEach((n) => { n.style.opacity = 0; n.style.visibility = "hidden"; }); mini.style.opacity = 0;
   }
   const glideTo = (big, which = V.which, then = null) => {   // (then: what to do once it's there)
@@ -729,11 +729,11 @@
     const pick = todaysCard(), named = pick && label.classList.contains("named"), key = named ? cotdName(pick) : "";
     if (key !== faceIs) {
       faceIs = key; ways[0].note.textContent = key || "Reveal card of the day"; noteW = ways[0].note.offsetWidth; setKeys(named ? pick : null); const img = named && pick.card.image;
-      mini.style.backgroundImage = `url("${img ? pick.card.image.replace(/^cards\//, "cards/small/") : BACK_ART}")`; mini.classList.toggle("reversed", !!img && pick.reversed);
+      mini.style.backgroundImage = img ? `url("${pick.card.image.replace(/^cards\//, "cards/small/")}")` : ""; mini.classList.toggle("empty", !img); mini.classList.toggle("reversed", !!img && pick.reversed);
     }
     if (label.offsetHeight !== labelH && !glide) { labelH = label.offsetHeight; labelW = label.offsetWidth; dirty = true; }
     if (Date.now() - skyAtMs > 60000) {
-      skyAtMs = Date.now(); const now = new Date(), date = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }); dayDate.textContent = date;
+      skyAtMs = Date.now(); const now = new Date(); daySun.textContent = `Sun in ${SIGNS[zodiacAt(eclipticLon("Sun", now)).sign]}`;
       PLANETS.forEach((body, i) => { const at = zodiacAt(eclipticLon(body, now)); orbiting[i].lastChild.textContent = `${at.deg}° ${SIGNS[at.sign]}`; }); if (!glide) gauge();
     }
     if (document.activeElement !== text) showDraft();
@@ -742,8 +742,8 @@
   // ── The box for the night's dream: the journal's own unfinished dream (js/dreams.js) ──
   const showDraft = () => {
     const d = DR.draft, words = d && !d.finished ? d.words : ""; if (text.value !== words) { text.value = words; sinkLine(); } save.disabled = !words.trim();
-    const date = d?.date || dayKey(), name = nightName(date), when = dayFrom(date).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-    if (night.textContent !== name) night.textContent = name; if (nightDate.textContent !== when) nightDate.textContent = when; nightDate.hidden = name === when;
+    const date = d?.date || dayKey(), when = nightName(date), last = date === dayKey();   // (the date shows only for a dream begun on an earlier night)
+    if (nightDate.textContent !== when) nightDate.textContent = when; if (nightDate.hidden !== last) { nightDate.hidden = last; dirty = true; }
     const line = words.trim() ? firstWords(words) : "What did you dream?"; if (ask.textContent !== line) ask.textContent = line;
   };
   const fetchDraft = async () => {
@@ -800,7 +800,7 @@
   const enter = (k) => {
     if (flying || !boxes) return; document.activeElement?.blur?.();
     if (calm) { openPart(k); return; }
-    starPassage.make(flyers); flying = true; const C = world(), room = k === 2 ? 1.6 : 1, side = k === 1 ? wheelR / WHEEL : ways[k].m, all = side * room, [x, y] = k === 1 ? heart : ways[k].at;   // (Astrology's is always the big wheel)
+    starPassage.make(flyers); flying = true; const C = world(), room = k === 2 ? 1.6 : 1, side = k === 1 ? wheelR / WHEEL : ways[k].m || 62, all = side * room, [x, y] = k === 1 ? heart : ways[k].at;   // (Astrology's is always the big wheel; Tarot has no drawing of its own on a computer, so its stars come out of the middle of the fan or card)
     starPassage.play({ way: k, x, y, r: side * 0.505, reach: 0.475 / room, arms: ARMS[k], ring: k === 1,
       colours: { heart: rgb01(C.heart), body: tinted(C.mid, k), edge: tinted(C.rim, k) },
       draw: (g, n) => {
@@ -880,7 +880,8 @@
       const all = m * 1.6, side = m, reach = k !== 2 ? 0 : Math.max(0, half - all / 2) * (1 - z), broad = all + reach * 2;
       Object.assign(canvas.style, { width: `${broad.toFixed(1)}px`, height: `${all.toFixed(1)}px`, left: `calc(50% - ${(broad / 2).toFixed(1)}px)`, top: `${((pic ? pic.y : m / 2) - all / 2).toFixed(1)}px` });
       const x = sized(canvas, broad, all, r); x.clearRect(0, 0, broad, all); if (gone === k) return;
-      x.save(); x.translate((broad - side) / 2, (all - side) / 2); SCENES[k](x, side, side, t, dt, hot[k]); x.restore();
+      x.save(); x.translate((broad - side) / 2, (all - side) / 2); if (!k && !wide) x.globalAlpha = clamp(z * 2 - 1);   // (on a phone the star is right behind the fan, whose cards are see-through: it shows only as the button's)
+      SCENES[k](x, side, side, t, dt, hot[k]); x.restore();
     });
     const side = wheelR / WHEEL, all = side * 1.2, x = sized(wheelC, all, all, r); x.clearRect(0, 0, all, all); if (gone === 1 || (!wide && z && Math.abs(V.which) > 0.98)) return;
     x.save(); x.translate((all - side) / 2, (all - side) / 2); wheelScene(x, side, side, t, dt, hot[1]); x.restore();
@@ -909,13 +910,13 @@
   // ── The Tarot page: the card of the day (the home screen's own, js/home.js) over the five spreads ──
   const go = (place) => {
     home.dataset.place = place; scrollTo(0, 0);
-    if (place !== "home") { [deck, label].forEach((n) => ["transform", "transform-origin", "opacity", "visibility", "pointer-events", "width", "--ch", "--words"].forEach((p) => n.style.removeProperty(p))); deckAt.ch = 0; home.style.height = ""; home.classList.remove("three-wide", "three-short"); }
+    if (place !== "home") { [deck, label].forEach((n) => ["transform", "transform-origin", "opacity", "visibility", "pointer-events", "width", "--ch", "--words", "--sink"].forEach((p) => n.style.removeProperty(p))); deckAt.ch = 0; home.style.height = ""; home.classList.remove("three-wide", "three-short"); }
     else { measure(); lookedAt = skyAtT = -1e9; }
     dispatchEvent(new Event("resize")); placeCotdWords();
   };
   $("tarotBack").addEventListener("click", () => go("home"));
   galaxySky.now = () => ({ W: world() });   // (the other pages' skies take its colours, js/galaxy-sky.js)
   galaxySky.home = () => !!skies && !skies.failed;   // (this page has its own sky, so the plain stars rest)
-  addEventListener("resize", () => { W = 0; measure(); }); document.fonts.ready.then(measure); document.fonts.load('1em "Julius Sans One"', "BEARCN").then(measure, () => {}); [300, 1500].forEach((n) => setTimeout(measure, n));
+  addEventListener("resize", () => { W = 0; measure(); }); document.fonts.ready.then(measure); [["Julius Sans One", "BEARCN"], ["Cinzel", "DREAM"]].forEach(([f, t]) => document.fonts.load(`1em "${f}"`, t).then(measure, () => {})); [300, 1500].forEach((n) => setTimeout(measure, n));
   measure(); requestAnimationFrame(tick);
 })();

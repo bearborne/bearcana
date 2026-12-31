@@ -153,8 +153,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
    constellations) freezes as it is, so nothing on it is painted again while
    the card turns in 3D, and it goes once the back faces away. (It kept
    animating through the turn, and on every turned card after, unseen:
-   the reveal stuttered.) Same for the card of the day. */
-.tcard.flipped .cback > .glim, .fd-card.turned .cback > .glim { visibility: hidden; transition: visibility 0s .3s; }
+   the reveal stuttered.) */
+.tcard.flipped .cback > .glim { visibility: hidden; transition: visibility 0s .3s; }
 .tcard .placeholder { font-size: clamp(.62rem, 2.6vw, .9rem); }
 
 /* Hovering a turned card: it rises a little and hums with golden energy. */
@@ -263,7 +263,7 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
   transition: transform .6s cubic-bezier(.3,.7,.3,1);
   cursor: pointer;   /* (only the cards answer a tap, not the space round them) */
 }
-.fd-card.lift { transform: translateY(-6px) scale(1.12); transform-origin: 50% 100%; z-index: 2; }
+.fd-card.lift { transform: translateY(calc(var(--sink, 0px) - 6px)) scale(1.12); transform-origin: 50% 100%; z-index: 2; }
 /* The bob slides each card up and down on the graphics card, so nothing is
    redrawn while it floats (the card backs hold a lot: the bear drawing,
    masks, dust). A sliding layer is drawn upright and then turned as a
@@ -303,6 +303,12 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 .fd-flip > .cface { transform: rotateY(180deg); border-radius: 5px; overflow: hidden; }
 .fd-flip > .cface.reversed { transform: rotateY(180deg) rotate(180deg); }
 .fd-flip > .cback { border-radius: 5px; }
+/* The backs of the fan are drawn all together (js/bear-fan.js); a card's own
+   back, the same thin line, shows only as it turns. */
+.fd-card .cback { background: none; border: var(--line, 2px) solid #f0d49a; box-shadow: none; visibility: hidden; }
+.fd-card .cback::before { content: none; }
+.fd-card.turned .cback { visibility: visible; }
+.bear-fan { position: absolute; z-index: 1; max-width: none; pointer-events: none; }
 /* Until a card turns, its flip box stays flat: a tilted 3D layer is drawn
    soft, which blurred the backs of the fan. */
 .fd-card:not(.turned) .fd-flip { transform-style: flat; }
@@ -365,13 +371,12 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
    its place and glows; the others draw back, a touch smaller. Once the card
    of the day is revealed, only it answers the pointer; the rest stay still. */
 .float-deck:has(.fd-card.revealed) .fd-card:not(.revealed) { pointer-events: none; }
-.fd-flip > .cback, .fd-flip > .cface { transition: box-shadow .35s ease; }
+.fd-flip > .cface { transition: box-shadow .35s ease; }
 @media (hover: hover) {
   .float-deck:not(:has(.revealed)):has(.fd-card:hover) .fd-card:not(:hover):not(.lift) { transform: rotate(var(--a)) scale(.94); }
   /* (it keeps its place in the fan: lifted a little, not brought over the others) */
   .fd-card:not(.lift):hover { transform: rotate(var(--a)) translateY(-8px); }
-  .fd-card.lift:hover { transform: translateY(-10px) scale(1.15); }
-  .fd-card:hover .fd-flip > .cback { box-shadow: 0 4px 12px rgba(0, 0, 0, .45), 0 0 16px 3px rgba(255, 214, 130, .45); }
+  .fd-card.lift:hover { transform: translateY(calc(var(--sink, 0px) - 10px)) scale(1.15); }
   .fd-card.revealed:hover .fd-flip > .cface { box-shadow: 0 0 20px 5px rgba(255, 214, 130, .7); }
 }
 /* The card of the day's keywords, hovering around it */
@@ -415,47 +420,12 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 /* (before the reveal, clear of the fan's outer cards, whose corners reach
    below the box; once revealed they're gone, and the title sits up close) */
 .cotd:not(.named) { margin-top: 24px; }
-/* Once revealed: the card's name as its title, "Card of the day" beneath,
-   and a small ornament. Its gold turns towards ink while the reveal's day
-   is behind it (--day, see dawnReveal), so it reads on the bright sky. */
-.cotd.named { display: grid; justify-items: center; gap: 1px; font-style: normal; letter-spacing: 0; padding: 2px 12px 4px; }
-.cotd-name {
-  font-size: clamp(1.05rem, 4.6vw, 1.3rem);
-  line-height: 1.15;
-  letter-spacing: .05em;
-  color: color-mix(in srgb, #f3dfae calc(100% - var(--day, 0) * 100%), #14244a);
-  text-shadow:
-    0 0 5px rgba(255, 214, 140, calc(.45 * (1 - var(--day, 0)))),
-    0 0 14px rgba(201, 169, 110, calc(.35 * (1 - var(--day, 0)))),
-    0 1px 2px rgba(0, 0, 0, calc(.9 * (1 - var(--day, 0)))),
-    0 0 calc(var(--day, 0) * 7px) rgba(255, 255, 255, calc(var(--day, 0) * .7));
-}
-.cotd-sub {
-  font-size: .6rem;
-  letter-spacing: .25em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--gold) calc(100% - var(--day, 0) * 100%), #2a3d66);
-  text-shadow: 0 0 calc(var(--day, 0) * 6px) rgba(255, 255, 255, calc(var(--day, 0) * .6));
-  opacity: .85;
-}
-.cotd-line { display: flex; align-items: center; justify-content: center; gap: 6px; width: 9rem; margin-top: 3px; }
-.cotd-line i { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, rgba(201, 169, 110, .8) calc(100% - var(--day, 0) * 100%), rgba(20, 36, 74, .7))); }
-.cotd-line i:last-child { transform: scaleX(-1); }
-.cotd-line b { width: 4px; height: 4px; transform: rotate(45deg); background: color-mix(in srgb, var(--gold) calc(100% - var(--day, 0) * 100%), #14244a); }
-/* The card's line to carry with you, floating gently under the ornament */
-.cotd-say {
-  max-width: min(19rem, 86vw);
-  margin-top: 6px;
-  font-size: .9rem;
-  font-style: italic;
-  line-height: 1.3;
-  text-align: center;
-  text-wrap: balance;
-  color: color-mix(in srgb, #f3dfae calc(100% - var(--day, 0) * 100%), #14244a);
-  text-shadow: 0 0 8px rgba(255, 214, 130, calc(.35 * (1 - var(--day, 0)))), 0 1px 2px rgba(0, 0, 0, calc(.85 * (1 - var(--day, 0))));
-  opacity: .9;
-  animation: cotd-float 5s ease-in-out infinite;
-}
+.cotd.named { font-style: normal; letter-spacing: 0; }
+/* The words under the home page's three figures, all alike: one word in the letters of the three names on top (.way-name), and under it today's answer.
+   Under the card they turn towards ink while the reveal's day is behind them (--day, see dawnReveal). */
+.part-word, .part-say { display: block; color: color-mix(in srgb, var(--pale) calc(100% - var(--day, 0) * 100%), #14244a); text-shadow: 0 0 6px rgba(8, 6, 13, calc(1 - var(--day, 0))), 0 1px 3px rgba(0, 0, 0, calc(1 - var(--day, 0))), 0 0 calc(var(--day, 0) * 7px) rgba(255, 255, 255, calc(var(--day, 0) * .7)); }
+.part-word { --pale: #f3e6c8; margin-right: -.16em; font: 400 1.35rem/32px "Cinzel", var(--serif); letter-spacing: .16em; text-transform: uppercase; }
+.part-say { --pale: #e4d6b6; font: italic 1.05rem/32px var(--read); letter-spacing: 0; }
 @keyframes cotd-float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-4px); }
@@ -479,7 +449,7 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
 @media (prefers-reduced-motion: reduce) {
   .fd-bob { animation: none; }
   .fd-card, .fd-flip, .cotd { transition: none; }
-  .fd-word, .cotd-say { animation: none !important; }
+  .fd-word { animation: none !important; }
 }
 
 .spread-list {
@@ -3375,21 +3345,22 @@ html:not(.back-ready) .doors { opacity: 0; }
 .door:focus-visible { outline: 1px solid var(--gold); outline-offset: 6px; }
 .door i { display: block; width: var(--m); height: var(--m); margin: 0 auto; }
 .door canvas { position: absolute; pointer-events: none; }
+.three-wide .way-name { --gap: .16em; }
 /* on a computer the name is on top, and what can be pressed of the drawing hangs under it (js/home-three.js, placeWide) */
 .three-wide .door i { position: absolute; left: 50%; top: var(--iy); width: var(--iw); height: var(--ih); transform: translateX(-50%); }
-.way-name { display: block; position: relative; font: var(--fs)/1.2 "IM Fell English SC", var(--serif); letter-spacing: .03em; color: #e6ca90; text-shadow: 0 0 6px #08060d, 0 0 14px #08060d, 0 1px 2px #08060d; white-space: nowrap; }
+.way-name { display: block; position: relative; font: 400 var(--fs)/1.2 "Cinzel", var(--serif); letter-spacing: var(--gap, .04em); margin-right: calc(var(--gap, .04em) * -1); text-transform: uppercase; color: #f3e6c8; text-shadow: 0 0 6px #08060d, 0 0 14px #08060d, 0 1px 2px #08060d; white-space: nowrap; }
 .way-note { position: absolute; left: 50%; top: calc(var(--m) + var(--drop, 0px)); transform: translateX(-50%); white-space: nowrap; font: .86rem/1.3 var(--read); color: #d6c9ae; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
 .way:not(.way-0) .way-note, .three-wide .way-note { display: none; }
 /* the card of the day's name comes first, right under its card, then "Tarot" */
 #home:not(.three-wide) .way-0 .way-name { transform: translateY(calc(var(--under, 1) * (1.1rem + var(--drop, 0px)))); }
 .mini { position: absolute; left: 50%; top: calc(var(--m) / 2); aspect-ratio: 54 / 92; transform: translate(-50%, -50%); border-radius: 3px; background: #19102d center / cover; box-shadow: 0 0 10px 1px rgba(255, 214, 130, .45); opacity: 0; }
+.mini.empty { background: none; border: 1.8px solid #f0d49a; box-shadow: none; }   /* (not revealed yet: a see-through card, with the Tarot star in it) */
 .mini.reversed { transform: translate(-50%, -50%) rotate(180deg); }   /* (not `rotate`: that turns the centring round too, and throws it off its place) */
 /* the deck and its words, put in place whole */
 #home[data-place=home] > .float-deck { position: absolute; z-index: 2; left: 0; top: 0; margin: 0; }
-#home[data-place=home] > .cotd { position: absolute; z-index: 2; left: 0; top: 0; margin: 0; width: max-content; max-width: min(100%, 33rem); }
+#home[data-place=home] > .cotd { position: absolute; z-index: 2; left: 0; top: 0; margin: 0; padding-block: 0; width: max-content; max-width: min(100%, 33rem); }
 #home[data-place=home] > .cotd:not(.named) { translate: 0 12px; }   /* (clear of the fan's low corners) */
-.three-wide > .cotd { max-width: 32vw !important; }
-.three-short .cotd :is(.cotd-say, .cotd-line) { display: none; }
+.three-wide > .cotd { max-width: 32vw !important; translate: none !important; }
 /* its keywords fly round it on small cards instead (js/home-three.js, "The keyword cards") */
 #home[data-place=home] .fd-words { display: none; }
 .key-cards { z-index: 1; width: 0; height: 0; pointer-events: none; font-style: italic; }
@@ -3409,8 +3380,7 @@ html:not(.back-ready) .doors { opacity: 0; }
 .wheel canvas { position: absolute; left: 50%; top: 50%; width: calc(var(--wr) * 2.5264); height: calc(var(--wr) * 2.5264); max-width: none; transform: translate(-50%, -50%); pointer-events: none; }   /* (1.2 / .475: js/home-three.js, drawWays) */
 .wheel:focus-visible { outline: 1px solid var(--gold); outline-offset: 5px; }
 .chart-day { z-index: 2; width: max-content; text-align: center; }
-.chart-day b, .dreambox b { display: block; font: 400 1.25rem/1.2 var(--serif); letter-spacing: .05em; color: #f3dfae; text-shadow: 0 0 14px rgba(201, 169, 110, .4), 0 1px 3px #000; }
-.chart-day small, .dreambox small { display: block; margin-top: 3px; font: .92rem/1.35 var(--read); color: #d6c9ae; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.dreambox small { display: block; margin-top: 3px; font: .92rem/1.35 var(--read); color: #d6c9ae; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
 /* the box for the night's dream; on a phone's first view, one line that opens it */
 .dreambox { z-index: 2; width: min(19.5rem, 88vw); text-align: center; }
 .three-wide .dreambox { width: min(22vw, 360px); }
@@ -3420,10 +3390,11 @@ html:not(.back-ready) .doors { opacity: 0; }
 .dreambox textarea::placeholder { color: #b9af9a; font-style: italic; opacity: 1; }
 .dream-row { display: flex; justify-content: center; gap: 10px; }
 .three-wide .dream-row .star-btn:last-child { display: none; }
-/* on a computer: no box, only one thin gold line under the words, which sinks a step with each new row (sinkLine in js/home-three.js); "Save dream" comes in place of the star once there are words */
-.three-wide .dreambox b { height: 28px; }
+/* on a computer: no box, only one thin gold line under the words, which sinks a step with each new row (sinkLine in js/home-three.js); "Save dream" comes under it once there are words */
+.three-short .dreambox b { line-height: 28px; }
 .three-wide .dreambox small { height: 24px; margin: 0; }
-.three-wide .dreambox small[hidden] { display: block; visibility: hidden; }
+.dreambox small[hidden] { display: none; }
+.three-wide .dreambox textarea::placeholder { color: #e4d6b6; }
 .three-wide .dreambox textarea, .three-wide .dreambox textarea:focus { height: var(--rows, var(--bh)); margin: 0 0 calc(var(--bh) - var(--rows, var(--bh))); padding: 0 6%; border: 0; border-radius: 0; box-shadow: none; background: none; caret-color: #f3dfae; line-height: 32px; text-align: center; text-shadow: 0 1px 3px #000, 0 0 10px #08060d; scrollbar-width: none;
 }
 .three-wide .dreambox textarea.ghost { position: absolute; left: 0; top: 0; height: 0; visibility: hidden; pointer-events: none; }

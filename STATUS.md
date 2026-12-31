@@ -1,7 +1,17 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-31: computer's home page: the two stars at the bottom (under Card and Dream) are gone; "Save dream" still comes there once there are words, and Tarot opens from its name. Phone unchanged. Checked on the PC. Cache tarot-v251, committed, not pushed.**
+
+**2026-12-31: home page: the wheel, the fan and the bear share one gold and two lines: strong round the outside, fine inside, no glow round the wheel (`homeLine` and `HOME_GOLD` in `js/bear-fan.js`, used by `js/home-three.js`; picked from `labs/home-lines-mockups.html`, 5). Checked in computer and phone size on the PC, and through a reveal; not on a phone. Cache tarot-v250, committed, not pushed.**
+
+**2026-12-31: home page: the words under the three figures look alike: Chart, Card and Dream, today's answer in italics under each (`.part-word` and `.part-say` in `style.css`, `showCotdLabel` in `js/home.js`; picked from `labs/home-words-mockups.html`, 5). The dates and the card's saying are gone from there; a dream begun on an earlier night still shows its date. The three names on top (`.way-name`) are a size larger, and they and Chart, Card and Dream are in Cinzel capitals (picked from `labs/home-names-mockups.html`, 2, and `labs/home-fonts-mockups.html`, 3); the title keeps its own letters. Checked in phone and computer size on the PC; not on a phone. Cache tarot-v249, committed, not pushed.**
+
+**2026-12-31: computer's home page: the wheel, the fan (or its card) and the bear are equally tall on one middle line, the words under them start on one line, and the stars are level (`placeWide` in `js/home-three.js`; `--sink` moves the revealed card onto the line). Checked in six window sizes on the PC. Phone layout unchanged. Cache tarot-v248, committed, not pushed.**
+
 **2026-12-31: computer's home page: the four lines under the dream are now one thin gold line under the words, sinking a step with each new row (`sinkLine` in `js/home-three.js`; picked from `labs/dream-writing-mockups.html`, 2). Phone layout unchanged. Checked in four window sizes on the PC. Cache tarot-v248, committed, not pushed.**
+
+**2026-12-31: the card of the day's fan is five see-through cards, one thin gold line each, with the seven stars of the Great Bear joined across them (`js/bear-fan.js`; picked from `labs/card-back-clear-mockups.html`, 4). At the reveal the thread lets go and the cards go to gold dust. On the phone the unrevealed Tarot button is a small see-through card with a star. Checked in phone and computer size on the PC; not on a phone. Cache tarot-v249, committed, not pushed.**
 
 **2026-12-30: two phone fixes on the home page after the reveal: the rest of the fan always goes, even if the card back's picture is slow to load (`dustToWords` in `js/home.js`); a reversed card of the day's small picture stands on the Tarot button instead of below it (`.mini.reversed` in `style.css`). Checked in phone size on the PC; not on a phone. Cache tarot-v247, committed and pushed.**
 

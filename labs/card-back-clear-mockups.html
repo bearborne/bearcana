@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card of the day: see-through card backs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Literata&display=swap">
+<style>
+  body { margin: 0; background: #15131c; color: #d6c9ae; font: 16px/1.4 "Literata", Georgia, serif; }
+  nav { padding: 8px 10px; border-bottom: 1px solid rgba(201,169,110,.3); display: grid; gap: 4px; justify-content: center; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; }
+  button { min-height: 40px; background: none; border: 0; border-bottom: 1px solid transparent; padding: 2px; color: #a8977a; font: inherit; cursor: pointer; }
+  button[aria-pressed=true] { color: #f6e4ad; border-color: #c9a96e; }
+  #ideas button { font: 1.1rem "IM Fell English SC", serif; }
+  #about { text-align: center; min-height: 1.4em; }
+  #stage { margin: 12px auto; overflow: hidden; }
+  iframe { border: 0; display: block; transform-origin: 0 0; background: #000; }
+  .bare nav { display: none; } .bare #stage { margin: 0; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="row" id="ideas"></div>
+  <div id="about">This page only works through the local server: <a style="color:#f6e4ad" href="http://localhost:8776/labs/card-back-clear-mockups.html">open it here</a></div>
+  <div class="row" id="sizes"></div>
+</nav>
+<div id="stage"><iframe title="Home page"></iframe></div>
+
+<!-- The real home page, with its card backs hidden and these drawn in their place. Nothing in the app is changed, and nothing is saved. -->
+<script>
+const IDEAS = [
+  ["One star", "A thin line and one small star, like the cards that fly round the card of the day."],
+  ["Passing light", "Empty cards. A light slips round one edge, then the next."],
+  ["Open corners", "Only the corners are drawn. The sides fade into the sky."],
+  ["The Great Bear", "The seven stars of the Bear, lying across all five cards."],
+  ["Five moons", "One thin moon a card: it grows, is full, and wanes."],
+  ["Glass", "No outline. Clear panes that catch a little light at the top."],
+  ["As now", "The cards in the app today, to compare."],
+];
+const asked = new URLSearchParams(location.search), $ = (n) => document.getElementById(n);
+let idea = +(asked.get("i") || 1) - 1, view = asked.get("v") || (innerWidth < 700 ? "phone" : "wide");
+if (asked.has("bare")) document.body.className = "bare";
+const frame = document.querySelector("iframe"), TAU = Math.PI * 2, q = Math.PI / 2, HW = 0.5 * 54 / 92;
+
+// ── One card: 1 tall, its middle at 0, 0 ──
+const arc = (X, Y, r, a, b, n = 6) => Array.from({ length: n + 1 }, (_, i) => { const t = a + (b - a) * i / n; return [X + Math.cos(t) * r, Y + Math.sin(t) * r]; });
+const R = 0.028, corner = [[-1, -1, 2], [1, -1, 3], [1, 1, 0], [-1, 1, 1]].map(([x, y, k]) => arc(x * (HW - R), y * (0.5 - R), R, k * q, (k + 1) * q));
+const EDGE = [...corner.flat(), corner[0][0]];
+const ALONG = []; for (let i = 1; i < EDGE.length; i++) { const [a, b] = [EDGE[i - 1], EDGE[i]], d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(d / 0.012)); for (let j = 0; j < n; j++) ALONG.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); }
+const GOLD = "#ead3a0", PALE = "#fff3d2", ANGLES = [-22, -11, 0, 11, 22];
+const path = (x, pts, H) => { x.beginPath(); for (const [u, v] of pts) x.lineTo(u * H, v * H); };
+const star = (x, X, Y, r) => { x.beginPath(); for (let i = 0; i < 8; i++) { const k = i % 2 ? r * 0.17 : r; x.lineTo(X + Math.sin(i * q / 2) * k, Y - Math.cos(i * q / 2) * k); } x.fillStyle = PALE; x.fill(); };
+const hollow = (x, H) => { path(x, EDGE, H); x.save(); x.globalAlpha = 1; x.globalCompositeOperation = "destination-out"; x.fill(); x.restore(); };   // (hides the lines of the cards behind; the sky still shows)
+const outline = (x, H, a) => { path(x, EDGE, H); x.strokeStyle = GOLD; x.globalAlpha = a; x.stroke(); x.globalAlpha = 1; };
+const twinkle = (T, i) => 0.72 + 0.28 * Math.sin(T * 0.9 + i * 1.9);
+// The Bear's stars: where each lies in the fan (card heights, from the middle card's middle), and the card that carries it.
+const BEAR = [[-0.71, -0.16, 0], [-0.47, -0.29, 1], [-0.27, -0.21, 2], [-0.02, -0.14, 3], [0.05, 0.14, 4], [0.45, 0.17, 4], [0.52, -0.16, 4]];
+const LINKS = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]];
+
+const LOOKS = [
+  (x, H, i, T) => { hollow(x, H); outline(x, H, 0.9); x.globalAlpha = twinkle(T, i); star(x, (-HW + 0.1) * H, (-0.5 + 0.11) * H, 0.055 * H); x.globalAlpha = 1; },
+  (x, H, i, T) => {
+    hollow(x, H); outline(x, H, 0.55);
+    const each = 2.6, all = each * 5 + 1.5, t = ((T - i * each) % all + all) % all / (each * 1.5); if (t > 1) return;
+    const n = ALONG.length, head = t * n * 1.0, len = n * 0.2, fade = Math.sin(Math.PI * t) ** 0.6; x.strokeStyle = PALE;
+    for (let k = 0; k < len; k++) { const j = Math.floor(head - k + n * 2), a = ALONG[j % n], b = ALONG[(j + 1) % n]; x.globalAlpha = fade * (1 - k / len) ** 1.6; x.beginPath(); x.moveTo(a[0] * H, a[1] * H); x.lineTo(b[0] * H, b[1] * H); x.stroke(); }
+    x.globalAlpha = fade; const h = ALONG[Math.floor(head) % n]; star(x, h[0] * H, h[1] * H, 0.03 * H); x.globalAlpha = 1;
+  },
+  (x, H, i, T) => {
+    hollow(x, H); const reach = 0.17 + 0.035 * Math.sin(T * 0.6 - i * 0.9);
+    corner.forEach((c, k) => {
+      const [sx, sy] = [[-1, -1], [1, -1], [1, 1], [-1, 1]][k], X = sx * HW, Y = sy * 0.5;
+      const g = x.createRadialGradient(X * H, Y * H, 0, X * H, Y * H, reach * H); g.addColorStop(0, "rgba(246,228,173,1)"); g.addColorStop(0.35, "rgba(234,211,160,.85)"); g.addColorStop(1, "rgba(234,211,160,0)");
+      x.strokeStyle = g; path(x, [...(k % 2 ? [[X - sx * reach, Y]] : [[X, Y - sy * reach]]), ...c, ...(k % 2 ? [[X, Y - sy * reach]] : [[X - sx * reach, Y]])], H); x.stroke();
+    });
+  },
+  (x, H, i) => { hollow(x, H); outline(x, H, 0.6); },
+  (x, H, i, T) => {
+    hollow(x, H); outline(x, H, 0.75);
+    const r = 0.062 * H, X = (-HW + 0.115) * H, Y = (-0.5 + 0.125) * H, lit = [0.22, 0.5, 1, 0.5, 0.22][i], side = i < 3 ? 1 : -1;
+    x.strokeStyle = PALE; x.fillStyle = PALE; x.globalAlpha = 0.95;
+    x.beginPath(); x.arc(X, Y, r, -q, q, side < 0);
+    if (lit === 1) x.arc(X, Y, r, q, q + Math.PI); else x.ellipse(X, Y, Math.abs(1 - 2 * lit) * r, r, 0, q, -q, side > 0);
+    x.stroke(); x.globalAlpha = 1;
+  },
+  (x, H, i, T) => {
+    path(x, EDGE, H); const g = x.createLinearGradient(-HW * H, -0.5 * H, HW * H * 0.6, 0.5 * H), s = 0.03 * Math.sin(T * 0.6 - i * 0.8);
+    g.addColorStop(0, `rgba(255,240,214,${0.17 + s})`); g.addColorStop(0.45, "rgba(255,240,214,.055)"); g.addColorStop(1, "rgba(255,240,214,.075)"); x.fillStyle = g; x.fill();
+    const e = x.createLinearGradient(-HW * H, -0.5 * H, HW * H, -0.1 * H); e.addColorStop(0, `rgba(255,243,210,${0.85 + s * 4})`); e.addColorStop(0.55, "rgba(255,243,210,.35)"); e.addColorStop(1, "rgba(255,243,210,0)");
+    x.strokeStyle = e; x.stroke();
+  },
+];
+
+// ── The fan ──
+const lift = [0, 0, 0, 0, 0]; let over = -1;
+function drawFan(cv, deck, T, dt) {
+  const win = frame.contentWindow, H = parseFloat(win.getComputedStyle(deck.children[2]).height), W = deck.clientWidth, D = deck.clientHeight; if (!H || !W) return;
+  const pad = Math.ceil(H * 0.8), r = Math.min(3, win.devicePixelRatio * 1.5), cw = Math.round((W + pad * 2) * r), ch = Math.round((D + pad * 2) * r);
+  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; cv.style.cssText = `position:absolute;left:${-pad}px;top:${-pad}px;width:${W + pad * 2}px;height:${D + pad * 2}px;max-width:none;pointer-events:none;z-index:3`; }
+  const x = cv.getContext("2d"), cx = pad + W / 2, cy = pad + D - 8 - H / 2; x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, W + pad * 2, D + pad * 2); x.lineWidth = 1.1; x.lineJoin = x.lineCap = "round";
+  const bob = (i) => -3 + 3 * Math.sin(T * (1.75 + 0.13 * (i % 3)) + i * 0.9);
+  ANGLES.forEach((a, i) => {
+    lift[i] += ((over === i ? 1 : 0) - lift[i]) * Math.min(1, dt * 7);
+    x.save(); x.translate(cx, cy + bob(i) + H); x.rotate(a * Math.PI / 180); x.translate(0, -H - lift[i] * 9);
+    LOOKS[idea](x, H, i, T);
+    x.restore();
+  });
+  if (idea === 3) {
+    const at = BEAR.map(([u, v, i]) => [cx + u * H, cy + v * H + bob(i) - lift[i] * 9]);
+    x.strokeStyle = GOLD; x.globalAlpha = 0.5; x.lineWidth = 0.9;
+    for (const [a, b] of LINKS) { const [p, s] = [at[a], at[b]], d = Math.hypot(s[0] - p[0], s[1] - p[1]), k = 0.052 * H / d; x.beginPath(); x.moveTo(p[0] + (s[0] - p[0]) * k, p[1] + (s[1] - p[1]) * k); x.lineTo(s[0] - (s[0] - p[0]) * k, s[1] - (s[1] - p[1]) * k); x.stroke(); }
+    at.forEach(([X, Y], i) => { x.globalAlpha = twinkle(T, i); star(x, X, Y, (i === 3 ? 0.036 : 0.047) * H); }); x.globalAlpha = 1;
+  }
+}
+const load = async () => {
+  let page = await fetch("../index.html", { cache: "no-store" }).then((r) => r.text());
+  // (the card of the day is always unturned here, and nothing the page does is kept)
+  const guard = `<script>{ const g = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { return k === "tarot-cotd" ? null : g.call(this, k); }; Storage.prototype.setItem = Storage.prototype.removeItem = () => {}; }<\/script><style>.float-deck.clear .cback { visibility: hidden !important; } .float-deck.clear .cback * { visibility: hidden !important; } #floatDeck, #cotd { pointer-events: none !important; }</style>`;
+  page = page.replace(/<head>/i, () => `<head><base href="${new URL("..", location.href)}">${guard}`);
+  const d = frame.contentDocument; d.open(); d.write(page); d.close();
+  const win = frame.contentWindow, cv = d.createElement("canvas"); let last = 0;
+  d.addEventListener("pointermove", (e) => {
+    const deck = d.getElementById("floatDeck"); over = -1; if (!deck) return;
+    const b = deck.getBoundingClientRect(), H = parseFloat(win.getComputedStyle(deck.children[2]).height), k = b.width / deck.clientWidth;
+    const X = (e.clientX - b.left) / k - deck.clientWidth / 2, Y = (e.clientY - b.top) / k - (deck.clientHeight - 8 + H / 2);
+    ANGLES.forEach((a, i) => { const t = -a * Math.PI / 180, u = X * Math.cos(t) - Y * Math.sin(t), v = X * Math.sin(t) + Y * Math.cos(t) + H; if (Math.abs(u) < HW * H && Math.abs(v) < H / 2) over = i; });
+  });
+  const tick = (ms) => {
+    win.requestAnimationFrame(tick); const deck = d.getElementById("floatDeck"); if (!deck || deck.querySelectorAll(".fd-card").length < 5) return;
+    if (cv.parentNode !== deck) deck.append(cv);
+    const st = d.querySelector(".way-0 canvas"); if (st) { const b = st.getBoundingClientRect(), f = deck.children[2].getBoundingClientRect(), y = b.top + b.height / 2; st.style.visibility = idea < 6 && y > f.top && y < f.bottom ? "hidden" : ""; }   // (on the phone the Tarot star stands right behind the fan, and would show through)
+    const on = idea < 6; deck.classList.toggle("clear", on); cv.style.display = on ? "" : "none"; if (on) drawFan(cv, deck, ms / 1000, Math.min(0.05, (ms - last) / 1000)); last = ms;
+  };
+  win.requestAnimationFrame(tick);
+};
+const fit = () => { const [w, h] = view === "phone" ? [390, 844] : [1280, 800], s = Math.min(1, document.documentElement.clientWidth / w); frame.width = w; frame.height = h; frame.style.transform = `scale(${s})`; $("stage").style.width = `${w * s}px`; $("stage").style.height = `${h * s}px`; };
+const button = (to, text, on, press) => { const b = document.createElement("button"); b.textContent = text; b.setAttribute("aria-pressed", on); b.onclick = press; $(to).append(b); };
+const show = () => {
+  $("ideas").textContent = $("sizes").textContent = "";
+  IDEAS.forEach(([n], i) => button("ideas", i < 6 ? `${i + 1}. ${n}` : n, i === idea, () => { idea = i; show(); }));
+  [["phone", "Phone"], ["wide", "Computer"]].forEach(([v, n]) => button("sizes", n, v === view, () => { view = v; fit(); show(); }));
+  $("about").textContent = IDEAS[idea][1];
+};
+if (location.protocol.startsWith("http")) { addEventListener("resize", fit); fit(); show(); load().catch((e) => { $("about").textContent = e.message; }); }
+</script>
+</body>
+</html>
