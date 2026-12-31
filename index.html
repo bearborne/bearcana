@@ -33,6 +33,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Julius+Sans+One&text=BEARCNbearcn&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel&text=ACDEGHLMNORSTY%20&display=swap">
   <link rel="stylesheet" href="style.css">
+  <!-- How Tarot, Astrology and Dream Roarnle use a computer's wide window -->
+  <link rel="stylesheet" href="wide.css">
 </head>
 <body>
 
@@ -136,6 +138,7 @@
     </header>
     <div class="history-body">
       <!-- One quiet line about backups; tapping it opens Manage data. -->
+      <div class="hist-side">
       <button class="history-note backup-line" id="backupLine"><span id="backupText">Saved on this device only</span> · <span class="gold">Manage data</span></button>
       <div class="chips hist-tabs" id="histTabs">
         <button class="chip on" data-mode="readings" aria-pressed="true">Readings</button>
@@ -146,6 +149,7 @@
         <input type="search" id="histSearch" placeholder="Search by name, card or date"
           aria-label="Search your history" autocomplete="off" spellcheck="false">
         <button class="link small" id="histSearchClear" aria-label="Clear the search" hidden>×</button>
+      </div>
       </div>
       <div id="historyList"></div>
     </div>

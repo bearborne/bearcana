@@ -710,7 +710,7 @@
     const lines = clamp(Math.floor((spare - heads - most) / 40), 1, 4), under = Math.max(heads + lines * 40, short ? 0 : labelH + 6), tall = clamp(spare - under, 72, most);
     const from = top + words + Math.max(0, (spare - under - tall) / 2), line = from + tall / 2, write = from + tall + words + 8, end = write + under, foots = end + slot / 2;   // (foots: the middle of "Save dream")
     // (the name is the top of each button; pic: where its drawing is, and how much of it can be pressed)
-    const putTop = (k, x, y, size, wide, high, from) => { const o = ways[k], st = o.b.style; putWay(k, x, title, 0, fs); o.m = size; o.at = [x, y]; o.pic = { y: y - title }; st.setProperty("--iw", `${wide.toFixed(1)}px`); st.setProperty("--ih", `${high.toFixed(1)}px`); st.setProperty("--iy", `${(from - title).toFixed(1)}px`); o.box.style.opacity = o.canvas.style.opacity = ""; o.b.setAttribute("aria-label", NAMES[k]); };
+    const putTop = (k, x, y, size, wide, high, from) => { const o = ways[k], st = o.b.style; putWay(k, x, title, 0, fs); o.m = size; o.at = [x, y]; o.pic = { y: y - title }; st.setProperty("--iw", `${wide.toFixed(1)}px`); st.setProperty("--ih", `${high.toFixed(1)}px`); st.setProperty("--iy", `${(from - title).toFixed(1)}px`); o.box.style.opacity = ""; o.canvas.style.opacity = k === 1 ? "0" : ""; o.b.setAttribute("aria-label", NAMES[k]); };
     // Astrology is one figure: the wheel with the names round it and the day under it
     ring(X[1], line, tall / 2, pt); put(day, X[1], write + 32, 1, short ? 0 : 1, false); putTop(1, X[1], line, 0, 0, 0, title);
     // Dream Roarnle is one figure: the bear, its dust falling through the words you write, the one line under them, and "Save dream" once there are words.
@@ -882,7 +882,7 @@
     const half = wide ? Math.min(230, W / 6 - 14) : W / 2, z = wide ? 0 : V.big, r = PX(2);
     ROAM[2] = half * (1 - z); ROAM[3] = 1 - z; ROAM[4] = half;   // (how far to each side the dreams may go; as a small button they keep to themselves)
     ways.forEach(({ canvas, m }, k) => {
-      if (k === 1 && (wide || canvas.style.opacity === "0.000")) return;   // (the big wheel stands for it)
+      if (k === 1 && (wide || canvas.style.opacity === "0.000")) return;   // (the big wheel stands for it; hidden in placeWide, or a window made wider would keep the small one)
       const { pic } = ways[k];
       if (k === 2 && den) {   // (its sky is the whole section)
         const broad = W / 3 - 6, x = sized(canvas, broad, den.tall, r); Object.assign(canvas.style, { width: `${broad.toFixed(1)}px`, height: `${den.tall.toFixed(1)}px`, left: `calc(50% - ${(broad / 2).toFixed(1)}px)`, top: `${(den.sky - ways[k].at[1] + pic.y).toFixed(1)}px` });

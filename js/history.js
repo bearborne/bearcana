@@ -85,7 +85,10 @@ function renderHistory() {
     if (months.at(-1)?.key !== key) months.push({ key, t: r.t, list: [] });
     months.at(-1).list.push(r);
   });
-  if (!HIST.open.size) HIST.open.add(months[0].key);   // the newest month starts open
+  if (!HIST.open.size) {   // the newest month starts open; two calendars where they stand side by side (wide.css)
+    HIST.open.add(months[0].key);
+    if (daily && months[1] && matchMedia("(min-width: 1100px)").matches) HIST.open.add(months[1].key);
+  }
   const isOpen = (key) => searching || HIST.open.has(key);   // what's found is all shown
 
   // The strip of months, kept at the top while scrolling.

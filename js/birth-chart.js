@@ -228,7 +228,12 @@ function birthMoment(F = BIRTH.form) {
 
 // ── The chart ───────────────────────────────────────────
 function drawBirthChart(box) {
-  const C = BIRTH.chart, noTime = !C.starts;
+  const C = BIRTH.chart, noTime = !C.starts, page = box;
+  // The wheel and whose it is, then the lists: one under the other on a phone, side by side on a computer (wide.css).
+  box = el("div", "birth-side");
+  const facts = el("div", "birth-facts"), where = el("div", "birth-col"), ties = el("div", "birth-col");
+  facts.append(where, ties);
+  page.append(box, facts);
   if (loadCharts().charts.length) box.append(chartSwitcher());
   box.append(el("p", "birth-about", BIRTH.about));
   if (!BIRTH.id) {   // (a saved chart is changed from the menu under its name)
@@ -252,13 +257,14 @@ function drawBirthChart(box) {
   box.append(birthWheel(C));
   box.append(el("p", "birth-house"));
 
-  const section = (title, rows, columns = true) => {
-    const head = el("div", "sky-head");
+  const section = (into, title, rows, columns = true) => {
+    const part = el("section", "birth-part"), head = el("div", "sky-head");
     head.append(el("span", "", title));
     const list = el("div", `sky-list${columns ? "" : " one"}`);
     list.style.setProperty("--rows", Math.ceil(rows.length / 2));
     list.append(...rows);
-    box.append(head, list);
+    part.append(head, list);
+    into.append(part);
     return list;
   };
   const row = (glyph, text, right) => {
@@ -281,15 +287,15 @@ function drawBirthChart(box) {
     return r;
   };
   const get = (name) => C.points.find((p) => p.name === name);
-  section("Planets", C.points.filter((p) => !POINTS_BEYOND.includes(p.name)).map(pointRow));
-  section("Beyond the planets", POINTS_BEYOND.map(get).filter(Boolean).map(pointRow));
+  section(where, "Planets", C.points.filter((p) => !POINTS_BEYOND.includes(p.name)).map(pointRow));
+  section(where, "Beyond the planets", POINTS_BEYOND.map(get).filter(Boolean).map(pointRow));
 
   const aspectRow = (a) => row(asText(ASPECT_GLYPHS[a.name]), [a.a, it(` ${a.name} `), a.b],
     [(about1(a.a) || about1(a.b)) + placeText({ deg: Math.floor(Math.round(a.off * 60) / 60), min: Math.round(a.off * 60) % 60 })]);
   // A list that starts short, with a button for the rest.
   const folded = (title, list, first, key, label) => {
     if (!list.length) return;
-    const open = BIRTH[key], rows = section(title, (open ? list : list.slice(0, first)).map(aspectRow), false);
+    const open = BIRTH[key], rows = section(ties, title, (open ? list : list.slice(0, first)).map(aspectRow), false);
     rows.classList.add("still");
     if (open || list.length <= first) return;
     const more = el("button", "link gold birth-more", label);
@@ -303,21 +309,21 @@ function drawBirthChart(box) {
   folded("Aspects, strongest first", C.main, 6, "all", `All ${C.main.length}`);
   // The smaller ones are only a button until asked for; then title and list take its place.
   const smaller = () => {
-    const rows = section("Smaller aspects", C.small.map(aspectRow), false);
+    const rows = section(ties, "Smaller aspects", C.small.map(aspectRow), false);
     rows.classList.add("still");
-    return [rows.previousElementSibling, rows];
+    return rows.parentElement;
   };
   if (C.small.length && BIRTH.small) smaller();
   else if (C.small.length) {
     const show = el("button", "link gold birth-more", "Show smaller aspects");
     show.addEventListener("click", () => {
       BIRTH.small = true;
-      show.replaceWith(...smaller());
+      show.replaceWith(smaller());
     });
-    box.append(show);
+    ties.append(show);
   }
 
-  if (C.starts) section("Houses", C.starts.map((s, i) => {
+  if (C.starts) section(facts, "Houses", C.starts.map((s, i) => {
     const z = zodiacAt(s), inside = el("span", "birth-inside");
     C.points.filter((p) => p.house === i + 1 && !isAngle(p.name)).forEach((p) => {
       const g = el("span", "", pointGlyph(p.name));
@@ -329,7 +335,7 @@ function drawBirthChart(box) {
     return r;
   })).classList.add("still");
   if (BIRTH.house != null) birthHouse(BIRTH.house); else birthHot(BIRTH.hot);
-  if (!BIRTH.id && !BIRTH.asked) box.append(saveNudge());
+  if (!BIRTH.id && !BIRTH.asked) page.append(saveNudge());
 }
 
 // The birth wheel, turned so the Ascendant is on the left (Aries, with no birth

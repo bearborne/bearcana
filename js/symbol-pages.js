@@ -315,7 +315,7 @@ function openSymbols() {
   goDream("symbols", { find: "", group: "All" });
 }
 function renderSymbols() {
-  const page = el("div", "details-body summary-page dream-page symbol-page"), chips = el("div", "chips symbol-groups"), found = el("div");
+  const page = el("div", "details-body two-col summary-page dream-page symbol-page"), side = el("div", "col-side"), main = el("div", "symbol-all"), chips = el("div", "chips symbol-groups"), found = el("div");
   const groups = ["All", ...SYMBOL_GROUPS, ...(DREAMS.symbols.size ? ["Yours"] : [])], groupOf = (s) => s.group || "Yours";
   if (!groups.includes(DR.group)) DR.group = "All";
   const show = () => {
@@ -332,7 +332,9 @@ function renderSymbols() {
   });
   const add = el("button", "lens-btn dream-save", "Add your own");
   add.addEventListener("click", askOwnSymbol);
-  page.append(el("h2", "summary-title", "Symbols"), symbolSearch(DR.find, (text) => { DR.find = text; show(); }), chips, found, add);
+  side.append(el("h2", "summary-title", "Symbols"), symbolSearch(DR.find, (text) => { DR.find = text; show(); }), chips);
+  main.append(found, add);
+  page.append(side, main);
   show();
   $("dreamBody").append(page);
   readDreams();

@@ -226,7 +226,9 @@ function renderTransits() {
   top.push(...transitSteps());
   [...box.children].forEach((n) => { if (n !== lists) n.remove(); });
   if (!lists.isConnected) box.append(lists);
-  lists.before(...top);
+  const side = el("div", "transit-side");   // (beside the lists on a computer, over them on a phone)
+  side.append(...top);
+  lists.before(side);
   if (lists.children.length) lists.classList.add("waiting");
   else lists.append(el("p", "birth-note mid", "Working out the dates…"));
   drawTransits(lists, wanted);
@@ -280,10 +282,11 @@ async function drawTransits(lists, wanted) {
   if (!BIRTH.chart.starts) notes("Without a birth time, the birth Moon, Ascendant and Midheaven aren't known closely enough, so they are left out.");
   if (BIRTH.unsure) notes("Uncertain: the birth time happened twice, and the earlier one is used.");
   const section = (title, rows) => {
-    const head = el("div", "sky-head"), list = el("div", "sky-list one");
+    const part = el("section", "transit-part"), head = el("div", "sky-head"), list = el("div", "sky-list one");
     head.append(el("span", "", title));
     list.append(...rows.length ? rows : [el("p", "transit-none", "None")]);
-    parts.push(head, list);
+    part.append(head, list);
+    parts.push(part);
     return list;
   };
   const line = (body, text, right) => {

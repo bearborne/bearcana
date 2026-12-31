@@ -224,6 +224,12 @@ html.title-fading .home-head h1 { transition: opacity .5s ease-out; will-change:
   pointer-events: none;
 }
 #home > :not(.sky) { position: relative; }
+/* The Tarot sky behind the Tarot section's pages (js/home.js); quieter behind the pages of words */
+:is(#browse, #history, #themed, #ownTheme) > :not(.sky) { position: relative; }
+.sheet > .ember-sky { opacity: .5; }
+:is(#browse, #history, #themed, #ownTheme) { background: #110b12; }
+#history .month-strip { background: #170d13; }
+#table > .ember-sky { position: fixed; z-index: 0; }
 /* Everything on the home screen sits together as one group, in the middle
    of the screen's height, rather than spread out to fill it. */
 #home { justify-content: center; }
@@ -441,7 +447,7 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
   pointer-events: none;
   z-index: 0;
 }
-#table > :not(.magic) { position: relative; z-index: 1; }
+#table > :not(.magic, .sky) { position: relative; z-index: 1; }
 /* The top magic layer sits above the cards */
 .magic.frames { z-index: 2; }
 

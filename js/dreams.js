@@ -333,6 +333,8 @@ function renderDreamSide() {
   else plate("The dream", el("span", "", "Draw"), "Dream card", "", () => askWhichCard("A card for this dream", "Cancel")).classList.add("slot");
   row.style.setProperty("--cols", row.children.length);
   side.append(row);
+  // On a computer the calendar stands under the cards, for going from night to night.
+  if (CAL_ROOM.matches && DR.page !== "edit") side.append(nightCalendar({ close() {} }));
 }
 
 function dreamLine(d) {
@@ -421,13 +423,27 @@ function askDreamCard(card, rev) {
 // dream there if there are words typed or it's being edited. On a wide screen it
 // takes the place of the cards (tap the date again to close); on a phone it
 // comes up from the bottom.
+// Where there's room for the one that always stands there (nightCalendar in
+// renderDreamSide), that one only goes from night to night: what's being written is
+// kept, and only the calendar opened from the date moves it.
+const CAL_ROOM = matchMedia("(min-width: 900px) and (min-height: 700px)");
+CAL_ROOM.addEventListener("change", () => { if (dreamsShown()) renderDreamSide(); });
 function openCalendar() {
   const side = $("dreamBody").querySelector(".col-side");
-  if (side.querySelector(".dream-cal")) { renderDreamSide(); return; }
+  if (side.querySelector(".dream-cal.moving")) { renderDreamSide(); return; }
+  const wide = matchMedia("(min-width: 900px)").matches, box = { close: renderDreamSide }, cal = nightCalendar(box, true);
+  if (wide) {
+    side.querySelector(".dream-cal")?.remove();
+    side.querySelector(".summary-cards").replaceWith(cal);
+    return;
+  }
+  Object.assign(box, askBox({ title: "Which night?", nodes: [cal], no: "Close" }));
+  cal.closest(".ask-over").classList.add("from-bottom");
+}
+// box.close: puts the calendar away. moving: a night picked takes the words typed with it.
+function nightCalendar(box, moving = false) {
   const now = nowDream(), has = new Set([...DREAMS.dreams.values()].map((d) => d.date));
-  const cal = el("div", "dream-cal"), wide = matchMedia("(min-width: 900px)").matches;
-  const box = wide ? { close: renderDreamSide } : askBox({ title: "Which night?", nodes: [cal], no: "Close" });
-  if (wide) side.querySelector(".summary-cards").replaceWith(cal); else cal.closest(".ask-over").classList.add("from-bottom");
+  const cal = el("div", `dream-cal${moving ? " moving" : ""}`);
   if (now.words.trim()) has.add(now.date);
   let month = dayFrom(now.date);
   month.setDate(1);
@@ -455,15 +471,17 @@ function openCalendar() {
     cal.replaceChildren(head, grid);
   };
   const pick = (key) => {
-    if (DR.page === "edit" || (DR.page === "write" && DR.draft.words.trim())) {
+    if (moving && (DR.page === "edit" || (DR.page === "write" && DR.draft.words.trim()))) {
       box.close();
       if (key !== now.date) alterDream(now, { date: key, dayCard: dayCardOn(key) });
       return;
     }
+    if (!moving && DR.page === "write" && key === now.date) return;   // (already here)
     const there = dreamsOn(key);
     if (there.length > 1) {   // several that night: which one?
       const list = el("div", "chart-list");
       there.forEach((d) => list.append(button("chart-pick", dreamName(d), dreamName(d), () => { box.close(); openDream(d.id); })));
+      if (!moving) list.append(button("chart-pick chart-new", "‹ Back to the month", "Back to the month", draw));
       cal.replaceChildren(el("p", "clear-ask", nightName(key)), list);
       return;
     }
@@ -471,6 +489,7 @@ function openCalendar() {
     if (there.length) openDream(there[0].id); else writeOn(key);
   };
   draw();
+  return cal;
 }
 
 // Read in quietly once the app has settled, so the page and the backup reminder know at once.

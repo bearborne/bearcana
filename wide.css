@@ -1,0 +1,155 @@
+/* ── Computers: Tarot, Astrology and Dream Roarnle across the whole window ──
+   Loaded after style.css, and only for windows at least 1100 wide, so a phone
+   never sees any of it. The pattern everywhere: what you steer with (or the
+   picture) stands still on the left, what you read runs beside it.
+   Colours, letters and lines all stay as style.css has them. */
+@media (min-width: 1100px) {
+  .hist-side, .transit-side, .birth-side { min-width: 0; }
+
+  /* ── Tarot: the card of the day on the left, the spreads on the right ── */
+  #home[data-place=tarot] {
+    --big: min(56vh, 25vw);   /* the card's height */
+    --deck: calc(var(--big) * 1.18 + 14px);
+    padding-left: calc(50% + 32px);
+    padding-right: max(48px, 4vw);
+  }
+  #home[data-place=tarot] > .float-deck { --ch: var(--big); position: absolute; left: 0; width: 50%; margin: 0; height: var(--deck); top: calc(50% - (var(--deck) + 60px) / 2); }
+  #home[data-place=tarot] > .cotd { position: absolute; left: 0; width: 50%; margin: 0; top: calc(50% + (var(--deck) - 60px) / 2 + 6px); }
+  #home[data-place=tarot] > .cotd:not(.named) { translate: 0 26px; }
+  #home[data-place=tarot] .fd-word { font-size: 1.35rem; }
+  /* the hairline between the two */
+  #home[data-place=tarot]::after { content: ""; position: absolute; left: 50%; top: 20%; bottom: 20%; width: 1px; background: linear-gradient(transparent, rgba(201, 169, 110, .35) 20% 80%, transparent); }
+  #home[data-place=tarot] .spread-list { max-width: 46rem; gap: 14px; }
+  #home[data-place=tarot] .spread-btn { width: calc((100% - 4 * 14px) / 5); gap: 10px; padding: min(30px, 3.6vh) 4px min(26px, 3.2vh); }
+  #home[data-place=tarot] .spread-fan { width: min(62cqi, 84px); }
+  #home[data-place=tarot] .spread-num { font-size: clamp(26px, 34cqi, 44px); }
+  #home[data-place=tarot] .spread-word { font-size: clamp(10px, 11cqi, 13px); }
+  #home[data-place=tarot] .options { max-width: 24rem; margin-top: min(40px, 5vh); }
+  #home[data-place=tarot] .option { gap: 12px; padding: 4px 20px; }
+  #home[data-place=tarot] .option-icon { width: 44px; height: 44px; }
+  #home[data-place=tarot] .option-icon svg { width: 22px; height: 22px; }
+  #home[data-place=tarot] .option-name { font-size: .95rem; }
+  #home[data-place=tarot] .home-links { gap: 16px; margin-top: min(40px, 5vh); }
+  #home[data-place=tarot] .home-links .pill { padding: 11px 26px; font-size: 1.02rem; }
+
+  /* ── The cards: search and suits on the left, the deck across the rest ── */
+  .browse-body, #history .history-body {
+    max-width: 1680px;
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
+    padding: 12px 40px 40px;
+  }
+  #browseFilters, .hist-side { position: sticky; top: 12px; }
+  #browseFilters .hist-search { margin-bottom: 18px; }
+  #browseFilters .hist-search input { font-size: .9rem; padding-right: 30px; }
+  #browseFilters .chips, #histTabs { flex-direction: column; gap: 0; padding: 0; overflow: visible; }
+  :is(#browseFilters, #histTabs) .chip { padding: 13px 4px; border: 0; border-bottom: 1px solid rgba(201, 169, 110, .16); border-radius: 0; font-size: 1.05rem; text-align: left; }
+  :is(#browseFilters, #histTabs) .chip.on { color: var(--gold); background: none; border-bottom-color: rgba(201, 169, 110, .7); }
+  @media (hover: hover) { :is(#browseFilters, #histTabs) .chip:hover { color: var(--gold); } }
+  .browse-body .grid { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 28px 20px; }
+  .browse-body .grid-pic { border-radius: 9px; }
+  .browse-body .grid-name { margin-top: 9px; font-size: 1rem; }
+
+  /* ── Your history: days in two columns, the calendar and counts side by side ── */
+  .hist-side { display: flex; flex-direction: column; gap: 18px; }
+  .hist-side > * { margin: 0; }
+  .hist-side .history-note { order: 3; }
+  .hist-side .hist-search { order: 2; }
+  #historyList .month-strip { justify-content: flex-start; margin: 0 0 10px; padding-inline: 0; }
+  #historyList .month-head { font-size: 1.25rem; }
+  #historyList .month-body:not(.cal):not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; align-items: start; }
+  #historyList .history-dayrow:first-child { margin-top: 0; }
+  #historyList .history-dayrow > summary { padding-block: 12px; }
+  #historyList .history-dayrow[open] { grid-column: 1 / -1; }
+  #historyList:has(.month-body.cal) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; align-items: start; }
+  #historyList:has(.month-body.cal) > :not(.month) { grid-column: 1 / -1; }
+  #historyList .month-body.cal { max-width: none; gap: 9px; }
+  #historyList .cal-num { font-size: .85rem; }
+  #historyList:has(> .pat-spans) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 48px; align-items: start; }
+  #historyList:has(> .pat-spans) > * { margin: 0; }
+  #historyList > .pat-spans, #historyList > .pat-spans ~ .empty-note, #historyList > .pat-spans + .tile-part, #historyList > .pat-spans ~ .summary-part:has(> .summary-cards) { grid-column: 1 / -1; }
+  #historyList .summary-cards { --max: 130px; }
+  #historyList .tile { min-height: 74px; }
+  #historyList .tile-main { font-size: 1.15rem; }
+  #historyList .tile-note { font-size: .9rem; }
+
+  /* ── Themes: bigger tiles, four in a row ── */
+  #themed .history-body { max-width: 72rem; }
+  #themed .topic-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+  #themed .topic-grid > .topic-tile { width: calc((100% - 3 * 16px) / 4); min-height: 100px; }
+
+  /* ── Astrology: the wheel as tall as the window, its lists beside it ── */
+  #skySheet { scrollbar-gutter: stable; --wheel: min(calc(100vh - 156px), 48vw, 820px); }
+  .astro-tabs { gap: 40px; }
+  .astro-tabs button { font-size: 1.1rem; }
+  #skySheet #skyBody { max-width: 1560px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 72px; padding: 0 40px; align-content: center; }
+  #skySheet #skyBody[hidden] { display: none; }
+  #skyBody > :not(.sky-cols) { grid-column: 2; }
+  #skyBody > .empty-note { grid-column: 1 / -1; }
+  #skyBody .sky-cols { display: contents; }
+  #skyBody .sky-wheel { grid-column: 1; grid-row: 1 / 4; align-self: start; position: sticky; top: 101px; max-width: var(--wheel); margin: 0 auto; }
+  #skyBody .sky-side { grid-column: 2; grid-row: 3; }
+  #skyBody .sky-when { font-size: 1.1rem; }
+  #skyBody .sky-steps { margin-bottom: 12px; }
+  .sky-unit { font-size: .92rem; }
+
+  /* The birth chart: the wheel stays in view while the lists run beside it */
+  #skySheet #birthBody:has(> .birth-side) { max-width: 1680px; display: grid; grid-template-columns: var(--chart) minmax(0, 1fr); column-gap: 64px; align-items: start; padding: 0 40px; --chart: min(calc(100vh - 256px), 42vw, 760px); }
+  #skySheet #birthBody[hidden] { display: none !important; }
+  /* (101px: where it stands before anything is scrolled, so it never moves) */
+  #birthBody > .birth-side { grid-column: 1; grid-row: 1 / 3; position: sticky; top: 101px; }
+  #birthBody:has(> .birth-side > :is(.birth-under, .birth-note)) { --chart: min(calc(100vh - 345px), 42vw, 760px) !important; }
+  #birthBody .birth-wheel { max-width: none; margin-bottom: 8px; }
+  #birthBody .birth-house { margin-bottom: 0; }
+  .birth-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; align-items: start; }
+  .birth-facts > .birth-part { grid-column: 1 / -1; }
+  #birthBody .birth-col .sky-list { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; }
+  #birthBody > .birth-facts, #birthBody > .save-nudge { grid-column: 2; }
+
+  /* Transits: whose and when on the left, the four lists two by two */
+  #skySheet #transitBody:has(> .transit-side) { max-width: 1560px; display: grid; grid-template-columns: 300px minmax(0, 1fr); column-gap: 72px; align-items: start; padding: 24px 40px 0; }
+  #skySheet #transitBody[hidden] { display: none !important; }
+  .transit-side { position: sticky; top: 125px; }
+  .transit-side .chart-now { font-size: 1.6rem; }
+  .transit-side .sky-when { margin: 10px 0 14px; font-size: 1.1rem; }
+  .transit-lists { columns: 2; column-gap: 56px; }
+  .transit-lists > .birth-note { column-span: all; }
+  .transit-part { break-inside: avoid; }
+
+  /* ── Dream Roarnle: a bigger night, a page to write on as tall as the window ── */
+  .details-body.dream-page { grid-template-columns: minmax(340px, 430px) minmax(0, 1fr); }
+  .dream-page .summary-cards { --max: 126px; }
+  .dream-page .dream-in { min-height: calc(100vh - 390px); font-size: 1.35rem; line-height: 1.7; }
+  .dream-page .dream-words { font-size: 1.35rem; line-height: 1.75; }
+  .col-side .dream-cal { max-width: 380px; margin-top: 16px; }
+  .col-side .dream-cal-grid { min-height: 0; padding-top: 4px; }
+  .col-side .dream-cal-grid button { height: 38px; }
+  /* the symbols: search and groups on the left, more tiles in a row */
+  .details-body.symbol-page { max-width: min(1680px, 100%); grid-template-columns: 290px minmax(0, 1fr); }
+  .symbol-page .symbol-groups { flex-direction: column; gap: 0; padding: 12px 0; }
+  .symbol-page .symbol-groups .chip { padding: 11px 4px; border: 0; border-bottom: 1px solid rgba(201, 169, 110, .16); border-radius: 0; font-size: 1.02rem; text-align: left; }
+  .symbol-page .symbol-groups .chip.on { color: var(--gold); background: none; border-bottom-color: rgba(201, 169, 110, .7); }
+  .symbol-page .symbol-tiles { --per: 5; }
+  .symbol-page .dream-save { min-width: 16rem; }
+  .symbol-page .symbol-all > :first-child > .summary-part:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+}
+/* A short window: the night's cards make room for the calendar under them */
+@media (min-width: 1100px) and (max-height: 860px) {
+  .dream-page .summary-cards { --max: 100px; }
+  .col-side .dream-cal { margin-top: 8px; }
+  .col-side .dream-cal-grid button { height: 33px; width: 33px; font-size: .92rem; }
+  .col-side .dream-cal-grid .has::after { bottom: 2px; }
+  .col-side .dream-cal-head .link { height: 36px; }
+  #skyBody .sky-cols .sky-row { padding: 5px 2px; }
+  #skyBody .sky-list { margin-bottom: 14px; }
+  #skyBody .sky-moon { margin-top: 8px; padding: 8px 16px; }
+}
+/* Very wide windows: letters a step larger, so lines aren't lost in the room */
+@media (min-width: 1800px) and (min-height: 900px) {
+  #skySheet .sky-body .sky-name { font-size: 1.15rem; }
+  #skySheet .sky-body .sky-deg { font-size: .95rem; }
+  #skySheet .sky-body .sky-head { font-size: .95rem; }
+  .browse-body .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+}

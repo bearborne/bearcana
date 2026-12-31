@@ -5,7 +5,7 @@
 // so a card you've never drawn still shows without internet. The fonts
 // (from Google) are saved the first time they load.
 
-const CACHE = "tarot-v254";
+const CACHE = "tarot-v256";
 // The birth form's town list: big, and the same from one release to the next, so
 // it has a copy of its own, saved the first time the form opens. Raise the
 // number only when places.json itself changes.
@@ -14,7 +14,7 @@ const TOWNS = "bearcana-places-1";
 importScripts("cards.js");   // for the list of card pictures
 
 const APP_FILES = [
-  "./", "index.html", "style.css", "manifest.json", "card-back-art.svg", "card-back-art.webp", "card-back-sky.webp",
+  "./", "index.html", "style.css", "wide.css", "manifest.json", "card-back-art.svg", "card-back-art.webp", "card-back-sky.webp",
   "icon-180.png", "icon-512.png", "icon-tab.png", "icon.svg",
   "cloud.js", "cards.js", "symbols.js", "dream-symbols.js", "spreads.js", "pairs.js", "pairs-reversed.js", "theme-lines.js", "pickfx.js", "astronomy.js",
   "js/core.js", "js/galaxy-sky.js", "js/home.js", "js/bear-fan.js", "js/glimmer.js", "js/table.js", "js/table-magic.js", "js/arcane-circle.js", "js/rune-ring.js", "js/burn-fronts.js",

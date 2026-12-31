@@ -1,6 +1,10 @@
 # Bearcana status
 
 ## Where I left off
+**2026-12-31: the home page's Tarot sky (ember smoke, rising sparks) is now behind the Tarot page, the reading table (runes unchanged), The cards, Your history and Themes, on phone and computer (`make("ember")` in `js/galaxy-sky.js`, set up in `js/home.js`); the reading summary and card pages stay plain dark. On a computer the Astrology charts stay exactly in place while the lists scroll (`wide.css`). Checked in phone and computer size on the PC; not on a phone. Also: widening the window no longer leaves a second Astrology wheel on the home page (`js/home-three.js`). Cache tarot-v256, committed, not pushed.**
+
+**2026-12-31: Tarot, Astrology and Dream Roarnle have computer layouts using the whole window (new `wide.css`, only from 1100 wide; the pieces are grouped for it in `js/birth-chart.js`, `js/transits.js`, `js/symbol-pages.js`, `js/dreams.js`, `index.html`): card of the day beside the spreads, search and tabs down the left of The cards, history and symbols, two months of daily cards side by side, a big wheel beside its lists, and a calendar always under the night's cards. Checked in four computer sizes and at phone size on the PC; not on a phone. Went in with cache tarot-v256, committed, not pushed.**
+
 **2026-12-31: home page: after the reveal the keyword cards float softly up and down beside the card, facing you, for 7 seconds once the last word is lit, then ease into their flight (`READ`, `still`, `loose` in `js/home-three.js`). "Open Tarot" is back at the bottom on a computer, so Tarot opens without revealing; on the phone "Tarot" under the fan has a bigger press area. Checked in phone and computer size on the PC; not on a phone. Cache tarot-v254, committed, not pushed.**
 
 **2026-12-31: computer's home page: the two stars at the bottom (under Card and Dream) are gone; "Save dream" still comes there once there are words, and Tarot opens from its name. Phone unchanged. Checked on the PC. Cache tarot-v251, committed and pushed.**

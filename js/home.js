@@ -232,7 +232,8 @@ const GLINT = starSprite((g) => {
 });
 
 // (look: one of the galaxy's skies, js/galaxy-sky.js, drawn in place of the plain stars)
-function makeStarfield(canvas, shown, look) {
+// (pace: at least this many ms between drawings)
+function makeStarfield(canvas, shown, look, pace = look && LITE ? 26 : 0) {
   const inSheet = !!canvas.closest(".sheet");   // (a page's own stars never rest for a page)
   const f = { stars: [], beacons: [], dust: [], running: false, next: 0, shoot: null, drawn: 0 };
   f.size = () => {
@@ -335,20 +336,35 @@ function makeStarfield(canvas, shown, look) {
       if (!shown()) { f.running = false; return; }   // rests while away
       if (!inSheet && sheetCovers()) { requestAnimationFrame(frame); return; }   // (and while a page covers it)
       // (a phone draws the galaxy's sky every other frame: it moves slowly)
-      if (!look || !LITE || t - f.drawn > 26) { f.drawn = t; f.draw(t); }
+      if (!pace || t - f.drawn > pace) { f.drawn = t; f.draw(t); }
       requestAnimationFrame(frame);
     });
   };
   return f;
 }
 
-const homeSky = makeStarfield($("sky"), homeShown, (() => {   // (the Tarot page is the same screen, with the other pages' sky)
-  const mist = galaxySky.make("mist");
-  return { draw: (...o) => $("home").dataset.place === "home" ? !!galaxySky.home?.() : mist.draw(...o) };   // (the home page draws its own three: js/home-three.js)
+const homeSky = makeStarfield($("sky"), homeShown, (() => {   // (the Tarot page is the same screen, with the home page's Tarot sky over all of it)
+  const ember = galaxySky.make("ember");
+  return { draw: (...o) => $("home").dataset.place === "home" ? !!galaxySky.home?.() : ember.draw(...o) };   // (the home page draws its own three: js/home-three.js)
 })());
 const sizeSky = () => homeSky.size();
 const drawSky = (t) => homeSky.draw(t);
 const startSky = () => homeSky.start();
+
+// The same Tarot sky behind the table (under its runes, js/table-magic.js) and the pages of
+// the Tarot section. Each runs only while its page is there. The table's is drawn
+// less often, to leave the time to the cards and the runes.
+for (const id of ["table", "browse", "history", "themed", "ownTheme"]) {
+  const page = $(id), canvas = el("canvas", "sky ember-sky");
+  canvas.setAttribute("aria-hidden", "true");
+  page.prepend(canvas);
+  const shown = () => !page.hidden && !page.classList.contains("closing") && !document.hidden;
+  const field = makeStarfield(canvas, shown, galaxySky.make("ember"), id === "table" ? (LITE ? 60 : 30) : undefined);
+  const wake = () => { if (shown()) { field.size(); field.draw(performance.now()); field.start(); } };
+  new MutationObserver(wake).observe(page, { attributeFilter: ["hidden"] });
+  addEventListener("resize", wake);
+  document.addEventListener("visibilitychange", () => field.start());
+}
 
 // The card of the day is drawn at random from the deck in play the
 // moment you reveal it (with Court cards and Reversed cards as set),
