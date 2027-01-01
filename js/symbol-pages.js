@@ -41,8 +41,8 @@ function sayingParts(s, changed) {
   const mine = meaningsOf(s.id), parts = [];
   if (mine.length) parts.push(listPart(mine.length > 1 ? "Your meanings" : "Your meaning",
     mine.map((m) => symbolLine(nightShort(meaningDay(m)), m.text, () => editMeaning(s, m, changed), `${nightShort(meaningDay(m))}. ${m.text}. Tap to change`))));
-  const said = [["Jungian", s.jungian], ["Psyche", s.psyche], ["Tradition", s.tradition]].filter(([, x]) => x);
-  if (said.length) parts.push(listPart("Meanings", said.map(([k, x]) => symbolLine(k, x))));
+  const said = [["Jungian", s.jungian]].filter(([, x]) => x);   // (psyche and tradition stay in dream-symbols.js, not shown)
+  if (said.length) parts.push(listPart("Meaning", said.map(([k, x]) => symbolLine(k, x))));
   return parts;
 }
 
@@ -101,6 +101,7 @@ function drawDreamSymbols() {
   }
   part.append(add);
   if (!DREAMS.symbols.size) part.append(el("p", "symbol-hint", "Press and hold any word to make it a symbol."));
+  fitDream();   // (js/dreams.js)
   readDreams();   // ready for the next tap
 }
 

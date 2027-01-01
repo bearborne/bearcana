@@ -166,25 +166,27 @@
     line(10, (a, b) => [a + sniff * 0.5, b + drop - Math.abs(sniff)]); x.stroke();
     x.restore();
   }
-  // What it dreams of, each a few lines from star to star, in a box from -1 to 1.
-  const round = (X, Y, r, n) => Array.from({ length: n + 1 }, (_, i) => [X + Math.sin(i % n / n * TAU) * r, Y - Math.cos(i % n / n * TAU) * r]), both = (l) => [l, l.map(([X, Y]) => [-X, Y])];
-  const DREAM_PICS = [
-    [round(0, -0.55, 0.38, 7), [[0, -0.17], [0, 0.3], [0, 0.62], [0, 0.96], [0.42, 0.96]], [[0, 0.62], [0.36, 0.62]]],   // a key
-    [[[0, -0.38], [0, 0.08], [0, 0.6]], ...both([[0, -0.25], [0.36, -0.8], [0.92, -0.76], [0.86, -0.14], [0.4, 0.08], [0, 0.08]]), ...both([[0.4, 0.08], [0.72, 0.44], [0.46, 0.86], [0, 0.3]]), ...both([[0, -0.38], [0.2, -0.92]])],   // a butterfly
-    [[[-0.95, 0.42], [-0.55, 0.88], [0.52, 0.88], [0.95, 0.42], [0, 0.42], [-0.95, 0.42]], [[0, 0.42], [0, -0.96], [0.74, 0.2], [0, 0.2]], [[0, -0.66], [-0.52, 0.2], [0, 0.2]]],   // a boat
-    [[[-1, 0], [-0.55, -0.43], [0, -0.58], [0.55, -0.43], [1, 0], [0.55, 0.43], [0, 0.58], [-0.55, 0.43], [-1, 0]], round(0, 0, 0.27, 6), [[0, -0.58], [0, -0.94]], ...both([[0.55, -0.43], [0.74, -0.78]])],   // an eye
-    [[[1, -0.04], [0.74, -0.22], [0.42, -0.08], [0.1, -0.2], [-0.24, -0.92], [-0.36, -0.14], [-0.96, 0.12], [-0.62, 0.3], [-0.9, 0.58], [-0.2, 0.38], [0.36, 0.32], [0.74, 0.08], [1, -0.04]]],   // a bird
-    [[[-0.72, 0.88], [-0.72, -0.08], [0, -0.82], [0.72, -0.08], [0.72, 0.88], [-0.72, 0.88]], [[-0.2, 0.88], [-0.2, 0.28], [0.2, 0.28], [0.2, 0.88]]],   // a house
-    [[[-0.95, 0], [-0.5, -0.42], [0.06, -0.42], [0.5, 0], [0.06, 0.42], [-0.5, 0.42], [-0.95, 0]], [[0.5, 0], [0.98, -0.44], [0.86, 0], [0.98, 0.44], [0.5, 0]], [[-0.56, -0.08]]],   // a fish
-    [[[-0.8, 0.6], [-0.94, -0.42], [-0.42, 0.08], [0, -0.74], [0.42, 0.08], [0.94, -0.42], [0.8, 0.6], [0, 0.6], [-0.8, 0.6]]],   // a crown
-  ].map((lines) => {
-    const stars = [], joins = [], find = ([X, Y]) => { let i = stars.findIndex((o) => Math.hypot(o[0] - X, o[1] - Y) < 0.02); if (i < 0) i = stars.push([X, Y]) - 1; return i; };
-    lines.forEach((l) => l.forEach((p, i) => { const b = find(p); if (i) joins.push([find(l[i - 1]), b]); }));
-    return { stars, joins };
-  });
-  // A dream that never ends: the stars of one picture glide over and become the next. X0, Y0, V: where it hangs and how big; brow: the height its thoughts rise from.
+  // What it dreams of: the drawings of the dream symbols (js/dream-pics.js), in a new order at every visit; the most crowded are left out, as they're small here.
+  const DREAM_PICS = [...new Set(DREAM_DRAWINGS.values())].filter((D) => D.stars.length > 4 && D.stars.length <= 26);
+  for (let i = DREAM_PICS.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [DREAM_PICS[i], DREAM_PICS[j]] = [DREAM_PICS[j], DREAM_PICS[i]]; }
+  // One of them coming and going. here: 0 not yet, 1 all there (its stars light up one after another, then the lines grow between them); gone: 0 to 1 (the lines thin out and the stars rise and go out).
+  function dreamPic(x, D, at, here, gone, k, line, size, glow, flick, T, show = 1) {
+    const few = Math.min(1, Math.sqrt(11 / D.stars.length)), f = (here - 0.3) / 0.7, a = (1 - ease(gone * 1.5)) * 0.9 * show;
+    if (f > 0 && a > 0) {
+      x.lineCap = "round"; x.strokeStyle = "#f0d49a"; x.lineWidth = line * k; x.globalAlpha = a; x.beginPath();
+      D.joins.forEach(([i, j], n) => { const g = ease(f * 1.6 - n / D.joins.length * 0.6); if (g <= 0) return; const p = at(D.stars[i]), q = at(D.stars[j]); x.moveTo(...p); x.lineTo(p[0] + (q[0] - p[0]) * g, p[1] + (q[1] - p[1]) * g); });
+      x.stroke(); x.globalAlpha = 1;
+    }
+    D.stars.forEach((p, i) => {
+      const lit = ease(here * 2.4 - rnd(i + 4) * 1.2) * (1 - ease(gone * 1.5 - rnd(i + 9) * 0.5)) * show; if (lit <= 0.01) return;
+      const [X, Y] = at([p[0], p[1] - gone * gone * (0.2 + 0.4 * rnd(i + 21))]), z = (size + rnd(i + 3) * 0.4) * k * few;   // (many stars are drawn smaller, so the picture stays clear)
+      stamp(x, GLOW, X, Y, z * glow, z * glow, lit); x.globalAlpha = lit; x.fillStyle = "#fff0cd"; x.beginPath(); x.arc(X, Y, z, 0, TAU); x.fill(); x.globalAlpha = 1;
+      if (!LITE || i % 2) spark(x, X, Y, z * (flick + Math.sin(T * 2.4 + i * 2)), 0.78 * lit);
+    });
+  }
+  // A dream that never ends: one picture comes, stays a while and goes, then a different one. X0, Y0, V: where it hangs and how big; brow: the height its thoughts rise from.
   function dreamer() {
-    const LONG = 5200, MOST = Math.max(...DREAM_PICS.map((d) => d.stars.length)); let T = 2000;
+    const LONG = 5000; let T = 2000;
     const dot = (x, X, Y, z, a, glow) => { stamp(x, GLOW, X, Y, z * glow, z * glow, a); x.globalAlpha = clamp(a); x.fillStyle = "#fff0cd"; x.beginPath(); x.arc(X, Y, z, 0, TAU); x.fill(); x.globalAlpha = 1; };
     return (x, X0, Y0, V, brow, k, dt, hot) => {
       T += dt * (1 + hot * 2.2);
@@ -192,25 +194,29 @@
       const end = Y0 + V * 0.95; stamp(x, GLOW, X0, brow, V * 1.3, V * 0.86, 0.55 + hot * 0.3);
       for (let i = 0; i < 13; i++) { const e = (T / 3000 + i / 13) % 1; dot(x, X0 + Math.sin(e * 5.2 - T / 900) * V * 0.17 * Math.sin(e * Math.PI) + (rnd(i + 61) * 2 - 1) * V * (0.12 + 0.3 * e ** 1.8), brow + (end - brow) * e, (0.55 + rnd(i + 17) ** 2 * 0.95) * k, Math.min(1, e * 7) * Math.min(1, (1 - e) * 4), 7); }
       // the picture, swaying a little as if it hung in the air
-      const all = T / LONG, n = Math.floor(all), u = all - n, A = DREAM_PICS[n % DREAM_PICS.length], B = DREAM_PICS[(n + 1) % DREAM_PICS.length], yaw = Math.sin(T / 1700) * 0.55, wide = Math.cos(yaw), deep = Math.sin(yaw) * 0.12, roll = 0.07 * Math.sin(T / 2300);
+      const all = T / LONG, n = Math.floor(all), u = all - n, yaw = Math.sin(T / 1700) * 0.55, wide = Math.cos(yaw), deep = Math.sin(yaw) * 0.12, roll = 0.07 * Math.sin(T / 2300);
       const at = ([X, Y]) => [X0 + (X * wide - Y * roll) * V, Y0 + (Y + X * (roll + deep)) * V];
       stamp(x, GLOW, X0, Y0, V * 3, V * 3, 0.4 + hot * 0.2);
-      // the lines draw back into their stars before these leave, and grow again between the stars of the next picture
-      const lines = (D, f) => { if (f <= 0) return; x.lineCap = "round"; x.strokeStyle = "#f0d49a"; x.lineWidth = 1.2 * k; x.globalAlpha = 0.9; x.beginPath(); D.joins.forEach(([i, j], m) => { const g = ease(f * 1.6 - m / D.joins.length * 0.6); if (g <= 0) return; const p = at(D.stars[i]), q = at(D.stars[j]); x.moveTo(...p); x.lineTo(p[0] + (q[0] - p[0]) * g, p[1] + (q[1] - p[1]) * g); }); x.stroke(); x.globalAlpha = 1; };
-      lines(A, 1 - (u - 0.46) / 0.12); lines(B, (u - 0.86) / 0.14);
-      for (let i = 0; i < MOST; i++) {   // (a picture with fewer stars has some two deep)
-        const e = ease((u - 0.56 - rnd(i + 4) * 0.12) / 0.26), p = A.stars[i % A.stars.length], q = B.stars[i % B.stars.length], bend = Math.sin(e * Math.PI), dx = q[0] - p[0], dy = q[1] - p[1];
-        const [X, Y] = at([p[0] + dx * e - dy * bend * 0.45, p[1] + dy * e + dx * bend * 0.45]), z = (1.05 + rnd(i + 3) * 0.45) * k;
-        dot(x, X, Y, z, 1, 6 + bend * 5); if (i < A.stars.length) spark(x, X, Y, z * (2.6 + Math.sin(T / 420 + i * 2)), 0.8 * (1 - e)); if (i < B.stars.length) spark(x, X, Y, z * (2.6 + Math.sin(T / 420 + i * 2)), 0.8 * e);
-      }
+      dreamPic(x, DREAM_PICS[n % DREAM_PICS.length], at, clamp(u / 0.26), clamp((u - 0.76) / 0.22), k, 1.2, 1.05, 6, 2.6, T / 1000);
     };
   }
   // Many dreams at once, all over the sky round the bear. They wander, are drawn to one another and shy away again;
-  // coming close, they pass stars across; when they meet they flare, swing round each other, and one becomes something new.
+  // coming close, they pass stars across; when they meet they flare, swing round each other, and one goes out.
+  // Each also goes by itself after a while, and a different one comes up in the emptiest part of the sky.
   function manyDreams() {
-    const N = 5, LOOKS = [null, null, null, null, 1, null, -1, null];   // (which way the bird and the fish face as they are drawn)
-    const all = Array.from({ length: N }, (_, i) => ({ i, d: i, to: -1, u: 0, x: 0, y: 0, vx: 0, vy: 0, bump: 0, rest: 1 + i, face: 1 })); let next = N, T = 0, ready = false, seen = [];
+    const N = 5, GOES = 2, COMES = 2.2, LOOKS = new Map([[DREAM_DRAWINGS.get("bird"), 1], [DREAM_DRAWINGS.get("fish"), -1]]);   // (seconds to go and to come; which way the bird and the fish face as they are drawn)
+    const all = Array.from({ length: N }, (_, i) => ({ i, d: i, stay: 4 + i * 2.3, here: 1, gone: 0, x: 0, y: 0, vx: 0, vy: 0, bump: 0, rest: 1 + i, face: 1 })); let next = N, T = 0, ready = false, seen = {}, rise = 1;
     const m = (i, n) => rnd(i * 13 + n + 300);
+    const seenWell = (o) => o.here >= 1 && !o.gone;
+    // gone: another drawing, in whichever of a few places is farthest from the others and off the bear
+    const anew = (o, { A, up, low, clear, V }) => {
+      do next++; while (all.some((z) => z.d === next % DREAM_PICS.length)); let best = -1;
+      for (let n = 0; n < 10; n++) {
+        const X = (m(next, n) * 2 - 1) * A * 0.9, Y = up + 6 + m(next, n + 20) * (low - up - 12), off = Math.min(V * 9, ...all.filter((q) => q !== o).map((q) => Math.hypot(q.x - X, q.y - Y))) * (clear.some(({ bx, by, bc }) => Math.hypot(X / bx, (Y - bc) / by) < 1.15) ? 0.1 : 1);
+        if (off > best) { best = off; o.x = X; o.y = Y; }
+      }
+      Object.assign(o, { d: next % DREAM_PICS.length, here: 0, gone: 0, stay: 7 + m(next, 40) * 6, vx: 0, vy: 0, bump: 0, face: 1 });
+    };
     const step = (s, box) => {
       T += s; const { A, up, low, bx, V, clear } = box, push = den ? 24 : 7, square = den ? 2 : 1;   // (square: 2 keeps them off the corners of the lines too)
       for (const o of all) {
@@ -222,16 +228,15 @@
           const X = q.x - o.x, Y = q.y - o.y, l = Math.hypot(X, Y) || 0.01, a = Math.min(o.i, q.i) * 7 + Math.max(o.i, q.i), like = Math.sin(T * 0.21 + a * 2.4);
           const f = l < V * 2.15 ? (V * 2.15 - l) * -5 : like > 0 ? like * V * 0.55 * clamp(1 - l / (V * 9)) : like * V * 0.5 * clamp(1 - l / (V * 5)); wx += X / l * f; wy += Y / l * f;
           if (l < V * 4 && o.bump > 0 && q.bump > 0) { wx += -Y / l * V * 1.7 * o.bump; wy += X / l * V * 1.7 * o.bump; }   // (they swing round each other)
-          if (o.i < q.i && l < V * 2.45 && o.rest <= 0 && q.rest <= 0) {
-            o.bump = q.bump = 1; o.rest = q.rest = 4.5; const c = o.to < 0 && (q.to >= 0 || m(next, 9) < 0.5) ? o : q;
-            if (c.to < 0) { do next++; while (all.some((z) => z.d === next % DREAM_PICS.length || z.to === next % DREAM_PICS.length)); c.to = next % DREAM_PICS.length; c.u = 0; }
+          if (o.i < q.i && l < V * 2.45 && o.rest <= 0 && q.rest <= 0 && seenWell(o) && seenWell(q)) {
+            o.bump = q.bump = 1; o.rest = q.rest = 4.5; (o.stay < q.stay ? o : q).stay = 0.9;   // (the older one goes)
           }
         }
         o.vx += (wx - o.vx) * Math.min(1, s * 1.5); o.vy += (wy - o.vy) * Math.min(1, s * 1.5);
       }
       for (const o of all) {
-        o.x += o.vx * s; o.y += o.vy * s; o.bump = Math.max(0, o.bump - s / 2); o.rest -= s; if (o.to >= 0 && (o.u += s / 2.4) >= 1) { o.d = o.to; o.to = -1; }
-        const look = LOOKS[o.d]; o.face += ((look && Math.abs(o.vx) > 2 ? Math.sign(o.vx) * look : o.face < 0 ? -1 : 1) - o.face) * Math.min(1, s * 2.5);
+        o.x += o.vx * s; o.y += o.vy * s; o.bump = Math.max(0, o.bump - s / 2); o.rest -= s; if (o.here < 1) o.here = Math.min(1, o.here + s / COMES); else if ((o.stay -= s) <= 0 && (o.gone += s / GOES) >= 1) anew(o, box);
+        const look = LOOKS.get(DREAM_PICS[o.d]); o.face += ((look && Math.abs(o.vx) > 2 ? Math.sign(o.vx) * look : o.face < 0 ? -1 : 1) - o.face) * Math.min(1, s * 2.5);
       }
     };
     const star = (x, X, Y, z, a, glow) => { stamp(x, GLOW, X, Y, z * glow, z * glow, a); x.globalAlpha = clamp(a); x.fillStyle = "#fff0cd"; x.beginPath(); x.arc(X, Y, z, 0, TAU); x.fill(); x.globalAlpha = 1; };
@@ -241,27 +246,25 @@
       box.clear = den ? den.clear : [box];
       if (!ready) { ready = true; all.forEach((o, i) => { o.x = [-0.85, -0.5, 0.05, 0.55, 0.88][i] * box.A; o.y = [0.6, -0.8, -1, -0.6, 0.7][i] * box.low; }); for (let n = 0; n < 60; n++) step(0.05, box); }
       for (let left = Math.min(0.1, dt / 1000) * (1 + hot * 1.2); left > 0; left -= 0.034) step(Math.min(0.034, left), box);
+      const there = (o) => ease(o.here) * (1 - ease(o.gone));
       const spot = (o) => [cx + o.x * show, cy + (o.y + Math.sin(T * 0.9 + o.i * 2) * 2) * show];
       // stars passing between two that are close
       for (const o of all) for (const q of all) if (o.i < q.i) {
-        const [X, Y] = spot(o), [X2, Y2] = spot(q), l = Math.hypot(X2 - X, Y2 - Y), near = clamp(1 - (l - V * 2.2) / (V * 2.6)); if (near <= 0) continue;
+        const [X, Y] = spot(o), [X2, Y2] = spot(q), l = Math.hypot(X2 - X, Y2 - Y), near = clamp(1 - (l - V * 2.2) / (V * 2.6)) * there(o) * there(q); if (near <= 0) continue;
         const nx = -(Y2 - Y) / l, ny = (X2 - X) / l, bow = V * 0.55 * Math.sin(T * 0.5 + o.i);
         for (let i = 0; i < 6; i++) { const e = (T * 0.32 + i / 6) % 1, b = Math.sin(e * Math.PI); star(x, X + (X2 - X) * e + nx * bow * b, Y + (Y2 - Y) * e + ny * bow * b, (0.6 + 0.5 * rnd(i + o.i)) * k, near * b * show, 7); }
       }
       // thoughts, rising from its forehead to whichever dream is nearest
-      const near = all.reduce((a, o) => Math.hypot(o.x, o.y + m0 * 0.2) < Math.hypot(a.x, a.y + m0 * 0.2) - (seen === o ? 14 : 0) ? o : a, seen.i >= 0 ? seen : all[0]); seen = near;
+      const far = (o) => Math.hypot(o.x, o.y + m0 * 0.2), awake = all.filter((o) => !o.gone);
+      if (!(seen.i >= 0) || seen.gone > 0.4 && awake.length) { seen = (awake.length ? awake : all).reduce((a, o) => far(o) < far(a) ? o : a); rise = 0; }   // (to the same one until it goes; then they begin again)
+      const near = seen; rise = Math.min(1, rise + dt / 1500);
       stamp(x, GLOW, cx, brow, V * 2.2, V * 1.4, 0.5 * show);
-      for (let i = 0; i < 9; i++) { const e = (T / 3 + i / 9) % 1, [X, Y] = spot(near); star(x, cx + (X - cx) * e ** 1.3 + Math.sin(e * 5 - T) * V * 0.14 * Math.sin(e * Math.PI), brow + (Y - brow) * e - Math.sin(e * Math.PI) * V * 0.5, (0.55 + rnd(i + 17) * 0.6) * k, Math.min(1, e * 6) * Math.min(1, (1 - e) * 3) * 0.85 * show, 7); }
+      for (let i = 0; i < 9; i++) { const e = (T / 3 + i / 9) % 1, [X, Y] = spot(near); star(x, cx + (X - cx) * e ** 1.3 + Math.sin(e * 5 - T) * V * 0.14 * Math.sin(e * Math.PI), brow + (Y - brow) * e - Math.sin(e * Math.PI) * V * 0.5, (0.55 + rnd(i + 17) * 0.6) * k, Math.min(1, e * 6) * Math.min(1, (1 - e) * 3) * 0.85 * show * rise * (1 - ease(near.gone / 0.4)), 7); }
       for (const o of all) {
         const [X0, Y0] = spot(o), flare = ease(o.bump), v = V * show * (1 + 0.1 * Math.sin(o.bump * Math.PI)), yaw = Math.sin(T * 0.55 + o.i * 1.9) * 0.45, wide = Math.cos(yaw) * o.face, roll = 0.1 * Math.sin(T * 0.43 + o.i) + flare * 0.18;
-        const A = DREAM_PICS[o.d], B = o.to >= 0 ? DREAM_PICS[o.to] : A, u = o.to >= 0 ? o.u : 0, at = ([a, b]) => [X0 + (a * wide - b * roll) * v, Y0 + (b + a * roll) * v];
-        stamp(x, GLOW, X0, Y0, v * 3.2, v * 3.2, 0.35 + flare * 0.5);
-        const lines = (D, f) => { if (f <= 0) return; x.lineCap = "round"; x.strokeStyle = "#f0d49a"; x.lineWidth = 1.1 * k; x.globalAlpha = 0.9 * show; x.beginPath(); D.joins.forEach(([i, j], n) => { const g = ease(f * 1.6 - n / D.joins.length * 0.6); if (g <= 0) return; const p = at(D.stars[i]), q = at(D.stars[j]); x.moveTo(...p); x.lineTo(p[0] + (q[0] - p[0]) * g, p[1] + (q[1] - p[1]) * g); }); x.stroke(); x.globalAlpha = 1; };
-        if (o.to < 0) lines(A, 1); else { lines(A, 1 - u / 0.25); lines(B, (u - 0.72) / 0.28); }
-        for (let i = 0; i < (o.to < 0 ? A.stars.length : Math.max(A.stars.length, B.stars.length)); i++) {
-          const e = ease((u - 0.2 - rnd(i + 4) * 0.14) / 0.42), p = A.stars[i % A.stars.length], q = B.stars[i % B.stars.length], b = Math.sin(e * Math.PI), dx = q[0] - p[0], dy = q[1] - p[1], [X, Y] = at([p[0] + dx * e - dy * b * 0.45, p[1] + dy * e + dx * b * 0.45]), z = (0.85 + rnd(i + 3) * 0.4) * k;
-          star(x, X, Y, z, show, 6 + flare * 5); if (!LITE || i % 2) spark(x, X, Y, z * (2.3 + flare * 2 + Math.sin(T * 2.4 + i * 2)), 0.75 * show);
-        }
+        const at = ([a, b]) => [X0 + (a * wide - b * roll) * v, Y0 + (b + a * roll) * v];
+        stamp(x, GLOW, X0, Y0, v * 3.2, v * 3.2, (0.35 + flare * 0.5) * there(o));
+        dreamPic(x, DREAM_PICS[o.d], at, o.here, o.gone, k, 1.1, 0.85, 6 + flare * 5, 2.3 + flare * 2, T, show);
         // the flare of a meeting: a ring of stars thrown outward
         if (o.bump > 0) for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + o.i, d = v * (1 + (1 - o.bump) * 1.1); star(x, X0 + Math.cos(a) * d, Y0 + Math.sin(a) * d, 0.8 * k * o.bump, o.bump * show * 0.9, 7); }
       }
@@ -723,7 +726,7 @@
     const S = tall / 522, md = S * 971.05, half = Math.min(col * 0.66, 360) / 2, T0 = from - 313 * S, py = (p) => T0 + (p - 69.85) * S;
     box.style.setProperty("--bh", `${lines * 40}px`); box.style.setProperty("--rows", `${Math.floor(lines * 40 / 32) * 32}px`); box.style.setProperty("--row", `${(foots - write).toFixed(1)}px`); put(box, X[2], write + (heads + lines * 40) / 2); sinkLine();
     putTop(2, X[2], T0 + md / 2, md, 620 * S, tall, from);
-    const V = Math.min(30, col * 0.062), mid = T0 + md / 2, keep = (a, b, side) => ({ bx: side + V, by: (b - a) / 2 + V, bc: (a + b) / 2 - mid }), sky = top - 6;
+    const V = Math.min(36, col * 0.074), mid = T0 + md / 2, keep = (a, b, side) => ({ bx: side + V, by: (b - a) / 2 + V, bc: (a + b) / 2 - mid }), sky = top - 6;
     den = { V, half: half * 0.92, up: top + V * 1.4 - mid, low: end + 20 - mid, clear: [keep(py(905), end, half), keep(from, py(830), 300 * S)], end: end - T0, sky, tall: h - sky, T0 };
     // Tarot is one figure: the card of the day and its words. The fan stands lower than the card that rises out of it,
     // so that card sinks a little as it rises (--sink), and each is on the middle line.

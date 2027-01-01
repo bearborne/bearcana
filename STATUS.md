@@ -1,6 +1,12 @@
 # Bearcana status
 
 ## Where I left off
+**2027-01-02: all 792 dream symbol meanings are rewritten as exact Jungian entries, like an encyclopedia (`jungian` in `dream-symbols.js`; its writing rules are at the top of the file). A symbol's window shows only that meaning and your own; the Psyche and Tradition lines stay in the file, unshown. Cache tarot-v281, committed and pushed.**
+
+**2027-01-02: home page: the bear dreams the new drawings (`js/dream-pics.js`, the ones with up to 26 stars, in a new order at every visit). Each comes up star by star, stays a while, thins out and goes, and a different one appears elsewhere (`dreamPic`, `anew` in `js/home-three.js`); the dust, the wandering and the flares are kept. A little larger on a computer. Checked in phone and computer size on the PC; not on a phone. Cache tarot-v280, committed and pushed.**
+
+**2027-01-02: on a computer a saved dream fits the window with nothing to scroll: letters and picture take the size there's room for, a tapped symbol is told in the place of the three, and in a short window the sky stands under the night's cards instead of the calendar (`fitDream` in `js/dreams.js`, end of `wide.css`). A very long dream still scrolls in its own column; phones scroll as before. Checked on the PC only. Cache tarot-v279, committed and pushed.**
+
 **2027-01-02: a saved dream uses the whole page on any screen wider than tall: on a phone or tablet held sideways the dream plays large on the left, with its night, symbols and sky on the right; on a computer three columns (`.dream-read` in `style.css` and `wide.css`). The picture grows with the room over the words (`place` in `js/dream-pics.js`). Upright phones are unchanged. On a computer a short dream stands in the middle of the window. Checked on the PC only. Cache tarot-v278, committed and pushed.**
 
 **2027-01-02: a saved dream plays over its words: star pictures of its symbols, in the order of the dream, each turning into the next (the stars glide the short way to their new places and carry the lines along, `way` and `MELT`), with dust rising from the word it comes from (`js/dream-pics.js`; picked from `labs/dream-drawings-mockups.html`, 3, then set faster still, 1.6 seconds a picture: `EACH`). 105 drawings stand for about 300 of the 792 symbols; the rest are passed over, and a dream with none has no picture. All drawings on one page: `labs/dream-drawings-sheet.html`. Checked in phone and computer size on the PC; smoothness not measured, not on a phone. Cache tarot-v275, committed and pushed.**

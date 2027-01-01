@@ -298,6 +298,7 @@ function dreamPart(title, ...nodes) {
 function renderDreamSide() {
   const side = $("dreamBody").querySelector(".col-side"), d = nowDream();
   if (!side || !d) return;
+  skyHome();
   const head = el("h2", "summary-title"), date = el("button", DR.page === "dream" ? "dream-date small" : "dream-date", nightName(d.date));
   date.setAttribute("aria-label", `${nightName(d.date)}. Tap to open the calendar`);
   date.addEventListener("click", openCalendar);
@@ -336,6 +337,7 @@ function renderDreamSide() {
   side.append(row);
   // On a computer the calendar stands under the cards, for going from night to night.
   if (CAL_ROOM.matches && DR.page !== "edit") side.append(nightCalendar({ close() {} }));
+  fitDream();
 }
 
 function dreamLine(d) {
@@ -374,6 +376,50 @@ function dreamFoot(d) {
   foot.append(again, gone);
   return foot;
 }
+
+// On a computer a saved dream fits the window (wide.css, at the end): letters as large as
+// there's room for, the picture over them in what's left, and the symbols' column a little
+// smaller if it must be. Called when a part is drawn, not when something in it is opened.
+const FITS = matchMedia("(min-width: 1100px) and (min-height: 560px)");
+// (in a short window the sky stands under the night's cards, in the calendar's place)
+function skyHome() {
+  const foot = $("dreamBody").querySelector(".dream-read .dream-foot"), sky = $("dreamBody").querySelector(".col-side > .dream-sky");
+  if (sky && foot) { sky.style.zoom = ""; foot.before(sky); }
+}
+function fitDream() {
+  const page = $("dreamBody").querySelector(".dream-read"), words = page?.querySelector(".dream-words");
+  if (!words || !page.clientHeight) return;
+  const side = page.querySelector(".col-side"), [dream, more] = page.querySelectorAll(".sum-col"), over = (box) => box.scrollHeight > box.clientHeight + 1;
+  skyHome();
+  page.classList.remove("no-cal");
+  more.style.zoom = "";
+  ["--letters", "--stage"].forEach((v) => words.style.removeProperty(v));
+  if (FITS.matches) {
+    const css = getComputedStyle(page), room = page.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+    const set = (letters, stage) => { words.style.setProperty("--letters", `${letters}rem`); words.style.setProperty("--stage", `${Math.floor(stage)}px`); };
+    page.classList.toggle("no-cal", over(side));
+    const shrink = (box, part, least) => { for (let z = 0.96; over(box) && z > least; z -= 0.04) part.style.zoom = z; };
+    shrink(more, more, 0.87);
+    const sky = more.querySelector(".dream-sky");
+    if (over(more) && sky && !side.querySelector(".moving")) {
+      more.style.zoom = "";
+      page.classList.add("no-cal");
+      side.append(sky);
+      shrink(side, sky, 0.79);
+      shrink(more, more, 0.79);
+    }
+    const least = Math.min(260, room * 0.38);
+    let letters = innerWidth >= 1800 ? 1.6 : 1.4, stage = least;
+    set(letters, stage);
+    while (over(dream) && letters > 1.01) set(letters = Math.round(letters * 100 - 5) / 100, stage);
+    while (over(dream) && stage > 130) set(letters, stage -= 15);
+    const spare = room - dream.firstElementChild.offsetHeight;
+    if (spare > 0) set(letters, Math.min(stage + spare - 2, words.clientWidth * 0.8 + 46));
+  }
+  tideWords(words);
+}
+addEventListener("resize", () => { if (dreamsShown()) fitDream(); });
+document.fonts?.ready.then(() => { if (dreamsShown()) fitDream(); });
 
 // The reminder to back up, when it's due.
 function showDreamNudge() {

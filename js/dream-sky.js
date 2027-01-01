@@ -69,6 +69,7 @@ async function drawDreamSky() {
   wait.remove();
   if (lines.length) part.append(ul); else if (chart) part.append(note("Nothing that day."));
   fill();
+  fitDream();   // (js/dreams.js)
 }
 
 // "Saturn | square your Sun". Tapping it opens its dates under it.

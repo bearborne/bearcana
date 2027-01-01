@@ -166,3 +166,36 @@
   .browse-body .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
   .dream-page .dream-words { font-size: 1.5rem; }
 }
+/* A saved dream fits the window exactly, with nothing to scroll (fitDream in js/dreams.js
+   chooses the size of its letters and picture). Only what can't be made to fit, a very long
+   dream or the whole sky opened, scrolls inside its own column. */
+@media (min-width: 1100px) and (min-height: 560px) {
+  #dreams:not([hidden]):has(.dream-read) { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 20px; }
+  #dreams:has(.dream-read) > .bar { flex: none; }
+  #dreams:has(.dream-read) > #dreamBody { flex: 1; min-height: 0 !important; display: flex; flex-direction: column; }
+  #dreamBody > .backup-line { flex: none; }
+  .details-body.dream-read { flex: 1; width: 100%; min-height: 0; grid-template-rows: auto; align-content: center; align-items: stretch; padding-top: 12px; padding-bottom: 0; }
+  .dream-read > .col-side, .dream-read .sum-col { position: static; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: rgba(201, 169, 110, .4) transparent; }
+  .dream-read.no-cal .dream-cal:not(.moving) { display: none; }
+  .dream-read .sum-col > :last-child { margin-bottom: 0; }
+  .dream-read .dream-words { overflow: clip; font-size: var(--letters, 1.35rem); line-height: 1.65; }
+  .dream-read .dream-plays { padding-top: var(--stage, 260px); }
+  .dream-read .dream-foot { margin-top: 12px; }
+  .dream-read .col-side > .dream-sky { margin: 16px 0 0; padding-top: 14px; }
+  .dream-read .dream-sky li { padding-block: 7px; }
+  .dream-read .summary-part > .asks-title { margin-bottom: 10px; }
+  .dream-read .symbol-names { margin-top: 10px; }
+  .dream-read .symbol-names button { min-height: 36px; padding-block: 5px; }
+  /* a tapped symbol is told where the three stand, so it needs no room of its own */
+  .dream-read .dream-symbols { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .dream-symbols > :is(.symbol-three, .symbol-told) { grid-area: 2 / 1; width: 100%; }
+  .dream-read .symbol-told { min-height: 0; margin: 0; align-self: center; pointer-events: none; }
+  .dream-read .symbol-told > * { pointer-events: auto; }
+  .dream-symbols:has(.symbol-told > *) > .symbol-three { visibility: hidden; }
+}
+@media (min-width: 1100px) and (min-height: 560px) and (max-height: 700px) {
+  .dream-read .summary-cards { --max: 74px; }
+  .dream-read .summary-title { margin-top: 0; font-size: 1.7rem; }
+  .dream-read .col-side > .dream-sky { margin-top: 8px; padding-top: 10px; }
+  .dream-read .col-side > .dream-sky li { padding-block: 4px; }
+}
