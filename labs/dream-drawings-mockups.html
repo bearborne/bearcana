@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drawings on the dream words</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap">
+<link rel="stylesheet" href="../style.css">
+<!-- Mockups only. The dream page's own styles and sky, and the app's real symbol finder, on a made-up dream.
+     Star drawings of the symbols, as the home page bear dreams them. -->
+<style>
+  body { overflow-x: hidden; }
+  #page { position: relative; max-width: 46rem; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 18px) 20px 210px; }
+  #page .summary-title { text-align: center; margin: 0 0 2px; }
+  .dream-gold { position: relative; white-space: normal; -webkit-tap-highlight-color: transparent; }
+  .w { display: inline-block; white-space: nowrap; }
+  .l { display: inline-block; }
+  #over { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  #over line { stroke: #e6c98d; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  #over path { fill: #ffe9bd; }
+  #grains { position: absolute; pointer-events: none; }
+  .flier { position: absolute; left: 0; top: 0; color: #f3d9a0; white-space: nowrap; pointer-events: none; font-family: var(--serif); }
+  #star { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; pointer-events: none; }
+  #star svg { display: block; width: 100%; height: 100%; }
+  nav { position: fixed; z-index: 5; inset: auto 0 0; padding: 12px 14px calc(env(safe-area-inset-bottom) + 12px); background: #15131c; border-top: 1px solid rgba(201, 169, 110, .25); text-align: center; }
+  nav .row { display: flex; justify-content: center; gap: 4px; }
+  nav button { background: none; border: 1px solid transparent; border-radius: 999px; color: var(--gold); min-width: 40px; height: 44px; padding: 0; font-family: var(--read); font-size: 1.05rem; }
+  nav button[aria-pressed="true"] { border-color: rgba(201, 169, 110, .7); }
+  nav b { display: block; margin-bottom: 1px; font: normal 1.2rem "IM Fell English SC", var(--serif); color: var(--gold); }
+  nav p { margin: 0 auto 8px; max-width: 34rem; min-height: 2.9em; font: .88rem/1.45 var(--read); color: #c9c0ae; }
+  nav #again { padding: 0 14px; border-color: rgba(201, 169, 110, .3); font-size: .92rem; }
+
+  @media (min-width: 900px) { #page > .summary-part { border-top: 0; } }
+  .dream-gold.on { text-decoration: underline; text-decoration-color: rgba(230, 201, 141, .8); text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  /* one meaning, always in the same place and the same height, so nothing jumps */
+  .one { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; max-width: 34rem; min-height: 8.6em; margin: 6px auto 0; text-align: center; }
+  .one h3 { margin: 0 0 6px; font: normal 1.45rem "IM Fell English SC", var(--serif); color: #e2c48a; }
+  .one p { margin: 0; font: 1.06rem/1.55 var(--read); color: #f3eddf; }
+  .one button { width: 44px; height: 60px; padding: 0; border: 0; background: none; font-size: 1.7rem; color: var(--gold); }
+  .three { display: grid; gap: 22px; }
+  .three h3 { margin: 0 0 4px; font: normal 1.3rem "IM Fell English SC", var(--serif); color: #e2c48a; text-align: center; }
+  .three p { margin: 0 auto; max-width: 22rem; font: 1rem/1.55 var(--read); color: #f3eddf; text-align: center; }
+  @media (min-width: 720px) { .three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; } .three > div { padding: 4px 20px; } .three > div + div { border-left: 1px solid rgba(201, 169, 110, .3); } }
+  .names { margin: 20px 0 0; text-align: center; font: 1rem/1 var(--read); }
+  .names button, .kinds button { padding: 10px 9px; border: 0; background: none; font: 1rem/1.3 var(--read); color: #d4cab6; border-bottom: 1px solid transparent; }
+  .kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  @media (min-width: 720px) { .kinds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .kinds > div { text-align: center; }
+  .kinds small { display: block; margin-bottom: 2px; font: .84rem/1.3 var(--read); color: var(--gold); }
+  .kinds button { padding: 8px 7px; font-size: 1.08rem; color: #f3eddf; }
+  :is(.names, .kinds) button.on { color: #ffe08f; border-bottom-color: rgba(230, 201, 141, .6); }
+  .say { min-height: 3.4em; max-width: 34rem; margin: 14px auto 0; text-align: center; font: 1.06rem/1.55 var(--read); color: #f3eddf; }
+  #page { isolation: isolate; }
+  .pics { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; }
+  [data-v="1"] .dream-words { line-height: 3.2; padding-top: 14px; }
+  [data-v="2"] .dream-words { line-height: 2.9; padding-top: 14px; }
+  [data-v="3"] .dream-words { padding-top: 158px; }
+  .dream-gold.lit { color: #ffe9b0; animation: none; background-image: none; }
+  .dream-gold.on { text-decoration: none; }
+</style>
+</head>
+<body>
+<canvas class="sky" id="sky" aria-hidden="true"></canvas>
+<main id="page" class="details-body summary-page dream-page">
+  <h2 class="summary-title">The Blue Door</h2>
+  <p class="dream-date small" style="text-align:center">Last night</p>
+  <section class="summary-part"><p class="asks-title">The dream</p><p class="summary-overview dream-words" id="words"></p></section>
+  <section class="summary-part dream-symbols"><p class="asks-title">Symbols</p><div id="list"></div></section>
+</main>
+<nav>
+  <b id="name"></b><p id="say"></p>
+  <div class="row" id="picks"></div>
+</nav>
+
+<script>
+  // What the app's own files expect to find
+  const LITE = innerWidth < 900, calm = false, DREAMS = { symbols: new Map(), dreams: new Map() };
+  const fold = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+</script>
+<script src="../dream-symbols.js"></script>
+<script src="../js/find-symbols.js"></script>
+<script src="../js/galaxy-sky.js"></script>
+<script>
+const $ = (id) => document.getElementById(id), page = $("page"), words = $("words"), list = $("list");
+const DREAM = "I was walking through a forest at night and an owl kept calling my name. "
+  + "There was a blue door between two trees, with no house behind it. I had the key in my hand but it turned into a small snake, and I wasn't afraid. "
+  + "When the door opened there was only the sea, and the moon lying on the water.";
+const OUT = "cubic-bezier(.2,.7,.2,1)", SOFT = "ease-in-out";
+
+// ── The sky behind ──
+{
+  galaxySky.now = () => ({ W: { heart: "#ffdcae", mid: "#8d6fb4", rim: "#3f4b8c", knot: "#c58ab0" }, rest: true });
+  const c = $("sky"), look = galaxySky.make("mist"); let last = 0;
+  const size = () => { const r = LITE ? 1 : Math.min(2, devicePixelRatio); c.width = innerWidth * r; c.height = innerHeight * r; c.getContext("2d").setTransform(r, 0, 0, r, 0, 0); };
+  size(); addEventListener("resize", size);
+  (function go(t) { requestAnimationFrame(go); if (t - last < 30) return; last = t; const x = c.getContext("2d"); x.clearRect(0, 0, innerWidth, innerHeight); look.draw(x, t, innerWidth, innerHeight); })(0);
+}
+
+// ── The dream, its gold words as the app has them now (with Tide) ──
+let golds = [], all = [], now = null, told = null;
+const make = (tag, cls, text, into) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; into?.append(n); return n; };
+function build() {
+  words.replaceChildren(); list.replaceChildren(); golds = []; let at = 0;
+  for (const f of findSymbols(DREAM, [])) {
+    words.append(DREAM.slice(at, f.at)); at = f.end;
+    const g = make("span", "dream-gold", DREAM.slice(f.at, f.end), words); g.dataset.id = f.id; g.tabIndex = 0; g.setAttribute("role", "button"); golds.push(g);
+  }
+  words.append(DREAM.slice(at));
+  const wave = words.clientWidth * 1.8, tall = parseFloat(getComputedStyle(words).lineHeight) || 30;
+  const P = golds.map((g) => g.offsetLeft - words.offsetLeft + (g.offsetTop - words.offsetTop) / tall * wave * 0.16);
+  words.style.setProperty("--wave", `${wave}px`); golds.forEach((g, i) => g.style.setProperty("--at", `${P[i]}px`));
+  all = strikingFirst([...new Set(golds.map((g) => g.dataset.id))]).map(dreamSymbol);
+}
+// One symbol is chosen: its words in the dream are underlined, and its meaning is told.
+function choose(s) { now = s; document.querySelectorAll("#words .dream-gold, #list button[data-id]").forEach((n) => n.classList.toggle("on", n.dataset.id === s.id)); told?.(s); }
+const pressable = (s, into) => { const b = make("button", "", s.name, into); b.dataset.id = s.id; b.onclick = () => choose(s); return b; };
+const fadeIn = (n) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: "ease-out" });
+
+function three() {
+  const row = make("div", "three", "", list), cells = all.slice(0, 3).map((s) => { const d = make("div", "", "", row); return [make("h3", "", s.name, d), make("p", "", s.jungian, d)]; });
+  const rest = make("div", "names", "", list); all.slice(3).forEach((s) => pressable(s, rest));
+  const say = make("p", "say", "", list); told = (s) => { const top = all.indexOf(s); say.textContent = top < 3 ? "" : s.jungian; fadeIn(top < 3 ? cells[top][0].parentElement : say); };
+}
+// ── The drawings: as in the bear's dreams (js/home-three.js), a few lines from star to star in a box from -1 to 1 ──
+const TAU = Math.PI * 2, clamp = (v) => Math.min(1, Math.max(0, v)), ease = (v) => { v = clamp(v); return v * v * (3 - 2 * v); }, rnd = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+const oval = (X, Y, a, b, n) => Array.from({ length: n + 1 }, (_, i) => [X + Math.sin(i % n / n * TAU) * a, Y - Math.cos(i % n / n * TAU) * b]), round = (X, Y, r, n) => oval(X, Y, r, r, n), both = (l) => [l, l.map(([X, Y]) => [-X, Y])];
+const pine = (X, foot, h, w) => [[[X, foot], [X - w, foot], [X, foot - h], [X + w, foot], [X, foot], [X, foot + 0.22]]];
+const moon = (X, Y, k) => { const a = [40, 80, 120, 160, 200, 240, 280, 320].map((d) => [Math.cos(d / 360 * TAU) * 0.85, Math.sin(d / 360 * TAU) * 0.85]), b = [240, 180, 120].map((d) => [0.42 + Math.cos(d / 360 * TAU) * 0.593, Math.sin(d / 360 * TAU) * 0.593]); return [[...a, ...b, a[0]].map(([x, y]) => [X + x * k, Y + y * k])]; };
+const wave = (Y) => [[-1, Y], [-0.72, Y - 0.24], [-0.42, Y], [-0.14, Y - 0.24], [0.16, Y], [0.44, Y - 0.24], [0.74, Y], [1, Y - 0.2]];
+const PICS = Object.fromEntries(Object.entries({
+  walking: [oval(-0.36, 0.3, 0.2, 0.33, 7), oval(-0.36, 0.82, 0.13, 0.12, 4), oval(0.36, -0.55, 0.2, 0.33, 7), oval(0.36, -0.03, 0.13, 0.12, 4)],
+  forest: [...pine(0, 0.62, 1.5, 0.42), ...pine(-0.66, 0.72, 1.0, 0.3), ...pine(0.66, 0.72, 1.1, 0.3)],
+  night: [...moon(-0.22, 0.14, 0.82), [[0.5, -0.62]], [[0.82, 0.02]], [[0.12, -0.86]], [[0.6, 0.66]]],
+  owl: [[[-0.54, -0.86], [-0.24, -0.6], [0.24, -0.6], [0.54, -0.86], [0.62, -0.1], [0.44, 0.6], [0, 0.92], [-0.44, 0.6], [-0.62, -0.1], [-0.54, -0.86]], round(-0.26, -0.22, 0.19, 6), round(0.26, -0.22, 0.19, 6), [[-0.09, 0.06], [0, 0.26], [0.09, 0.06]]],
+  door: [[[-0.5, 0.9], [-0.5, -0.45], [-0.32, -0.8], [0, -0.94], [0.32, -0.8], [0.5, -0.45], [0.5, 0.9], [-0.5, 0.9]], [[0.26, 0.14]]],
+  opening: [[[0.52, 0.72], [0.52, -0.86], [-0.5, -0.86], [-0.5, 0.72], [0.52, 0.72]], [[-0.5, -0.86], [0.1, -0.6], [0.1, 0.98], [-0.5, 0.72]]],
+  key: [round(0, -0.55, 0.38, 7), [[0, -0.17], [0, 0.3], [0, 0.62], [0, 0.96], [0.42, 0.96]], [[0, 0.62], [0.36, 0.62]]],
+  hands: [[[-0.35, 0.95], [-0.45, 0.35], [-0.85, -0.08], [-0.7, -0.26], [-0.36, 0.02], [-0.4, -0.7], [-0.21, -0.76], [-0.12, -0.1], [-0.07, -0.93], [0.12, -0.93], [0.14, -0.1], [0.28, -0.8], [0.46, -0.74], [0.38, 0], [0.57, -0.5], [0.73, -0.42], [0.56, 0.35], [0.35, 0.95]]],
+  "changing-shape": [[[0, -0.38], [0, 0.08], [0, 0.6]], ...both([[0, -0.25], [0.36, -0.8], [0.92, -0.76], [0.86, -0.14], [0.4, 0.08], [0, 0.08]]), ...both([[0.4, 0.08], [0.72, 0.44], [0.46, 0.86], [0, 0.3]]), ...both([[0, -0.38], [0.2, -0.92]])],
+  snake: [[[-0.95, 0.62], [-0.74, 0.3], [-0.45, 0.2], [-0.2, 0.42], [0.05, 0.66], [0.36, 0.62], [0.5, 0.34], [0.36, 0.04], [0.16, -0.24], [0.26, -0.56], [0.56, -0.66], [0.76, -0.5]], [[0.76, -0.5], [0.98, -0.52]], [[0.76, -0.5], [0.9, -0.3]]],
+  sea: [wave(-0.3), wave(0.18), wave(0.66)],
+  moon: moon(0, 0, 1),
+  water: [[[0, -0.92], [0.34, -0.26], [0.56, 0.22], [0.4, 0.68], [0, 0.88], [-0.4, 0.68], [-0.56, 0.22], [-0.34, -0.26], [0, -0.92]], [[-0.28, 0.3], [-0.14, 0.56]]],
+}).map(([id, lines]) => {
+  const stars = [], joins = [], find = ([X, Y]) => { let i = stars.findIndex((o) => Math.hypot(o[0] - X, o[1] - Y) < 0.02); if (i < 0) i = stars.push([X, Y]) - 1; return i; };
+  lines.forEach((l) => l.forEach((p, i) => { const b = find(p); if (i) joins.push([find(l[i - 1]), b]); }));
+  return [id, { stars, joins }];
+}));
+const GLOW = (() => { const c = make("canvas"), g = c.getContext("2d"); c.width = c.height = 64; const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, "rgba(255,226,160,.9)"); q.addColorStop(0.25, "rgba(240,200,120,.3)"); q.addColorStop(1, "rgba(240,200,120,0)"); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return c; })();
+const dot = (x, X, Y, z, a, glow = 7) => { x.globalAlpha = clamp(a) * 0.8; const q = z * glow; x.drawImage(GLOW, X - q / 2, Y - q / 2, q, q); x.globalAlpha = clamp(a); x.fillStyle = "#fff0cd"; x.beginPath(); x.arc(X, Y, z, 0, TAU); x.fill(); };
+// grown: how much of its lines are drawn, each from star to star
+function lines(x, D, at, grown, a, wide) { if (grown <= 0) return; x.lineCap = "round"; x.strokeStyle = "#f0d49a"; x.lineWidth = wide; x.globalAlpha = a; x.beginPath();
+  D.joins.forEach(([i, j], m) => { const g = ease(grown * 1.6 - m / D.joins.length * 0.6); if (g <= 0) return; const p = at(D.stars[i]), q = at(D.stars[j]); x.moveTo(...p); x.lineTo(p[0] + (q[0] - p[0]) * g, p[1] + (q[1] - p[1]) * g); }); x.stroke(); }
+const hung = (X, Y, V, t, k) => { const yaw = Math.sin(t / 1700 + k) * 0.35, wide = Math.cos(yaw), roll = 0.06 * Math.sin(t / 2300 + k); return ([a, b]) => [X + (a * wide - b * roll) * V, Y + (b + a * roll) * V]; };
+
+let run = 0, sheet = null;
+const spot = () => { const P = page.getBoundingClientRect(); return golds.filter((g) => PICS[g.dataset.id]).map((g, k) => { const r = g.getClientRects()[0]; return { g, k, D: PICS[g.dataset.id], x: r.left - P.left + r.width / 2, y: r.top - P.top + r.height / 2, top: r.top - P.top }; }); };
+function paint(draw) {
+  sheet = make("canvas", "pics", "", page); const r = Math.min(2, devicePixelRatio), W = page.clientWidth, H = words.offsetTop + words.offsetHeight + 60, x = sheet.getContext("2d"), mine = run, t0 = performance.now();
+  sheet.width = W * r; sheet.height = H * r; sheet.style.width = `${W}px`; sheet.style.height = `${H}px`; x.scale(r, r);
+  requestAnimationFrame(function go(t) { if (mine !== run) return; x.clearRect(0, 0, W, H); draw(x, Math.max(0, t - t0), W); x.globalAlpha = 1; requestAnimationFrame(go); });
+}
+const light = (all, k) => golds.forEach((g) => g.classList.toggle("lit", !!all[k] && g === all[k].g));
+
+// 1. Over the words: a small drawing always over each word, swaying a little; in turn each draws itself anew
+function over() {
+  const all = spot(), V = 15, LONG = Math.max(9000, all.length * 1100);
+  paint((x, t) => all.forEach((o) => { const u = ((t - o.k * 1100) / LONG % 1 + 1) % 1, first = t < 400 + o.k * 260 + 1400, f = first ? (t - 400 - o.k * 260) / 1400 : u < 0.1 ? 1 - u / 0.1 : u < 0.28 ? (u - 0.1) / 0.18 : 1, at = hung(o.x, o.top - V + 2 + Math.sin(t / 1500 + o.k) * 1.5, V, t, o.k), a = first ? clamp(f * 2) : 1;
+    lines(x, o.D, at, f, 0.85, 0.9); o.D.stars.forEach((s) => dot(x, ...at(s), 0.85, a, 5)); }));
+}
+// 2. One by one: over each word in turn its drawing forms, and melts away as the next begins
+function byTurns() {
+  const all = spot(), LONG = 3600; let on = 0, began = 0, clock = 0; jump = (id) => { const k = all.findIndex((o) => o.g.dataset.id === id); if (k >= 0) { on = k; began = clock; } };
+  const V = 14, one = (x, t, o, u) => { const a = Math.min(ease(u / 0.18), ease((1.25 - u) / 0.3)); if (a <= 0) return; const X = Math.min(Math.max(o.x, V + 4), page.clientWidth - V - 4), at = hung(X, o.top - V + 3, V, t, o.k); lines(x, o.D, at, (u - 0.04) / 0.4, 0.9 * a, 1); o.D.stars.forEach((s) => dot(x, ...at(s), 0.95, a, 6)); };
+  paint((x, t) => { clock = t; if (t - began > LONG) { began = t; on = (on + 1) % all.length; } const u = (t - began) / LONG; light(all, on); if (t > LONG && u < 0.25) one(x, t, all[(on + all.length - 1) % all.length], 1 + u); one(x, t, all[on], u); });
+}
+// 3. The dream overhead: as over the bear, one picture hangs over the dream and keeps turning into the next; dust rises to it from the word it comes from
+function overhead() {
+  const all = spot(), LONG = 4600, MOST = Math.max(...all.map((o) => o.D.stars.length)); let on = 0, began = 0, clock = 0; jump = (id) => { const k = all.findIndex((o) => o.g.dataset.id === id); if (k >= 0) { on = (k + all.length - 1) % all.length; began = clock - LONG * 0.45; } };
+  paint((x, t, W) => { clock = t; if (t - began > LONG) { began = t; on = (on + 1) % all.length; }
+    const u = (t - began) / LONG, A = all[on].D, next = all[(on + 1) % all.length], B = next.D, V = 58, Y0 = words.offsetTop + 74, at = hung(W / 2, Y0, V, t, 0), from = u < 0.5 ? all[on] : next; light([from], 0);
+    for (let i = 0; i < 16; i++) { const e = (t / 2600 + i / 16) % 1, X = from.x + (W / 2 - from.x) * ease(e) + Math.sin(e * 6 + i) * 9 * Math.sin(e * Math.PI), Y = from.top + (Y0 + V * 0.8 - from.top) * e; dot(x, X, Y, 0.6 + rnd(i) * 0.6, Math.min(1, e * 6) * Math.min(1, (1 - e) * 4) * 0.85 * clamp(Math.abs(u - 0.5) * 14), 6); }
+    lines(x, A, at, 1 - (u - 0.46) / 0.12, 0.9, 1.2); lines(x, B, at, (u - 0.86) / 0.14, 0.9, 1.2);
+    for (let i = 0; i < MOST; i++) { const e = ease((u - 0.56 - rnd(i + 4) * 0.12) / 0.26), p = A.stars[i % A.stars.length], q = B.stars[i % B.stars.length], b = Math.sin(e * Math.PI), dx = q[0] - p[0], dy = q[1] - p[1]; dot(x, ...at([p[0] + dx * e - dy * b * 0.45, p[1] + dy * e + dx * b * 0.45]), 1.1 + rnd(i + 3) * 0.45, 1, 7 + b * 4); } });
+}
+let jump = null;
+const IDEAS = [
+  ["Over the words", "A small drawing always stands over each word. One after another they draw themselves again.", over],
+  ["One by one", "Over one word at a time its drawing forms, then melts as the next begins. Tap a word for its own.", byTurns],
+  ["The dream overhead", "As with the bear: one picture hangs over the dream, fed by dust from its word, and turns into the next.", overhead],
+];
+let pick = Math.min(3, Math.max(1, +location.hash.slice(1) || 1)) - 1;
+function show(n) {
+  pick = n; told = null; now = null; history.replaceState(0, "", `#${n + 1}`);
+  build();
+  $("name").textContent = `${n + 1}. ${IDEAS[n][0]}`; $("say").textContent = IDEAS[n][1];
+  [...$("picks").children].forEach((b, i) => { if (i < IDEAS.length) b.setAttribute("aria-pressed", i === n); });
+  sheet?.remove(); run++; jump = null; page.dataset.v = n + 1; build(); three(); IDEAS[n][2]();
+}
+IDEAS.forEach((o, i) => { const b = make("button", "", String(i + 1), $("picks")); b.setAttribute("aria-label", o[0]); b.onclick = () => show(i); });
+words.addEventListener("click", (e) => { const g = e.target.closest(".dream-gold"); if (!g) return; choose(dreamSymbol(g.dataset.id)); jump?.(g.dataset.id); });
+let wide = innerWidth; addEventListener("resize", () => { if (innerWidth !== wide) { wide = innerWidth; show(pick); } });
+document.fonts.load('1em "Literata"').then(() => document.fonts.ready).then(() => show(pick));
+</script>
+</body>
+</html>

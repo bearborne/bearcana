@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>All the dream drawings</title>
+<!-- Every drawing in js/dream-pics.js with the symbols it stands for, for checking them by eye. -->
+<style>body{margin:0;background:#15131c;color:#a79f8f;font:10px Georgia;display:grid;grid-template-columns:repeat(auto-fill,76px);gap:6px 2px;padding:6px}div{text-align:center;overflow:hidden;height:88px}canvas{display:block;width:72px;height:72px;margin:auto}</style>
+<body><script>const calm=false</script><script src="../js/dream-pics.js"></script>
+<script>
+const seen=new Map();DREAM_DRAWINGS.forEach((D,id)=>seen.set(D,[...(seen.get(D)||[]),id]));
+seen.forEach((ids,D)=>{const d=document.createElement("div"),c=document.createElement("canvas");c.width=c.height=144;d.append(c,ids[0]);d.title=ids.join(", ");document.body.append(d);const x=c.getContext("2d");x.translate(72,72);x.scale(60,60);x.strokeStyle="#f0d49a";x.fillStyle="#fff0cd";x.lineWidth=.035;x.lineCap="round";x.beginPath();D.joins.forEach(([a,b])=>{x.moveTo(...D.stars[a]);x.lineTo(...D.stars[b])});x.stroke();D.stars.forEach(([a,b])=>{x.beginPath();x.arc(a,b,.045,0,7);x.fill()})});
+</script>

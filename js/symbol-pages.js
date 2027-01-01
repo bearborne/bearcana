@@ -68,7 +68,7 @@ function meaningInput(ask, text = "") {
 
 // ── On a finished dream ─────────────────────────────────
 // The words again, with their symbols in gold and every other word one that can be
-// held; then the symbols by name, with your latest meaning or the Jungian one.
+// held; then its symbols (symbolsAtAGlance).
 function drawDreamSymbols() {
   const d = DREAMS.dreams.get(DR.id), words = $("dreamBody").querySelector(".dream-words"), part = $("dreamBody").querySelector(".dream-symbols");
   if (!d || !words || !part) return;
@@ -90,18 +90,60 @@ function drawDreamSymbols() {
   });
   upTo(d.words.length);
   words.replaceChildren(...out);
+  dreamPlay.start(words);   // (js/dream-pics.js)
+  tideWords(words);
 
   const add = el("button", "link small gold list-more symbol-add", "Add a symbol +");
   add.addEventListener("click", () => askAddSymbol(DR.id));
   part.replaceChildren(el("p", "asks-title", "Symbols"));
   if (ids.length) {
-    const ul = el("ul");
-    ul.append(...ids.map((id) => { const s = dreamSymbol(id); return symbolLine(s.name, latestSaying(s), () => openSymbolBox({ id, dream: d.id })); }));
-    part.append(ul);
+    part.append(...symbolsAtAGlance(ids.map(dreamSymbol), d.id, part));
   }
   part.append(add);
   if (!DREAMS.symbols.size) part.append(el("p", "symbol-hint", "Press and hold any word to make it a symbol."));
   readDreams();   // ready for the next tap
+}
+
+// Three symbols with your latest meaning or the Jungian one, the striking ones first, and
+// the rest by name alone: a tap on a name tells its meaning under them. A tap on a meaning
+// opens the symbol. (Picked from labs/symbols-list-mockups-round2.html, 2. The name last
+// tapped is kept on part, so it's still told after a change.)
+function symbolsAtAGlance(all, dream, part) {
+  const telling = (s) => {
+    const b = el("button", "symbol-tell");
+    b.append(el("strong", "", s.name), el("span", "symbol-says", latestSaying(s)));
+    b.addEventListener("click", () => openSymbolBox({ id: s.id, dream }));
+    return b;
+  };
+  const three = el("div", "symbol-three"), rest = all.slice(3);
+  three.append(...all.slice(0, 3).map(telling));
+  if (!rest.length) return [three];
+  const names = el("div", "symbol-names"), told = el("div", "symbol-told");
+  told.setAttribute("aria-live", "polite");
+  const tell = (s, move) => {
+    part.dataset.told = s ? s.id : "";
+    [...names.children].forEach((b, i) => b.setAttribute("aria-pressed", String(rest[i] === s)));
+    told.replaceChildren(...(s ? [telling(s)] : []));
+    if (s && move && !calm) told.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" });
+  };
+  names.append(...rest.map((s) => {
+    const b = el("button", "", s.name);
+    b.addEventListener("click", () => tell(part.dataset.told === s.id ? null : s, true));
+    return b;
+  }));
+  tell(rest.find((s) => s.id === part.dataset.told));
+  return [three, names, told];
+}
+
+// Where each gold word stands in the wave of light that rolls through the dream
+// (.dream-gold in style.css): later to the right, and a little later on each line.
+function tideWords(p) {
+  const wave = p.clientWidth * 1.8, tall = parseFloat(getComputedStyle(p).lineHeight) || 30;
+  if (!wave) return;
+  const golds = [...p.querySelectorAll(".dream-gold")], at = golds.map((g) => g.offsetLeft + g.offsetTop / tall * wave * 0.16);   // (all measured before any is changed)
+  p.style.setProperty("--wave", `${wave}px`);
+  golds.forEach((g, i) => g.style.setProperty("--at", `${Math.round(at[i])}px`));
+  dreamPlay.place(p);
 }
 
 // Changes the dreamer's own fixes to a dream's symbols.
@@ -122,6 +164,7 @@ function openWord(word) {
   else openSymbolBox({ dream: DR.id, from: +word.dataset.word });
 }
 function watchWords(p) {
+  new ResizeObserver(() => tideWords(p)).observe(p);
   p.addEventListener("pointerdown", (e) => {
     letGo();
     HOLD.held = false;

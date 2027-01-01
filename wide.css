@@ -96,15 +96,18 @@
   .sky-unit { font-size: .92rem; }
 
   /* The birth chart: the wheel stays in view while the lists run beside it */
-  #skySheet #birthBody:has(> .birth-side) { max-width: 1680px; display: grid; grid-template-columns: var(--chart) minmax(0, 1fr); column-gap: 64px; align-items: start; padding: 0 40px; --chart: min(calc(100vh - 256px), 42vw, 760px); }
+  #skySheet #birthBody:has(> .birth-side) { max-width: 1680px; display: grid; grid-template-columns: var(--chart) minmax(0, 1fr); column-gap: 40px; align-items: start; padding: 0 40px; --chart: min(calc(100vh - 185px), 46vw, 860px); }
   #skySheet #birthBody[hidden] { display: none !important; }
   /* (101px: where it stands before anything is scrolled, so it never moves) */
-  #birthBody > .birth-side { grid-column: 1; grid-row: 1 / 3; position: sticky; top: 101px; }
-  #birthBody:has(> .birth-side > :is(.birth-under, .birth-note)) { --chart: min(calc(100vh - 345px), 42vw, 760px) !important; }
-  #birthBody .birth-wheel { max-width: none; margin-bottom: 8px; }
-  #birthBody .birth-house { margin-bottom: 0; }
-  .birth-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; align-items: start; }
+  /* (the wheel takes all the height that the lines over it leave) */
+  #birthBody > .birth-side { grid-column: 1; grid-row: 1 / 3; position: sticky; top: 101px; display: flex; flex-direction: column; max-height: calc(100vh - 127px); }
+  #birthBody > .birth-side > * { flex: none; }
+  #birthBody > .birth-side > .birth-wheel { flex: 0 1 auto; min-height: 0; max-width: none; margin-bottom: 0; }
+  /* (two columns of lists where both fit, else one) */
+  .birth-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); column-gap: 32px; align-items: start; }
   .birth-facts > .birth-part { grid-column: 1 / -1; }
+  /* (the houses, with the planets in them, need more room for two columns) */
+  @media (max-width: 1680px) { #birthBody .birth-facts > .birth-part .sky-list { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; } }
   #birthBody .birth-col .sky-list { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; }
   #birthBody > .birth-facts, #birthBody > .save-nudge { grid-column: 2; }
 
@@ -123,6 +126,15 @@
   .dream-page .summary-cards { --max: 126px; }
   .dream-page .dream-in { min-height: calc(100vh - 390px); font-size: 1.35rem; line-height: 1.7; }
   .dream-page .dream-words { font-size: 1.35rem; line-height: 1.75; }
+  /* a saved dream: its night, the dream playing large, and its symbols and sky, across the whole window */
+  .details-body.dream-read { max-width: none; grid-template: auto / clamp(270px, 22vw, 400px) repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 2.6vw, 64px); padding: 16px clamp(28px, 2.6vw, 64px) 40px;
+    min-height: calc(100vh - 132px); align-content: center; }   /* (a short dream stands in the middle of the room under the bar) */
+  .dream-read > .col-main { display: contents; }
+  .dream-read > .col-side { position: sticky; grid-area: 1 / 1; }
+  .dream-read > .col-side .dream-cal { display: block; }
+  .dream-read .sum-col { min-width: 0; grid-area: 1 / 3; }
+  .dream-read .sum-col:first-child { grid-area: 1 / 2; }
+  .dream-read .dream-plays { padding-top: clamp(158px, 38vh, 380px); }
   .col-side .dream-cal { max-width: 380px; margin-top: 16px; }
   .col-side .dream-cal-grid { min-height: 0; padding-top: 4px; }
   .col-side .dream-cal-grid button { height: 38px; }
@@ -152,4 +164,5 @@
   #skySheet .sky-body .sky-deg { font-size: .95rem; }
   #skySheet .sky-body .sky-head { font-size: .95rem; }
   .browse-body .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .dream-page .dream-words { font-size: 1.5rem; }
 }

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dream keywords: six small magics</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap">
+<link rel="stylesheet" href="../style.css">
+<!-- Mockups only. The dream page's own styles and sky, and the app's real symbol finder, on a made-up dream.
+     Everything moves by transform and opacity; the gold dust (5) is one small canvas that stops when its grains have landed. -->
+<style>
+  body { overflow-x: hidden; }
+  #page { position: relative; max-width: 46rem; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 18px) 20px 210px; }
+  #page .summary-title { text-align: center; margin: 0 0 2px; }
+  .dream-gold { position: relative; white-space: normal; -webkit-tap-highlight-color: transparent; }
+  .w { display: inline-block; white-space: nowrap; }
+  .l { display: inline-block; }
+  #over { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  #over line { stroke: #e6c98d; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  #over path { fill: #ffe9bd; }
+  #grains { position: absolute; pointer-events: none; }
+  .flier { position: absolute; left: 0; top: 0; color: #f3d9a0; white-space: nowrap; pointer-events: none; font-family: var(--serif); }
+  #star { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; pointer-events: none; }
+  #star svg { display: block; width: 100%; height: 100%; }
+  nav { position: fixed; z-index: 5; inset: auto 0 0; padding: 12px 14px calc(env(safe-area-inset-bottom) + 12px); background: #15131c; border-top: 1px solid rgba(201, 169, 110, .25); text-align: center; }
+  nav .row { display: flex; justify-content: center; gap: 4px; }
+  nav button { background: none; border: 1px solid transparent; border-radius: 999px; color: var(--gold); min-width: 40px; height: 44px; padding: 0; font-family: var(--read); font-size: 1.05rem; }
+  nav button[aria-pressed="true"] { border-color: rgba(201, 169, 110, .7); }
+  nav b { display: block; margin-bottom: 1px; font: normal 1.2rem "IM Fell English SC", var(--serif); color: var(--gold); }
+  nav p { margin: 0 auto 8px; max-width: 34rem; min-height: 2.9em; font: .88rem/1.45 var(--read); color: #c9c0ae; }
+  nav #again { padding: 0 14px; border-color: rgba(201, 169, 110, .3); font-size: .92rem; }
+</style>
+</head>
+<body>
+<canvas class="sky" id="sky" aria-hidden="true"></canvas>
+<main id="page" class="details-body summary-page dream-page">
+  <h2 class="summary-title">The Blue Door</h2>
+  <p class="dream-date small" style="text-align:center">Last night</p>
+  <section class="summary-part"><p class="asks-title">The dream</p><p class="summary-overview dream-words" id="words"></p></section>
+  <section class="summary-part dream-symbols"><p class="asks-title">Symbols</p><ul id="list"></ul></section>
+</main>
+<nav>
+  <b id="name"></b><p id="say"></p>
+  <div class="row" id="picks"></div>
+</nav>
+
+<script>
+  // What the app's own files expect to find
+  const LITE = innerWidth < 900, calm = false, DREAMS = { symbols: new Map(), dreams: new Map() };
+  const fold = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+</script>
+<script src="../dream-symbols.js"></script>
+<script src="../js/find-symbols.js"></script>
+<script src="../js/galaxy-sky.js"></script>
+<script>
+const $ = (id) => document.getElementById(id), page = $("page"), words = $("words"), list = $("list");
+const DREAM = "I was walking through a forest at night and an owl kept calling my name. "
+  + "There was a blue door between two trees, with no house behind it. I had the key in my hand but it turned into a small snake, and I wasn't afraid. "
+  + "When the door opened there was only the sea, and the moon lying on the water.";
+const OUT = "cubic-bezier(.2,.7,.2,1)", SOFT = "ease-in-out";
+
+// ── The sky behind ──
+{
+  galaxySky.now = () => ({ W: { heart: "#ffdcae", mid: "#8d6fb4", rim: "#3f4b8c", knot: "#c58ab0" }, rest: true });
+  const c = $("sky"), look = galaxySky.make("mist"); let last = 0;
+  const size = () => { const r = LITE ? 1 : Math.min(2, devicePixelRatio); c.width = innerWidth * r; c.height = innerHeight * r; c.getContext("2d").setTransform(r, 0, 0, r, 0, 0); };
+  size(); addEventListener("resize", size);
+  (function go(t) { requestAnimationFrame(go); if (t - last < 30) return; last = t; const x = c.getContext("2d"); x.clearRect(0, 0, innerWidth, innerHeight); look.draw(x, t, innerWidth, innerHeight); })(0);
+}
+
+// ── The dream page, as the app draws it ──
+let golds = [], run = 0, clean = [];
+const make = (tag, cls, text, into) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; into?.append(n); return n; };
+function build() {
+  words.replaceChildren(); list.replaceChildren(); golds = [];
+  const found = findSymbols(DREAM, []); let at = 0;
+  for (const f of found) {
+    words.append(DREAM.slice(at, f.at));
+    const g = make("span", "dream-gold", "", words), text = DREAM.slice(f.at, f.end); at = f.end;
+    g.setAttribute("role", "button"); g.setAttribute("aria-label", text); g.tabIndex = 0;
+    text.split(/(\s+)/).forEach((part) => { if (!part.trim()) { g.append(part); return; } const w = make("span", "w", "", g); for (const ch of part) make("span", "l", ch, w); });
+    golds.push({ id: f.id, text, el: g, letters: [...g.querySelectorAll(".l")] });
+  }
+  words.append(DREAM.slice(at));
+  for (const id of strikingFirst([...new Set(golds.map((g) => g.id))])) {
+    const s = dreamSymbol(id), li = make("li", "card-entry", "", list); li.dataset.id = id;
+    make("strong", "", s.name, li); make("span", "", s.jungian, make("div", "entry-body", "", li));
+  }
+  const P = page.getBoundingClientRect();
+  golds.forEach((g) => {   // measured once, before anything moves
+    const r = g.el.getClientRects()[0]; Object.assign(g, { x: r.left - P.left, y: r.top - P.top, w: r.width, h: r.height });
+    g.at = g.letters.map((l) => { const b = l.getBoundingClientRect(); return { x: b.left - P.left, y: b.top - P.top, w: b.width, h: b.height }; });
+  });
+}
+const line = (id) => list.querySelector(`[data-id="${id}"]`);
+const later = (ms, f) => { const mine = run; const k = setTimeout(() => { if (mine === run) f(); }, ms); clean.push(() => clearTimeout(k)); };
+const loop = (f) => { const mine = run; requestAnimationFrame(function go(t) { if (mine !== run) return; if (f(t) !== false) requestAnimationFrame(go); }); };
+const layer = (n) => { page.append(n); clean.push(() => n.remove()); return n; };
+// The stagger fits any dream: twenty symbols take as long as five.
+const beat = (i, all = 2600) => i * Math.min(260, all / golds.length);
+
+// ── 1. Passing light: one slow light crosses the dream in reading order; each keyword turns to gold as it goes by ──
+function light() {
+  const W = words.clientWidth, top = golds[0].y, tall = Math.max(20, golds[0].h * 1.4);
+  const pass = (first) => golds.forEach((g) => g.letters.forEach((l, i) => {
+    const when = ((g.at[i].y - top) / tall) * 420 + (g.at[i].x / W) * 620, from = first ? "#e9e2d3" : "#c9a96e";
+    l.animate([{ color: from }, { color: "#fffaf0", offset: 0.3 }, { color: "#c9a96e" }], { duration: first ? 1500 : 1900, delay: 300 + when, easing: SOFT, fill: "both" });
+  }));
+  pass(true);
+  const again = () => later(8500, () => { pass(false); again(); }); again();
+  return (g) => g.letters.forEach((l, i) => l.animate([{ color: "#c9a96e" }, { color: "#fffaf0", offset: 0.35 }, { color: "#c9a96e" }], { duration: 900, delay: i * 45 }));
+}
+
+// ── 2. Afloat: the letters rise into the line, then keep rocking as if on water ──
+function afloat() {
+  golds.forEach((g, n) => g.letters.forEach((l, i) => {
+    const d = beat(n) + i * 55;
+    l.animate([{ opacity: 0, transform: "translateY(.75em) rotate(9deg)" }, { opacity: 1, transform: "none" }], { duration: 1100, delay: d, easing: OUT, fill: "both" });
+    l.animate([{ transform: "translateY(0) rotate(0)" }, { transform: "translateY(-2.6px) rotate(-2.5deg)", offset: 0.25 }, { transform: "translateY(0) rotate(0)", offset: 0.5 }, { transform: "translateY(2.2px) rotate(2.5deg)", offset: 0.75 }, { transform: "translateY(0) rotate(0)" }],
+      { duration: 4600, delay: d + 1100, iterations: Infinity, easing: "linear" });
+  }));
+  return (g) => g.letters.forEach((l, i) => l.animate([{ transform: "none" }, { transform: "translateY(-9px) rotate(-7deg)", offset: 0.4 }, { transform: "none" }], { duration: 950, delay: i * 50, easing: SOFT }));
+}
+
+// ── 3. Constellation: a small star over each striking keyword (not the everyday ones: a line to every word looks ruled), joined by a line that draws itself through the dream ──
+const SVG = "http://www.w3.org/2000/svg", starPath = (r) => `M0 ${-r}Q0 0 ${r} 0Q0 0 0 ${r}Q0 0 ${-r} 0Q0 0 0 ${-r}Z`;
+function constellation() {
+  const s = layer(document.createElementNS(SVG, "svg")), mine = golds.filter((g) => !EVERYDAY.has(g.id)), P = mine.map((g) => [g.x + g.w / 2, g.y + 1]), step = Math.min(420, 4200 / P.length), lines = [], stars = [];
+  s.id = "over";
+  P.forEach(([x, y], i) => {
+    if (i) {
+      const [a, b] = P[i - 1], len = Math.hypot(x - a, y - b) || 1, cut = Math.min(8, len / 3), ux = (x - a) / len * cut, uy = (y - b) / len * cut, l = document.createElementNS(SVG, "line");
+      for (const [k, v] of Object.entries({ x1: a + ux, y1: b + uy, x2: x - ux, y2: y - uy, pathLength: 1, "stroke-dasharray": "1 1" })) l.setAttribute(k, v);
+      s.append(l); lines[i] = l;
+      l.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: step, delay: 300 + (i - 1) * step, easing: SOFT, fill: "both" });
+      l.animate([{ opacity: 0.6 }, { opacity: 0.13 }], { duration: 1800, delay: 300 + i * step, easing: SOFT, fill: "both" });
+    }
+    const g = document.createElementNS(SVG, "g"), p = document.createElementNS(SVG, "path"); g.setAttribute("transform", `translate(${x} ${y})`); p.setAttribute("d", starPath(5.5)); g.append(p); s.append(g); stars[i] = p;
+    p.animate([{ transform: "scale(0) rotate(-60deg)" }, { transform: "scale(1.7) rotate(0)", offset: 0.45 }, { transform: "scale(1) rotate(0)" }], { duration: 900, delay: 250 + i * step, easing: OUT, fill: "both" });
+    p.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 3600 + (i * 977) % 1900, delay: 2000 + P.length * step, iterations: Infinity, easing: SOFT });
+  });
+  return (g) => { const n = mine.indexOf(g); if (n < 0) return;
+    stars[n].animate([{ transform: "scale(1)" }, { transform: "scale(2.2)", offset: 0.3 }, { transform: "scale(1)" }], { duration: 1200, easing: SOFT });
+    [lines[n], lines[n + 1]].forEach((l) => l?.animate([{ opacity: 0.13 }, { opacity: 0.8, offset: 0.25 }, { opacity: 0.13 }], { duration: 2200, easing: SOFT })); };
+}
+
+// ── 4. Down to its meaning: each keyword lifts off the dream and glides down to its own line in Symbols ──
+function glide() {
+  const P = page.getBoundingClientRect(), size = parseFloat(getComputedStyle(words).fontSize), seen = new Set();
+  const fly = (g, wait) => {
+    const to = line(g.id).querySelector("strong"), b = to.getBoundingClientRect(), small = parseFloat(getComputedStyle(to).fontSize) / size;
+    const f = layer(make("span", "flier", g.text)); f.style.fontSize = `${size}px`; f.style.transformOrigin = "0 50%";
+    const X = b.right - P.left - g.w * small, Y = b.top - P.top, N = 14, side = g.x > P.width / 2 ? 1 : -1;
+    const frames = Array.from({ length: N + 1 }, (_, i) => { const u = i / N, e = u * u * (3 - 2 * u), x = g.x + (X - g.x) * e + Math.sin(u * Math.PI * 2) * 22 * side * (1 - u), y = g.y + (Y - g.y) * e - Math.sin(Math.min(1, u * 3) * Math.PI) * 12;
+      return { transform: `translate(${x}px,${y}px) scale(${1 + (small - 1) * e})`, opacity: u < 0.06 ? 0 : u > 0.94 ? 0 : 0.95 }; });
+    f.animate(frames, { duration: 1900, delay: wait, easing: "linear", fill: "both" }).onfinish = () => f.remove();
+    return wait + 1750;
+  };
+  golds.forEach((g, n) => {
+    if (seen.has(g.id)) return; seen.add(g.id);
+    const lands = fly(g, 500 + beat(n, 5200)), li = line(g.id);
+    li.querySelector("strong").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, delay: lands, fill: "both" });
+    const body = li.querySelector(".entry-body");
+    body.animate([{ opacity: 0, transform: "translateX(-8px)" }, { opacity: 1, transform: "none" }], { duration: 700, delay: lands + 120, easing: OUT, fill: "both" });
+  });
+  return (g) => { const t = fly(g, 0); line(g.id).querySelector("strong").animate([{ color: "#c9a96e" }, { color: "#fffaf0", offset: 0.3 }, { color: "#c9a96e" }], { duration: 1200, delay: t }); };
+}
+
+// ── 5. Gold dust: the bear's dust drifts down and gathers into each keyword; now and then one sheds a few grains ──
+function dust() {
+  const up = 90, c = layer(make("canvas")), r = Math.min(2, devicePixelRatio), W = page.clientWidth, top = words.offsetTop - up, H = words.offsetHeight + up + 90, x = c.getContext("2d");
+  c.id = "grains"; c.width = W * r; c.height = H * r; Object.assign(c.style, { left: 0, top: `${top}px`, width: `${W}px`, height: `${H}px` }); x.scale(r, r);
+  const st = getComputedStyle(words), font = `${st.fontSize} ${st.fontFamily}`, pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  const each = Math.round(Math.min(90, 1500 / golds.length)), born = performance.now(); let grains = [], live = false;
+  golds.forEach((g, n) => {
+    // the grains' places are the letters' own shapes
+    const spots = [], tw = Math.ceil(Math.max(...g.at.map((a) => a.x + a.w)) - g.x) + 4, th = Math.ceil(g.h) + 4; pen.canvas.width = Math.max(tw, g.w + 4); pen.canvas.height = th;
+    pen.font = font; pen.textBaseline = "alphabetic"; const m = pen.measureText("x"), base = th / 2 + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 - 2;
+    g.letters.forEach((l, i) => { if (Math.abs(g.at[i].y - g.at[0].y) < 4) pen.fillText(l.textContent, g.at[i].x - g.x, base); });
+    const D = pen.getImageData(0, 0, pen.canvas.width, th).data; for (let i = 3; i < D.length; i += 4) if (D[i] > 120) { const k = (i - 3) / 4; spots.push([k % pen.canvas.width, Math.floor(k / pen.canvas.width)]); }
+    g.spots = spots; if (!spots.length) return;
+    const start = 200 + beat(n);
+    for (let i = 0; i < each; i++) { const [a, b] = spots[Math.floor(Math.random() * spots.length)], X = g.x + a, Y = g.y + b - top;
+      grains.push({ X, Y, x0: X + (Math.random() - 0.5) * 130, y0: Y - 25 - Math.random() * 75, at: start + Math.random() * 600, long: 1200 + Math.random() * 700, sway: Math.random() * 6, z: 0.8 + Math.random() * 0.9 }); }
+    g.el.animate([{ opacity: 0.16 }, { opacity: 1 }], { duration: 900, delay: start + 1350, easing: SOFT, fill: "both" });
+  });
+  const draw = () => {
+    const now = performance.now() - born; x.clearRect(0, 0, W, H);
+    grains = grains.filter((p) => now < p.at + p.long + (p.fall ? 0 : 700));
+    for (const p of grains) { if (now < p.at) continue;
+      const u = Math.min(1, (now - p.at) / p.long); let X, Y, a;
+      if (p.fall) { X = p.X + Math.sin(u * 4 + p.sway) * 7; Y = p.Y + u * u * p.fall; a = Math.sin(Math.PI * Math.min(1, u * 1.02)) * 0.95; }
+      else { const e = 1 - (1 - u) ** 3; X = p.x0 + (p.X - p.x0) * e + Math.sin(u * 5 + p.sway) * 12 * (1 - e); Y = p.y0 + (p.Y - p.y0) * e; a = Math.min(1, u * 4) * (u < 1 ? 1 : Math.max(0, 1 - (now - p.at - p.long) / 700)); }
+      x.globalAlpha = Math.max(0, a); x.fillStyle = p.z > 1.35 ? "#fff0cc" : "#e0bf80"; x.fillRect(X - p.z / 2, Y - p.z / 2, p.z, p.z); }
+    live = grains.length > 0; return live;
+  };
+  const wake = () => { if (!live) { live = true; loop(draw); } };
+  const shed = (g, many) => { if (!g.spots.length) return; const now = performance.now() - born;
+    for (let i = 0; i < many; i++) { const [a, b] = g.spots[Math.floor(Math.random() * g.spots.length)]; grains.push({ X: g.x + a, Y: g.y + b - top, fall: 28 + Math.random() * 45, at: now + Math.random() * 500, long: 1500 + Math.random() * 1100, sway: Math.random() * 6, z: 0.8 + Math.random() * 0.9 }); }
+    wake(); };
+  wake();
+  let k = 0; const again = () => later(1500, () => { shed(golds[(k += 5) % golds.length], 16); again(); }); later(4200, again);
+  return (g) => { shed(g, 70); g.el.animate([{ opacity: 1 }, { opacity: 0.25, offset: 0.3 }, { opacity: 1 }], { duration: 1500, easing: SOFT }); };
+}
+
+// ── 6. Wandering star: one small star hops from keyword to keyword and lights each; then it strolls among them ──
+function wander() {
+  const s = layer(make("div")); s.id = "star"; s.innerHTML = `<svg viewBox="-11 -11 22 22"><path d="${starPath(9)}" fill="#fff0cc"/></svg>`;
+  s.firstChild.animate([{ transform: "rotate(0) scale(1)" }, { transform: "rotate(45deg) scale(.72)" }, { transform: "rotate(90deg) scale(1)" }], { duration: 3200, iterations: Infinity, easing: SOFT });
+  golds.forEach((g) => g.letters.forEach((l) => { l.style.color = "#e9e2d3"; }));
+  let here = [page.clientWidth / 2, golds[0].y - 60], on = -1;
+  const lit = (g, first) => g.letters.forEach((l, i) => { const a = l.animate([{ color: first ? "#e9e2d3" : "#c9a96e" }, { color: "#fffaf0", offset: 0.35 }, { color: "#c9a96e" }], { duration: 1000, delay: i * 40, easing: SOFT, fill: "both" }); return a; });
+  const hop = (n, ms, first) => {
+    const g = golds[n], to = [g.x + g.w / 2, g.y - 3], high = 14 + Math.min(40, Math.hypot(to[0] - here[0], to[1] - here[1]) * 0.18), from = here;
+    s.animate(Array.from({ length: 13 }, (_, i) => { const u = i / 12, e = u * u * (3 - 2 * u); return { transform: `translate(${from[0] + (to[0] - from[0]) * e}px,${from[1] + (to[1] - from[1]) * e - Math.sin(u * Math.PI) * high}px)` }; }), { duration: ms, fill: "forwards" });
+    here = to; on = n; later(ms * 0.85, () => lit(g, first));
+  };
+  s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500 });
+  const ms = Math.min(520, 5200 / golds.length); golds.forEach((g, n) => later(300 + n * ms, () => hop(n, ms, true)));
+  const stroll = () => { let n = on; while (n === on && golds.length > 1) n = Math.floor(Math.random() * golds.length); hop(n, 1700); later(4200, stroll); };
+  const begins = 300 + golds.length * ms + 2200; later(begins, stroll);
+  const t0 = performance.now(); return (g) => { if (performance.now() - t0 > begins - 1500) hop(golds.indexOf(g), 700); };
+}
+
+const IDEAS = [
+  ["Passing light", "A slow light crosses the dream and the keywords turn to gold behind it. It comes by again now and then.", light],
+  ["Afloat", "The letters rise into place, then keep rocking gently, as if on water.", afloat],
+  ["Constellation", "A small star over the most striking keywords, and one thin line that joins them, then fades to a trace.", constellation],
+  ["Down to its meaning", "Each keyword lifts off the dream and glides down to its own line in Symbols. Then all is still.", glide],
+  ["Gold dust", "The bear's gold dust drifts down and becomes the keywords. Now and then one sheds a few grains.", dust],
+  ["Wandering star", "One small star hops from keyword to keyword and lights each, then strolls among them.", wander],
+];
+let pick = Math.min(6, Math.max(1, +location.hash.slice(1) || 1)) - 1, touch = null;
+function show(n) {
+  pick = n; run++; clean.forEach((f) => f()); clean = []; history.replaceState(0, "", `#${n + 1}`);
+  build();
+  $("name").textContent = `${n + 1}. ${IDEAS[n][0]}`; $("say").textContent = IDEAS[n][1];
+  [...$("picks").children].forEach((b, i) => { if (i < 6) b.setAttribute("aria-pressed", i === n); });
+  touch = IDEAS[n][2]();
+}
+IDEAS.forEach((o, i) => { const b = make("button", "", String(i + 1), $("picks")); b.setAttribute("aria-label", o[0]); b.onclick = () => { scrollTo({ top: 0 }); show(i); }; });
+const again = make("button", "", "Again", $("picks")); again.id = "again"; again.onclick = () => { scrollTo({ top: 0 }); show(pick); };
+words.addEventListener("click", (e) => { const g = golds.find((o) => o.el === e.target.closest(".dream-gold")); if (g) touch(g); });
+let wide = innerWidth; addEventListener("resize", () => { if (innerWidth !== wide) { wide = innerWidth; show(pick); } });
+document.fonts.load('1em "Literata"').then(() => document.fonts.ready).then(() => show(pick));
+</script>
+</body>
+</html>

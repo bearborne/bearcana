@@ -120,12 +120,11 @@ function skyChanges(body, date) {
   return box;
 }
 
-// The chart: the zodiac inside the app's magic circle, drawn in fine gold
-// hairlines. A band of runes turns slowly round the outside, a faint
-// hexagram sits inside, and the Moon as it looks tonight is in the middle.
+// The chart, drawn like the birth wheel (js/birth-chart.js, with its sizes, BW): a ring
+// of signs, a small star on it at each planet's true spot, and a line from the star to
+// the planet's symbol outside. The Moon as it looks tonight is in the middle.
 // It's built once and kept, so when the time steps the planets glide round
 // to their new places. Aries is on the left; the signs go round anticlockwise.
-const WR = { runesOut: 147, runesIn: 133, zOut: 128, zIn: 108, planet: 94, core: 34 };
 const WHEEL = { svg: null, planets: {}, signs: [], moon: null, hot: null, cols: null };
 const wheelXY = (lon, r) => { const a = Math.PI + lon * Math.PI / 180; return [r * Math.cos(a), -r * Math.sin(a)]; };
 
@@ -137,55 +136,38 @@ function svgEl(parent, tag, attrs = {}, txt) {
   return e;
 }
 
-// The circles every wheel shares: the turning runes, and the zodiac's two lines.
-function wheelRings(svg) {
-  const ring = (r, cls = "w-line") => svgEl(svg, "circle", { r, class: cls });
-
-  // The turning band of runes, between two circles, broken by small node circles.
-  const band = svgEl(svg, "g", { class: "w-runes" });
-  const mid = (WR.runesOut + WR.runesIn) / 2, n = 48;
-  for (let i = 0; i < n; i++) {
-    const deg = i * 360 / n, a = deg * Math.PI / 180;
-    const x = mid * Math.cos(a), y = mid * Math.sin(a);
-    if (i % 8 === 0) { svgEl(band, "circle", { cx: x, cy: y, r: 1.3, class: "w-node" }); continue; }
-    svgEl(band, "path", { d: RUNE_D[(i * 7) % RUNE_D.length], class: "w-rune",
-      transform: `translate(${x} ${y}) rotate(${deg + 90}) scale(.25) translate(-6 -8)` });
-  }
-  ring(WR.runesOut, "w-line w-runering"); ring(WR.runesIn, "w-faint w-runering");
-  ring(WR.zOut); ring(WR.zIn);
-}
-
 function buildWheel() {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("viewBox", "-150 -150 300 300");
-  svg.setAttribute("class", "sky-wheel");
+  svg.setAttribute("class", "sky-wheel birth-wheel");
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-label", "Zodiac chart");
-  wheelRings(svg);
+  svgEl(svg, "circle", { r: BW.out, class: "w-line" });
+  svgEl(svg, "circle", { r: BW.in, class: "w-faint" });
 
-  // The zodiac band: a line where each sign begins, a small tick every 10°.
-  for (let d = 0; d < 360; d += 10) {
-    const [x1, y1] = wheelXY(d, WR.zIn), [x2, y2] = wheelXY(d, d % 30 ? WR.zIn + 3 : WR.zOut);
-    svgEl(svg, "line", { x1, y1, x2, y2, class: d % 30 ? "w-faint" : "w-line" });
-  }
+  // The signs, every other one tinted.
   SIGN_GLYPHS.forEach((g, i) => {
-    const [x, y] = wheelXY(i * 30 + 15, (WR.zOut + WR.zIn) / 2);
-    WHEEL.signs[i] = svgEl(svg, "text", { x, y, class: "w-sign" }, asText(g));
+    const from = i * 30, tint = i % 2 === 0;
+    if (tint) svgEl(svg, "path", { d: `M${arcOn(from, from + 30, BW.out, 0)}L${arcOn(from + 30, from, BW.in, 0)}Z`, class: "w-tint" });
+    const [x1, y1] = wheelXY(from, BW.in), [x2, y2] = wheelXY(from, BW.out);
+    svgEl(svg, "line", { x1, y1, x2, y2, class: "w-faint" });
+    const [x, y] = wheelXY(from + 15, (BW.out + BW.in) / 2);
+    WHEEL.signs[i] = svgEl(svg, "text", { x, y, class: `w-sign${tint ? " tint" : ""}` }, asText(g));
   });
-
-  // The hexagram, its points on the zodiac's inner line, and the small circle at the centre.
-  const hex = [0, 1].map((t) => [0, 1, 2].map((k) => wheelXY(90 + t * 60 + k * 120, WR.zIn)));
-  hex.forEach((pts) => svgEl(svg, "polygon", { points: pts.map((p) => p.join(",")).join(" "), class: "w-hex" }));
-  svgEl(svg, "circle", { r: WR.core, class: "w-faint" });
 
   // The planets: each turns round the centre, so a step makes it glide.
   const layer = svgEl(svg, "g");
   SKY_BODIES.forEach((body) => {
-    const orbit = svgEl(layer, "g", { class: "w-orbit" });
-    svgEl(orbit, "line", { x1: -WR.zIn, y1: 0, x2: -WR.zIn + 6, y2: 0, class: "w-tick" });
+    const minor = POINTS_BEYOND.includes(body);
+    const orbit = svgEl(layer, "g", { class: `w-orbit w-point${minor ? " minor" : ""}` });
+    const thread = svgEl(orbit, "line", { x1: 0, y1: 0, x2: -1, y2: 0, class: "w-thread" });   // (turned and stretched to reach the symbol)
+    svgEl(orbit, "path", { d: starD(minor ? 3.6 : 5), transform: `translate(${-BW.out} 0)`, class: "w-star" });
     const arm = svgEl(orbit, "g", { class: "w-arm" });
+    svgEl(arm, "circle", { r: 12, class: "w-touch" });
     const glyph = svgEl(arm, "text", { class: "w-planet" }, asText(GLYPHS[body]));
-    WHEEL.planets[body] = { orbit, arm, glyph, turn: null };
+    // Tapping a planet is the same as tapping its row.
+    orbit.addEventListener("click", () => document.querySelector(`#skyBody .sky-row[data-body="${body}"]`)?.click());
+    WHEEL.planets[body] = { orbit, arm, glyph, thread, turn: null };
   });
 
   // The Moon in the middle: a hairline circle with its lit part filled.
@@ -231,37 +213,42 @@ function spreadLons(lons, gap) {
 }
 
 function updateWheel(bodies, phase, opening) {
-  // Planets near each other sit side by side; the tick on the ring still marks the true spot.
-  const shown = spreadLons(bodies.map((b) => b.lon), 10);
+  // Planets near each other sit side by side; the star on the ring still marks the true spot.
+  const shown = spreadLons(bodies.map((b) => b.lon), 11.5);
   bodies.forEach((b, i) => {
-    const r = WR.planet, shift = ((b.lon - shown[i]) % 360 + 540) % 360 - 180;
+    const r = BW.planet, shift = ((b.lon - shown[i]) % 360 + 540) % 360 - 180;
     const p = WHEEL.planets[b.body];
     p.sign = b.sign;
     p.glyph.classList.toggle("retro", b.retro);
     // Turn the short way round from where it was (signs run anticlockwise on screen, against the way CSS turns).
     const target = -b.lon;
     const turn = p.turn == null || opening ? target : p.turn + ((((target - p.turn) % 360) + 540) % 360) - 180;
+    // From just off the star to just short of the symbol.
+    const a = shift * Math.PI / 180, dx = r * Math.cos(a) - BW.out, dy = r * Math.sin(a);
+    const thread = `translateX(${-BW.out}px) rotate(${Math.atan2(dy, dx)}rad) translateX(-3.5px) scaleX(${Math.hypot(dx, dy) - 15})`;
     const set = () => {
       p.turn = turn;
       p.orbit.style.transform = `rotate(${turn}deg)`;
       p.arm.style.transform = `rotate(${shift}deg) translateX(${-r}px)`;
       p.glyph.style.transform = `rotate(${-turn - shift}deg)`;
+      p.thread.style.transform = thread;
     };
     if (opening && !calm) {
-      // Opening: each planet sweeps in from further round, near the centre.
-      p.orbit.style.transition = p.arm.style.transition = p.glyph.style.transition = "none";
+      // Opening: each planet sweeps in from further round.
+      p.orbit.style.transition = p.arm.style.transition = p.glyph.style.transition = p.thread.style.transition = "none";
       p.orbit.style.transform = `rotate(${turn - 120}deg)`;
-      p.arm.style.transform = "rotate(0deg) translateX(-10px)";
-      p.glyph.style.transform = `rotate(${120 - turn}deg)`;
+      p.arm.style.transform = `rotate(${shift}deg) translateX(${-r}px)`;
+      p.glyph.style.transform = `rotate(${120 - turn - shift}deg)`;
+      p.thread.style.transform = thread;
       p.orbit.style.opacity = 0;
       p.orbit.getBoundingClientRect();
-      p.orbit.style.transition = p.arm.style.transition = p.glyph.style.transition = "";
+      p.orbit.style.transition = p.arm.style.transition = p.glyph.style.transition = p.thread.style.transition = "";
       p.orbit.style.opacity = "";
       requestAnimationFrame(set);
     } else set();
   });
-  WHEEL.moon.innerHTML = `<g${phase > 180 ? ' transform="scale(-1 1)"' : ""}><path class="lit" d="${moonLitPath(phase, 15)}"/></g>` +
-    `<circle class="rim" r="15"/>`;
+  WHEEL.moon.innerHTML = `<g${phase > 180 ? ' transform="scale(-1 1)"' : ""}><path class="lit" d="${moonLitPath(phase, 26)}"/></g>` +
+    `<circle class="rim" r="26"/>`;
 }
 
 // Lights up one planet and the sign it's in (null: none).
@@ -276,7 +263,7 @@ function skyHot(body) {
 
 // The sheet's own night sky, like the home screen's.
 const skySheetShown = () => !$("skySheet").hidden && !$("skySheet").classList.contains("closing") && !document.hidden;
-const skyField = makeStarfield($("skyStars"), skySheetShown, galaxySky.make("mist"));
+const skyField = makeStarfield($("skyStars"), skySheetShown, galaxySky.make("storm"));
 
 const SKY_UNITS = ["Hour", "Day", "Week", "Month", "Year"];
 const SKY = { at: null, unit: "Day", shown: {} };   // at: null means now

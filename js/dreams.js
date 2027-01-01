@@ -244,6 +244,7 @@ function renderDreams() {
   if (DR.page === "dream") {
     const words = el("p", "summary-overview dream-words"), second = el("div", "sum-col");
     watchWords(words);
+    body.classList.add("dream-read");
     first.append(dreamPart("The dream", words));
     second.append(el("section", "summary-part dream-symbols"), el("section", "summary-part dream-sky"), dreamFoot(d));
     main.append(second);

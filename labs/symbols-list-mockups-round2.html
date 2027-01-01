@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Symbols without the long list</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap">
+<link rel="stylesheet" href="../style.css">
+<!-- Mockups only. The dream page's own styles and sky, and the app's real symbol finder, on a made-up dream.
+     No long list of symbols (round 2). -->
+<style>
+  body { overflow-x: hidden; }
+  #page { position: relative; max-width: 46rem; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 18px) 20px 210px; }
+  #page .summary-title { text-align: center; margin: 0 0 2px; }
+  .dream-gold { position: relative; white-space: normal; -webkit-tap-highlight-color: transparent; }
+  .w { display: inline-block; white-space: nowrap; }
+  .l { display: inline-block; }
+  #over { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  #over line { stroke: #e6c98d; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  #over path { fill: #ffe9bd; }
+  #grains { position: absolute; pointer-events: none; }
+  .flier { position: absolute; left: 0; top: 0; color: #f3d9a0; white-space: nowrap; pointer-events: none; font-family: var(--serif); }
+  #star { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; pointer-events: none; }
+  #star svg { display: block; width: 100%; height: 100%; }
+  nav { position: fixed; z-index: 5; inset: auto 0 0; padding: 12px 14px calc(env(safe-area-inset-bottom) + 12px); background: #15131c; border-top: 1px solid rgba(201, 169, 110, .25); text-align: center; }
+  nav .row { display: flex; justify-content: center; gap: 4px; }
+  nav button { background: none; border: 1px solid transparent; border-radius: 999px; color: var(--gold); min-width: 40px; height: 44px; padding: 0; font-family: var(--read); font-size: 1.05rem; }
+  nav button[aria-pressed="true"] { border-color: rgba(201, 169, 110, .7); }
+  nav b { display: block; margin-bottom: 1px; font: normal 1.2rem "IM Fell English SC", var(--serif); color: var(--gold); }
+  nav p { margin: 0 auto 8px; max-width: 34rem; min-height: 2.9em; font: .88rem/1.45 var(--read); color: #c9c0ae; }
+  nav #again { padding: 0 14px; border-color: rgba(201, 169, 110, .3); font-size: .92rem; }
+
+  @media (min-width: 900px) { #page > .summary-part { border-top: 0; } }
+  .dream-gold.on { text-decoration: underline; text-decoration-color: rgba(230, 201, 141, .8); text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  /* one meaning, always in the same place and the same height, so nothing jumps */
+  .one { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; max-width: 34rem; min-height: 8.6em; margin: 6px auto 0; text-align: center; }
+  .one h3 { margin: 0 0 6px; font: normal 1.45rem "IM Fell English SC", var(--serif); color: #e2c48a; }
+  .one p { margin: 0; font: 1.06rem/1.55 var(--read); color: #f3eddf; }
+  .one button { width: 44px; height: 60px; padding: 0; border: 0; background: none; font-size: 1.7rem; color: var(--gold); }
+  .three { display: grid; gap: 22px; }
+  .three h3 { margin: 0 0 4px; font: normal 1.3rem "IM Fell English SC", var(--serif); color: #e2c48a; text-align: center; }
+  .three p { margin: 0 auto; max-width: 22rem; font: 1rem/1.55 var(--read); color: #f3eddf; text-align: center; }
+  @media (min-width: 720px) { .three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; } .three > div { padding: 4px 20px; } .three > div + div { border-left: 1px solid rgba(201, 169, 110, .3); } }
+  .names { margin: 20px 0 0; text-align: center; font: 1rem/1 var(--read); }
+  .names button, .kinds button { padding: 10px 9px; border: 0; background: none; font: 1rem/1.3 var(--read); color: #d4cab6; border-bottom: 1px solid transparent; }
+  .kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  @media (min-width: 720px) { .kinds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .kinds > div { text-align: center; }
+  .kinds small { display: block; margin-bottom: 2px; font: .84rem/1.3 var(--read); color: var(--gold); }
+  .kinds button { padding: 8px 7px; font-size: 1.08rem; color: #f3eddf; }
+  :is(.names, .kinds) button.on { color: #ffe08f; border-bottom-color: rgba(230, 201, 141, .6); }
+  .say { min-height: 3.4em; max-width: 34rem; margin: 14px auto 0; text-align: center; font: 1.06rem/1.55 var(--read); color: #f3eddf; }
+</style>
+</head>
+<body>
+<canvas class="sky" id="sky" aria-hidden="true"></canvas>
+<main id="page" class="details-body summary-page dream-page">
+  <h2 class="summary-title">The Blue Door</h2>
+  <p class="dream-date small" style="text-align:center">Last night</p>
+  <section class="summary-part"><p class="asks-title">The dream</p><p class="summary-overview dream-words" id="words"></p></section>
+  <section class="summary-part dream-symbols"><p class="asks-title">Symbols</p><div id="list"></div></section>
+</main>
+<nav>
+  <b id="name"></b><p id="say"></p>
+  <div class="row" id="picks"></div>
+</nav>
+
+<script>
+  // What the app's own files expect to find
+  const LITE = innerWidth < 900, calm = false, DREAMS = { symbols: new Map(), dreams: new Map() };
+  const fold = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+</script>
+<script src="../dream-symbols.js"></script>
+<script src="../js/find-symbols.js"></script>
+<script src="../js/galaxy-sky.js"></script>
+<script>
+const $ = (id) => document.getElementById(id), page = $("page"), words = $("words"), list = $("list");
+const DREAM = "I was walking through a forest at night and an owl kept calling my name. "
+  + "There was a blue door between two trees, with no house behind it. I had the key in my hand but it turned into a small snake, and I wasn't afraid. "
+  + "When the door opened there was only the sea, and the moon lying on the water.";
+const OUT = "cubic-bezier(.2,.7,.2,1)", SOFT = "ease-in-out";
+
+// ── The sky behind ──
+{
+  galaxySky.now = () => ({ W: { heart: "#ffdcae", mid: "#8d6fb4", rim: "#3f4b8c", knot: "#c58ab0" }, rest: true });
+  const c = $("sky"), look = galaxySky.make("mist"); let last = 0;
+  const size = () => { const r = LITE ? 1 : Math.min(2, devicePixelRatio); c.width = innerWidth * r; c.height = innerHeight * r; c.getContext("2d").setTransform(r, 0, 0, r, 0, 0); };
+  size(); addEventListener("resize", size);
+  (function go(t) { requestAnimationFrame(go); if (t - last < 30) return; last = t; const x = c.getContext("2d"); x.clearRect(0, 0, innerWidth, innerHeight); look.draw(x, t, innerWidth, innerHeight); })(0);
+}
+
+// ── The dream, its gold words as the app has them now (with Tide) ──
+let golds = [], all = [], now = null, told = null;
+const make = (tag, cls, text, into) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; into?.append(n); return n; };
+function build() {
+  words.replaceChildren(); list.replaceChildren(); golds = []; let at = 0;
+  for (const f of findSymbols(DREAM, [])) {
+    words.append(DREAM.slice(at, f.at)); at = f.end;
+    const g = make("span", "dream-gold", DREAM.slice(f.at, f.end), words); g.dataset.id = f.id; g.tabIndex = 0; g.setAttribute("role", "button"); golds.push(g);
+  }
+  words.append(DREAM.slice(at));
+  const wave = words.clientWidth * 1.8, tall = parseFloat(getComputedStyle(words).lineHeight) || 30;
+  const P = golds.map((g) => g.offsetLeft - words.offsetLeft + (g.offsetTop - words.offsetTop) / tall * wave * 0.16);
+  words.style.setProperty("--wave", `${wave}px`); golds.forEach((g, i) => g.style.setProperty("--at", `${P[i]}px`));
+  all = strikingFirst([...new Set(golds.map((g) => g.dataset.id))]).map(dreamSymbol);
+}
+// One symbol is chosen: its words in the dream are underlined, and its meaning is told.
+function choose(s) { now = s; document.querySelectorAll("#words .dream-gold, #list button[data-id]").forEach((n) => n.classList.toggle("on", n.dataset.id === s.id)); told?.(s); }
+const pressable = (s, into) => { const b = make("button", "", s.name, into); b.dataset.id = s.id; b.onclick = () => choose(s); return b; };
+const fadeIn = (n) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: "ease-out" });
+
+function one() {
+  const box = make("div", "one", "", list), back = make("button", "", "‹", box), mid = make("div", "", "", box), on = make("button", "", "›", box), h = make("h3", "", "", mid), p = make("p", "", "", mid);
+  back.setAttribute("aria-label", "The one before"); on.setAttribute("aria-label", "The next one");
+  const inOrder = [...new Set(golds.map((g) => g.dataset.id))].map(dreamSymbol), step = (k) => choose(inOrder[(inOrder.indexOf(now) + k + inOrder.length) % inOrder.length]);
+  back.onclick = () => step(-1); on.onclick = () => step(1);
+  told = (s) => { h.textContent = s.name; p.textContent = s.jungian; fadeIn(mid); }; choose(all[0]);
+}
+function three() {
+  const row = make("div", "three", "", list), cells = all.slice(0, 3).map((s) => { const d = make("div", "", "", row); return [make("h3", "", s.name, d), make("p", "", s.jungian, d)]; });
+  const rest = make("div", "names", "", list); all.slice(3).forEach((s) => pressable(s, rest));
+  const say = make("p", "say", "", list); told = (s) => { const top = all.indexOf(s); say.textContent = top < 3 ? "" : s.jungian; fadeIn(top < 3 ? cells[top][0].parentElement : say); };
+}
+function kinds() {
+  const box = make("div", "kinds", "", list);
+  SYMBOL_GROUPS.forEach((g) => { const mine = all.filter((s) => s.group === g); if (!mine.length) return; const d = make("div", "", "", box); make("small", "", g, d); mine.forEach((s) => pressable(s, d)); });
+  const say = make("p", "say", "", list); told = (s) => { say.textContent = s.jungian; fadeIn(say); }; choose(all[0]);
+}
+const IDEAS = [
+  ["One at a time", "No list. Tap a gold word, or the arrows, and its meaning comes here, always in the same place.", one],
+  ["Three that stand out", "Three meanings side by side. The rest are only names; tap one to read it.", three],
+  ["By kind", "Names only, gathered by what they are. Tap one and its meaning shows underneath.", kinds],
+];
+let pick = Math.min(3, Math.max(1, +location.hash.slice(1) || 1)) - 1;
+function show(n) {
+  pick = n; told = null; now = null; history.replaceState(0, "", `#${n + 1}`);
+  build();
+  $("name").textContent = `${n + 1}. ${IDEAS[n][0]}`; $("say").textContent = IDEAS[n][1];
+  [...$("picks").children].forEach((b, i) => { if (i < IDEAS.length) b.setAttribute("aria-pressed", i === n); });
+  IDEAS[n][2]();
+}
+IDEAS.forEach((o, i) => { const b = make("button", "", String(i + 1), $("picks")); b.setAttribute("aria-label", o[0]); b.onclick = () => show(i); });
+words.addEventListener("click", (e) => { const g = e.target.closest(".dream-gold"); if (g) choose(dreamSymbol(g.dataset.id)); });
+let wide = innerWidth; addEventListener("resize", () => { if (innerWidth !== wide) { wide = innerWidth; show(pick); } });
+document.fonts.load('1em "Literata"').then(() => document.fonts.ready).then(() => show(pick));
+</script>
+</body>
+</html>

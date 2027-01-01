@@ -440,8 +440,8 @@
     if (deep) for (let i = 0, m = deep > 1 ? 4 : 2; i < m; i++) { const u = 0.14 + (i + rnd(seed + i * 3.3) * 0.8) / m * 0.7, at = P[Math.floor(u * 64)]; for (const b of fork(seed + i * 17.9 + 5, at[0], at[1], way + (i % 2 ? 1 : -1) * (0.38 + rnd(seed + i + 0.6) * 0.5), long * (1 - u) * (0.35 + rnd(seed + i * 2.2) * 0.4), wide * 0.5, deep - 1)) all.push({ ...b, start: u + b.start * 0.3 }); }
     return all;
   };
-  const strikes = (t) => TURNS.map((o, k) => {
-    const beat = t / 1000 + o.from, id = Math.floor(beat / o.every), age = beat - id * o.every - rnd(id * 3.1 + k) * 1.2;   // (never quite on the beat)
+  const strikes = (t, rare = false) => TURNS.map((o, k) => {
+    const beat = t / 1000 + o.from, id = Math.floor(beat / o.every), age = rare && id % 2 ? -1 : beat - id * o.every - rnd(id * 3.1 + k) * 1.2;   // (never quite on the beat; rare: every other one is left out)
     if (id !== o.id) {
       const seed = id * 13.7 + k * 57.3, side = (id + k) % 2 ? 1 : -1, way = Math.PI / 2 + side * (rnd(seed) * 0.7 - 0.05), long = 0.42 + rnd(seed + 2) * 0.24;   // (downwards, along the sides, clear of the middle)
       Object.assign(o, { id, side, high: -0.98 + rnd(seed + 4) * 0.75, out: 0.60 + rnd(seed + 6) * 0.3, long, way, lines: fork(seed, 0, 0, way, long, 1, 2) });
@@ -450,10 +450,13 @@
     return { o, age, run: on ? clamp(age / 0.13) : 0, bright: on ? (age < 0.13 ? 0.55 : Math.max(near(0.15, 0.07), near(0.34, 0.09) * 0.8, 0.5 * clamp(1 - (age - 0.13) / 0.6))) * clamp((0.75 - age) / 0.25) : 0, glow: on ? ease(clamp(age / 0.16)) * (1 - ease(clamp((age - 0.16) / 0.64))) * 1.15 : 0 };
   });
   // Where one starts, in a part of the page (px).
-  const strikeAt = (o, b) => { const right = wide && o.side > 0 ? 0.72 : 1; return [b.x + b.w / 2 * (1 + o.side * o.out * right), b.y + b.h / 2 * (1 + o.high)]; };
-  function lightning(x, t, b, unit) {
-    for (const { o, age, run, bright } of strikes(t)) {
-      if (age < 0 || age > 2.4 || calm) continue; const [X, Y] = strikeAt(o, b);
+  const strikeAt = (o, b, broad = wide) => { const right = broad && o.side > 0 ? 0.72 : 1; return [b.x + b.w / 2 * (1 + o.side * o.out * right), b.y + b.h / 2 * (1 + o.high)]; };
+  // (the light it throws is centred a little way along it; measured in units from the middle of the part)
+  const lightAt = (o, b, unit, broad = wide) => { const [X, Y] = strikeAt(o, b, broad), l = o.long * 0.4; return [(X - b.x - b.w / 2) / unit + Math.cos(o.way) * l, (Y - b.y - b.h / 2) / unit + Math.sin(o.way) * l]; };
+  function lightning(x, t, b, unit, broad = wide, rare = false) {
+    const own = rare ? galaxySky.lit : (c) => c;   // (the Astrology pages' takes a little of the card of the day's colour; this page's doesn't)
+    for (const { o, age, run, bright } of strikes(t, rare)) {
+      if (age < 0 || age > 2.4 || calm) continue; const [X, Y] = strikeAt(o, b, broad);
       if (bright > 0.01) {
         x.save(); x.globalCompositeOperation = "lighter";
         for (const { P, wide: w, start, seed } of o.lines) {
@@ -461,7 +464,7 @@
           const [ex, ey] = P[P.length - 1], g = x.createLinearGradient(X + P[0][0] * unit, Y + P[0][1] * unit, X + ex * unit, Y + ey * unit);
           for (let i = 0; i <= 5; i++) g.addColorStop(i / 5, `rgba(255,255,255,${((0.35 + 0.65 * rnd(seed + i * 1.9)) * (i === 5 ? 0.2 : 1)).toFixed(2)})`);   // (dimmer here and there, where cloud drifts in front)
           // (each layer is one long sliver, thinning to a point: a wide faint light, a closer one, and the white-hot thread)
-          for (const [thick, rgb, a] of [[15, "70,130,255", 0.10], [5, "130,180,255", 0.24], [1.25, null, 1]]) {
+          for (const [thick, rgb, a] of [[15, own("70,130,255"), 0.10], [5, own("130,180,255"), 0.24], [1.25, null, 1]]) {
             const L = [], R = []; for (let i = 0; i <= n; i++) { const [px, py] = P[i], [qx, qy] = P[Math.min(P.length - 1, i + 1)], [rx, ry] = P[Math.max(0, i - 1)], l = Math.hypot(qx - rx, qy - ry) || 1, h = thick * w * (1 - 0.93 * i / (P.length - 1)) * (start ? 1 : Math.min(1, 0.06 + i / 9)) * (thick < 2 ? 0.8 + 0.5 * rnd(seed + i) : 1) / 2, nx = -(qy - ry) / l * h, ny = (qx - rx) / l * h; L.push([X + px * unit + nx, Y + py * unit + ny]); R.push([X + px * unit - nx, Y + py * unit - ny]); }
             x.beginPath(); x.moveTo(...L[0]); for (const q of L) x.lineTo(...q); for (const q of R.reverse()) x.lineTo(...q); x.closePath();
             x.globalAlpha = Math.min(1, bright * a * (0.5 + 0.5 * w)); x.fillStyle = rgb ? `rgb(${rgb})` : g; x.fill();
@@ -474,6 +477,8 @@
     }
     x.globalAlpha = 1;
   }
+
+  galaxySky.bolts = { strikes, lightAt, lightning };   // (the Astrology pages have the same storm: js/galaxy-sky.js)
 
   // ── Lights over them: embers, stars ──
   const EMBER = puff("255,150,70");
@@ -788,7 +793,7 @@
     if (k !== 1) return null;
     const o = [...document.querySelectorAll("#skySheet .sky-wheel")].find((n) => n.getClientRects().length), b = o?.getBoundingClientRect();
     if (!b?.width || b.top + b.height / 2 > fullHeight()) return null;
-    return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: Math.min(b.width, b.height) * 0.475 };
+    return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: Math.min(b.width, b.height) * BW.out / 300 };
   };
   // Tapped: its drawing comes apart into stars and you fall through them to the page (js/star-passage.js).
   // Each way in has its own swirl (four arms for the suits, three for the sky, two slow ones for sleep) and its own things flying past.
@@ -870,7 +875,7 @@
   const stormUnit = () => Math.sqrt(W * (H - HEAD) / 3) * (1 + (wide ? 0 : V.big) * 0.55);   // (what the skies are measured in, px)
   const drawSkies = (t, flash = false) => {   // (flash: the skies stay as they were, only the light on them changes)
     if (!skies?.ready()) return; const parts = skyBoxes(), part = (b) => (wide ? [b.x, b.w] : [b.y, b.h]), z = wide ? 0 : V.big, unit = stormUnit(), S = parts[1], stack = !wide;
-    const [f1, f2] = strikes(t).map((q) => { const [X, Y] = strikeAt(q.o, S), l = q.o.long * 0.4; return { glow: q.glow, at: [(X - S.x - S.w / 2) / unit + Math.cos(q.o.way) * l, (Y - S.y - S.h / 2) / unit + Math.sin(q.o.way) * l] }; });
+    const [f1, f2] = strikes(t).map((q) => ({ glow: q.glow, at: lightAt(q.o, S, unit) }));
     const o = { size: [W, H], fine: FINE, t: calm ? 40 : 40 + t / 1000 % 4000, stacked: +stack, unit, big: z, glow1: f1.glow, glow2: f2.glow, flash1: f1.at, flash2: f2.at,
       // (opened, a part keeps its neighbours' colours out altogether)
       lean1: stack ? 0.8 * (1 - z) + 1.7 * z * (clamp(V.which) * 2 - 1) : 0.28, lean3: stack ? -0.75 * (1 - z) + 1.7 * z * (1 - clamp(V.which - 1) * 2) : 0.4, raise: stack ? 0.16 * (1 - z) : 0,
@@ -926,7 +931,7 @@
     dispatchEvent(new Event("resize")); placeCotdWords();
   };
   $("tarotBack").addEventListener("click", () => go("home"));
-  galaxySky.now = () => ({ W: world() });   // (the other pages' skies take its colours, js/galaxy-sky.js)
+  galaxySky.now = () => ({ W: world(), rest: hue === "rest" });   // (the other pages' skies take its colours, js/galaxy-sky.js)
   galaxySky.home = () => !!skies && !skies.failed;   // (this page has its own sky, so the plain stars rest)
   addEventListener("resize", () => { W = 0; measure(); }); document.fonts.ready.then(measure); [["Julius Sans One", "BEARCN"], ["Cinzel", "DREAM"]].forEach(([f, t]) => document.fonts.load(`1em "${f}"`, t).then(measure, () => {})); [300, 1500].forEach((n) => setTimeout(measure, n));
   measure(); requestAnimationFrame(tick);

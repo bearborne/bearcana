@@ -255,7 +255,6 @@ function drawBirthChart(box) {
   if (BIRTH.unsure) note("Uncertain: this time happened twice, and the earlier one is used.");
   if (!C.placidus) note("This far from the equator Placidus houses don't work, so these are Porphyry houses.");
   box.append(birthWheel(C));
-  box.append(el("p", "birth-house"));
 
   const section = (into, title, rows, columns = true) => {
     const part = el("section", "birth-part"), head = el("div", "sky-head");
@@ -379,6 +378,7 @@ function birthWheel(C) {
   }
   svgEl(svg, "g", { class: "w-shape" });
   svgEl(svg, "g", { class: "w-links" });
+  svgEl(svg, "g", { class: "w-say" });
   // Each house has a line where it starts (brighter at the Ascendant, the
   // Midheaven and opposite them) and its number in the middle.
   if (C.starts) C.starts.forEach((s, i) => {
@@ -431,18 +431,26 @@ function arcOn(from, to, r, zero) {
     wheelXY(from + (to - from) * k / n - zero, r).map((v) => v.toFixed(2)).join(" ")).join("L");
 }
 
+// Writes in the middle of the wheel the sign and house of what's tapped (sign null: nothing),
+// a little to the right, clear of "Asc".
+function birthSay(sign, house) {
+  const box = $("birthBody").querySelector(".w-say"), lines = sign == null ? [] : [SIGNS[sign], ...(house ? [`${ordinal(house)} house`] : [])];
+  box.replaceChildren();
+  lines.forEach((text, k) => svgEl(box, "text", { x: 6, y: (k - (lines.length - 1) / 2) * 12 }, text));
+}
+
 // Opens one house (null: none): one line runs round the house and the sign it starts in.
 function birthHouse(i) {
   if (i != null) birthHot(null);
   const C = BIRTH.chart, body = $("birthBody"), svg = body.querySelector(".birth-wheel");
   BIRTH.house = i;
-  const say = body.querySelector(".birth-house");
-  if (!C.starts) { say.textContent = "Tap a planet"; return; }
+  birthSay();
+  if (!C.starts) return;
   const sign = i == null ? -1 : zodiacAt(C.starts[i]).sign;
   svg.classList.toggle("house", i != null);
   svg.querySelectorAll(".w-sign").forEach((t, k) => t.classList.toggle("hot", k === sign));
   body.querySelectorAll("[data-house]").forEach((n) => n.classList.toggle("hot", n.dataset.house === String(i)));
-  say.textContent = i == null ? "Tap a planet or a house number" : `${ordinal(i + 1)} house in ${SIGNS[sign]}`;
+  if (i != null) birthSay(sign, i + 1);
   const box = svg.querySelector(".w-shape");
   box.replaceChildren();
   if (i == null) return;
@@ -467,7 +475,7 @@ function birthHot(name) {
   svg.querySelectorAll(".w-point").forEach((n) => n.classList.toggle("with", mine.some((a) => other(a) === n.dataset.point)));
   const point = C.points.find((p) => p.name === name);
   svg.querySelectorAll(".w-sign").forEach((t, k) => t.classList.toggle("hot", k === point?.sign));
-  if (point) body.querySelector(".birth-house").textContent = `${name} in ${SIGNS[point.sign]}${point.house && !isAngle(name) ? ` · ${ordinal(point.house)} house` : ""}`;
+  if (point) birthSay(point.sign, isAngle(name) ? null : point.house);
   const links = svg.querySelector(".w-links"), zero = C.starts ? C.starts[0] : 0;
   links.replaceChildren();
   mine.forEach((a) => {
@@ -494,6 +502,7 @@ function drawCharts(tab) {
   astroTab(tab || ($("transitBody").hidden ? "birth" : "transits"));
 }
 function astroTab(name) {
+  galaxySky.inkCharts($("skySheet"));
   document.querySelectorAll("#astroTabs button").forEach((b) => {
     b.classList.toggle("on", b.dataset.tab === name);
     b.setAttribute("aria-pressed", b.dataset.tab === name);

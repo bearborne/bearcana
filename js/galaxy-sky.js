@@ -8,6 +8,8 @@
 // Picked from labs/home-sky-mockups.html, idea 3.
 // The Tarot pages have the home page's own Tarot sky instead, smoke lit from below by
 // embers: make("ember"), the same drawing and the same clock as in js/home-three.js.
+// The Astrology pages have its storm, with the same lightning: make("storm").
+// Once the card of the day is turned, the lit parts of both take a little of its colour (tint, dyed); the home page keeps its own.
 // Part of the app; the files in js/ load in the order listed in index.html.
 
 const galaxySky = (() => {
@@ -17,11 +19,15 @@ const galaxySky = (() => {
 
   // ── The soft cloud ──
   const FS = `precision highp float;
-    uniform vec2 size, world; uniform float R, apex, t, fine, ember, unit; uniform vec3 heart, body, edge, knot;
+    uniform vec2 size, world; uniform float R, apex, t, fine, ember, unit, stormy, lay, glow1, glow2, dye; uniform vec2 flash1, flash2; uniform sampler2D pic; uniform vec3 heart, body, edge, knot;
     float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
     float noise(vec2 p) { vec2 i = floor(p), u = fract(p); u = u * u * (3. - 2. * u); return mix(mix(hash(i), hash(i + vec2(1., 0.)), u.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1.)), u.x), u.y); }
     mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
     float fbm(vec2 p) { float v = 0., a = .5; for (int i = 0; i < 5; i++) { v += a * noise(p); p = rot(.6) * p * 2.03 + 7.1; a *= .5; } return v; }
+    vec3 dyed(vec3 c, float much) {   // a little of the card of the day's colour, just as light or dark as before
+      const vec3 eye = vec3(.3, .59, .11); float l = dot(c, eye);
+      return mix(c, mix(edge / dot(edge, eye), body / dot(body, eye), smoothstep(.03, .3, l)) * l, dye * much);
+    }
     vec3 embers(vec2 p, float h) {   // (as ember() in js/home-three.js: change both together)
       vec2 a = vec2(p.x * 2.4, p.y * 1.5 + t * .035); vec2 w = vec2(fbm(a), fbm(a + 5.2));
       float s = fbm(a * 1.2 + w * 2.6), torn = smoothstep(.32, .8, s), low = smoothstep(.1, 1.05, h);
@@ -29,10 +35,28 @@ const galaxySky = (() => {
       c += mix(vec3(.34, .055, .075), vec3(.8, .34, .1), low * low * (.35 + w.y)) * torn * (.2 + .55 * low);
       return c + vec3(.9, .42, .13) * exp(-(1. - h) * 6.) * .2 * (.5 + w.x);
     }
+    vec4 storm(vec2 p, float h) {   // (as storm() in js/home-three.js, but sailing by faster and slowly changing shape: change both together; w: how much of the lightning's light it takes)
+      vec2 a = rot(.5) * p * 2.3 + vec2(12.4 + t * .028, 57.); vec2 w = vec2(fbm(a), fbm(a + 5.2 + t * .006)); float s = fbm(a * 1.25 + w * 2.3), deep = smoothstep(.33, .66, s), lip = smoothstep(.40, .52, s) * smoothstep(.70, .53, s) * smoothstep(.3, .65, w.y);
+      vec3 c = mix(vec3(.008, .016, .036), vec3(.05, .125, .265), deep) + vec3(.13, .25, .42) * lip * .7;
+      return vec4(c, .07 + deep * deep + 1.3 * lip) * mix(.8, 1., h);
+    }
     void main() {
       vec2 px = vec2(gl_FragCoord.x, size.y * fine - gl_FragCoord.y) / fine;
+      if (lay > .5) {   // the lightning's light, over the clouds that were kept: cheap, so it runs on every frame of a flash
+        vec4 k = texture2D(pic, gl_FragCoord.xy / (size * fine)); vec3 b = k.rgb; vec2 p = (px - size * .5) / unit, e = p - flash1, g = p - flash2;
+        vec3 light = (vec3(.30, .56, 1.) * glow1 * exp(-dot(e, e) * 11.) + vec3(.40, .64, .98) * glow2 * exp(-dot(g, g) * 11.)) * k.a * 2.4;
+        light = dyed(light, 1.);
+        if (glow1 + glow2 > 0.) { b = b / (1. - max(b.r, max(b.g, b.b)) * .55) + light; b *= 1. / (1. + max(b.r, max(b.g, b.b)) * .55); }
+        gl_FragColor = vec4(b, 1.); return;
+      }
+      if (stormy > .5) {
+        vec4 o = storm((px - size * .5) / unit, px.y / size.y); vec3 c = dyed(o.rgb, smoothstep(.02, .2, dot(o.rgb, vec3(.3, .59, .11))));   // (the lit parts of the clouds take it, the dark ones keep their own)
+        c *= 1. / (1. + max(c.r, max(c.g, c.b)) * .55);
+        gl_FragColor = vec4(c + (hash(px) - .5) / 130., o.a / 2.4); return;
+      }
       if (ember > .5) {
-        vec3 e = embers((px - size * .5) / unit, px.y / size.y) * .92; e *= 1. / (1. + max(e.r, max(e.g, e.b)) * .55);
+        vec3 e = embers((px - size * .5) / unit, px.y / size.y) * .92; e = dyed(e, 1.5 * smoothstep(.88, .4, px.y / size.y));   // (only the smoke above takes it: the fire below stays warm, as the two mixed would go grey)
+        e *= 1. / (1. + max(e.r, max(e.g, e.b)) * .55);
         gl_FragColor = vec4(e + (hash(px) - .5) / 130., 1.); return;
       }
       float up = max(0., length(px - world) - R) / apex;   // height above the edge: 0 there, 1 at the top of the screen
@@ -49,9 +73,9 @@ const galaxySky = (() => {
       c = mix(vec3(.047, .037, .067), c, clamp(length(px - world) - R + .5, 0., 1.));   // (inside the dark world: dark, until its galaxy fades in)
       gl_FragColor = vec4(c + (hash(px) - .5) / 130., 1.);
     }`;
-  let gl, P, spots, built = false, failed = false, asked = 0;
+  let gl, P, spots, kept, built = false, failed = false, asked = 0;
   function build() {
-    built = false;
+    built = false; kept = null;
     P = gl.createProgram();
     for (const [k, s] of [[gl.VERTEX_SHADER, "attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }"], [gl.FRAGMENT_SHADER, FS]]) { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(P, o); }
     gl.bindAttribLocation(P, 0, "p"); gl.linkProgram(P); spots = {};
@@ -77,9 +101,19 @@ const galaxySky = (() => {
     gl.useProgram(P);
     return (built = true);
   }
-  function cloud(o) {
+  // (keep: painted aside, as the picture the next one may use)
+  function cloud(o, keep = false) {
+    o = { stormy: 0, lay: 0, ...o };
     const c = gl.canvas, w = Math.ceil(o.size[0] * o.fine), h = Math.ceil(o.size[1] * o.fine);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    if (keep && (!kept || kept.w !== w || kept.h !== h)) {
+      if (kept) { gl.deleteTexture(kept.pic); gl.deleteFramebuffer(kept.to); }
+      kept = { w, h, pic: gl.createTexture(), to: gl.createFramebuffer() };
+      gl.bindTexture(gl.TEXTURE_2D, kept.pic); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, kept.to); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, kept.pic, 0);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, keep ? kept.to : null); gl.bindTexture(gl.TEXTURE_2D, o.lay ? kept.pic : null);
     gl.viewport(0, 0, w, h);
     for (const n in o) { const l = n in spots ? spots[n] : (spots[n] = gl.getUniformLocation(P, n)), v = o[n]; if (l) typeof v === "number" ? gl.uniform1f(l, v) : gl[`uniform${v.length}fv`](l, v); }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -94,12 +128,36 @@ const galaxySky = (() => {
     g.fillStyle = r; g.fillRect(0, 0, 32, 32);
     return s;
   };
+  // How far the skies have taken the colours of the card of the day, and which: one answer for every
+  // page, sliding across as they change.
+  const DYE = 0.45, now3 = { dye: 0, body: [1, 1, 1], edge: [1, 1, 1] };
+  let tintAt = -1e9;
+  function tint() {
+    const day = galaxySky.now?.(), t = performance.now(), dt = t - tintAt;
+    if (!day || dt < 8) return now3;
+    tintAt = t;
+    if (dt > 1500) now3.dye = 0;   // (coming from the home page, which keeps its own colours: they come in softly)
+    const go = calm ? 1 : 1 - Math.exp(-Math.min(dt, 100) / 1400), slide = (a, b, k) => { const v = a + (b - a) * k; return Math.abs(b - v) < 0.002 ? b : v; };
+    if (!day.rest) for (const [k, from] of [["body", "mid"], ["edge", "rim"]]) { const to = rgb(day.W[from]), k2 = now3.dye < 0.01 ? 1 : go; now3[k] = now3[k].map((v, i) => slide(v, to[i], k2)); }
+    now3.dye = slide(now3.dye, day.rest ? 0 : DYE, go);
+    return now3;
+  }
+  // a light's own colour ("r,g,b"), as far towards the card's as the skies are
+  const lit = (own) => { const { dye, body } = now3; return own.split(",").map((v, i) => Math.round(+v + (body[i] * 255 - v) * dye)).join(); };
+  // The charts' own lines and shaded signs, a little in the card's colour too (used by style.css, set as Astrology opens: astroTab, js/birth-chart.js)
+  function inkCharts(page) {
+    const day = galaxySky.now?.(), to = day && !day.rest ? rgb(day.W.mid).map((v) => Math.round(v * 255)) : null;
+    for (const [name, own, much] of [["--chart-line", [214, 182, 122], 0.4], ["--chart-band", [201, 169, 110], 0.85]]) page.style.setProperty(name, own.map((v, i) => Math.round(to ? v + (to[i] - v) * much : v)).join());
+  }
   const pale = (c, a) => c.map((v) => v + (1 - v) * a);
+
+  const dyes = () => { const { dye, body, edge } = tint(); return { dye, body, edge }; };   // (for the shaders)
 
   // draw(x, t, w, h) paints it; false if it can't yet (or
   // not here), and then the page's plain stars are drawn instead.
   function make(kind) {
     if (kind === "ember") return emberSky();
+    if (kind === "storm") return stormSky();
     const tone = {}, under = document.createElement("canvas");
     let dots = [], dotsAre = "", last = 0, cloudAt = -1e9, born = 0, at = null;
     return { draw(x, t, w, h) {
@@ -142,7 +200,7 @@ const galaxySky = (() => {
       const s = t / 1000;
       if (calm || t - cloudAt > (LITE ? 120 : 60) || t < cloudAt || under.width !== Math.ceil(w * 0.6) || under.height !== Math.ceil(h * 0.6)) {
         cloudAt = t;
-        const c = cloud({ size: [w, h], t: 40 + s % 4000, fine: 0.6, ember: 1, unit: Math.sqrt(w * (h - 76) / 3) * (w < 900 ? 1.55 : 1) });
+        const c = cloud({ size: [w, h], t: 40 + s % 4000, fine: 0.6, ember: 1, ...dyes(), unit: Math.sqrt(w * (h - 76) / 3) * (w < 900 ? 1.55 : 1) });
         if (under.width !== c.width || under.height !== c.height) { under.width = c.width; under.height = c.height; }
         under.getContext("2d").drawImage(c, 0, 0);
       }
@@ -157,6 +215,34 @@ const galaxySky = (() => {
       return true;
     } };
   }
-  // now: tells the colours of the card of the day; home: whether the home page is drawing its own sky (both set by js/home-three.js)
-  return { make, now: null, home: null };
+  // Astrology's storm: the home page's clouds and lightning over the whole page. The clouds sail by; the stars stand still and twinkle.
+  function stormSky() {
+    const under = document.createElement("canvas"); let cloudAt = -1e9, glowed = false, star = null;
+    return { draw(x, t, w, h) {
+      if (!ready()) return false;
+      const s = t / 1000, broad = w >= 900, unit = Math.sqrt(w * (h - 76) / 3) * (broad ? 1 : 1.55), whole = { x: 0, y: 0, w, h }, B = galaxySky.bolts;
+      const [f1, f2] = B ? B.strikes(t, true).map((q) => ({ glow: q.glow, at: B.lightAt(q.o, whole, unit, broad) })) : [0, 0].map(() => ({ glow: 0, at: [0, 0] }));
+      const o = { size: [w, h], fine: 0.6, unit, ...dyes() }, W = Math.ceil(w * o.fine), Hh = Math.ceil(h * o.fine);
+      const due = calm || t - cloudAt > (LITE ? 90 : 45) || t < cloudAt || !kept || kept.w !== W || kept.h !== Hh, glows = f1.glow + f2.glow > 0;
+      if (due) { cloudAt = t; cloud({ ...o, ember: 0, stormy: 1, t: 40 + s % 4000 }, true); }
+      if (due || glows || glowed) {
+        glowed = glows;
+        const c = cloud({ ...o, lay: 1, glow1: f1.glow, glow2: f2.glow, flash1: f1.at, flash2: f2.at });
+        if (under.width !== c.width || under.height !== c.height) { under.width = c.width; under.height = c.height; }
+        under.getContext("2d").drawImage(c, 0, 0);
+      }
+      x.globalAlpha = 1; x.imageSmoothingQuality = "high"; x.drawImage(under, 0, 0, w, h);
+      star ||= dot([1, 0.98, 0.92]);
+      for (let i = 0, n = Math.min(LITE ? 420 : 760, w * h / 1700); i < n; i++) {
+        const z = (0.4 + rnd(i + 0.2) ** 6 * 1.3) * 6;
+        x.globalAlpha = clamp((0.4 + 0.6 * rnd(i + 0.9)) * (0.65 + 0.35 * Math.sin(s * (0.6 + rnd(i) * 1.4) + i)));
+        x.drawImage(star, rnd(i + 500) * w - z / 2, rnd(i + 500.4) ** 1.2 * h - z / 2, z, z);
+      }
+      x.globalAlpha = 1;
+      B?.lightning(x, t, whole, unit, broad, true);   // (true: every other strike, as these pages are for reading)
+      return true;
+    } };
+  }
+  // bolts: the home page's lightning (set by js/home-three.js). now: tells the colours of the card of the day; home: whether the home page is drawing its own sky (both set by js/home-three.js)
+  return { make, tint, lit, inkCharts, now: null, home: null, bolts: null };
 })();
