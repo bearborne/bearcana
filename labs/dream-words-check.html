@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Dream words check</title>
+<style>body { font: 1rem/1.6 Georgia, serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; } b { color: #a67c1a; } small { color: #777; }</style></head>
+<body>
+<h1>Dream words check</h1>
+<p>Open it through the local server. Made-up dreams, told the way people tell them, through the real list and the real finder.</p>
+<div id="out"></div>
+<script src="../dream-symbols.js"></script>
+<script>
+const fold = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const DREAMS = { symbols: new Map(), dreams: new Map() };
+</script>
+<script src="../js/find-symbols.js"></script>
+<script>
+const TOLD = [
+  "I was at some kind of party with my cousin but everyone there was wearing masks and nobody would talk to me. I felt really embarrassed and tried to leave, but the hallway just kept getting longer. Then an old man gave me a small wooden box and told me not to open it. I ran outside and it was dark and foggy and I was alone in a field. I could hear music coming from somewhere.",
+  "So I'm in this big hotel and I can't find my room. I keep going up and down but all the numbers are wrong. There is a woman at reception who looks like my aunt but isn't. She is angry with me because I lost my passport. Then suddenly I am on an island with elephants walking along the sand and I feel completely calm.",
+  "My grandmother was cooking in her kitchen and she was young again. She smiled at me and said she had been waiting. I hugged her and she felt so warm. Then the ceiling cracked and light came pouring in and I realised I was inside a cave. There were drawings on the wall and one of them was me.",
+  "I had to give a speech but I couldn't speak. My hair was coming out in my hands. People were laughing at me. The police came and said I had stolen something. I kept saying it wasn't me but no one believed me.",
+  "We were playing football in an abandoned building and the ball turned into an egg. My neighbour's rabbit was talking to me. He said the world was ending and we should climb the tower. I wasn't scared. I jumped and a whale carried me through the clouds.",
+  "There was a man sitting at the end of my bed. I couldn't move and I was terrified. He had no eyes. He reached for my throat and I tried to scream but nothing came out. Then I woke up, but I was still dreaming, and my room was full of frogs.",
+  "I was back together with someone I used to love and we were travelling through a desert on bicycles. I was jealous because they kept looking at their screen. We found a tunnel and inside it was a museum with pictures of my family. I felt guilty and sad and I didn't know why.",
+  // Written after the list was finished, as a fairer test.
+  "I was back at my old flat but the layout was different. My sister was upstairs painting the walls blue and she wouldn't look at me. I went outside to get some air and there was a huge ship in the street. A boy handed me a letter with my name on it but the ink was wet and I couldn't read it.",
+  "I dreamt that I was driving at night with no headlights. My ex was in the back seat eating cherries. We stopped at a petrol station and the man there asked us for our passports. I had a feeling that something terrible was going to happen. Then my teeth felt loose.",
+  "We were on a boat that was also a classroom. The teacher told everyone to close their eyes. When I opened mine, the others had gone and the floor was covered in feathers. I picked one up and it turned to ash. I felt so small.",
+  "My boss called a meeting on top of a mountain. It was snowing and I had forgotten my shoes. Nobody else noticed. A giant bird landed next to him and he fed it bread, and then he handed me a baby and said it was mine.",
+  "I kept trying to phone my mum but my fingers pressed the wrong buttons. The water in the bathroom was rising. There were candles floating on it and a cat on the windowsill, just watching. I was not frightened at all.",
+  // Written for the second round (374 symbols, word endings and typos).
+  "My uncle was driving us through a town I didn't recognise. All the houses were painted yellow and there were no people. We stopped because a deer was standing in the road. It looked straight at me and I knew it was my friend from school. When I got out, the car rolled away on its own and I chased it down the hill.",
+  "I was in a supermarket trying to buy milk but the shelves kept moving. The cashier spoke a language I couldn't understand. I had my baby brother in my arms and he kept getting heavier. I realised I had left the oven on at home and started to panic.",
+  "I was standing on a stage in front of my whole class and I had forgotten all my lines. The curtains were red velvet. Then the audience turned into birds and flew up through a hole in the roof. I was relieved. My mum was there clapping.",
+  "We were hiking up a volcano with lanternes. My ex kept walking ahead and wouldn't wait for me. There were snkaes in the grass but they weren't dangerous. At the top there was a swiming pool and everyone was wearing white. I took off my shoes and the water was warm.",
+  "I dreamed about my dad's old workshop. Everything was the same, the smell of wood, the radio playing quietly. He was sitting with his back to me fixing a clock. I wanted to tell him something important but I couldn't remember what. Then the phone rang and he disappeared.",
+  "There was a knock at the door and a little girl was outside, soaking wet. She said the sea was coming. I packed a bag but I could only find one shoe. My teeth hurt. We climbed onto the roof and watched the streets fill up. The moon was enormous.",
+  "I had an interview for a job but the building was a maze. Every door led to another office. A woman with no face asked me to sign my name and the pen leaked everywhere. I felt stupid. I jumped out of a window and instead of falling I floated down slowly.",
+];
+const name = (id) => DREAM_SYMBOLS.find((s) => s.id === id).name;
+const all = TOLD.map((t) => findSymbols(t));
+document.getElementById("out").append(...TOLD.map((t, i) => {
+  const p = document.createElement("p"), small = document.createElement("small");
+  let at = 0;
+  all[i].forEach((f) => { const b = document.createElement("b"); b.textContent = t.slice(f.at, f.end); p.append(t.slice(at, f.at), b); at = f.end; });
+  const names = [...new Set(all[i].map((f) => name(f.id)))];
+  small.textContent = `${names.length}: ${names.join(", ")}`;
+  p.append(t.slice(at), document.createElement("br"), small);
+  return p;
+}));
+// The same, as text for a quick look.
+const AS_TEXT = all.map((fs, i) => { const n = [...new Set(fs.map((f) => `${f.id}<${TOLD[i].slice(f.at, f.end)}>`))]; return `${new Set(fs.map((f) => f.id)).size}: ${n.join(", ")}`; }).join("\n");
+</script>
+</body>
+</html>

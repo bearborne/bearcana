@@ -31,6 +31,7 @@ const SMALL_WORDS = new Set(("a an the my your his her its our their was were is
 const symbolList = () => [...DREAM_SYMBOLS, ...DREAMS.symbols.values()];
 const dreamSymbol = (id) => DREAMS.symbols.get(id) || DREAM_SYMBOLS.find((s) => s.id === id);
 const isOwnSymbol = (s) => !s.group;
+const strikingFirst = (ids) => [...ids.filter((id) => !EVERYDAY.has(id)), ...ids.filter((id) => EVERYDAY.has(id))];
 
 // Every word and phrase under its first word: { s, words, no }. (no: it cancels a match.)
 function indexSymbols(list, index = new Map()) {
@@ -58,6 +59,69 @@ function ownIndex() {
   return OWN_INDEX;
 }
 
+// ── Words nearly on the list ────────────────────────────
+// A word that isn't on the app's list may be another form of one that is ("crawled",
+// "lanterns"), or one typed wrong: two letters swapped ("snkae"), or one doubled or
+// not ("swiming"). Real words that only look that way are in NOT_NEAR. Worked out
+// once for each word. (The dreamer's own symbols are only found as written.)
+const NOT_NEAR = new Set(("aired airing angle angles arcing armed arming arms bahts balled balling banded banding bearing bellow biggies blacked blued bluing boast boned boning "
+  + "booked booking boost booted booting bounded bounding bounds bowled bowling boxed boxing braes branched branching breasted brian bridged bridging "
+  + "browned brunt bugged bugging busses butted buttes butting canon capped capping carbs cared carer cares caries carter carters catted certificated "
+  + "chapped chapping chaps chines classed classing cleansed cleanses cleansing closest closeted coached coaching coasted coasting coated coating coeds "
+  + "coked coking commandeer compassed concerted cooed coops coped copes coping copped copping copses corral costed costing countered countering counts "
+  + "courted courting crafted crafting craned craning crave crowed crowing crowned crowning cruse cruses crushed crushes crushing cubed cubing cures "
+  + "dairies dairy dames dammed damming deeps deserted deserting divines docked docking doges dogged dogging dragoon dragoons dressing dressings droop "
+  + "droops droppings droves drying ducked ducking earthed earthing elver elvers entranced entrancing exist exists faced facing fared fares faring fasted "
+  + "fasting fasts fated fates fating feats felled felling fells fielded fielding filed files filing fined fines fining flocked flocking floored fooled "
+  + "fooling footing framer framers fried friended furred furring furthering gilding glades glads goods goosed gores graded grading grandam grandams graved "
+  + "graving griped gripes griping groomed grooming grooms handed handing hanged harbored harboring hared haring harped harping hatches hawked hawking "
+  + "headed heading hedged hided hipped hippies hogged hogging holed holing holly homed homing hooped hooping hoover hoovered hoovering hopped hopping "
+  + "horsed horsing hosted hosting hounded hounding housed intimated intimates intimating jammed jamming jarred jarring jobbed kidded kidding kited kiting "
+  + "lairs lapped lapping leaded leafed leafing leaved leches leveled lighters liter loafed loafing loafs lofted loges logged logging loins loused louses "
+  + "lousing lowed lowing madding maned manes manned manning marketed marketing matched matching mated mates mating matte mattes meted metes meting "
+  + "middling minded minding minds minuet minuets mooned mooning moues moused mouses mousing mousse musicales muted napes navvy needless nested nesting "
+  + "noose nooses nosed nosing noted noting objected objecting odors option options outfitted outfitting paged paging pairs paled pales paling palls palmed "
+  + "palming papered papering parroted pasted pastes pasting pegged peopled pieced piecing pigged pined pines pining piped piping pitted pitting pocketed "
+  + "poled poling pooled pooling preform preformed preforming presented presenting priced pricing pried primed provided pubes puled puling quite ragging "
+  + "rammed ramming rapped rapping rarest rated rates rating ratted ratting refuges registered registering ribbing ridding riddled riffle riffles ripping "
+  + "roasted rocked rocking rooming roost roosts rooted rooting roster rosters rubbished ruble rugged runes sacked sacking sades salve salves sated sates "
+  + "satin sating sauced screened screening sealed sealing seasoned seasoning secreted secretes secreting shinning shored shoring shots shouldered shrike "
+  + "shrikes sicked signer signers signing singed singes sited sites siting sliver snaked snogs sowed sowing spelled spelling spirited spited spites split "
+  + "spokes sported sporting squared squaring staged staging starred starring stationed steeled steeped steeping steppes stoles stomached stoned stoop "
+  + "stoops stored stores storied storing stuffed stuffing stumped suited suites suiting super tabled tabling tailed tailing tanked tanking taped tapes "
+  + "taping tapped tapping tended tender tendered tenders tensed tenses tided tiers timbre tines tinned tinny tiring toeing tooled toyed toying trailed "
+  + "trailing trained training treed tried tries tripping trolled trolling tuned tuning twined twines twinned undergrounds vanes vanned vaulted vested "
+  + "vetted vetting voided wares warred warring waved waving weighted whited wigged winded winding wined winged wining wired wiring wolfed workings works "
+  + "writs zipped "
+  + "ample angeles arced arise arising ballsed ballsing barely barnes barre boone bowles bronzed bronzing brooke brooked brooking caped carped carping codding "
+  + "cooke cotes cubbies deeded deeding dimes dulles dunne essayed essaying finnish fouled fouling fouls frosted frosting gilder grained grandes gutsy hammed "
+  + "hamming hayes innes james jared kines lamas lemnos limed liming lining lodged louts lumped lumping marian milled milling mortgagee muter outre pates patties "
+  + "peens pleasured plumed pluming ported porting posse quailed quailing racked racking ranges ranging redding resits rubbers rubes salle satins scarped "
+  + "scrapped shinny slighted slights slugged slugging snoot spaded spading stalled stalling stamped stamping stripped tailored tailoring talis tempered tempering ticked "
+  + "ticking tigger topped topping twits unite united uppers ushered ushering versed versing vitals wadded wadding warded warding wards").split(" "));
+const NEAR = new Map();
+const onList = (w) => !!symbolIndex().get(w)?.some((x) => !x.no && x.words.length === 1);
+function nearWord(w) {
+  if (!NEAR.has(w)) NEAR.set(w, w.length < 5 || NOT_NEAR.has(w) || onList(w) ? null : nearWords(w).find(onList) || null);
+  return NEAR.get(w);
+}
+function nearWords(w) {
+  const out = [], base = (end, ...adds) => {
+    const b = w.slice(0, -end.length);
+    if (!w.endsWith(end) || b.length < 3) return;
+    adds.forEach((a) => out.push(b + a));
+    if (/([^aeiouls])\1$/.test(b)) out.push(b.slice(0, -1));   // "grabbed": "grab"
+  };
+  base("ies", "y"); base("es", "e", ""); base("s", "");
+  base("ied", "y"); base("ed", "e", ""); base("ing", "e", "");
+  for (let i = 1; i < w.length; i++) {
+    if (w[i] === w[i - 1]) out.push(w.slice(0, i) + w.slice(i + 1));
+    else out.push(w.slice(0, i - 1) + w[i] + w[i - 1] + w.slice(i + 1));
+    out.push(w.slice(0, i) + w[i - 1] + w.slice(i));
+  }
+  return out;
+}
+
 // Where a phrase that starts at word i ends, or -1.
 function phraseEnd(text, i, words, small) {
   let k = i;
@@ -83,6 +147,8 @@ function findSymbols(text, removed = []) {
       if (!no) { hits.push({ s, i, end, n: p.length }); return; }
       for (let k = i; k <= end; k++) dead.set(`${s.id} ${k}`, Math.max(p.length, dead.get(`${s.id} ${k}`) || 0));
     }));
+    const near = nearWord(x.w);
+    if (near) symbolIndex().get(near).forEach(({ s, words: p, no }) => { if (!no && p.length === 1) hits.push({ s, i, end: i, n: 1 }); });
   });
   hits.sort((a, b) => b.n - a.n || isOwnSymbol(b.s) - isOwnSymbol(a.s) || (a.end - a.i) - (b.end - b.i) || a.i - b.i);
   const used = new Set(), left = new Set(), found = [];
@@ -98,13 +164,14 @@ function findSymbols(text, removed = []) {
 }
 
 // A finished dream's symbols, kept until the dream or the dreamer's own symbols
-// change: { found: as above, ids: each symbol once, with those added by hand }.
+// change: { found: as above, ids: each symbol once, with those added by hand, the
+// everyday ones last }.
 const FOUND = new Map();
 function symbolsIn(d, own = ownIndex().of) {
   const was = FOUND.get(d.id);
   if (was && was.d === d && was.own === own) return was;
   const found = findSymbols(d.words, d.symbolsRemoved);
-  const ids = [...new Set([...found.map((f) => f.id), ...d.symbolsAdded])].filter((id) => !d.symbolsRemoved.includes(id) && dreamSymbol(id));
+  const ids = strikingFirst([...new Set([...found.map((f) => f.id), ...d.symbolsAdded])].filter((id) => !d.symbolsRemoved.includes(id) && dreamSymbol(id)));
   const now = { d, own, found, ids };
   FOUND.set(d.id, now);
   return now;

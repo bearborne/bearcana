@@ -72,7 +72,8 @@ const spanDreams = () => { const from = spanStart(); return newestDreams([...DRE
 function comingBack(kind, dreams) {
   const count = new Map();
   dreams.forEach((d) => PATTERN_KINDS[kind].in(d).forEach((k) => count.set(k, (count.get(k) || 0) + 1)));
-  return [...count].filter(([, n]) => n >= TIMES_BACK).sort((a, b) => b[1] - a[1]).slice(0, MOST_SHOWN);
+  const plain = (k) => (kind === "symbol" || kind === "pair") && k.split("|").some((id) => EVERYDAY.has(id));   // everyday symbols last
+  return [...count].filter(([, n]) => n >= TIMES_BACK).sort((a, b) => plain(a[0]) - plain(b[0]) || b[1] - a[1]).slice(0, MOST_SHOWN);
 }
 const patternDreams = () => DR.pattern ? spanDreams().filter((d) => PATTERN_KINDS[DR.pattern.kind].in(d).includes(DR.pattern.key)) : [];
 
