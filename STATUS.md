@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2027-01-02: home page: the sleeping bear is see-through, only gold lines like the wheel and the cards (the dark patch under its mouth and the warm glow behind it went with it). Its dreams now come from it: each begins as a few stars in its forehead, rises out of its head, takes shape, floats over the ear and out to one side (left and right by turns) and comes apart into stars; a thread of stars ties it to the bear while it is young (`manyDreams`, `dreamPic` in `js/home-three.js`; `LIFE`, `EVERY` set the pace). The dreams no longer wander, meet or flare. Checked in pictures in phone and computer size on the PC; smoothness not measured, not on a phone. Cache tarot-v282, committed, not pushed.**
+
 **2027-01-02: all 792 dream symbol meanings are rewritten as exact Jungian entries, like an encyclopedia (`jungian` in `dream-symbols.js`; its writing rules are at the top of the file). A symbol's window shows only that meaning and your own; the Psyche and Tradition lines stay in the file, unshown. Cache tarot-v281, committed and pushed.**
 
 **2027-01-02: home page: the bear dreams the new drawings (`js/dream-pics.js`, the ones with up to 26 stars, in a new order at every visit). Each comes up star by star, stays a while, thins out and goes, and a different one appears elsewhere (`dreamPic`, `anew` in `js/home-three.js`); the dust, the wandering and the flares are kept. A little larger on a computer. Checked in phone and computer size on the PC; not on a phone. Cache tarot-v280, committed and pushed.**
