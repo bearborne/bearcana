@@ -151,7 +151,7 @@ const bearFan = (() => {
 
   const tick = (t) => {
     requestAnimationFrame(tick);
-    if ($("home").hidden || document.hidden || sheetCovers()) return;
+    if ($("home").hidden || document.hidden || sheetCovers() || writingDream()) return;
     if (!cv.isConnected || cards[MID]?.el.parentNode !== deck) { gather(); H = cards[MID].el.offsetHeight; W = deck.clientWidth; }
     if (!H || deck.style.visibility === "hidden") return;
     // Once the others are dust and the card has turned, there is nothing left to draw.

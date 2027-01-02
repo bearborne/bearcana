@@ -3471,6 +3471,7 @@ html:not(.back-ready) .doors { opacity: 0; }
 .star-btn:disabled { opacity: .45; }
 
 .three-short .star-btn { min-height: 40px; padding-block: 7px; }
+.lite #home:has(.dreambox textarea:focus) .star-btn::before, .lite #home:has(.dreambox textarea:focus) .star-btn::after { animation-play-state: paused; }
 @keyframes star-btn-twinkle { 50% { opacity: .45; } }
 @keyframes star-btn-light { 0%, 45% { transform: translateX(-60px); } 100% { transform: translateX(380px); } }
 @media (prefers-reduced-motion: reduce) { .star-btn::before, .star-btn::after { animation: none; } }

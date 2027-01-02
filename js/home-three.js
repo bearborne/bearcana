@@ -694,7 +694,7 @@
     [back, rail, bead].forEach((n) => { n.style.opacity = 0; n.style.visibility = "hidden"; }); mini.style.opacity = 0;
   }
   const glideTo = (big, which = V.which, then = null) => {   // (then: what to do once it's there)
-    if (!V.big && big) V.which = which; document.activeElement?.blur?.(); glide = { t: performance.now(), from: { ...V }, to: { big, which }, ms: calm ? 1 : big === V.big ? 620 : 760, then };
+    if (!V.big && big) V.which = which; document.activeElement?.blur?.(); glide = { t: skyTime(), from: { ...V }, to: { big, which }, ms: calm ? 1 : big === V.big ? 620 : 760, then };
   };
 
   // ── What the page says, looked at again now and then ──
@@ -780,7 +780,7 @@
     starPassage.play({ way: k, x, y, r: side * 0.505, reach: 0.475 / room, arms: ARMS[k], ring: k === 1,
       colours: { heart: rgb01(C.heart), body: tinted(C.mid, k), edge: tinted(C.rim, k) },
       draw: (g, n) => {
-        const kept = [...ROAM], home2 = den; ROAM.fill(0); den = null; g.scale(n / all, n / all); g.translate((all - side) / 2, (all - side) / 2); (k === 1 ? wheelScene : SCENES[k])(g, side, side, performance.now(), 0, 1); kept.forEach((v, i) => { ROAM[i] = v; }); den = home2;
+        const kept = [...ROAM], home2 = den; ROAM.fill(0); den = null; g.scale(n / all, n / all); g.translate((all - side) / 2, (all - side) / 2); (k === 1 ? wheelScene : SCENES[k])(g, side, side, skyTime(), 0, 1); kept.forEach((v, i) => { ROAM[i] = v; }); den = home2;
       },
       burst: () => { gone = k; },
       open: () => { hidden = true; openPart(k); if (k) $(k === 1 ? "skySheet" : "dreams").getAnimations().forEach((a) => a.finish()); if (!k) hidden = false; },
@@ -866,9 +866,11 @@
   const tick = (t) => {
     requestAnimationFrame(tick);
     if (home.hidden || document.hidden || hidden || !atHome() || sheetCovers()) return;
+    if (writingDream() && !dirty && !glide && W) return;   // (still while a dream is written on a phone)
+    t = skyTime(t);
     if (!W) { measure(); if (!W) return; }
     if (calm && !dirty && !glide && t - last < 400) return;   // (less motion asked for: a still picture, looked at again now and then)
-    const dt = Math.min(60, t - last); last = t; look(t);
+    const dt = clamp((t - last) / 60) * 60; last = t; look(t);
     if (glide) { const p = clamp((t - glide.t) / glide.ms), e = p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2; V.big = lerp(glide.from.big, glide.to.big, e); V.which = lerp(glide.from.which, glide.to.which, e); dirty = true; if (p === 1) { const { then } = glide; glide = null; if (V.big && V.which === 2) fetchDraft(); if (then) setTimeout(then, 60); } }
     const moved = dirty; if (dirty) { dirty = false; if (wide) placeWide(); else placeStack(t); }
     const d = label.style.getPropertyValue("--day"); if (d !== dawn) { dawn = d; doors.style.opacity = d ? (1 - 0.85 * +d).toFixed(3) : ""; }   // (the reveal's day outshines them)
@@ -892,7 +894,7 @@
     dispatchEvent(new Event("resize")); placeCotdWords();
   };
   // The home page itself, from the Tarot page or from anywhere (landHome, js/greater-hole.js), with everything in its place at once.
-  window.homeFront = () => { if (!atHome()) go("home"); else measure(); if (W) { dirty = false; if (wide) placeWide(); else placeStack(performance.now()); } };
+  window.homeFront = () => { if (!atHome()) go("home"); else measure(); if (W) { dirty = false; if (wide) placeWide(); else placeStack(skyTime()); } };
   $("tarotBack").addEventListener("click", homeFront);
   galaxySky.now = () => ({ W: world(), rest: hue === "rest" });   // (the other pages' skies take its colours, js/galaxy-sky.js)
   galaxySky.home = () => !!skies && !skies.failed;   // (this page has its own sky, so the plain stars rest)

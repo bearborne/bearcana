@@ -140,7 +140,7 @@ async function writeOn(date) {
 // Its sky, like Astrology's.
 const dreamSkyShown = () => !$("dreams").hidden && !$("dreams").classList.contains("closing") && !document.hidden;
 const dreamField = makeStarfield($("dreamStars"), dreamSkyShown, galaxySky.make("mist"));
-addEventListener("resize", () => { if (dreamSkyShown()) { dreamField.size(); if (calm) dreamField.draw(0); } });
+addEventListener("resize", () => { if (dreamSkyShown()) { dreamField.size(); if (calm) dreamField.draw(0); else if (writingDream()) dreamField.draw(skyTime()); } });
 document.addEventListener("visibilitychange", () => dreamField.start());
 
 // The unfinished dream, brought out to go on with: here, and in the box on the home page (js/home-three.js).

@@ -334,7 +334,8 @@ function makeStarfield(canvas, shown, look, pace = look && LITE ? 26 : 0) {
     f.running = true;
     requestAnimationFrame(function frame(t) {
       if (!shown()) { f.running = false; return; }   // rests while away
-      if (!inSheet && sheetCovers()) { requestAnimationFrame(frame); return; }   // (and while a page covers it)
+      if (writingDream() || (!inSheet && sheetCovers())) { requestAnimationFrame(frame); return; }   // (and while a dream is written, or a page covers it)
+      t = skyTime(t);
       // (a phone draws the galaxy's sky every other frame: it moves slowly)
       if (!pace || t - f.drawn > pace) { f.drawn = t; f.draw(t); }
       requestAnimationFrame(frame);
@@ -360,7 +361,7 @@ for (const id of ["table", "browse", "history", "themed", "ownTheme"]) {
   page.prepend(canvas);
   const shown = () => !page.hidden && !page.classList.contains("closing") && !document.hidden;
   const field = makeStarfield(canvas, shown, galaxySky.make("ember"), id === "table" ? (LITE ? 60 : 30) : undefined);
-  const wake = () => { if (shown()) { field.size(); field.draw(performance.now()); field.start(); } };
+  const wake = () => { if (shown()) { field.size(); field.draw(skyTime()); field.start(); } };
   new MutationObserver(wake).observe(page, { attributeFilter: ["hidden"] });
   addEventListener("resize", wake);
   document.addEventListener("visibilitychange", () => field.start());

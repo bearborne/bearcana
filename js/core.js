@@ -61,6 +61,25 @@ function sheetCovers() {
   if (now - coversAt > 120) { coversAt = now; coversIs = lookCovered(); }
   return coversIs;
 }
+// While a dream is being written on a phone, the moving skies hold still, and leave
+// the phone's time to the keyboard (on power saving it has little to spare). They
+// stop a moment after the box is tapped, and go on once it's left, or after a while
+// with nothing typed. skyTime: a clock that stands still with them, so they go on
+// from where they were.
+const PEN = { since: 0, typed: 0, lost: 0 };
+if (LITE) for (const k of ["focusin", "input"]) document.addEventListener(k, () => { PEN.typed = performance.now(); }, true);
+const heldSince = (now) => Math.max(0, now - PEN.since);
+function writingDream() {
+  if (!LITE) return false;
+  const now = performance.now();
+  if (now - PEN.typed < 12000 && document.activeElement?.matches(".dream-in, .dreambox textarea")) {
+    PEN.since ||= now + 700;
+    return now > PEN.since;
+  }
+  if (PEN.since) { PEN.lost += heldSince(now); PEN.since = 0; }
+  return false;
+}
+const skyTime = (t = performance.now()) => t - PEN.lost - (PEN.since ? heldSince(t) : 0);
 function lookCovered() {
   for (const s of document.querySelectorAll(".sheet:not([hidden])")) {
     if (s.classList.contains("hole-moving") || s.classList.contains("closing")) continue;

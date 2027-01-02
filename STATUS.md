@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2027-01-02: on phones the moving sky holds still while a dream is being written, in the journal and in the home page's box, so the keyboard gets the phone's time (`writingDream`, `skyTime` in `js/core.js`). It goes on from the same place once the box is left, or after 12 seconds with nothing typed. Checked at phone size on the PC; not on a phone. Cache tarot-v286, committed and pushed.**
+
 **2027-01-02: one Back and Home capsule (chevron, star, house) on every page (`js/page-nav.js`; "Back and Home" in `style.css`). Home goes to the home page through the greater black hole from anywhere. On phones: sliding right goes back (only from the left edge on the table, the home and Tarot screens, and cards you can turn through), the phone's own back gesture goes back a page instead of leaving the app, and holding a finger down selects nothing except in text boxes. Checked on the PC with pretend touches; not on a phone. Cache tarot-v285, committed and pushed.**
 
 **2027-01-02: home page: Astrology and Dream Roarnle have a starred button like "Open Tarot" ("Open Astrology", "Open Dream Roarnle"), and all three are bigger (`.star-btn` in `style.css`, `openSky`, `openDream` in `js/home-three.js`). On a computer "Save dream" takes the place of "Open Dream Roarnle" once there are words; on a phone it stands over it, and "All dreams" is gone. The three names at the top are gone on a computer (phones keep them, under the pictures). Checked on the PC only. Committed and pushed with tarot-v285.**
