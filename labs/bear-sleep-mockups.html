@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What else the bear does in its sleep</title>
+<!-- Mockups only. The home page's own bear, dust and dreams (js/home-three.js), with new things for it to do. One file, opens anywhere.
+     Add #sheet to the address for every move on one page, each stopped at its clearest moment. -->
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Literata:opsz,wght@7..72,400&display=swap");
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0b0a12; color: #f3eddf; overflow: hidden; }
+  body { display: flex; flex-direction: column; font: 1rem/1.45 Literata, Georgia, serif; }
+  #stage { flex: 1; min-height: 0; position: relative; }
+  #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  nav { padding: 10px 12px calc(env(safe-area-inset-bottom) + 12px); text-align: center; border-top: 1px solid rgba(201,169,110,.25); }
+  nav b { display: block; font: normal 1.45rem "IM Fell English SC", Georgia, serif; color: #e2c48a; }
+  nav p { margin: 0 auto 10px; max-width: 34rem; min-height: 2.9em; color: #d4cab6; font-size: .95rem; }
+  #row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; max-width: 30rem; margin: 0 auto; }
+  #row button { height: 44px; padding: 0; border: 1px solid rgba(201,169,110,.25); border-radius: 999px; background: none; color: #e2c48a; font: 1.05rem Literata, Georgia, serif; }
+  #row button:last-child { grid-column: span 2; }
+  #row button[aria-pressed="true"] { border-color: #f0d49a; background: rgba(201,169,110,.16); color: #fff0cd; }
+  body.sheet { overflow: auto; display: block; } .sheet nav { display: none; } .sheet #stage { height: 1180px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv"></canvas></div>
+<nav><b id="name"></b><p id="say"></p><div id="row"></div></nav>
+<script>
+const DREAM_DRAWINGS = (() => {
+  const TAU = Math.PI * 2;
+  const oval = (X, Y, a, b, n) => Array.from({ length: n + 1 }, (_, i) => [X + Math.sin(i % n / n * TAU) * a, Y - Math.cos(i % n / n * TAU) * b]);
+  const round = (X, Y, r, n) => oval(X, Y, r, r, n);
+  const flip = (l) => l.map(([X, Y]) => [-X, Y]), both = (l) => [l, flip(l)];
+  const sym = (l) => [...l, ...flip(l).reverse()];   // the right half, from the top to the bottom; the left is its mirror
+  const turn = (X, Y, r, from, to, n, r2 = r) => Array.from({ length: n + 1 }, (_, i) => { const a = (from + (to - from) * i / n) / 360 * TAU, q = r + (r2 - r) * i / n; return [X + Math.cos(a) * q, Y + Math.sin(a) * q]; });
+  const at = (X, Y, k, lines) => lines.map((l) => l.map(([x, y]) => [X + x * k, Y + y * k]));
+  const moon = [[...turn(0, 0, 0.85, 40, 320, 7), ...turn(0.42, 0, 0.593, 240, 120, 2), [0.651, 0.546]]];
+  const pine = (X, foot, h, w) => [[X, foot], [X - w, foot], [X, foot - h], [X + w, foot], [X, foot], [X, foot + 0.22]];
+  const wave = (Y) => [[-1, Y], [-0.72, Y - 0.24], [-0.42, Y], [-0.14, Y - 0.24], [0.16, Y], [0.44, Y - 0.24], [0.74, Y], [1, Y - 0.2]];
+  const cloud = [[-0.6, 0.1], [-0.88, -0.15], [-0.62, -0.45], [-0.28, -0.48], [0, -0.78], [0.4, -0.7], [0.55, -0.4], [0.88, -0.22], [0.62, 0.1], [-0.6, 0.1]];
+  const person = [round(0, -0.7, 0.2, 6), [[0, -0.5], [0, 0.2], [-0.3, 0.92]], [[0, 0.2], [0.3, 0.92]], [[-0.42, 0.08], [0, -0.32], [0.42, 0.08]]];
+  const house = [[-0.72, 0.88], [-0.72, -0.08], [0, -0.82], [0.72, -0.08], [0.72, 0.88], [-0.72, 0.88]];
+  const box = (X, Y, a, b) => [[X - a, Y - b], [X + a, Y - b], [X + a, Y + b], [X - a, Y + b], [X - a, Y - b]];
+  const list = [
+    // Sky and weather
+    ["moon", moon],
+    ["night evening darkness", [...at(-0.22, 0.14, 0.82, moon), [[0.5, -0.62]], [[0.82, 0.02]], [[0.12, -0.86]], [[0.6, 0.66]]]],
+    ["sun summer morning light heat", [round(0, 0, 0.42, 8), ...[0, 45, 90, 135, 180, 225, 270, 315].map((d) => turn(0, 0, 0.62, d, d, 1, 0.95))]],
+    ["stars star-shape", [Array.from({ length: 11 }, (_, i) => { const a = (i % 10) / 10 * TAU, r = i % 2 ? 0.38 : 0.92; return [Math.sin(a) * r, -Math.cos(a) * r]; })]],
+    ["planet space another-dimension", [round(0, 0, 0.5, 9), [[-0.47, 0.12], [-0.95, 0.38], [-0.5, 0.42], [0.1, 0.22], [0.7, -0.12], [0.98, -0.38], [0.47, -0.14]]]],
+    ["sky fog air", [at(0, 0.3, 1, [cloud])[0]]],
+    ["rain", [cloud, ...[-0.45, 0, 0.45].map((X) => [[X, 0.35], [X - 0.12, 0.72]])]],
+    ["storm thunder lightning", [cloud, [[0.1, 0.1], [-0.16, 0.48], [0.14, 0.46], [-0.1, 0.95]]]],
+    ["snow ice winter frost", [0, 60, 120].flatMap((d) => [[...turn(0, 0, 0.92, d, d, 1, 0), ...turn(0, 0, 0.92, d + 180, d + 180, 1, 0).slice(0, 1)], ...[d, d + 180].map((q) => [...turn(0, 0, 0.86, q - 18, q - 18, 1, 0.86).slice(0, 1), ...turn(0, 0, 0.55, q, q, 1, 0.55).slice(0, 1), ...turn(0, 0, 0.86, q + 18, q + 18, 1, 0.86).slice(0, 1)])])],
+    ["rainbow", [0.95, 0.7, 0.45].map((r) => turn(0, 0.45, r, 180, 360, 7))],
+    ["fire smoke ash", [[[0, -0.95], [0.3, -0.45], [0.26, -0.12], [0.5, -0.34], [0.62, 0.2], [0.45, 0.7], [0, 0.92], [-0.45, 0.7], [-0.62, 0.15], [-0.36, -0.25], [-0.2, -0.5], [0, -0.95]], [[0, 0.1], [0.22, 0.5], [0, 0.78], [-0.22, 0.5], [0, 0.1]]]],
+    // Land and water
+    ["sea swimming flood tidal-wave river lake water-shore beach flowing-water harbour", [wave(-0.3), wave(0.18), wave(0.66)]],
+    ["water crying leak washing", [[[0, -0.92], [0.34, -0.26], [0.56, 0.22], [0.4, 0.68], [0, 0.88], [-0.4, 0.68], [-0.56, 0.22], [-0.34, -0.26], [0, -0.92]], [[-0.28, 0.3], [-0.14, 0.56]]]],
+    ["mountain cliff climbing height", [[[-1, 0.7], [-0.35, -0.65], [0.06, 0.12], [0.36, -0.25], [1, 0.7], [-1, 0.7]], [[-0.55, -0.24], [-0.4, -0.08], [-0.28, -0.24], [-0.13, -0.24]]]],
+    ["volcano", [[[-0.95, 0.85], [-0.3, -0.2], [0.3, -0.2], [0.95, 0.85], [-0.95, 0.85]], [[0, -0.2], [0, -0.85]], ...both([[0.14, -0.2], [0.3, -0.7], [0.55, -0.55]])]],
+    ["forest", [pine(0, 0.62, 1.5, 0.42), pine(-0.66, 0.72, 1, 0.3), pine(0.66, 0.72, 1.1, 0.3)]],
+    ["tree park countryside wood roots", [round(0, -0.32, 0.58, 9), [[0, 0.92], [0, 0.26], [0, -0.2]], [[0, 0.2], [0.24, -0.14]], [[0, 0.06], [-0.2, -0.24]]]],
+    ["flower garden spring-season", [round(0, -0.45, 0.15, 5), ...[0, 72, 144, 216, 288].map((d) => { const p = (r, a) => turn(0, -0.45, r, a - 90, a - 90, 1)[0]; return [p(0.15, d), p(0.42, d - 24), p(0.5, d), p(0.42, d + 24), p(0.15, d)]; }), [[0, 0.05], [0, 0.95]], [[0, 0.7], [0.4, 0.35], [0.34, 0.62], [0, 0.7]]]],
+    ["leaf autumn plant grass", [[[-0.75, 0.85], [-0.45, 0.45], [-0.5, -0.1], [-0.1, -0.6], [0.8, -0.85], [0.65, 0], [0.2, 0.42], [-0.45, 0.45]], [[-0.45, 0.45], [0.1, -0.12], [0.5, -0.55]]]],
+    ["mushroom", [sym([[0, -0.78], [0.58, -0.5], [0.85, 0], [0.24, 0.05], [0.3, 0.85]]), [[-0.24, 0.05], [0.24, 0.05]], [[-0.3, 0.85], [0.3, 0.85]]]],
+    // Creatures
+    ["owl", [sym([[0, -0.6], [0.24, -0.6], [0.54, -0.86], [0.62, -0.1], [0.44, 0.6], [0, 0.92]]), ...both(round(0.26, -0.22, 0.19, 6)), [[-0.09, 0.06], [0, 0.26], [0.09, 0.06]]]],
+    ["bird crow eagle dove swan flying", [[[1, -0.04], [0.74, -0.22], [0.42, -0.08], [0.1, -0.2], [-0.24, -0.92], [-0.36, -0.14], [-0.96, 0.12], [-0.62, 0.3], [-0.9, 0.58], [-0.2, 0.38], [0.36, 0.32], [0.74, 0.08], [1, -0.04]]]],
+    ["cat tiger", [sym([[0, -0.42], [0.28, -0.46], [0.56, -0.9], [0.68, -0.2], [0.56, 0.3], [0.25, 0.62], [0, 0.7]]), ...both([[0.2, -0.04], [0.38, -0.1]]), [[-0.08, 0.24], [0, 0.34], [0.08, 0.24]], ...both([[0.34, 0.26], [0.95, 0.16]]), ...both([[0.34, 0.38], [0.9, 0.48]])]],
+    ["dog", [sym([[0, -0.62], [0.36, -0.58], [0.46, -0.1], [0.34, 0.45], [0, 0.74]]), ...both([[0.36, -0.58], [0.72, -0.42], [0.84, 0.12], [0.62, 0.28], [0.46, -0.1]]), ...both([[0.2, -0.16]]), [[-0.13, 0.24], [0.13, 0.24], [0, 0.4], [-0.13, 0.24]]]],
+    ["wolf fox", [sym([[0, -0.35], [0.3, -0.45], [0.62, -0.95], [0.72, -0.25], [0.9, 0.1], [0.35, 0.35], [0, 0.88]]), ...both([[0.2, 0], [0.42, -0.1]]), [[-0.12, 0.62], [0, 0.56], [0.12, 0.62]]]],
+    ["bear", [sym([[0, -0.55], [0.34, -0.55], [0.42, -0.85], [0.72, -0.82], [0.76, -0.5], [0.62, -0.3], [0.7, 0.15], [0.42, 0.62], [0, 0.76]]), oval(0, 0.3, 0.26, 0.2, 6), ...both([[0.3, -0.12]])]],
+    ["rabbit", [sym([[0, -0.1], [0.12, -0.2], [0.12, -0.85], [0.3, -0.95], [0.42, -0.7], [0.36, -0.12], [0.5, 0.2], [0.36, 0.62], [0, 0.8]]), ...both([[0.2, 0.18]]), [[-0.08, 0.42], [0, 0.5], [0.08, 0.42]]]],
+    ["mouse hamster", [sym([[0, -0.25], [0.25, -0.25], [0.5, 0.1], [0.3, 0.5], [0, 0.85]]), ...both(round(0.5, -0.5, 0.3, 6)), ...both([[0.2, 0.15]])]],
+    ["deer", [sym([[0, -0.15], [0.22, -0.15], [0.3, 0.1], [0.18, 0.65], [0, 0.85]]), ...both([[0.22, -0.15], [0.58, -0.2], [0.3, 0.1]]), ...both([[0.12, -0.15], [0.25, -0.5], [0.6, -0.62], [0.7, -0.95]]), ...both([[0.25, -0.5], [0.2, -0.9]]), ...both([[0.6, -0.62], [0.92, -0.58]])]],
+    ["horse donkey zebra", [[[-0.5, 0.9], [-0.35, 0.35], [-0.05, 0], [-0.45, 0.08], [-0.7, 0.24], [-0.86, 0.02], [-0.55, -0.4], [-0.2, -0.68], [-0.06, -0.95], [0.1, -0.68], [0.45, -0.4], [0.62, 0.1], [0.6, 0.9], [-0.5, 0.9]], [[-0.24, -0.38]]]],
+    ["fish shark", [[[-0.95, 0], [-0.5, -0.42], [0.06, -0.42], [0.5, 0], [0.06, 0.42], [-0.5, 0.42], [-0.95, 0]], [[0.5, 0], [0.98, -0.44], [0.86, 0], [0.98, 0.44], [0.5, 0]], [[-0.56, -0.08]]]],
+    ["whale dolphin sea-creature", [[[-0.95, 0.1], [-0.7, -0.3], [-0.2, -0.42], [0.3, -0.2], [0.62, 0.05], [0.75, -0.25], [0.58, -0.52], [0.85, -0.42], [1, -0.62], [0.95, -0.2], [0.8, 0.15], [0.45, 0.45], [-0.2, 0.55], [-0.75, 0.42], [-0.95, 0.1]], [[-0.62, 0.08]], [[-0.66, -0.92], [-0.42, -0.72], [-0.2, -0.92]], [[-0.42, -0.72], [-0.42, -0.52]]]],
+    ["turtle", [[[-0.7, 0.25], [-0.55, -0.2], [-0.15, -0.45], [0.25, -0.4], [0.55, -0.1], [0.62, 0.25], [-0.7, 0.25]], [[0.55, -0.1], [0.85, -0.14], [1, 0.02], [0.9, 0.2], [0.62, 0.25]], [[-0.45, 0.25], [-0.52, 0.55], [-0.25, 0.55], [-0.2, 0.25]], [[0.2, 0.25], [0.25, 0.55], [0.5, 0.55], [0.45, 0.25]], [[-0.32, 0.25], [-0.15, -0.08], [0.2, -0.08], [0.34, 0.25]]]],
+    ["snake worm", [[[-0.95, 0.62], [-0.74, 0.3], [-0.45, 0.2], [-0.2, 0.42], [0.05, 0.66], [0.36, 0.62], [0.5, 0.34], [0.36, 0.04], [0.16, -0.24], [0.26, -0.56], [0.56, -0.66], [0.76, -0.5]], [[0.76, -0.5], [0.98, -0.52]], [[0.76, -0.5], [0.9, -0.3]]]],
+    ["spider", [round(0, 0.15, 0.28, 6), round(0, -0.27, 0.14, 5), [[0, -0.41], [0, -1]], ...both([[0.14, -0.24], [0.56, -0.5], [0.8, -0.2]]), ...both([[0.25, 0.02], [0.7, -0.08], [0.95, 0.28]]), ...both([[0.26, 0.24], [0.64, 0.32], [0.82, 0.72]]), ...both([[0.16, 0.38], [0.42, 0.6], [0.46, 0.95]])]],
+    ["butterfly moth caterpillar changing-shape", [[[0, -0.38], [0, 0.08], [0, 0.6]], ...both([[0, -0.25], [0.36, -0.8], [0.92, -0.76], [0.86, -0.14], [0.4, 0.08], [0, 0.08]]), ...both([[0.4, 0.08], [0.72, 0.44], [0.46, 0.86], [0, 0.3]]), ...both([[0, -0.38], [0.2, -0.92]])]],
+    ["snail", [turn(-0.1, 0.05, 0.12, 0, 620, 15, 0.58), [[-0.95, 0.66], [0.55, 0.66], [0.8, 0.35], [0.72, 0]], [[0.8, 0.35], [1, 0.04]]]],
+    ["ghost", [[[-0.5, 0.85], [-0.55, -0.2], [-0.35, -0.7], [0, -0.88], [0.35, -0.7], [0.55, -0.2], [0.5, 0.85], [0.25, 0.6], [0, 0.85], [-0.25, 0.6], [-0.5, 0.85]], ...both([[0.18, -0.3]]), round(0, 0.02, 0.1, 4)]],
+    // People and the body
+    ["man woman friend stranger partner old-love teacher celebrity standing", person],
+    ["people crowd group family meeting party dancing twins sibling reunion", [...at(-0.48, 0.05, 0.9, person), ...at(0.48, 0.05, 0.9, person)]],
+    ["mother father parents child grandmother grandfather your-son-daughter", [...at(-0.36, 0, 0.98, person), ...at(0.52, 0.36, 0.6, person)]],
+    ["falling", [...at(0, 0.1, 0.72, person.map((l) => l.map(([x, y]) => [x, -y]))), ...[-0.62, 0.62].map((X) => [[X, -0.9], [X, -0.5]]), [[0, -0.98], [0, -0.72]]]],
+    ["walking running feet following chased", [oval(-0.36, 0.3, 0.2, 0.33, 7), oval(-0.36, 0.82, 0.13, 0.12, 4), oval(0.36, -0.55, 0.2, 0.33, 7), oval(0.36, -0.03, 0.13, 0.12, 4)]],
+    ["hands touching holding help waving handshake", [[[-0.35, 0.95], [-0.45, 0.35], [-0.85, -0.08], [-0.7, -0.26], [-0.36, 0.02], [-0.4, -0.7], [-0.21, -0.76], [-0.12, -0.1], [-0.07, -0.93], [0.12, -0.93], [0.14, -0.1], [0.28, -0.8], [0.46, -0.74], [0.38, 0], [0.57, -0.5], [0.73, -0.42], [0.56, 0.35], [0.35, 0.95], [-0.35, 0.95]]]],
+    ["eyes watching being-watched", [[[-1, 0], [-0.55, -0.43], [0, -0.58], [0.55, -0.43], [1, 0], [0.55, 0.43], [0, 0.58], [-0.55, 0.43], [-1, 0]], round(0, 0, 0.27, 6), [[0, -0.58], [0, -0.94]], ...both([[0.55, -0.43], [0.74, -0.78]])]],
+    ["heart love kissing embrace", [sym([[0, -0.35], [0.28, -0.72], [0.65, -0.72], [0.88, -0.35], [0.7, 0.15], [0, 0.88]])]],
+    ["losing-teeth", [sym([[0, -0.55], [0.35, -0.75], [0.65, -0.5], [0.55, 0.05], [0.4, 0.8], [0.2, 0.75], [0, 0.2]])]],
+    // Places
+    ["house childhood-home cabin abandoned-house", [house, [[-0.2, 0.88], [-0.2, 0.28], [0.2, 0.28], [0.2, 0.88]]]],
+    ["church", [[[-0.5, 0.9], [-0.5, 0.05], [0, -0.4], [0.5, 0.05], [0.5, 0.9], [-0.5, 0.9]], [[0, -0.4], [0, -0.74], [0, -0.98]], [[-0.17, -0.74], [0.17, -0.74]], [[-0.15, 0.9], [-0.15, 0.5], [0, 0.35], [0.15, 0.5], [0.15, 0.9]]]],
+    ["city street building apartment hotel office", [[[-0.95, 0.85], [-0.95, -0.1], [-0.55, -0.1], [-0.55, -0.7], [-0.15, -0.7], [-0.15, 0.1], [0.15, 0.1], [0.15, -0.45], [0.35, -0.9], [0.55, -0.45], [0.55, 0.25], [0.95, 0.25], [0.95, 0.85], [-0.95, 0.85]], [[-0.35, -0.4]], [[-0.35, 0]], [[0.35, -0.1]], [[0.35, 0.3]], [[-0.75, 0.3]]]],
+    ["castle mansion", [sym([[0, -0.55], [0.12, -0.55], [0.12, -0.8], [0.36, -0.8], [0.36, -0.2], [0.6, -0.2], [0.6, -0.48], [0.86, -0.48], [0.86, 0.85], [0, 0.85]]), [[-0.2, 0.85], [-0.2, 0.4], [0, 0.22], [0.2, 0.4], [0.2, 0.85]]]],
+    ["tunnel cave hole basement", [[[-0.9, 0.8], [-0.9, 0], [-0.55, -0.6], [0, -0.82], [0.55, -0.6], [0.9, 0], [0.9, 0.8]], [[-0.45, 0.8], [-0.45, 0.25], [-0.25, -0.05], [0, -0.15], [0.25, -0.05], [0.45, 0.25], [0.45, 0.8]], [[-0.9, 0.8], [-0.45, 0.8]], [[0.45, 0.8], [0.9, 0.8]]]],
+    ["cemetery funeral someone-who-has-died burying", [[[-0.5, 0.82], [-0.5, -0.4], [-0.3, -0.75], [0, -0.88], [0.3, -0.75], [0.5, -0.4], [0.5, 0.82]], [[-0.9, 0.82], [0.9, 0.82]], [[0, -0.5], [0, 0.25]], [[-0.22, -0.25], [0.22, -0.25]]]],
+    ["tent camp", [[[-0.95, 0.75], [0, -0.75], [0.95, 0.75], [-0.95, 0.75]], [[-0.25, 0.75], [0, -0.1], [0.25, 0.75]]]],
+    // Ways
+    ["road trail crossroads travel", [[[-1, -0.6], [-0.15, -0.6], [0.15, -0.6], [1, -0.6]], [[-0.85, 0.9], [-0.15, -0.6]], [[0.85, 0.9], [0.15, -0.6]], [[0, 0.85], [0, 0.48]], [[0, 0.2], [0, -0.06]], [[0, -0.26], [0, -0.4]]]],
+    ["bridge crossing", [[[-1, 0.3], [1, 0.3]], [[-1, 0.05], [-0.5, -0.65], [-0.25, -0.15], [0, 0.02], [0.25, -0.15], [0.5, -0.65], [1, 0.05]], ...both([[0.5, -0.65], [0.5, 0.75]]), ...both([[0.25, -0.15], [0.25, 0.3]]), ...both([[0.78, -0.26], [0.78, 0.3]])]],
+    ["stairs escalator", [[[-0.95, 0.85], [-0.55, 0.85], [-0.55, 0.45], [-0.15, 0.45], [-0.15, 0.05], [0.25, 0.05], [0.25, -0.35], [0.65, -0.35], [0.65, -0.75], [0.98, -0.75]]]],
+    ["ladder", [[[-0.35, -0.95], [-0.45, 0.95]], [[0.35, -0.95], [0.45, 0.95]], ...[-0.6, -0.2, 0.2, 0.6].map((Y) => [[-0.39 - Y * 0.05, Y], [0.39 + Y * 0.05, Y]])]],
+    ["car taxi traffic no-driver", [[[-0.95, 0.35], [-0.9, 0], [-0.52, -0.08], [-0.28, -0.48], [0.3, -0.48], [0.58, -0.06], [0.92, 0.05], [0.95, 0.35], [-0.95, 0.35]], [[-0.52, -0.08], [0.58, -0.06]], round(-0.5, 0.42, 0.2, 6), round(0.52, 0.42, 0.2, 6)]],
+    ["bus truck", [box(0, -0.05, 0.95, 0.5), [[-0.95, 0], [0.95, 0]], [[-0.35, -0.55], [-0.35, 0]], [[0.28, -0.55], [0.28, 0]], round(-0.5, 0.5, 0.19, 6), round(0.5, 0.5, 0.19, 6)]],
+    ["train station", [[[-0.9, 0.4], [-0.9, -0.65], [-0.28, -0.65], [-0.28, -0.15], [0.42, -0.15], [0.38, -0.55], [0.68, -0.55], [0.64, -0.15], [0.86, -0.1], [0.95, 0.4], [-0.9, 0.4]], box(-0.59, -0.33, 0.17, 0.15), round(-0.55, 0.55, 0.22, 6), round(0.05, 0.6, 0.16, 5), round(0.6, 0.6, 0.16, 5)]],
+    ["plane airport", [sym([[0, -0.95], [0.12, -0.7], [0.12, -0.25], [0.95, 0.2], [0.95, 0.38], [0.12, 0.15], [0.1, 0.6], [0.36, 0.82], [0.36, 0.95], [0, 0.86]])]],
+    ["boat ship pirate", [[[-0.95, 0.42], [-0.55, 0.88], [0.52, 0.88], [0.95, 0.42], [0, 0.42], [-0.95, 0.42]], [[0, 0.42], [0, -0.96], [0.74, 0.2], [0, 0.2]], [[0, -0.66], [-0.52, 0.2], [0, 0.2]]]],
+    ["bicycle motorbike", [round(-0.56, 0.36, 0.38, 8), round(0.56, 0.36, 0.38, 8), [[-0.56, 0.36], [-0.26, -0.24], [0.36, -0.24], [0, 0.36], [-0.56, 0.36]], [[0, 0.36], [-0.32, -0.46]], [[0.56, 0.36], [0.3, -0.5], [0.54, -0.58]], [[-0.48, -0.46], [-0.16, -0.46]]]],
+    ["wheel steering tyre", [round(0, 0, 0.88, 10), round(0, 0, 0.18, 5), ...[0, 72, 144, 216, 288].map((d) => turn(0, 0, 0.18, d - 90, d - 90, 1, 0.84))]],
+    ["suitcase belongings getting-ready", [box(0, 0.2, 0.85, 0.58), [[-0.28, -0.38], [-0.28, -0.7], [0.28, -0.7], [0.28, -0.38]], ...both([[0.5, -0.38], [0.5, 0.78]])]],
+    // Things
+    ["door", [[[-0.5, 0.9], [-0.5, -0.45], [-0.32, -0.8], [0, -0.94], [0.32, -0.8], [0.5, -0.45], [0.5, 0.9], [-0.5, 0.9]], [[0.26, 0.14]]]],
+    ["opening room gate", [[[0.52, 0.72], [0.52, -0.86], [-0.5, -0.86], [-0.5, 0.72], [0.52, 0.72]], [[-0.5, -0.86], [0.1, -0.6], [0.1, 0.98], [-0.5, 0.72]]]],
+    ["window curtain", [box(0, 0, 0.66, 0.88), [[0, -0.88], [0, 0], [0, 0.88]], [[-0.66, 0], [0, 0], [0.66, 0]], [[-0.82, 0.88], [0.82, 0.88]]]],
+    ["key", [round(0, -0.55, 0.38, 7), [[0, -0.17], [0, 0.3], [0, 0.62], [0, 0.96], [0.42, 0.96]], [[0, 0.62], [0.36, 0.62]]]],
+    ["mirror", [oval(0, -0.3, 0.5, 0.64, 10), [[0, 0.34], [0, 0.95]], [[-0.24, -0.36], [0.06, -0.7]]]],
+    ["bed sleeping", [[[-0.95, 0.75], [-0.95, 0.3], [-0.95, -0.55]], [[-0.95, 0.3], [0.95, 0.3], [0.95, 0.75]], [[-0.85, 0.3], [-0.85, 0.02], [-0.42, 0.02], [-0.35, 0.3]], [[-0.35, 0.3], [-0.2, -0.04], [0.8, 0.02], [0.95, 0.3]]]],
+    ["chair sitting", [[[-0.45, -0.95], [-0.5, 0.1], [-0.55, 0.9]], [[-0.5, 0.1], [0.45, 0.1], [0.5, 0.9]], [[-0.45, -0.95], [-0.2, -0.9], [-0.22, 0.1]]]],
+    ["table", [[[-0.95, -0.1], [0.95, -0.1]], ...both([[0.72, -0.1], [0.78, 0.85]]), [[-0.2, -0.1], [-0.26, -0.5], [0.2, -0.5], [0.14, -0.1]], [[0.2, -0.42], [0.38, -0.34], [0.16, -0.2]]]],
+    ["candle lamp", [box(0, 0.45, 0.2, 0.45), [[0, 0], [0, -0.2], [0.17, -0.5], [0, -0.92], [-0.17, -0.5], [0, -0.2]]]],
+    ["clock late alarm waiting", [round(0, 0, 0.86, 12), [[0, -0.55], [0, 0], [0.38, 0.22]]]],
+    ["book story poem library learning holy-book", [...both([[0, -0.35], [0.45, -0.55], [0.95, -0.4], [0.95, 0.5], [0.45, 0.35], [0, 0.55]]), [[0, -0.35], [0, 0.55]], ...both([[0.22, -0.14], [0.74, -0.2]]), ...both([[0.22, 0.12], [0.74, 0.06]])]],
+    ["letter sending", [box(0, 0.05, 0.9, 0.6), [[-0.9, -0.55], [0, 0.15], [0.9, -0.55]]]],
+    ["writing pen exam paper", [[[-0.85, 0.9], [-0.72, 0.5], [0.5, -0.78], [0.82, -0.46], [-0.45, 0.78], [-0.85, 0.9]], [[0.3, -0.57], [0.62, -0.26]], [[0.05, 0.9], [0.9, 0.9]]]],
+    ["gift birthday christmas", [box(0, 0.45, 0.68, 0.45), box(0, -0.16, 0.8, 0.16), [[0, -0.32], [0, 0], [0, 0.9]], ...both([[0, -0.32], [0.2, -0.75], [0.5, -0.72], [0, -0.32]])]],
+    ["box", [[[-0.72, -0.3], [0, -0.66], [0.72, -0.3], [0, 0.06], [-0.72, -0.3], [-0.72, 0.5], [0, 0.9], [0.72, 0.5], [0.72, -0.3]], [[0, 0.06], [0, 0.9]]]],
+    ["crown king prince royalty ruler", [[[-0.8, 0.6], [-0.94, -0.42], [-0.42, 0.08], [0, -0.74], [0.42, 0.08], [0.94, -0.42], [0.8, 0.6], [0, 0.6], [-0.8, 0.6]]]],
+    ["ring wedding jewellery proposal jewel", [round(0, 0.3, 0.6, 10), [[0, -0.3], [-0.32, -0.66], [-0.16, -0.9], [0.16, -0.9], [0.32, -0.66], [0, -0.3]], [[-0.32, -0.66], [0.32, -0.66]]]],
+    ["sword knife fighting war knight", [[[0, -0.98], [0.12, -0.75], [0.12, 0.35], [-0.12, 0.35], [-0.12, -0.75], [0, -0.98]], [[-0.44, 0.35], [-0.12, 0.35]], [[0.12, 0.35], [0.44, 0.35]], [[0, 0.35], [0, 0.92]]]],
+    ["bow-arrow pointing straight-line", [[[-0.85, 0.85], [0.85, -0.85]], [[0.3, -0.8], [0.85, -0.85], [0.8, -0.3]], [[-0.85, 0.45], [-0.6, 0.6], [-0.45, 0.85]]]],
+    ["umbrella-cover", [[[-0.9, 0], [-0.65, -0.5], [0, -0.8], [0.65, -0.5], [0.9, 0], [0.45, -0.12], [0, 0], [-0.45, -0.12], [-0.9, 0]], [[0, -0.8], [0, 0], [0, 0.75], [0.15, 0.92], [0.3, 0.75]]]],
+    ["cup drink coffee", [[[-0.6, -0.3], [-0.5, 0.5], [-0.25, 0.78], [0.25, 0.78], [0.5, 0.5], [0.6, -0.3], [-0.6, -0.3]], [[0.58, -0.12], [0.92, -0.05], [0.86, 0.3], [0.53, 0.36]], ...[-0.2, 0.2].map((X) => [[X, -0.48], [X + 0.1, -0.68], [X, -0.9]])]],
+    ["food soup cooking pot plate rice", [[[-0.88, 0], [0.88, 0], [0.62, 0.5], [0.28, 0.75], [-0.28, 0.75], [-0.62, 0.5], [-0.88, 0]], ...[-0.35, 0, 0.35].map((X) => [[X, -0.2], [X + 0.1, -0.42], [X - 0.04, -0.62], [X + 0.06, -0.86]])]],
+    ["apple fruit", [sym([[0, -0.35], [0.35, -0.55], [0.7, -0.35], [0.72, 0.2], [0.4, 0.78], [0, 0.7]]), [[0, -0.35], [0.06, -0.62], [0.02, -0.9]], [[0.06, -0.62], [0.35, -0.9], [0.5, -0.7], [0.06, -0.62]]]],
+    ["money coin treasure", [round(0, 0, 0.84, 10), round(0, 0, 0.6, 8), [[0, -0.3], [0.2, 0], [0, 0.3], [-0.2, 0], [0, -0.3]]]],
+    ["clothes uniform coat", [sym([[0, -0.6], [0.25, -0.8], [0.55, -0.7], [0.95, -0.22], [0.7, 0], [0.5, -0.2], [0.5, 0.85], [0, 0.85]])]],
+    ["dress", [sym([[0, -0.5], [0.16, -0.9], [0.34, -0.88], [0.3, -0.45], [0.2, -0.1], [0.68, 0.88], [0, 0.95]]), [[-0.2, -0.1], [0.2, -0.1]]]],
+    ["shoes", [[[-0.5, -0.75], [-0.52, 0.6], [0.92, 0.6], [0.86, 0.25], [0.35, 0.05], [0.1, -0.25], [0.1, -0.75], [-0.5, -0.75]], [[-0.52, 0.4], [0.9, 0.42]]]],
+    ["hat", [[[-0.95, 0.55], [-0.5, 0.5], [0.5, 0.5], [0.95, 0.55], [0.5, 0.72], [-0.5, 0.72], [-0.95, 0.55]], [[-0.5, 0.5], [-0.42, -0.65], [0, -0.55], [0.42, -0.65], [0.5, 0.5]], [[-0.47, 0.2], [0.47, 0.2]]]],
+    ["mask theatre performance", [sym([[0, -0.4], [0.45, -0.55], [0.95, -0.45], [0.85, 0.1], [0.5, 0.4], [0.15, 0.25], [0, 0.05]]), ...both(oval(0.46, -0.1, 0.2, 0.12, 5))]],
+    ["phone broken-phone", [box(0, 0, 0.45, 0.95), [[-0.45, -0.68], [0.45, -0.68]], [[-0.45, 0.6], [0.45, 0.6]], [[0, 0.78]]]],
+    ["screen television computer internet film", [box(0, -0.2, 0.92, 0.6), [[0, 0.4], [0, 0.8]], [[-0.42, 0.8], [0.42, 0.8]]]],
+    ["photograph camera", [[[-0.9, 0.6], [-0.9, -0.4], [-0.4, -0.4], [-0.25, -0.68], [0.25, -0.68], [0.4, -0.4], [0.9, -0.4], [0.9, 0.6], [-0.9, 0.6]], round(0, 0.1, 0.34, 8)]],
+    ["music song singing band", [[[-0.45, 0.6], [-0.45, -0.4], [-0.45, -0.72], [0.55, -0.92], [0.55, -0.6], [0.55, 0.4]], [[-0.45, -0.4], [0.55, -0.6]], round(-0.65, 0.62, 0.2, 6), round(0.35, 0.42, 0.2, 6)]],
+    ["bell", [sym([[0, -0.75], [0.3, -0.6], [0.42, 0.1], [0.72, 0.55]]), [[-0.72, 0.55], [0.72, 0.55]], [[0, -0.75], [0, -0.95]], round(0, 0.75, 0.13, 5)]],
+    ["ball sport team", [round(0, 0, 0.84, 10), ...both([[0.5, -0.67], [0.22, -0.3], [0.22, 0.3], [0.5, 0.67]])]],
+    ["balloon", [oval(0, -0.35, 0.5, 0.6, 9), [[0, 0.25], [0.12, 0.5], [-0.08, 0.74], [0.05, 0.98]]]],
+    ["kite", [[[0.1, -0.95], [0.6, -0.4], [0, 0.35], [-0.35, -0.5], [0.1, -0.95]], [[0.1, -0.95], [0, 0.35]], [[-0.35, -0.5], [0.6, -0.4]], [[0, 0.35], [-0.25, 0.55], [-0.05, 0.75], [-0.35, 0.95]]]],
+    ["cage trapped prison", [sym([[0, -0.85], [0.45, -0.65], [0.62, -0.2], [0.62, 0.85], [0, 0.85]]), [[0, -0.85], [0, 0.85]], ...both([[0.32, -0.72], [0.32, 0.85]]), [[-0.62, -0.2], [0.62, -0.2]]]],
+    ["spiral spinning", [turn(0, 0, 0.05, 0, 900, 20, 0.9)]],
+  ];
+  const drawn = new Map();
+  for (const [ids, lines] of list) {
+    const stars = [], joins = [], star = ([X, Y]) => { let i = stars.findIndex((o) => Math.hypot(o[0] - X, o[1] - Y) < 0.02); if (i < 0) i = stars.push([X, Y]) - 1; return i; };
+    lines.forEach((l) => l.forEach((p, i) => { const b = star(p), a = i ? star(l[i - 1]) : b; if (a !== b) joins.push([a, b]); }));
+    const D = { stars, joins };
+    ids.split(" ").forEach((id) => drawn.set(id, D));
+  }
+  return drawn;
+})();
+const LITE = matchMedia("(pointer: coarse)").matches;
+function starSprite(paint) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  paint(c.getContext("2d"));
+  return c;
+}
+const GLOW = starSprite((g) => {
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, "rgba(255,232,185,.7)");
+  r.addColorStop(0.25, "rgba(236,211,160,.22)");
+  r.addColorStop(1, "rgba(236,211,160,0)");
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+});
+const GLINT = starSprite((g) => {
+  for (const [x0, y0, x1, y1] of [[0, 32, 64, 32], [32, 0, 32, 64]]) {
+    const l = g.createLinearGradient(x0, y0, x1, y1);
+    l.addColorStop(0, "rgba(255,240,210,0)");
+    l.addColorStop(0.5, "rgba(255,240,210,1)");
+    l.addColorStop(1, "rgba(255,240,210,0)");
+    g.strokeStyle = l; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  }
+});
+(() => {
+  const TAU = Math.PI * 2, HOME_GOLD = "#f0d49a", homeLine = (size, outside = false) => (outside ? 3 : 1.5) * Math.min(1, Math.sqrt(size / 300)), ROAM = [0, 0, 0, 0, 0], den = null;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const rnd = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+  const stamp = (x, img, cx, cy, w, h = w, a = 1) => { x.globalAlpha = clamp(a); x.drawImage(img, cx - w / 2, cy - h / 2, w, h); x.globalAlpha = 1; };
+  const spark = (x, cx, cy, r, a) => { if (a > 0.02) stamp(x, GLINT, cx, cy, r * 2, r * 2, a); };
+  const BEAR = [[170,418,183,425,195,435,204,447,210,461,206,475,195,486,186,498],[616,418,601,427,589,439,580,453,578,469,588,482,599,495,608,509],[323,580,308,574,291,572,275,575,261,584],[526,582,511,575,494,571,477,575,463,584],[496,613,481,619,466,626,457,637,461,652,466,667,472,683,477,698,482,713,485,729,486,745,486,761,484,777,479,793,470,806,456,814,445,825,436,838,422,846,407,850,391,851,375,850,360,844,347,834,342,819,356,813,372,809,387,803,399,793],[295,615,310,620,325,625,340,624,350,612,362,602,375,593,390,589,405,591,419,598,431,608,443,618,454,629],[332,631,328,647,323,662,317,677,313,692,309,707,304,723,301,738,301,754,302,770,306,786,313,800,324,811,339,817],[157,688,158,703,160,719,164,735,169,750,174,765,180,779,188,793,197,806,207,819,218,831,229,842,241,853,253,863,266,872,279,882,292,891,305,900,318,909,331,919,343,929,354,940,364,953,373,966,381,979,392,991,403,982,412,969,421,956,431,943,442,932,454,921,467,912,480,902,493,893,506,884,519,875,531,865,544,855,556,845,567,833,578,822,588,809,597,796,605,783,613,768,618,754,623,738,627,723,629,707,630,691],[395,802,412,807,428,811,445,815],[679,833,679,817,677,801,676,785,676,769,676,753,677,737,677,721,677,705,677,689,674,673,671,657,668,642,663,626,657,611,652,596,646,581,641,566,639,550,642,535,649,520,656,506,663,491,669,476,671,460,671,444,667,429,660,414,650,402,639,391,624,384,608,384,593,388,579,396,566,405,554,415,541,425,525,429,510,426,494,422,479,418,463,415,447,415,431,416,415,419,399,421,383,421,368,419,352,416,336,414,320,415,304,419,289,423,273,428,257,429,243,422,231,412,218,402,205,393,191,386,175,383,159,386,145,394,134,406,125,419,119,433,116,449,118,465,121,481,126,496,133,510,141,524,147,539,149,555,145,570,139,585,133,600,127,615,123,630,118,646,115,662,112,677,111,693,110,709,110,725,110,742,111,758,112,774,111,790,110,806,109,822,112,837],[377,707,393,705,408,706,422,714,431,728,429,744,415,741,415,754,408,768,395,778,382,770,372,757,378,742,363,746,356,731,363,716,377,707]];
+  const BEAR_HEAD = 9;
+  const starAt = (g, X, Y, R, r) => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU - Math.PI / 2, d = i % 2 ? r : R; g.lineTo(X + Math.cos(a) * d, Y + Math.sin(a) * d); } g.closePath(); g.fill(); };
+  const ease = (p) => { p = clamp(p); return p * p * (3 - 2 * p); };
+  const NECK = BEAR[BEAR_HEAD].slice(18, 166), bearBody = (g, move = (a, b) => [a, b]) => { g.beginPath(); g.moveTo(800, 960); g.quadraticCurveTo(706, 800, ...move(NECK[0], NECK[1])); for (let k = 2; k < NECK.length; k += 2) g.lineTo(...move(NECK[k], NECK[k + 1])); g.quadraticCurveTo(80, 800, -14, 960); };
+  // ── What it does: each move is told by its own clock e (seconds since it began) as how far each part has gone. ──
+  const seg = (e, a, b) => clamp((e - a) / (b - a)), hump = (e, a, b, c, d) => ease(seg(e, a, b)) * (1 - ease(seg(e, c, d))), jerk = (e, at, long, n = 3) => { const p = (e - at) / long; return p > 0 && p < 1 ? Math.sin(p * TAU * n) * (1 - p) : 0; };
+  const MOVES = [
+    ["Brow twitch", "One eyebrow jumps, then the other, then both pull into a small frown, as if the dream got strange.", 4.6, 3.3, (e) => {
+      const f = hump(e, 2.3, 2.8, 3.7, 4.4); return { browL: hump(e, 0.3, 0.45, 0.6, 0.9) + 0.6 * hump(e, 1, 1.12, 1.2, 1.5) - f * 0.5, browR: hump(e, 1.5, 1.65, 1.85, 2.2) - f * 0.5, frown: f, squeeze: f * 0.6 }; }],
+    ["Little smile", "The corners of its mouth curl up, a good dream, its ears loosen, and it fades again.", 5.4, 2.6, (e) => {
+      const s = hump(e, 0.4, 1.5, 3.6, 5), one = hump(e, 0.3, 0.7, 1, 1.5) * 0.4; return { smileL: Math.max(s, one), smileR: s, browL: s * 0.45, browR: s * 0.45, earL: s * 0.9, earR: -s * 0.9, squeeze: -s }; }],
+    ["Eating honey", "It chews in its sleep, slowly, then licks its lips.", 5.6, 4.05, (e) => {
+      const c = hump(e, 0.2, 0.5, 2.9, 3.2), a = e * 8; return { jaw: c * (0.5 - 0.5 * Math.cos(a)) * 0.3 + hump(e, 3.2, 3.5, 4.7, 5.1) * 0.13, side: c * Math.sin(a / 2) * 9, tongue: hump(e, 3.3, 3.6, 4.6, 4.9), lick: -Math.cos(seg(e, 3.5, 4.7) * TAU), smileL: hump(e, 4.5, 4.9, 5.1, 5.6) * 0.6, smileR: hump(e, 4.5, 4.9, 5.1, 5.6) * 0.6 }; }],
+    ["Big yawn", "Ears back, eyes squeezed, mouth wide open, then it smacks its lips and sinks back into sleep.", 6, 2.1, (e) => {
+      const y = hump(e, 0.4, 1.7, 2.6, 3.5), m = hump(e, 3.7, 3.85, 3.95, 4.15) + hump(e, 4.3, 4.45, 4.55, 4.8); return { jaw: y + m * 0.16, nod: -y * 26, browL: y, browR: y, earL: y * 1.8, earR: -y * 1.8, squeeze: y, nose: y * 15, curl: y, tilt: y * 0.05 }; }],
+    ["Snore bubble", "A thin gold bubble with a star in it swells at its nose as it breathes, then pops into dust.", 8.4, 5.6, (e) => ({ bubble: e, nose: hump(e, 6.2, 6.24, 6.4, 6.9) * 9, browL: hump(e, 6.2, 6.25, 6.5, 7.2), browR: hump(e, 6.2, 6.25, 6.5, 7.2), earL: jerk(e, 6.2, 0.8), earR: -jerk(e, 6.25, 0.8) })],
+    ["Nodding off", "Its head sinks lower and lower to one side, jerks up with one eye half open, and sinks again.", 7, 3.1, (e) => {
+      const d = ease(seg(e, 0.2, 3.2)) * (1 - ease(seg(e, 3.25, 3.5))), d2 = hump(e, 4.4, 6, 6.1, 7) * 0.45; return { nod: (d + d2) * 62 - jerk(e, 3.3, 0.9, 1.5) * 14, tilt: (d + d2) * 0.2, eyeR: hump(e, 3.3, 3.5, 4.2, 4.9) * 0.75, earL: jerk(e, 3.3, 0.8, 2), earR: -jerk(e, 3.3, 0.8, 2), browR: hump(e, 3.3, 3.45, 4.2, 4.9) }; }],
+    ["Running paws", "Its paws lie under its chin and paddle: it's chasing something in the dream.", 7, 2.35, (e) => {
+      const r = hump(e, 1.4, 1.8, 4.6, 5.3), a = e * 13; return { paws: hump(e, 0, 1, 6, 7), runL: r * Math.sin(a), runR: r * Math.sin(a + 2.6), nod: r * Math.sin(a) * 3, browL: r * 0.5, browR: r * 0.5, nose: r * Math.sin(a * 0.7) * 5, earL: r * Math.sin(a) * 0.35, earR: r * Math.cos(a) * 0.35 }; }],
+    ["Nose rub", "A paw comes up, rubs its nose twice, and slips away again.", 5.4, 2.05, (e) => {
+      const up = hump(e, 0.2, 1.3, 3.5, 4.7), r = Math.sin(seg(e, 1.3, 3.5) * TAU * 2) * up; return { rub: up, rubAt: r, side: r * 7, tilt: -up * 0.06 + r * 0.02, squeeze: up, nose: up * 5, earR: -up * 0.6, browL: up * 0.3, browR: -up * 0.2 }; }],
+    ["Star on its nose", "A star falls out of a dream, lands on its nose, and it sneezes it to dust.", 6.6, 2.75, (e) => {
+      const t1 = hump(e, 2.5, 3.5, 3.6, 3.72), z = hump(e, 3.64, 3.74, 3.95, 4.8); return { fall: e, nose: jerk(e, 2.3, 1, 4) * 8 + t1 * 14, nod: -t1 * 24 + z * 42, jaw: t1 * 0.25 + z * 0.14, squeeze: t1 + z, browL: t1 - z * 0.4, browR: t1 - z * 0.4, earL: z * 1.4 + jerk(e, 3.9, 1.2), earR: -z * 1.4 - jerk(e, 4, 1.2) }; }],
+    ["One eye peeks", "A star glides over. One eye opens, follows it across, and closes.", 7, 3.1, (e) => {
+      const o = hump(e, 1, 1.6, 4.9, 5.8); return { glide: e, eyeR: o, look: -Math.cos(seg(e, 0.6, 5.2) * Math.PI), browR: o * 0.9, earL: o * 0.5 * Math.cos(seg(e, 0.6, 5.2) * Math.PI), earR: -o * 0.5, tilt: -Math.cos(seg(e, 0.6, 5.2) * Math.PI) * 0.045 * o }; }],
+  ];
+  const REST = 1.8;
+  let view = 0, began = 0, frozen = -1, P = {}, busy = 0, now = 0, toPage = null;
+  const g0 = (k) => P[k] || 0;
+  function pose(ms) {
+    let m = view, e;
+    if (frozen >= 0) e = frozen;
+    else if (view < MOVES.length) e = ((ms - began) / 1000) % (MOVES[m][2] + REST) - 0.5;
+    else { const gap = 2.6, all = MOVES.reduce((a, o) => a + o[2] + gap, 0); e = ((ms - began) / 1000) % all; for (m = 0; e > MOVES[m][2] + gap; m++) e -= MOVES[m][2] + gap; e -= 0.5; }
+    const long = MOVES[m][2]; P = e > 0 && e < long ? MOVES[m][4](e) : {}; busy = view < MOVES.length ? 1 : hump(e, -0.5, 0, long, long + 0.5); now = e;
+  }
+  // ── The bear: the home page's own, its parts now also moved by P ──
+  const IDLE = 12000, BREATH = 4200, twitch = (u, at, n = 3) => { const p = (u - at) / 0.075; return p > 0 && p < 1 ? Math.sin(p * TAU * n) * (1 - p) : 0; };
+  const JAW = { 13: 0.06, 14: 0.24, 15: 0.5, 16: 0.76, 17: 0.91, 18: 0.98, 19: 1, 20: 1, 21: 0.99, 22: 0.86, 23: 0.5 };
+  // a paw seen from above: four toes, the arm fading away below. X, Y: the middle of the paw; a: how it is turned
+  function paw(x, X, Y, a, size, show, wide, fine) {
+    if (show < 0.01) return;
+    const W = 66, body = () => { x.beginPath(); x.moveTo(-50, 190); x.quadraticCurveTo(-56, 90, -W, 34); x.quadraticCurveTo(-76, -14, -44, -24); x.quadraticCurveTo(-34, -50, -4, -36); x.quadraticCurveTo(24, -54, 40, -26); x.quadraticCurveTo(76, -18, W, 34); x.quadraticCurveTo(56, 90, 50, 190); };
+    x.save(); x.translate(X, Y); x.rotate(a); x.scale(size, size);
+    const f = (to) => { const l = x.createLinearGradient(0, 40, 0, 180); l.addColorStop(0, to(1)); l.addColorStop(1, to(0)); return l; };
+    body(); x.globalCompositeOperation = "destination-out"; x.globalAlpha = show; x.fillStyle = f((v) => `rgba(0,0,0,${v})`); x.fill(); x.globalCompositeOperation = "source-over";
+    x.strokeStyle = f((v) => `rgba(240,212,154,${v})`); x.lineWidth = wide / size; body(); x.stroke();
+    x.lineWidth = fine / size; for (const [p, q, r] of [[-43, -22, -32], [-3, -34, -2], [39, -24, 29]]) { x.beginPath(); x.moveTo(p, q); x.quadraticCurveTo(r, q + 14, r, q + 34); x.stroke(); }
+    x.restore(); x.globalAlpha = 1;
+  }
+  function sleeper(x, X, Y, tall, t, hot, melt) {
+    const s = tall / 615, cyc = (t / BREATH) % 1, breath = cyc < 0.42 ? ease(cyc / 0.42) : 1 - ease((cyc - 0.42) / 0.58), free = 1 - busy;
+    const u = (t / IDLE) % 1, ears = [(twitch(u, 0.05) + twitch(u, 0.74, 4)) * free + g0("earL"), (twitch(u, 0.1, 2) + twitch(u, 0.82, 4)) * free - g0("earR")], sniff = (twitch(u, 0.3) + twitch(u, 0.9)) * 9 * free;
+    // the whole head sinks and leans about the bottom of the neck; the shoulders stay
+    const tl = g0("tilt"), nd = g0("nod"), tc = Math.cos(tl), ts = Math.sin(tl), H = (a, b) => [393 + (a - 393) * tc - (b - 900) * ts, 900 + (a - 393) * ts + (b - 900) * tc + nd];
+    const ear = (px, py) => { const left = px < 393, w = clamp((548 - py) / 90) * clamp((left ? 275 - px : px - 512) / 70), a = (left ? -1 : 1) * ears[left ? 0 : 1] * 0.2 * w + (left ? 1 : -1) * (1 - breath) * 0.035 * w, ox = left ? 222 : 564, oy = 505, c = Math.cos(a), n = Math.sin(a); return H(ox + (px - ox) * c - (py - oy) * n, oy + (px - ox) * n + (py - oy) * c); };
+    const line = (i, move) => { const p = BEAR[i]; x.beginPath(); for (let k = 0; k < p.length; k += 2) x.lineTo(...move(p[k], p[k + 1])); };
+    x.save(); x.translate(X, Y); x.rotate((breath - 0.5) * 0.035); x.translate(0, tall / 2); x.scale(s * (1 + breath * 0.022), s * (1 + breath * 0.045)); x.translate(-393, -991);
+    const M = x.getTransform(), W = homeLine(tall * 0.85, true) / s, F = homeLine(tall * 0.85) / s, drop = breath * -4; toPage = (a, b) => { const [A, B] = H(a, b), q = M.transformPoint(new DOMPoint(A, B)); return [q.x, q.y]; };
+    x.lineCap = x.lineJoin = "round"; x.strokeStyle = HOME_GOLD; x.lineWidth = W; bearBody(x, ear); x.stroke(); x.lineWidth = F; for (const i of [0, 1]) { line(i, ear); x.stroke(); }
+    // the eyebrows: up, and in and down to a frown
+    for (const [i, v, d] of [[2, g0("browL"), 1], [3, g0("browR"), -1]]) { const fr = g0("frown"); line(i, (a, b) => H(a + d * fr * 14, b - v * 30 + fr * 20 * clamp(0.5 + d * (a - (d > 0 ? 292 : 494)) / 62))); x.stroke(); }
+    // the eyes
+    const blink = 1 - Math.max(0, 1 - Math.abs(u - 0.51) / 0.012), base = ease((u - 0.4) / 0.07) * (1 - ease((u - 0.61) / 0.07)) * blink * free, soft = (a, b) => [a, b + drop * clamp((b - 580) / 160)], sq = g0("squeeze");
+    for (const [ox, oy, mx, my, ix, iy, d] of [[294, 614, 318, 625, 341, 624, -1], [497, 613, 474, 623, 458, 636, 1]]) {
+      const open = Math.max(base, d > 0 ? g0("eyeR") : g0("eyeL")), cx = 393 + d * 84, cy = 615, lx = cx + g0("look") * 13;
+      // (squeezed, the line bends the other way, tighter; smiling, it arches)
+      const go = (a, b) => H(a + (cx - a) * open, b + (cy - b) * open); if (open < 0.98) { x.globalAlpha = Math.min(1, (1 - open) * 3); x.beginPath(); x.moveTo(...go(ox, oy - sq * 5)); x.quadraticCurveTo(...go(mx, my + sq * 15), ...go(ix, iy - sq * 3)); x.stroke(); x.globalAlpha = 1; }
+      if (open > 0.02) { const [A, B] = H(lx, cy); x.fillStyle = HOME_GOLD; stamp(x, GLOW, A, B, 90 * open, 90 * open, open * 0.7); starAt(x, A, B, 30 * open, 8 * open); }
+    }
+    melt();
+    // muzzle, mouth and chin. The corners of the mouth curl; the chin drops; the whole muzzle slides to a side while it chews
+    const J = g0("jaw") * 74, SL = g0("smileL"), SR = g0("smileR"), side = g0("side"), nose = g0("nose");
+    const lips = (a, b) => { const l = Math.exp(-((a - 342) ** 2 + (b - 816) ** 2) / 1500) * SL, r = Math.exp(-((a - 445) ** 2 + (b - 816) ** 2) / 1500) * SR; return [a - l * 15 + r * 15 + side * clamp((b - 690) / 120), b - (l + r) * 27]; };
+    const up = g0("curl") * 16, mouth = (a, b, j = 0) => { const [A, B] = soft(...lips(a, b)); return H(A + (j ? Math.sign(A - 393) * Math.sin(Math.min(1, j * 1.02) * Math.PI) * J * 0.3 + (A - 393) * J * 0.004 : 0), B + J * j - (j ? 0 : up * clamp((b - 730) / 60))); };
+    for (const i of [4, 5, 6, 8]) { const p = BEAR[i]; x.beginPath(); for (let k = i === 4 || i === 5 ? 6 : 0; k < p.length; k += 2) x.lineTo(...mouth(p[k], p[k + 1], i === 4 ? JAW[k / 2] || 0 : 0)); x.stroke(); }
+    line(10, (a, b) => H(a + sniff * 0.5 + side * 0.6, b + drop - Math.abs(sniff) - nose - up)); x.stroke();
+    // the tongue: lying in the open mouth, or sweeping along the lip
+    if (J > 30) { const v = clamp((J - 30) / 30); x.globalAlpha = v; x.beginPath(); x.moveTo(...H(357, 843 + J * 0.86)); x.bezierCurveTo(...H(366, 826 + J * 0.5), ...H(420, 826 + J * 0.5), ...H(430, 842 + J * 0.84)); x.stroke(); x.globalAlpha = 1; }
+    const tg = g0("tongue"); if (tg > 0.02) {
+      const tx = 394 + g0("lick") * 30, ty = 806 + Math.abs(g0("lick")) * 8, a = -g0("lick") * 0.45; x.save(); x.translate(...H(tx, ty)); x.rotate(a + tl);
+      x.beginPath(); x.moveTo(-24, 0); x.bezierCurveTo(-30, 66 * tg, 30, 66 * tg, 24, 0); x.globalCompositeOperation = "destination-out"; x.fill(); x.globalCompositeOperation = "source-over"; x.stroke(); x.restore(); }
+    // the paws
+    const pw = g0("paws"), L = g0("runL"), R = g0("runR"); if (pw) { paw(x, 268 + L * 10, 905 + (1 - pw) * 130 - L * 34, -0.1 + L * 0.16, 1.05, pw, W, F); paw(x, 518 + R * 10, 905 + (1 - pw) * 130 - R * 34, 0.1 + R * 0.16, 1.05, pw, W, F); }
+    const rb = g0("rub"); if (rb) { const at = g0("rubAt"); paw(x, 620 + (436 - 620) * rb + at * 34, 1030 + (758 - 1030) * rb - Math.abs(at) * 10, -0.62 * rb + at * 0.1, 1.15, clamp(rb * 2.5), W, F); }
+    x.restore();
+  }
+  // What leaves the bear (the bubble, the star): drawn over everything. k: dots and lines for this size; U: one unit of the bear's drawing
+  function over(x, at, U, k, tall) {
+    const star = (X, Y, z, a) => { stamp(x, GLOW, X, Y, z * 7, z * 7, a * 0.8); spark(x, X, Y, z * 3.4, a); x.globalAlpha = clamp(a); x.fillStyle = "#fff0cd"; starAt(x, X, Y, z * 2.1, z * 0.5); x.globalAlpha = 1; };
+    const burst = (X, Y, e, r, n, down) => { if (e <= 0 || e >= 1) return; for (let i = 0; i < n; i++) { const a = rnd(i + 3) * TAU, d = r + (1 - (1 - e) ** 3) * (30 + 110 * rnd(i + 60)) * U, z = (0.5 + rnd(i + 9)) * k, v = (1 - e) * (0.5 + 0.5 * rnd(i + 5)); stamp(x, GLOW, X + Math.cos(a) * d, Y + Math.sin(a) * d * 0.8 + e * e * down * U, z * 8, z * 8, v); x.globalAlpha = v; x.fillStyle = "#fff0cd"; x.beginPath(); x.arc(X + Math.cos(a) * d, Y + Math.sin(a) * d * 0.8 + e * e * down * U, z, 0, TAU); x.fill(); x.globalAlpha = 1; } };
+    if (P.bubble != null) {   // three breaths: each leaves it bigger
+      const e = P.bubble, big = [0.34, 0.66, 1], gone = e > 6.2; let r = 0;
+      for (let i = 0; i < 3; i++) { const from = i ? big[i - 1] * 0.62 : 0, a = i * 2.1; r = e > a ? from + (big[i] - from) * ease(seg(e, a, a + 1.2)) - (i < 2 ? big[i] * 0.38 * ease(seg(e, a + 1.25, a + 2.1)) : 0) : r; }
+      const [nx, ny] = at(424, 752), R = r * 92 * U, a = -0.25, X = nx + Math.cos(a) * R, Y = ny - Math.sin(a) * -R + Math.sin(e * 3) * 1.5;
+      if (!gone && R > 1) { const w = 1 + Math.sin(e * 5) * 0.025; x.strokeStyle = HOME_GOLD; x.lineWidth = homeLine(tall * 0.85); x.beginPath(); x.ellipse(X, Y, R * w, R / w, 0, 0, TAU); x.globalCompositeOperation = "destination-out"; x.globalAlpha = 0.75; x.fill(); x.globalCompositeOperation = "source-over"; x.globalAlpha = 1; x.stroke(); x.beginPath(); x.arc(X, Y, R * 0.76, -2.5, -1.75); x.stroke(); star(X, Y + R * 0.08, R * 0.11, clamp(r * 1.6)); }
+      burst(X, Y, seg(e, 6.2, 8), R * 0.8, 26, 50);
+    }
+    if (P.fall != null) {
+      const e = P.fall, p = seg(e, 0, 2.3), [nx, ny] = at(404, 700 - g0("nose")), q = ease(p), X = nx + Math.sin(p * 7) * (1 - p) * 90 * U + (1 - q) * 60 * U, Y = ny - (1 - p) * 420 * U - 8 * U;
+      if (e < 3.66) { star(X, Y, 17 * U * (0.7 + 0.3 * p), Math.min(1, p * 5)); for (let i = 1; i < 9 && p < 1; i++) { const b = p - i * 0.03; if (b > 0) { const Bx = nx + Math.sin(b * 7) * (1 - b) * 90 * U + (1 - ease(b)) * 60 * U; stamp(x, GLOW, Bx, ny - (1 - b) * 420 * U, 20 * U, 20 * U, 0.8 - i * 0.09); } } }
+      burst(nx, ny, seg(e, 3.66, 5.6), 10 * U, 34, 130);
+    }
+    if (P.glide != null) {
+      const go = (e) => { const p = seg(e, 0.2, 5.8); return [393 + (p - 0.5) * 860, 300 + (p - 0.5) ** 2 * 520 + Math.sin(e * 2) * 8, Math.sin(p * Math.PI) ** 0.5]; }, pt = (e) => { const [a, b, v] = go(e), o = at(393, 700); return [o[0] + (a - 393) * U, o[1] + (b - 700) * U, v]; }, [X, Y, v] = pt(P.glide);
+      for (let i = 1; i < 14; i++) { const [a, b, c] = pt(P.glide - i * 0.08); stamp(x, GLOW, a, b, 22 * U, 22 * U, c * (0.7 - i * 0.05)); } star(X, Y, 16 * U, v);
+    }
+  }
+  const DREAM_PICS = [...new Set(DREAM_DRAWINGS.values())].filter((D) => D.stars.length > 4 && D.stars.length <= 26);
+  for (let i = DREAM_PICS.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [DREAM_PICS[i], DREAM_PICS[j]] = [DREAM_PICS[j], DREAM_PICS[i]]; }
+  function dreamPic(x, D, at, here, gone, k, line, size, glow, flick, T, show = 1) {
+    const few = Math.min(1, Math.sqrt(11 / D.stars.length)), f = (here - 0.3) / 0.7, a = (1 - ease(gone * 1.6)) * 0.9 * show, far = (1 - ease(here)) * 0.6, off = gone * gone;
+    const spots = D.stars.map(([X, Y], i) => { const b = rnd(i + 40) * TAU, d = far * (0.4 + 0.6 * rnd(i + 50)); return at([X + Math.cos(b) * d + off * 0.5 * (rnd(i + 31) * 2 - 1), Y + Math.sin(b) * d - off * (0.25 + 0.6 * rnd(i + 21))]); });
+    if (f > 0 && a > 0) {
+      x.lineCap = "round"; x.strokeStyle = "#f0d49a"; x.lineWidth = line * k; x.globalAlpha = a * ease(f * 2); x.beginPath();
+      D.joins.forEach(([i, j], n) => { const g = ease(f * 1.6 - n / D.joins.length * 0.6); if (g <= 0) return; const p = spots[i], q = spots[j]; x.moveTo(...p); x.lineTo(p[0] + (q[0] - p[0]) * g, p[1] + (q[1] - p[1]) * g); });
+      x.stroke(); x.globalAlpha = 1;
+    }
+    spots.forEach(([X, Y], i) => {
+      const lit = ease(here * 2.4 - rnd(i + 4) * 1.2) * (1 - ease(gone * 1.4 - rnd(i + 9) * 0.4)) * show; if (lit <= 0.01) return;
+      const z = (size + rnd(i + 3) * 0.4) * k * few;   // (many stars are drawn smaller, so the picture stays clear)
+      stamp(x, GLOW, X, Y, z * glow, z * glow, lit); x.globalAlpha = lit; x.fillStyle = "#fff0cd"; x.beginPath(); x.arc(X, Y, z, 0, TAU); x.fill(); x.globalAlpha = 1;
+      if (!LITE || i % 2) spark(x, X, Y, z * (flick + Math.sin(T * 2.4 + i * 2)), 0.78 * lit);
+    });
+  }
+  function dreamer() {
+    const LONG = 5000; let T = 2000;
+    const dot = (x, X, Y, z, a, glow) => { stamp(x, GLOW, X, Y, z * glow, z * glow, a); x.globalAlpha = clamp(a); x.fillStyle = "#fff0cd"; x.beginPath(); x.arc(X, Y, z, 0, TAU); x.fill(); x.globalAlpha = 1; };
+    return (x, X0, Y0, V, brow, k, dt, hot) => {
+      T += dt * (1 + hot * 2.2);
+      // its thoughts: dots that never stop rising from its forehead into the picture
+      const end = Y0 + V * 0.95; stamp(x, GLOW, X0, brow, V * 1.3, V * 0.86, 0.55 + hot * 0.3);
+      for (let i = 0; i < 13; i++) { const e = (T / 3000 + i / 13) % 1; dot(x, X0 + Math.sin(e * 5.2 - T / 900) * V * 0.17 * Math.sin(e * Math.PI) + (rnd(i + 61) * 2 - 1) * V * (0.12 + 0.3 * e ** 1.8), brow + (end - brow) * e, (0.55 + rnd(i + 17) ** 2 * 0.95) * k, Math.min(1, e * 7) * Math.min(1, (1 - e) * 4), 7); }
+      // the picture, swaying a little as if it hung in the air
+      const all = T / LONG, n = Math.floor(all), u = all - n, yaw = Math.sin(T / 1700) * 0.55, wide = Math.cos(yaw), deep = Math.sin(yaw) * 0.12, roll = 0.07 * Math.sin(T / 2300);
+      const at = ([X, Y]) => [X0 + (X * wide - Y * roll) * V, Y0 + (Y + X * (roll + deep)) * V];
+      stamp(x, GLOW, X0, Y0, V * 3, V * 3, 0.4 + hot * 0.2);
+      dreamPic(x, DREAM_PICS[n % DREAM_PICS.length], at, clamp(u / 0.26), clamp((u - 0.76) / 0.22), k, 1.2, 1.05, 6, 2.6, T / 1000);
+    };
+  }
+  function manyDreams() {
+    const LIFE = 17, EVERY = 3.4, LOOKS = new Map([[DREAM_DRAWINGS.get("bird"), 1], [DREAM_DRAWINGS.get("fish"), -1]]);   // (seconds a dream lasts, and from one to the next; which way the bird and the fish face as they are drawn)
+    let T = LIFE;
+    const star = (x, X, Y, z, a, glow) => { stamp(x, GLOW, X, Y, z * glow, z * glow, a); x.globalAlpha = clamp(a); x.fillStyle = "#fff0cd"; x.beginPath(); x.arc(X, Y, z, 0, TAU); x.fill(); x.globalAlpha = 1; };
+    // cx, cy: the middle of the drawing; m0: the button's size; reach: how far to each side the sky goes; show: 0 gone, 1 all there; brow: where dreams leave the bear
+    return (x, cx, cy, m0, reach, V, brow, k, dt, hot, show) => {
+      T += Math.min(0.1, dt / 1000) * (1 + hot * 0.8); if (den) V = den.V;
+      const A = Math.max(20, reach - V * 1.1), up = den ? den.up : m0 * -0.33, from = brow - cy, low = from + m0 * (den ? 0.14 : 0.3), born = (T / EVERY) % 1;
+      stamp(x, GLOW, cx, brow, V * 2.4, V * 1.6, (0.3 + 0.35 * (1 - ease(born * 1.6))) * show);   // (its forehead lights up as a dream begins)
+      for (let n = Math.floor(T / EVERY), j = Math.max(0, n - Math.ceil(LIFE / EVERY)); j <= n; j++) {
+        const u = (T - j * EVERY) / LIFE; if (u >= 1) continue;
+        const side = j % 2 ? 1 : -1, place = (j >> 1) % 3, gone = clamp((u - 0.66) / 0.34), here = clamp((u - 0.04) / 0.32), D = DREAM_PICS[j % DREAM_PICS.length];
+        // its way: straight up out of the head, over the ear, and out to its side. Those of one side go to different heights, one after another
+        const ex = side * A * (0.92 + 0.08 * rnd(j + 300)), ey = up + (low - up) * [0.15, 0.95, 0.55][place], high = up - (from - up) * 0.5;
+        const way = (e) => { const a = (1 - e) ** 3, b = 3 * e * (1 - e), c = e ** 3; return [cx + ex * (b * e + c) * show, cy + (from * a + high * b + ey * c) * show]; };
+        const far = u * 0.3 + (1 - (1 - u) ** 2) * 0.7, sway = ease(u * 2), P = way(far), X0 = P[0] + Math.sin(T * 0.5 + j * 2) * V * 0.12 * sway, Y0 = P[1] + Math.sin(T * 0.8 + j) * V * 0.1 * sway;
+        // the thread
+        const tie = ease(u * 8) * (1 - ease(u / 0.5)); if (tie > 0.01) for (let i = 0; i < 8; i++) { const e = (T / 4 + i / 8 + j * 0.3) % 1, [X, Y] = way(far * e); star(x, X + Math.sin(e * 6 - T + j) * V * 0.1 * Math.sin(e * Math.PI), Y, (0.5 + 0.5 * rnd(i + 17)) * k, Math.sin(e * Math.PI) * 0.8 * tie * show, 7); }
+        const v = V * show * (0.2 + 0.8 * ease((u - 0.03) / 0.48)) * (1 + 0.15 * gone), yaw = Math.sin(T * 0.45 + j * 1.9) * 0.4, look = LOOKS.get(D), wide = Math.cos(yaw) * (look ? look * side : 1), roll = 0.09 * Math.sin(T * 0.38 + j);
+        const at = ([a, b]) => [X0 + (a * wide - b * roll) * v, Y0 + (b + a * roll) * v];
+        stamp(x, GLOW, X0, Y0, v * 3.2, v * 3.2, 0.35 * ease(here) * (1 - ease(gone)) * show);
+        dreamPic(x, D, at, here, gone, k, 1.1, 0.85, 6, 2.3, T, show);
+      }
+    };
+  }
+  function dreamBear() {
+    const dream = dreamer(), many = manyDreams(), sheet = document.createElement("canvas"), g = sheet.getContext("2d"), GRAINS = LITE ? 60 : 90;
+    return (x, w, h, t, dt, hot) => {
+      const cx = w / 2, R = Math.min(w, h) * 0.475 / 0.9, cy = h / 2 - R * 0.2, k = Math.sqrt(R / 57), tall = R * 1.2, Y = cy + R * 0.45 - R * 0.06 * ease(hot) + Math.sin(t / 1900) * R * 0.02;
+      const at = (p) => Y + tall / 2 + (p - 991) * tall / 615, top = at(735), end = at(905);   // (at: where a height in the bear's own drawing falls here)
+      const show = ROAM[2] > 0 ? clamp(ROAM[3] * 2 - 1) : 0, alone = 1 - clamp(ROAM[3] * 2); if (show > 0) many(x, cx, h / 2, h, ROAM[4], R * 0.26, at(500), k, dt, hot, show);
+      // the bear is drawn aside first, so its lower edge can be faded out (the sheet only ever grows, so touching the button doesn't remake it)
+      const r = x.getTransform().a, side = w * 0.1, W = Math.ceil((w + side * 2) * r), H = Math.ceil((h + side) * r); if (sheet.width < W || sheet.height < H) { sheet.width = Math.ceil(W * 1.08); sheet.height = Math.ceil(H * 1.08); }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, sheet.width, sheet.height); g.setTransform(r, 0, 0, r, side * r, 0);
+      const f = g.createLinearGradient(0, top, 0, end); f.addColorStop(0, "rgba(0,0,0,0)"); f.addColorStop(0.55, "rgba(0,0,0,.45)"); f.addColorStop(1, "#000");
+      sleeper(g, cx, Y, tall, t, hot, () => { g.save(); g.setTransform(r, 0, 0, r, side * r, 0); g.globalCompositeOperation = "destination-out"; g.fillStyle = f; g.fillRect(-w, top, w * 3, h * 2); g.restore(); });
+      x.drawImage(sheet, 0, 0, W, H, -side, 0, W / r, H / r);
+      // the dust, sinking and thinning (on a computer it falls through the words, right down to where the last row ends)
+      for (let i = 0; i < GRAINS; i++) {
+        const p = (t / (5200 + rnd(i) * 4200) * (den ? 0.6 : 1) + rnd(i + 30)) % 1, off = rnd(i + 60) * 2 - 1, X = cx + off * (den ? R * 0.6 + (den.half - R * 0.6) * p : R * (0.62 + 0.2 * p)) + Math.sin(t / 1300 + i) * R * 0.03, Z = at(745 - off * off * 20 + (1 - Math.abs(off)) * 110) + p * (den ? den.end - at(860) : R * 0.42), a = Math.sin(Math.min(1, p * 5) * Math.PI / 2) * (1 - p) ** (den ? 0.8 : 1.3) * (0.4 + 0.6 * rnd(i + 90)), z = (0.4 + rnd(i + 120) ** 3 * 1.1) * k;
+        stamp(x, GLOW, X, Z, z * 7, z * 7, a * 0.7); x.fillStyle = `rgba(250,226,172,${a})`; x.beginPath(); x.arc(X, Z, z, 0, TAU); x.fill();
+      }
+      // its breath, a little mist each time it breathes out (drawn last, or the fading edge would take it away)
+      const out = ((t / BREATH) % 1 - 0.45) / 0.55, q = tall / 615; if (out > 0) for (const d of [-1, 1]) for (let i = 0; i < 3; i++) stamp(x, GLOW, cx + d * (30 + out * (90 + i * 34)) * q, at(772 + out * (46 + i * 10)), (60 + out * 110) * q, (50 + out * 80) * q, Math.sin(out * Math.PI) * 0.75);
+      if (alone > 0) dream(x, cx, cy - R * 0.6, R * 0.31 * alone, at(500), k, dt, hot);
+    };
+  }
+  const cv = document.getElementById("cv"), stage = document.getElementById("stage"), bear = dreamBear(); let last = 0;
+  // one bear in a box m by m whose middle is at cx, cy
+  function bearAt(x, cx, cy, m, half, t, dt, dpr) {
+    toPage = null; x.save(); x.translate(cx - m / 2, cy - m / 2); ROAM[2] = half; ROAM[3] = 1; ROAM[4] = half;
+    bear(x, m, m, t, dt, 0);
+    const R = m * 0.475 / 0.9, tall = R * 1.2, side = m * 0.1; over(x, (a, b) => { const [A, B] = toPage(a, b); return [A / dpr - side, B / dpr]; }, tall / 615, Math.sqrt(R / 57), tall); x.restore();
+  }
+  function fit() { const r = Math.min(devicePixelRatio || 1, 2), w = stage.clientWidth, h = stage.clientHeight, W = Math.round(w * r), H = Math.round(h * r); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } const x = cv.getContext("2d"); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h); return [x, w, h, r]; }
+  function frame(t) {
+    const dt = Math.min(60, t - last); last = t; const [x, w, h, r] = fit(); pose(t);
+    const m = Math.min(h * 0.98, w * 1.18, 720); bearAt(x, w / 2, h * 0.52, m, Math.min(w / 2, m * 0.95), t, dt, r); requestAnimationFrame(frame);
+  }
+  function sheet() {
+    document.body.className = "sheet"; const [x, w, , r] = fit(), cw = w / 4; x.textAlign = "center";
+    MOVES.forEach((o, i) => { view = i; frozen = o[3]; pose(0); const cx = (i % 4 + 0.5) * cw, cy = Math.floor(i / 4) * 390 + 185; x.save(); x.beginPath(); x.rect(cx - cw / 2, cy - 185, cw, 388); x.clip(); bearAt(x, cx, cy, 340, cw / 2, 1200, 0, r); x.fillStyle = "#e2c48a"; x.font = '21px "IM Fell English SC", Georgia, serif'; x.fillText(`${i + 1}. ${o[0]}`, cx, cy + 188); x.restore(); });
+  }
+  const row = document.getElementById("row"), pick = (i) => { view = i; began = performance.now(); [...row.children].forEach((b, k) => b.setAttribute("aria-pressed", k === i)); document.getElementById("name").textContent = i < MOVES.length ? `${i + 1}. ${MOVES[i][0]}` : "All of them"; document.getElementById("say").textContent = i < MOVES.length ? MOVES[i][1] : "One after another, with quiet sleep between."; };
+  [...MOVES, 0].forEach((o, i) => { const b = document.createElement("button"); b.textContent = o ? i + 1 : "All"; if (o) b.setAttribute("aria-label", o[0]); b.onclick = () => pick(i); row.append(b); });
+  addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) pick((view + d + row.children.length) % row.children.length); });
+  if (location.hash === "#sheet") document.fonts.load('21px "IM Fell English SC"').finally(sheet); else { pick(0); requestAnimationFrame(frame); }
+})();
+</script>
+</body>
+</html>

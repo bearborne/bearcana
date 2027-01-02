@@ -1,6 +1,8 @@
 # Bearcana status
 
 ## Where I left off
+**2027-01-02: home page: every 20 seconds the sleeping bear does one of four longer things, in a new order at every visit: a brow twitch, nodding off, a star on its nose that it sneezes to dust, one eye following a star (`HABITS`, `HABIT_EVERY`, `habitStar` in `js/home-three.js`; picked from `labs/bear-sleep-mockups.html`, 1, 6, 9, 10). Its ear flicks, sniffs and eye-opening are kept and rest meanwhile; touched, it wakes and leaves off. Checked in phone and computer size on the PC; not on a phone. Cache tarot-v287, committed and pushed.**
+
 **2027-01-02: on phones the moving sky holds still while a dream is being written, in the journal and in the home page's box, so the keyboard gets the phone's time (`writingDream`, `skyTime` in `js/core.js`). It goes on from the same place once the box is left, or after 12 seconds with nothing typed. Checked at phone size on the PC; not on a phone. Cache tarot-v286, committed and pushed.**
 
 **2027-01-02: one Back and Home capsule (chevron, star, house) on every page (`js/page-nav.js`; "Back and Home" in `style.css`). Home goes to the home page through the greater black hole from anywhere. On phones: sliding right goes back (only from the left edge on the table, the home and Tarot screens, and cards you can turn through), the phone's own back gesture goes back a page instead of leaving the app, and holding a finger down selects nothing except in text boxes. Checked on the PC with pretend touches; not on a phone. Cache tarot-v285, committed and pushed.**

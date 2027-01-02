@@ -142,28 +142,63 @@
   const NECK = BEAR[BEAR_HEAD].slice(18, 166), bearBody = (g, move = (a, b) => [a, b]) => { g.beginPath(); g.moveTo(800, 960); g.quadraticCurveTo(706, 800, ...move(NECK[0], NECK[1])); for (let k = 2; k < NECK.length; k += 2) g.lineTo(...move(NECK[k], NECK[k + 1])); g.quadraticCurveTo(80, 800, -14, 960); };
   // What it does in its sleep, over and over, on a clock of its own (whatever its dream is doing): its ears flick, its nose sniffs, its eyes open, blink and sink shut.
   const BEAR_GILT = HOME_GOLD, IDLE = 12000, BREATH = 4200, twitch = (u, at, n = 3) => { const p = (u - at) / 0.075; return p > 0 && p < 1 ? Math.sin(p * TAU * n) * (1 - p) : 0; };
-  function sleeper(x, X, Y, tall, t, hot, melt) {   // (only lines, like the wheel and the cards; melt: fades the body away below)
+  // And now and then, in turn, one of four longer things: a brow twitch, nodding off, a star on its nose that it sneezes to dust, and one eye following a star.
+  // (Picked from labs/bear-sleep-mockups.html: 1, 6, 9, 10.) Each is told by its own clock e (seconds) as how far every part has gone.
+  const seg = (e, a, b) => clamp((e - a) / (b - a)), hump = (e, a, b, c, d) => ease(seg(e, a, b)) * (1 - ease(seg(e, c, d))), jerk = (e, at, long, n = 3) => { const p = (e - at) / long; return p > 0 && p < 1 ? Math.sin(p * TAU * n) * (1 - p) : 0; };
+  const HABITS = [
+    [4.6, (e) => { const f = hump(e, 2.3, 2.8, 3.7, 4.4); return { browL: hump(e, 0.3, 0.45, 0.6, 0.9) + 0.6 * hump(e, 1, 1.12, 1.2, 1.5) - f * 0.5, browR: hump(e, 1.5, 1.65, 1.85, 2.2) - f * 0.5, frown: f, squeeze: f * 0.6 }; }],
+    [7, (e) => { const d = ease(seg(e, 0.2, 3.2)) * (1 - ease(seg(e, 3.25, 3.5))) + hump(e, 4.4, 6, 6.1, 7) * 0.45, j = jerk(e, 3.3, 0.8, 2); return { nod: d * 62 - jerk(e, 3.3, 0.9, 1.5) * 14, tilt: d * 0.2, eye: hump(e, 3.3, 3.5, 4.2, 4.9) * 0.75, earL: j, earR: -j, browR: hump(e, 3.3, 3.45, 4.2, 4.9) }; }],
+    [6.6, (e) => { const a = hump(e, 2.5, 3.5, 3.6, 3.72), z = hump(e, 3.64, 3.74, 3.95, 4.8); return { fall: e, nose: jerk(e, 2.3, 1, 4) * 8 + a * 14, nod: z * 42 - a * 24, jaw: a * 0.25 + z * 0.14, squeeze: a + z, browL: a - z * 0.4, browR: a - z * 0.4, earL: z * 1.4 + jerk(e, 3.9, 1.2), earR: -z * 1.4 - jerk(e, 4, 1.2) }; }],
+    [7, (e) => { const o = hump(e, 1, 1.6, 4.9, 5.8), to = -Math.cos(seg(e, 0.6, 5.2) * Math.PI); return { glide: e, eye: o, look: to, browR: o * 0.9, earL: o * -0.5 * to, earR: o * -0.5, tilt: to * 0.045 * o }; }],
+  ];
+  for (let i = HABITS.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [HABITS[i], HABITS[j]] = [HABITS[j], HABITS[i]]; }
+  const STILL = { browL: 0, browR: 0, frown: 0, squeeze: 0, nod: 0, tilt: 0, eye: 0, look: 0, earL: 0, earR: 0, nose: 0, jaw: 0, busy: 0 }, HABIT_EVERY = 20, HABIT_AT = 7;   // (seconds from one to the next, and how far into that it begins)
+  const habit = (t, hot) => {
+    const n = Math.floor(t / 1000 / HABIT_EVERY), e = t / 1000 - n * HABIT_EVERY - HABIT_AT, [long, move] = HABITS[n % HABITS.length], busy = hump(e, -0.5, 0, long, long + 0.5);
+    if (calm || !busy) return STILL;
+    const P = { ...STILL, ...(e > 0 && e < long ? move(e) : {}), busy }, awake = 1 - ease(hot * 1.3);   // (touched, it wakes and leaves off)
+    for (const k in STILL) if (k !== "busy") P[k] *= awake; P.show = awake; return P;
+  };
+  const JAW = [0.06, 0.24, 0.5, 0.76, 0.91, 0.98, 1, 1, 0.99, 0.86, 0.5];   // (how much each point of the chin drops with the jaw, from the 14th of its line)
+  // The star of a habit, drawn over the bear. at: where a point of the bear's drawing falls here; U: one unit of that drawing
+  function habitStar(x, P, at, U, k) {
+    const star = (X, Y, z, a) => { stamp(x, GLOW, X, Y, z * 7, z * 7, a * 0.8); spark(x, X, Y, z * 3.4, a); x.globalAlpha = clamp(a); x.fillStyle = "#fff0cd"; starAt(x, X, Y, z * 2.1, z * 0.5); x.globalAlpha = 1; }, s = P.show;
+    if (P.fall != null) {
+      const e = P.fall, [nx, ny] = at(404, 700 - P.nose), way = (p) => [nx + (Math.sin(p * 7) * (1 - p) * 90 + (1 - ease(p)) * 60) * U, ny - ((1 - p) * 420 + 8) * U], p = seg(e, 0, 2.3);
+      if (e < 3.66) { for (let i = 1; i < 9 && p < 1; i++) if (p > i * 0.03) stamp(x, GLOW, ...way(p - i * 0.03), 20 * U, 20 * U, (0.8 - i * 0.09) * s); star(...way(p), 17 * U * (0.7 + 0.3 * p), Math.min(1, p * 5) * s); }
+      const q = seg(e, 3.66, 5.6); if (q > 0 && q < 1) for (let i = 0; i < 34; i++) { const a = rnd(i + 3) * TAU, d = (10 + (1 - (1 - q) ** 3) * (30 + 110 * rnd(i + 60))) * U, z = (0.5 + rnd(i + 9)) * k, v = (1 - q) * (0.5 + 0.5 * rnd(i + 5)) * s, X = nx + Math.cos(a) * d, Y = ny + Math.sin(a) * d * 0.8 + q * q * 130 * U; stamp(x, GLOW, X, Y, z * 8, z * 8, v); x.globalAlpha = v; x.fillStyle = "#fff0cd"; x.beginPath(); x.arc(X, Y, z, 0, TAU); x.fill(); x.globalAlpha = 1; }
+    }
+    if (P.glide != null) {
+      const [ox, oy] = at(393, 700), way = (e) => { const p = seg(e, 0.2, 5.8); return [ox + (p - 0.5) * 860 * U, oy + ((p - 0.5) ** 2 * 520 - 400 + Math.sin(e * 2) * 8) * U, Math.sin(p * Math.PI) ** 0.5 * s]; }, [X, Y, v] = way(P.glide);
+      for (let i = 1; i < 14; i++) { const [a, b, c] = way(P.glide - i * 0.08); stamp(x, GLOW, a, b, 22 * U, 22 * U, c * (0.7 - i * 0.05)); } star(X, Y, 16 * U, v);
+    }
+  }
+  // (Gives back where any point of its drawing falls on the canvas.)
+  function sleeper(x, X, Y, tall, t, hot, P, melt) {   // (only lines, like the wheel and the cards; melt: fades the body away below)
     const s = tall / 615, cyc = (t / BREATH) % 1, breath = cyc < 0.42 ? ease(cyc / 0.42) : 1 - ease((cyc - 0.42) / 0.58);
-    const u = (t / IDLE) % 1, ears = [twitch(u, 0.05) + twitch(u, 0.74, 4), twitch(u, 0.1, 2) + twitch(u, 0.82, 4)], sniff = (twitch(u, 0.3) + twitch(u, 0.9)) * 9;
-    const ear = (px, py) => { const left = px < 393, w = clamp((548 - py) / 90) * clamp((left ? 275 - px : px - 512) / 70), a = (left ? -1 : 1) * ears[left ? 0 : 1] * 0.2 * w + (left ? 1 : -1) * (1 - breath) * 0.035 * w + (left ? 1 : -1) * hot * 0.16 * w, ox = left ? 222 : 564, oy = 505, c = Math.cos(a), n = Math.sin(a); return [ox + (px - ox) * c - (py - oy) * n, oy + (px - ox) * n + (py - oy) * c]; };
+    const u = (t / IDLE) % 1, free = 1 - P.busy, ears = [(twitch(u, 0.05) + twitch(u, 0.74, 4)) * free + P.earL, (twitch(u, 0.1, 2) + twitch(u, 0.82, 4)) * free - P.earR], sniff = (twitch(u, 0.3) + twitch(u, 0.9)) * 9 * free;
+    // the head sinks and leans about the bottom of the neck, while the shoulders stay
+    const tc = Math.cos(P.tilt), ts = Math.sin(P.tilt), head = (a, b) => [393 + (a - 393) * tc - (b - 900) * ts, 900 + (a - 393) * ts + (b - 900) * tc + P.nod];
+    const ear = (px, py) => { const left = px < 393, w = clamp((548 - py) / 90) * clamp((left ? 275 - px : px - 512) / 70), a = (left ? -1 : 1) * ears[left ? 0 : 1] * 0.2 * w + (left ? 1 : -1) * (1 - breath) * 0.035 * w + (left ? 1 : -1) * hot * 0.16 * w, ox = left ? 222 : 564, oy = 505, c = Math.cos(a), n = Math.sin(a); return head(ox + (px - ox) * c - (py - oy) * n, oy + (px - ox) * n + (py - oy) * c); };
     const line = (i, move) => { const p = BEAR[i]; x.beginPath(); for (let k = 0; k < p.length; k += 2) x.lineTo(...move(p[k], p[k + 1])); };
-    x.save(); x.translate(X, Y); x.rotate((breath - 0.5) * 0.035); x.translate(0, tall / 2); x.scale(s * (1 + breath * 0.022), s * (1 + breath * 0.045)); x.translate(-393, -991);
+    x.save(); x.translate(X, Y); x.rotate((breath - 0.5) * 0.035); x.translate(0, tall / 2); x.scale(s * (1 + breath * 0.022), s * (1 + breath * 0.045)); x.translate(-393, -991); const M = x.getTransform();
     x.lineCap = x.lineJoin = "round"; x.strokeStyle = BEAR_GILT; x.lineWidth = homeLine(tall * 0.85, true) / s; bearBody(x, ear); x.stroke(); x.lineWidth = homeLine(tall * 0.85) / s; for (const i of [0, 1]) { line(i, ear); x.stroke(); }
-    // the eyebrows
-    for (const i of [2, 3]) { line(i, (a, b) => [a, b]); x.stroke(); }
+    // the eyebrows: up, or in and down to a frown
+    for (const [i, up, d, mid] of [[2, P.browL, 1, 292], [3, P.browR, -1, 494]]) { line(i, (a, b) => head(a + d * P.frown * 14, b - up * 30 + P.frown * 20 * clamp(0.5 + d * (a - mid) / 62))); x.stroke(); }
     // The eyes are the two short lines at the top of the muzzle. Shut, each is that one line; open (sleepily now and then, and while it is touched), a small star, like the ones it dreams with.
-    const blink = 1 - Math.max(0, 1 - Math.abs(u - 0.51) / 0.012), open = Math.max(ease((u - 0.4) / 0.07) * (1 - ease((u - 0.61) / 0.07)) * blink, ease(hot * 1.3)), drop = breath * -4, soft = (a, b) => [a, b + drop * clamp((b - 580) / 160)];
+    const blink = 1 - Math.max(0, 1 - Math.abs(u - 0.51) / 0.012), wide = Math.max(ease((u - 0.4) / 0.07) * (1 - ease((u - 0.61) / 0.07)) * blink * free, ease(hot * 1.3)), drop = breath * -4, soft = (a, b) => [a, b + drop * clamp((b - 580) / 160)];
     for (const [ox, oy, mx, my, ix, iy, d] of [[294, 614, 318, 625, 341, 624, -1], [497, 613, 474, 623, 458, 636, 1]]) {
-      const [OX, OY] = soft(ox, oy), [MX, MY] = soft(mx, my), [IX, IY] = soft(ix, iy), cx = 393 + d * 84, cy = 615; x.fillStyle = BEAR_GILT;
+      const [OX, OY] = soft(ox, oy), [MX, MY] = soft(mx, my), [IX, IY] = soft(ix, iy), cx = 393 + d * 84, cy = 615, open = d > 0 ? Math.max(wide, P.eye) : wide; x.fillStyle = BEAR_GILT;
       // the line draws in to a point, and the star grows there
-      const go = (X, Y) => [X + (cx - X) * open, Y + (cy - Y) * open]; if (open < 0.98) { x.globalAlpha = Math.min(1, (1 - open) * 3); x.beginPath(); x.moveTo(...go(OX, OY)); x.quadraticCurveTo(...go(MX, MY), ...go(IX, IY)); x.stroke(); x.globalAlpha = 1; }
-      if (open > 0.02) { const flare = open * (1 + hot * (0.45 + 0.12 * Math.sin(t / 160 + d))); stamp(x, GLOW, cx, cy, 90 * flare, 90 * flare, open * 0.7 + hot * 0.3); starAt(x, cx, cy, 30 * flare, 8 * flare); }
+      const go = (X, Y) => head(X + (cx - X) * open, Y + (cy - Y) * open); if (open < 0.98) { x.globalAlpha = Math.min(1, (1 - open) * 3); x.beginPath(); x.moveTo(...go(OX, OY - P.squeeze * 5)); x.quadraticCurveTo(...go(MX, MY + P.squeeze * 15), ...go(IX, IY - P.squeeze * 3)); x.stroke(); x.globalAlpha = 1; }
+      if (open > 0.02) { const flare = open * (1 + hot * (0.45 + 0.12 * Math.sin(t / 160 + d))); const [A, B] = head(cx + P.look * 13, cy); stamp(x, GLOW, A, B, 90 * flare, 90 * flare, open * 0.7 + hot * 0.3); starAt(x, A, B, 30 * flare, 8 * flare); }
     }
     // muzzle and mouth move as one, so their lines stay joined
     melt();   // (before them, so they stay whole)
-    for (const i of [4, 5, 6, 8]) { const p = BEAR[i]; x.beginPath(); for (let k = i === 4 || i === 5 ? 6 : 0; k < p.length; k += 2) x.lineTo(...soft(p[k], p[k + 1])); x.stroke(); }
-    line(10, (a, b) => [a + sniff * 0.5, b + drop - Math.abs(sniff)]); x.stroke();
-    x.restore();
+    const lip = (a, b, j) => { const [A, B] = soft(a, b), J = P.jaw * 74; return head(A + (j ? Math.sign(A - 393) * Math.sin(j * Math.PI) * J * 0.3 : 0), B + J * j); };
+    for (const i of [4, 5, 6, 8]) { const p = BEAR[i]; x.beginPath(); for (let k = i === 4 || i === 5 ? 6 : 0; k < p.length; k += 2) x.lineTo(...lip(p[k], p[k + 1], (i === 4 && JAW[k / 2 - 13]) || 0)); x.stroke(); }
+    line(10, (a, b) => head(a + sniff * 0.5, b + drop - Math.abs(sniff) - P.nose)); x.stroke();
+    x.restore(); return (a, b) => M.transformPoint(new DOMPoint(...head(a, b)));
   }
   // What it dreams of: the drawings of the dream symbols (js/dream-pics.js), in a new order at every visit; the most crowded are left out, as they're small here.
   const DREAM_PICS = [...new Set(DREAM_DRAWINGS.values())].filter((D) => D.stars.length > 4 && D.stars.length <= 26);
@@ -239,7 +274,7 @@
       const r = x.getTransform().a, side = w * 0.1, W = Math.ceil((w + side * 2) * r), H = Math.ceil((h + side) * r); if (sheet.width < W || sheet.height < H) { sheet.width = Math.ceil(W * 1.08); sheet.height = Math.ceil(H * 1.08); }
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, sheet.width, sheet.height); g.setTransform(r, 0, 0, r, side * r, 0);
       const f = g.createLinearGradient(0, top, 0, end); f.addColorStop(0, "rgba(0,0,0,0)"); f.addColorStop(0.55, "rgba(0,0,0,.45)"); f.addColorStop(1, "#000");
-      sleeper(g, cx, Y, tall, t, hot, () => { g.save(); g.setTransform(r, 0, 0, r, side * r, 0); g.globalCompositeOperation = "destination-out"; g.fillStyle = f; g.fillRect(-w, top, w * 3, h * 2); g.restore(); });
+      const P = habit(t, hot), on = sleeper(g, cx, Y, tall, t, hot, P, () => { g.save(); g.setTransform(r, 0, 0, r, side * r, 0); g.globalCompositeOperation = "destination-out"; g.fillStyle = f; g.fillRect(-w, top, w * 3, h * 2); g.restore(); });
       x.drawImage(sheet, 0, 0, W, H, -side, 0, W / r, H / r);
       // the dust, sinking and thinning (on a computer it falls through the words, right down to where the last row ends)
       for (let i = 0; i < GRAINS; i++) {
@@ -247,7 +282,8 @@
         stamp(x, GLOW, X, Z, z * 7, z * 7, a * 0.7); x.fillStyle = `rgba(250,226,172,${a})`; x.beginPath(); x.arc(X, Z, z, 0, TAU); x.fill();
       }
       // its breath, a little mist each time it breathes out (drawn last, or the fading edge would take it away)
-      const out = ((t / BREATH) % 1 - 0.45) / 0.55, q = tall / 615; if (out > 0) for (const d of [-1, 1]) for (let i = 0; i < 3; i++) stamp(x, GLOW, cx + d * (30 + out * (90 + i * 34)) * q, at(772 + out * (46 + i * 10)), (60 + out * 110) * q, (50 + out * 80) * q, Math.sin(out * Math.PI) * 0.75);
+      const out = ((t / BREATH) % 1 - 0.45) / 0.55, q = tall / 615; if (out > 0) for (const d of [-1, 1]) for (let i = 0; i < 3; i++) stamp(x, GLOW, cx + (d * (30 + out * (90 + i * 34)) + Math.sin(P.tilt) * 128) * q, at(772 + P.nod + out * (46 + i * 10)), (60 + out * 110) * q, (50 + out * 80) * q, Math.sin(out * Math.PI) * 0.75);
+      if (P.busy) habitStar(x, P, (a, b) => { const o = on(a, b); return [o.x / r - side, o.y / r]; }, q, k);
       if (alone > 0) dream(x, cx, cy - R * 0.6, R * 0.31 * alone, at(500), k, dt, hot);
     };
   }
