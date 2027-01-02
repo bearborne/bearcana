@@ -1,5 +1,5 @@
 // ── The greater black hole: home from anywhere ──────────
-// A card's page and a reading's summary each carry a Home button. Pressed,
+// Every page carries a Home button (js/page-nav.js). Pressed,
 // the page is taken as a still picture (snapshotPage, in js/snapshot.js), so
 // only that one picture moves and nothing lags; then a great black hole
 // opens in the middle of the screen and swallows it. The picture is pulled
@@ -18,26 +18,6 @@
 // The small holes a card or button falls into are in js/rune-ring.js; this
 // one draws the same hole, holeArt, at the size of the screen.
 
-const HOME_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">'
-  + '<path d="M4.2 11.4 12 4.6l7.8 6.8M6.6 9.8V19.2h3.9v-5.1h3v5.1h3.9V9.8" fill="none" stroke="currentColor" '
-  + 'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
-// The Home button, round like the card page's arrows.
-function homeButton() {
-  const b = el("button", "nav-btn home-btn");
-  b.innerHTML = HOME_ICON;
-  b.setAttribute("aria-label", "Return home");
-  b.addEventListener("click", () => swallowHome(b));
-  return b;
-}
-// A page's bar with the Home button beside its Back.
-function barStart(bar, back) {
-  const start = el("span", "bar-start");
-  start.append(back, homeButton());
-  bar.classList.add("has-home");
-  return start;
-}
-
 // Everything over the home screen closed, and the home screen showing.
 function landHome() {
   document.querySelectorAll("body > .sheet.details").forEach((s) => s.remove());
@@ -52,6 +32,7 @@ function landHome() {
     $("table").hidden = true;
   }
   $("home").hidden = false;
+  homeFront();
   placeCotdWords();
   window.scrollTo(0, 0);
   startSky();
@@ -97,7 +78,6 @@ async function swallowHome(btn) {
   document.activeElement?.blur();   // (saves a note being written)
   if (calm) { landHome(); return; }
   swallowing = true;
-  cardFlare(btn);
   swallowPage(btn.closest(".sheet"), HOME_WAY);
 }
 // `page` (the screen or page showing) swallowed by the hole, which then

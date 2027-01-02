@@ -61,7 +61,7 @@
     </div>
     <div class="options" id="options"></div>
     <header class="bar place-bar">
-      <button class="link" id="tarotBack">‹ Back</button>
+      <button id="tarotBack">Back</button>
       <span class="bar-title">Tarot</span>
       <span class="bar-space"></span>
     </header>
@@ -73,7 +73,7 @@
     <canvas class="magic" id="magic" aria-hidden="true"></canvas>
     <canvas class="magic frames" id="frames" aria-hidden="true"></canvas>
     <header class="bar">
-      <button class="link home-icon" id="backBtn" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6.5 9.8V19h4v-5h3v5h4V9.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="backBtn">Back</button>
       <button class="theme-btn" id="themeBtn" aria-haspopup="dialog">✦ Add a theme</button>
       <span class="bar-space"></span>
     </header>
@@ -112,7 +112,7 @@
   <!-- 5. Browse the cards -->
   <div class="sheet" id="browse" hidden>
     <header class="bar">
-      <button class="link" id="browseBack">‹ Back</button>
+      <button id="browseBack">Back</button>
       <span class="bar-title">The cards</span>
       <span class="bar-space"></span>
     </header>
@@ -132,7 +132,7 @@
   <!-- 6. Your history: past readings -->
   <div class="sheet" id="history" hidden>
     <header class="bar">
-      <button class="link" id="historyBack">‹ Back</button>
+      <button id="historyBack">Back</button>
       <span class="bar-title">Your history</span>
       <span class="bar-space"></span>
     </header>
@@ -158,7 +158,7 @@
   <!-- 6a. Manage data: back up, restore and clear, section by section (js/manage-data.js) -->
   <div class="sheet" id="data" hidden>
     <header class="bar">
-      <button class="link" id="dataBack">‹ Back</button>
+      <button id="dataBack">Back</button>
       <span class="bar-title">Manage data</span>
       <span class="bar-space"></span>
     </header>
@@ -182,7 +182,7 @@
   <!-- 6b. Themes: questions laid over the spread's card places -->
   <div class="sheet" id="themed" hidden>
     <header class="bar">
-      <button class="link" id="themedBack">‹ Back</button>
+      <button id="themedBack">Back</button>
       <span class="bar-title" id="themedTitle">Themes</span>
       <span class="bar-space"></span>
     </header>
@@ -196,7 +196,7 @@
   <!-- 6d. Making or changing a theme of your own -->
   <div class="sheet" id="ownTheme" hidden>
     <header class="bar">
-      <button class="link" id="ownBack">‹ Back</button>
+      <button id="ownBack">Back</button>
       <span class="bar-title" id="ownTitle">New theme</span>
       <span class="bar-space"></span>
     </header>
@@ -207,7 +207,7 @@
   <div class="sheet" id="skySheet" hidden>
     <canvas class="sky sky-stars" id="skyStars" aria-hidden="true"></canvas>
     <header class="bar">
-      <button class="link" id="skyBack">‹ Back</button>
+      <button id="skyBack">Back</button>
       <span class="bar-title">Astrology</span>
       <span class="bar-space"></span>
     </header>
@@ -225,7 +225,7 @@
   <div class="sheet" id="dreams" hidden>
     <canvas class="sky" id="dreamStars" aria-hidden="true"></canvas>
     <header class="bar">
-      <button class="link" id="dreamsBack">‹ Back</button>
+      <button id="dreamsBack">Back</button>
       <span class="bar-title">Dream Roarnle</span>
       <button class="link bar-end" id="dreamsEdit" hidden>Edit</button>
       <span class="bar-space" id="dreamsSpace"></span>
@@ -259,6 +259,7 @@
   <script src="js/card-pages.js"></script>
   <script src="js/snapshot.js"></script>
   <script src="js/greater-hole.js"></script>
+  <script src="js/page-nav.js"></script>
   <script src="js/browse.js"></script>
   <script src="js/choose-card.js"></script>
   <script src="js/chart-math.js"></script>

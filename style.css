@@ -2216,7 +2216,6 @@ html.back-fading .float-deck { transition: opacity .6s ease-out; will-change: op
   .hint { font-size: 1.1rem; }
 
   #table .bar #spreadName { font-size: 1.35rem; }
-  #table .bar .link { font-size: .95rem; width: auto; min-width: 80px; white-space: nowrap; }
 
   /* The home screen opens up a little too. */
   .spread-list { max-width: 34rem; gap: 12px; }
@@ -3388,8 +3387,8 @@ html:not(.back-ready) .doors { opacity: 0; }
 .door:focus-visible { outline: 1px solid var(--gold); outline-offset: 6px; }
 .door i { display: block; width: var(--m); height: var(--m); margin: 0 auto; }
 .door canvas { position: absolute; pointer-events: none; }
-.three-wide .way-name { --gap: .16em; }
-/* on a computer the name is on top, and what can be pressed of the drawing hangs under it (js/home-three.js, placeWide) */
+.three-wide .way-name, .three-wide :is(.way-0, .way-1) { display: none; }   /* (the starred buttons under the figures say the names; the wheel and the deck are pressed themselves) */
+/* on a computer: what can be pressed of the bear (js/home-three.js, placeWide) */
 .three-wide .door i { position: absolute; left: 50%; top: var(--iy); width: var(--iw); height: var(--ih); transform: translateX(-50%); }
 .way-name { display: block; position: relative; font: 400 var(--fs)/1.2 "Cinzel", var(--serif); letter-spacing: var(--gap, .04em); margin-right: calc(var(--gap, .04em) * -1); text-transform: uppercase; color: #f3e6c8; text-shadow: 0 0 6px #08060d, 0 0 14px #08060d, 0 1px 2px #08060d; white-space: nowrap; }
 .way-note { position: absolute; left: 50%; top: calc(var(--m) + var(--drop, 0px)); transform: translateX(-50%); white-space: nowrap; font: .86rem/1.3 var(--read); color: #d6c9ae; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
@@ -3434,8 +3433,8 @@ html:not(.back-ready) .doors { opacity: 0; }
 .dreambox textarea { display: block; width: 100%; height: var(--bh); margin: 12px 0; padding: 14px 16px; resize: none; background: rgba(12, 10, 22, .5); color: var(--ink); border: 1px solid rgba(201, 169, 110, .5); border-radius: 4px; outline: 0; font: 1.05rem/1.6 var(--read); -webkit-user-select: text; user-select: text; touch-action: pan-y; transition: border-color .3s, box-shadow .3s; }
 .dreambox textarea:focus { border-color: #e6ca90; box-shadow: 0 0 26px rgba(230, 202, 144, .16); }
 .dreambox textarea::placeholder { color: #b9af9a; font-style: italic; opacity: 1; }
-.dream-row { display: flex; justify-content: center; gap: 10px; }
-.three-wide .dream-row .star-btn:last-child { display: none; }
+.dream-row { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.three-wide .dream-row .star-btn:disabled, .three-wide .dream-row .star-btn:not(:disabled) + .star-btn { display: none; }   /* (one at a time: the way in, or "Save dream" once there are words) */
 /* on a computer: no box, only one thin gold line under the words, which sinks a step with each new row (sinkLine in js/home-three.js); "Save dream" comes under it once there are words */
 .three-short .dreambox b { line-height: 28px; }
 .three-wide .dreambox small { height: 24px; margin: 0; }
@@ -3450,29 +3449,30 @@ html:not(.back-ready) .doors { opacity: 0; }
 #home:not(.three-wide) .ghost { display: none; }
 .three-wide .dream-row .star-btn, .three-wide .doors > .star-btn { background: none; }   /* (its own thin lines would crowd the one under the words) */
 .three-wide .dream-row .star-btn::after, .three-wide .doors > .star-btn::after { display: none; }
-.three-wide .doors > .star-btn { font-size: 1.1rem; }
+.three-wide .star-btn { font-size: clamp(.9rem, 2.1vw, 1.7rem); }
+.three-short .star-btn { font-size: clamp(.9rem, 2.1vw, 1.3rem); }
 .three-wide .dream-row { position: absolute; left: 0; right: 0; top: var(--row); transform: translateY(-50%); }
 .three-wide .dream-row .star-btn { transition: color .3s, scale .2s, opacity .4s; }
-.three-wide .dream-row .star-btn:disabled { opacity: 0; }
+
 .ask { z-index: 2; width: 260px; height: 44px; padding: 0 4px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none; border: 0; border-bottom: 1px solid; border-image: linear-gradient(90deg, transparent, rgba(230, 202, 144, .75), transparent) 1; color: #e4d6b6; font: italic 1.05rem var(--read); text-shadow: 0 1px 3px #000, 0 0 10px #08060d; }
-.doors > .back-all { z-index: 4; left: 6px; top: calc(env(safe-area-inset-top) + 9px); height: 44px; padding: 0 6px; color: #ecc98a; text-shadow: 0 1px 3px #000, 0 0 8px #000; font: 1rem var(--read); }
+.doors > .back-all { z-index: 4; left: 8px; top: calc(env(safe-area-inset-top) + 9px); width: 42px; }
 .rail { left: 8% !important; right: 8%; height: 1px; background: linear-gradient(90deg, transparent, rgba(201, 169, 110, .55), transparent); }
 .bead { width: 6px; height: 6px; background: #f3dfae; box-shadow: 0 0 9px 2px rgba(255, 220, 150, .7); }
 .safe-probe { width: 0; height: env(safe-area-inset-bottom); visibility: hidden; }
 /* A name between two threads of gold that fade away at their ends, a star at each side; now and then a light runs along the threads */
-.star-btn { z-index: 2; position: relative; min-height: 48px; padding: 11px 32px 12px; border: 0; overflow: hidden; color: #ecc98a; font: 1.2rem/1.2 "IM Fell English SC", var(--serif); letter-spacing: .06em; white-space: nowrap; text-shadow: 0 0 6px #08060d, 0 1px 2px #08060d; transition: color .3s, scale .2s, opacity .3s;
+.star-btn { z-index: 2; position: relative; min-height: 54px; padding: 11px 34px 12px; border: 0; overflow: hidden; color: #ecc98a; font: min(1.55rem, 6.6vw)/1.2 "IM Fell English SC", var(--serif); letter-spacing: .06em; white-space: nowrap; text-shadow: 0 0 6px #08060d, 0 1px 2px #08060d; transition: color .3s, scale .2s, opacity .3s;
   background: linear-gradient(90deg, transparent, rgba(236, 201, 138, .85) 30% 70%, transparent) 50% 0 / 100% 1px no-repeat, linear-gradient(90deg, transparent, rgba(236, 201, 138, .85) 30% 70%, transparent) 50% 100% / 100% 1px no-repeat, radial-gradient(closest-side, rgba(10, 7, 18, .5), transparent) 50% 50% / 100% 100% no-repeat; }
 .doors > .star-btn { position: absolute; transition: color .3s, scale .2s; }
-.star-btn::before { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill='%23f3dfae' d='M7 0 L8.1 5.9 L14 7 L8.1 8.1 L7 14 L5.9 8.1 L0 7 L5.9 5.9Z'/%3E%3C/svg%3E") 7px 50% / 13px 13px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill='%23f3dfae' d='M7 0 L8.1 5.9 L14 7 L8.1 8.1 L7 14 L5.9 8.1 L0 7 L5.9 5.9Z'/%3E%3C/svg%3E") calc(100% - 7px) 50% / 13px 13px no-repeat; animation: star-btn-twinkle 3.4s ease-in-out infinite; }
+.star-btn::before { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill='%23f3dfae' d='M7 0 L8.1 5.9 L14 7 L8.1 8.1 L7 14 L5.9 8.1 L0 7 L5.9 5.9Z'/%3E%3C/svg%3E") 7px 50% / 17px 17px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill='%23f3dfae' d='M7 0 L8.1 5.9 L14 7 L8.1 8.1 L7 14 L5.9 8.1 L0 7 L5.9 5.9Z'/%3E%3C/svg%3E") calc(100% - 7px) 50% / 17px 17px no-repeat; animation: star-btn-twinkle 3.4s ease-in-out infinite; }
 .star-btn::after { content: ""; position: absolute; left: 0; top: 0; width: 46px; height: 100%; background: radial-gradient(closest-side, #fff6dc, transparent) 0 -2px / 100% 5px no-repeat, radial-gradient(closest-side, #fff6dc, transparent) 0 calc(100% + 2px) / 100% 5px no-repeat; transform: translateX(-60px); animation: star-btn-light 5.5s ease-in-out infinite; }
 .star-btn:focus-visible { color: #fff0cd; outline: 1px solid var(--gold); outline-offset: 3px; }
 @media (hover: hover) { .star-btn:hover { color: #fff0cd; text-shadow: 0 0 14px rgba(255, 220, 150, .75), 0 1px 2px #08060d; } }
 .star-btn:active { scale: .96; color: #fff0cd; }
 .star-btn:disabled { opacity: .45; }
-.dream-row .star-btn { padding: 11px 26px 12px; font-size: 1.1rem; }
-.three-short .dream-row .star-btn { min-height: 40px; padding-block: 7px; }
+
+.three-short .star-btn { min-height: 40px; padding-block: 7px; }
 @keyframes star-btn-twinkle { 50% { opacity: .45; } }
-@keyframes star-btn-light { 0%, 45% { transform: translateX(-60px); } 100% { transform: translateX(260px); } }
+@keyframes star-btn-light { 0%, 45% { transform: translateX(-60px); } 100% { transform: translateX(380px); } }
 @media (prefers-reduced-motion: reduce) { .star-btn::before, .star-btn::after { animation: none; } }
 /* The opening of a section, over everything while it plays */
 .fly { position: fixed; inset: 0; z-index: 9000; width: 100%; height: 100%; }
@@ -3546,7 +3546,7 @@ html:not(.back-ready) .doors { opacity: 0; }
   flex: 1;
   min-width: 0;
   max-width: 12rem;
-  margin: 0 6px;
+  margin: 0 12px;
   padding: 4px 10px;
   overflow: hidden;
   white-space: nowrap;
@@ -4346,13 +4346,20 @@ html:not(.back-ready) .doors { opacity: 0; }
   }
 }
 
-/* The Home button beside Back on a card's page and a reading's summary,
-   and the greater black hole it opens (see js/greater-hole.js). */
-.bar-start { display: flex; align-items: center; gap: 2px; width: 92px; }
-.bar-start .link { width: auto; padding-right: 4px; white-space: nowrap; }
-.bar.has-home .bar-nav, .bar.has-home .bar-end { width: 92px; }
-.bar.has-home .bar-title { white-space: nowrap; }
-.home-btn { width: 34px; height: 34px; flex: none; }
+/* ── Back and Home: one capsule, the same on every page (js/page-nav.js) ── */
+.page-nav, .nav-back.back-all { height: 42px; border: 1px solid rgba(236, 201, 138, .5); border-radius: 21px; background: rgba(12, 9, 20, .45); color: #ecc98a; }
+.page-nav { display: inline-flex; align-items: center; flex: none; width: 92px; }
+.nav-back, .nav-home { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 1; height: 100%; padding: 0; border: 0; background: none; color: inherit; touch-action: manipulation; transition: color .2s, scale .2s; }
+.nav-back::after, .nav-home::after { content: ""; position: absolute; inset: -5px -2px; }   /* (a little more room for the finger) */
+.page-nav i { flex: none; width: 9px; height: 9px; background: #f3dfae; clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); }
+@media (hover: hover) { :is(.nav-back, .nav-home):hover { color: #fff0cd; } }
+:is(.nav-back, .nav-home):active { scale: .9; color: #fff0cd; }
+:is(.nav-back, .nav-home):focus-visible { outline: 1px solid var(--gold); outline-offset: -4px; border-radius: 19px; }
+.bar :is(.bar-space, .bar-nav, .bar-end) { flex: none; width: 92px; }   /* (as wide as the capsule, so the title stays in the middle) */
+/* sliding back: a chevron follows the finger in from the left edge, and turns gold when letting go goes back */
+.slide-back { position: fixed; z-index: 9000; left: 0; top: 50%; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border: 1px solid rgba(236, 201, 138, .5); border-radius: 50%; background: #17111f; color: #ecc98a; opacity: 0; pointer-events: none; transform: translate(-52px, -50%); transition: opacity .2s, background-color .15s, color .15s; }
+.slide-back.on { opacity: 1; will-change: transform; }
+.slide-back.armed { background: #ecc98a; color: #17111f; }
 .great-hole { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9500; pointer-events: auto; touch-action: none; }
 .screen.swallowed { will-change: transform; contain: paint; }
 .swallowed { scrollbar-width: none; }
@@ -4559,13 +4566,14 @@ html:not(.back-ready) .doors { opacity: 0; }
 .mirror-row.ki-linked .mirror-gem, .mirror-row[aria-pressed="true"] .mirror-gem, .mirror-row:hover .mirror-gem { background: var(--gold); }
 .mirror-row.ki-linked :is(.mirror-a, .mirror-b), .mirror-row[aria-pressed="true"] :is(.mirror-a, .mirror-b) { color: #f6dca6; }
 
-/* Home on the spread page: a small line-drawn house instead of words. */
-#table .bar .home-icon { display: inline-flex; align-items: center; color: var(--muted); transition: color .2s; }
-#table .bar .home-icon:is(:hover, :focus-visible) { color: var(--gold); }
-#table .bar .home-icon svg { display: block; }
-
 /* An iPhone's home screen can say the app is shorter than the screen (--short,
    js/core.js): every full-screen layer reaches down over the strip left out (the skies: see
    .sky, as some of them cover only part of the screen). */
 .magic, .pickfx, .fly, .great-hole, .dawn-halo { bottom: auto; height: calc(100% + var(--short, 0px)); }
 .overlay, .sheet, .thread-strip { bottom: calc(-1 * var(--short, 0px)); }
+
+/* On a phone, holding a finger down selects nothing and brings up no menu, except where you type. */
+@media (pointer: coarse) {
+  body, .sheet { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+}

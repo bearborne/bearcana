@@ -162,6 +162,17 @@ async function openDreams() {
   goDream("write", { shown: 5 });
 }
 
+async function keepEdit() {
+  await flushDream();
+  // Emptied, then left: the words it had come back.
+  if (!DR.edit.words.trim()) await changeDreams({ put: { dreams: [{ ...DR.edit, words: DR.before, edited: Date.now() }] } });
+}
+// Straight home (js/page-nav.js): whatever was being written is kept.
+async function leaveDreams() {
+  document.activeElement?.blur();
+  if (DR.page === "edit") await keepEdit(); else await flushDream();
+  Object.assign(DR, { page: "write", trail: [] });
+}
 async function dreamsBack() {
   if (DR.page === "write") {
     document.activeElement?.blur();
@@ -171,9 +182,7 @@ async function dreamsBack() {
   }
   if (DR.page === "edit") {
     const { id } = DR.edit;
-    await flushDream();
-    // Emptied, then left: the words it had come back.
-    if (!DR.edit.words.trim()) await changeDreams({ put: { dreams: [{ ...DR.edit, words: DR.before, edited: Date.now() }] } });
+    await keepEdit();
     goDream("dream", { id });
     return;
   }

@@ -476,8 +476,8 @@
   const planets = make("div", "planets"), orbiting = PLANETS.map((name) => { const n = make("div", "planet", "", planets); n.append(el("b", "", name), el("small")); return n; });
   const wheel = make("button", "wheel", "", planets), wheelC = make("canvas", "", "", wheel); wheel.setAttribute("aria-label", "Open Astrology");
   const day = make("div", "chart-day"), daySun = (day.append(el("b", "part-word", "Chart"), el("small", "part-say")), day.lastChild);
-  const openTarot = make("button", "star-btn", "Open Tarot");
-  const box = make("div", "dreambox"), night = make("b", "part-word", "Dream", box), nightDate = make("small", "", "", box), text = make("textarea", "", "", box), row = make("div", "dream-row", "", box), save = make("button", "star-btn", "Save dream", row), allDreams = make("button", "star-btn", "All dreams", row);
+  const openTarot = make("button", "star-btn", "Open Tarot"), openSky = make("button", "star-btn open-sky", "Open Astrology");
+  const box = make("div", "dreambox"), night = make("b", "part-word", "Dream", box), nightDate = make("small", "", "", box), text = make("textarea", "", "", box), row = make("div", "dream-row", "", box), save = make("button", "star-btn", "Save dream", row), openDream = make("button", "star-btn", "Open Dream Roarnle", row);
   nightDate.hidden = true;
   text.placeholder = "What did you dream?"; text.setAttribute("aria-label", "What did you dream?");
   // On a computer one thin line lies under the words. ghost: an unseen copy of the box with no height, which tells how tall the words are
@@ -486,7 +486,7 @@
     if (!wide) return; ghost.value = text.value; const rows = parseFloat(box.style.getPropertyValue("--rows")) || 32, tall = clamp(ghost.scrollHeight, 32, rows);
     wordLine.style.transform = `translateY(${text.offsetTop + tall + 4}px) scaleX(${text.value.trim() ? 1 : 0.62})`;
   };
-  const ask = make("button", "ask", "What did you dream?"), back = make("button", "back-all link", "‹ All"), rail = make("div", "rail"), bead = make("div", "bead"), safe = make("div", "safe-probe");
+  const ask = make("button", "ask", "What did you dream?"), back = dressBack(make("button")), rail = make("div", "rail"), bead = make("div", "bead"), safe = make("div", "safe-probe"); back.classList.add("back-all");
 
   // ── Where everything goes ──
   let W = 0, H = 0, HEAD = 76, FOOT = 0, wide = false, boxes = null, dirty = true, glide = null, labelH = 0, labelW = 0, wheelR = 100, heart = [0, 0];
@@ -642,15 +642,15 @@
     // where each picture stands: [all three: y, size] and [big: y, size]
     const c0 = Math.min(s - 74, 178), pl = Math.min(s - 66, 170), b0 = Math.min(s * 0.74, 190) - FOOT * 0.7;
     const y0 = [HEAD + s + (s - c0 - 52) / 2 + c0 * 0.43, HEAD + (s - pl - 30) / 2 + pl / 2, h - FOOT - 80 - b0 / 2];
-    const ch = clamp((room - labelH - 86) / 1.12, 90, Math.min(230, w * 0.5)), cardH = ch * 1.12, from = top + Math.max(2, (room - cardH - 76 - labelH) / 2);
+    const ch = clamp((room - labelH - 94) / 1.12, 90, Math.min(230, w * 0.5)), cardH = ch * 1.12, from = top + Math.max(2, (room - cardH - 84 - labelH) / 2);
     sizeDeck(ch, w); deck.style.setProperty("--sink", "0px"); const shown = clamp((z - 0.55) / 0.45), c1 = from + cardH / 2 + off(0);
     const dy = lerp(y0[0], c1, z), dh = lerp(c0, cardH, z), under = dh / 2 + lerp(4, 8, z);
     field = { x: mid, y: dy, h: dh, kw: lerp(60, 70, z), box: [6 - mid, boxes[0].y + lerp(6, 14, z) - dy, mid - 6, lerp(HEAD + s * 2 - 4, c1 + cardH / 2 + 8, z) - dy], blocks: [[-0.3 * dh, -dh / 2, 0.3 * dh, dh / 2], [-lerp(noteW / 2 + 4, w, z), under, lerp(noteW / 2 + 4, w, z), under + 999]], seen: lerp(1, near(0), z) };
     putDeck(mid, dy, dh / cardH,  Math.abs(off(0) * z) < h, z > 0.98 && near(0) > 0.9);
-    put(label, mid, c1 + cardH / 2 + 14 + labelH / 2 + (1 - z) * 30, 1, shown * near(0)); put(openTarot, mid, c1 + cardH / 2 + 28 + labelH + 24 + (1 - z) * 30, 1, shown * near(0));
-    const up = HEAD + 8, r0 = Math.max(40, Math.min((y0[1] + pl / 2 - 16 - up) / 2, w / 2 - 102)), r1 = Math.max(50, Math.min(w / 2 - 104, (room - 80) / 2 - 54)), y1 = top + (room - 80) / 2;   // (the wheel, among the three and opened)
-    ring(mid, lerp(up + r0, y1 + off(1), z), lerp(r0, r1, z), lerp(11.5, 14, z)); put(day, mid, y1 + off(1) + r1 + 98 + (1 - z) * 30, 1, shown * near(1), false);
-    box.style.setProperty("--bh", `${Math.round(clamp(room - 140, 60, 230))}px`); put(box, mid, top + room / 2 + off(2) + (1 - z) * 30, 1, shown * near(2));
+    put(label, mid, c1 + cardH / 2 + 14 + labelH / 2 + (1 - z) * 30, 1, shown * near(0)); put(openTarot, mid, c1 + cardH / 2 + 28 + labelH + 28 + (1 - z) * 30, 1, shown * near(0));
+    const up = HEAD + 8, r0 = Math.max(40, Math.min((y0[1] + pl / 2 - 16 - up) / 2, w / 2 - 102)), r1 = Math.max(50, Math.min(w / 2 - 104, (room - 150) / 2 - 43)), y1 = top + (room - 150) / 2;   // (the wheel, among the three and opened)
+    ring(mid, lerp(up + r0, y1 + off(1), z), lerp(r0, r1, z), lerp(11.5, 14, z)); put(day, mid, y1 + off(1) + r1 + 98 + (1 - z) * 30, 1, shown * near(1), false); put(openSky, mid, y1 + off(1) + r1 + 165 + (1 - z) * 30, 1, shown * near(1));
+    box.style.setProperty("--bh", `${Math.round(clamp(room - 212, 60, 230))}px`); put(box, mid, top + room / 2 + off(2) + (1 - z) * 30, 1, shown * near(2));
     put(ask, mid, lerp(y0[2] + b0 / 2 + 48, top + room / 2, z), 1, clamp(1 - z * 2.2));
     // the pictures that go down to be the three buttons
     const m0 = [c0 * 1.06, pl, b0];
@@ -665,19 +665,19 @@
     back.style.opacity = rail.style.opacity = bead.style.opacity = shown.toFixed(3); back.style.visibility = shown ? "" : "hidden"; rail.style.transform = `translateY(${h - BAR + 4}px)`; bead.style.transform = `translate(${(bx - 3).toFixed(2)}px,${h - BAR + 1}px) rotate(45deg)`;
   }
   function placeWide() {
-    const w = W, h = H, col = w / 3, area = h - HEAD, short = h < 560, foot = (short ? 12 : 26) + FOOT, fs = short ? 1.2 : 1.7, name = fs * 19 + 6, X = [w / 2, w / 6, w * 5 / 6];
+    const w = W, h = H, col = w / 3, area = h - HEAD, short = h < 560, foot = (short ? 12 : 26) + FOOT, fs = short ? 1.2 : 1.7, X = [w / 2, w / 6, w * 5 / 6];
     boxes = [0, 1, 2].map((k) => ({ x: SLOT[k] * col, y: HEAD, w: col, h: area }));
-    // Everything stands on shared lines across the page: the three names; the three figures (the wheel, the fan or its card, the bear), equally tall and
+    // Everything stands on shared lines across the page: the three figures (the wheel, the fan or its card, the bear), equally tall and
     // on one middle line; and the words under them.
-    const title = HEAD + (short ? 4 : 14), top = title + name + (short ? 4 : 12), low = h - foot, room = low - top;
+    const title = HEAD + (short ? 4 : 14), top = title + (short ? 4 : 12), low = h - foot, room = low - top;
     const pt = short ? 12 : Math.min(15, col / 31), words = pt * 2.7 + 14, heads = (short ? 28 : 32) + (short || nightDate.hidden ? 0 : 24), slot = short ? 48 : 72;   // (words: the room the planets' names take round the wheel)
     const spare = room - words * 2 - 8 - slot, most = Math.min(340, (col / 2 - pt * 6.6 - 17) * 2, col * 0.6);   // (what the figures and the words under them share, and how tall a figure can be)
     const lines = clamp(Math.floor((spare - heads - most) / 40), 1, 4), under = Math.max(heads + lines * 40, short ? 0 : labelH + 6), tall = clamp(spare - under, 72, most);
     const from = top + words + Math.max(0, (spare - under - tall) / 2), line = from + tall / 2, write = from + tall + words + 8, end = write + under, foots = end + slot / 2;   // (foots: the middle of "Save dream")
-    // (the name is the top of each button; pic: where its drawing is, and how much of it can be pressed)
+    // (no names here: the buttons under the figures say them; pic: where its drawing is, and how much of it can be pressed)
     const putTop = (k, x, y, size, wide, high, from) => { const o = ways[k], st = o.b.style; putWay(k, x, title, 0, fs); o.m = size; o.at = [x, y]; o.pic = { y: y - title }; st.setProperty("--iw", `${wide.toFixed(1)}px`); st.setProperty("--ih", `${high.toFixed(1)}px`); st.setProperty("--iy", `${(from - title).toFixed(1)}px`); o.box.style.opacity = ""; o.canvas.style.opacity = k === 1 ? "0" : ""; o.b.setAttribute("aria-label", NAMES[k]); };
     // Astrology is one figure: the wheel with the names round it and the day under it
-    ring(X[1], line, tall / 2, pt); put(day, X[1], write + 32, 1, short ? 0 : 1, false); putTop(1, X[1], line, 0, 0, 0, title);
+    ring(X[1], line, tall / 2, pt); put(day, X[1], write + 32, 1, short ? 0 : 1, false); put(openSky, X[1], foots); putTop(1, X[1], line, 0, 0, 0, title);
     // Dream Roarnle is one figure: the bear, its dust falling through the words you write, the one line under them, and "Save dream" once there are words.
     // S: px for each unit of the bear's own drawing (ears 383, chin 851)
     const S = tall / 522, md = S * 971.05, half = Math.min(col * 0.66, 360) / 2, T0 = from - 313 * S, py = (p) => T0 + (p - 69.85) * S;
@@ -690,7 +690,7 @@
     const ch = tall / 1.15, cardH = ch * 1.12, sink = 6 + ch * 0.119; sizeDeck(ch, col); deck.style.setProperty("--sink", `${sink.toFixed(1)}px`);
     putDeck(X[0], line - sink, 1, 1, true); put(label, X[0], write + labelH / 2); putTop(0, X[0], line, 0, 0, 0, title);
     field = { x: X[0], y: line, h: cardH, kw: clamp(Math.min(cardH * 0.36, col / 2 - cardH * 0.3 - 20), 44, 78), box: [10 - col / 2, top - 6 - line, col / 2 - 10, low - line], blocks: [[-0.3 * cardH, -cardH / 2, 0.3 * cardH, cardH / 2], [-labelW / 2, write - line, labelW / 2, write - line + labelH], [-50, cardH / 2, 50, low - line]], seen: 1 };
-    put(openTarot, X[0], foots); ask.style.visibility = "hidden";   // (the way in to Tarot that leaves the card unturned; level with "Save dream")
+    put(openTarot, X[0], foots); ask.style.visibility = "hidden";   // (the three ways in stand level; "Save dream" takes the place of Dream Roarnle's once there are words)
     [back, rail, bead].forEach((n) => { n.style.opacity = 0; n.style.visibility = "hidden"; }); mini.style.opacity = 0;
   }
   const glideTo = (big, which = V.which, then = null) => {   // (then: what to do once it's there)
@@ -791,7 +791,7 @@
 
   // ── Touch: a tap on a third brings it up; then the buttons, or a swipe, move between them ──
   let down = null, swiped = 0;
-  home.addEventListener("pointerdown", (e) => { down = !atHome() || wide || e.target === text ? null : [e.clientX, e.clientY]; });
+  home.addEventListener("pointerdown", (e) => { down = !atHome() || wide || e.target === text || (e.pointerType !== "mouse" && e.clientX <= SLIDE.edge) ? null : [e.clientX, e.clientY]; });
   home.addEventListener("pointercancel", () => { down = null; });
   home.addEventListener("pointerup", (e) => {
     if (!down) return; const dx = e.clientX - down[0], dy = e.clientY - down[1], far = Math.abs(dx) > Math.abs(dy) ? dx : dy; down = null;
@@ -809,11 +809,12 @@
     const k = buttons.findIndex((b) => b.contains(e.target)), big = V.big > 0.5;
     if (wheel.contains(e.target)) { if (wide || big) enter(1); else glideTo(1, SLOT[1]); return; }
     if (openTarot.contains(e.target)) { enter(0); return; }
-    if (allDreams.contains(e.target)) { enter(2); return; }
+    if (openSky.contains(e.target)) { enter(1); return; }
+    if (openDream.contains(e.target)) { enter(2); return; }
     if (wide) { if (k >= 0) enter(k); return; }
     if (!big && asksReveal(e)) { glideTo(1, SLOT[0], turnCard); return; }
     if (!big) { if (k >= 0) glideTo(1, SLOT[k]); else if (e.target === ask) glideTo(1, 2); else if (e.clientY > HEAD) glideTo(1, clamp(Math.floor((e.clientY - HEAD) / (H - HEAD) * 3), 0, 2)); return; }
-    if (e.target === back) { glideTo(0); return; }
+    if (back.contains(e.target)) { glideTo(0); return; }
     if (k >= 0) { if (SLOT[k] === Math.round(V.which)) enter(k); else glideTo(1, SLOT[k]); }
   });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && atHome() && !home.hidden && !wide && V.big > 0.5 && !document.querySelector(".sheet:not([hidden]), .overlay:not([hidden])")) glideTo(0); });
@@ -890,7 +891,9 @@
     else { measure(); lookedAt = skyAtT = -1e9; }
     dispatchEvent(new Event("resize")); placeCotdWords();
   };
-  $("tarotBack").addEventListener("click", () => go("home"));
+  // The home page itself, from the Tarot page or from anywhere (landHome, js/greater-hole.js), with everything in its place at once.
+  window.homeFront = () => { if (!atHome()) go("home"); else measure(); if (W) { dirty = false; if (wide) placeWide(); else placeStack(performance.now()); } };
+  $("tarotBack").addEventListener("click", homeFront);
   galaxySky.now = () => ({ W: world(), rest: hue === "rest" });   // (the other pages' skies take its colours, js/galaxy-sky.js)
   galaxySky.home = () => !!skies && !skies.failed;   // (this page has its own sky, so the plain stars rest)
   addEventListener("resize", () => { W = 0; measure(); }); document.fonts.ready.then(measure); [["Julius Sans One", "BEARCN"], ["Cinzel", "DREAM"]].forEach(([f, t]) => document.fonts.load(`1em "${f}"`, t).then(measure, () => {})); [300, 1500].forEach((n) => setTimeout(measure, n));

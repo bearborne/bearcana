@@ -406,7 +406,7 @@ function openAstrology(tab) {
   skyField.size();
   skyField.start();
 }
-$("skyBack").addEventListener("click", () => closeSheetInto($("skySheet"), $("skyBtn")));
+$("skyBack").addEventListener("click", () => closeSheetInto($("skySheet"), $("skyBtn").getClientRects().length ? $("skyBtn") : document.querySelector(".open-sky")));   // (on a computer only the starred button shows)
 
 // A link ending in #sky (or the app icon's long-press "Sky now"
 // shortcut) opens straight onto Sky now. The #sky is then tidied away,

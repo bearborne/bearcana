@@ -2123,11 +2123,11 @@ function openSummary(entries, title, magic = false, named = null) {
   const n = entries.length;
   const sheet = el("div", "sheet details");
   const bar = el("header", "bar");
-  const back = el("button", "link", "‹ Back");
+  const back = el("button");
   const share = el("button", "link bar-end", "Share");
   share.setAttribute("aria-label", "Share this reading as a picture");
   share.addEventListener("click", () => shareReading(entries, title, named && loadHistory().find((r) => r.id === named.id)?.t));
-  bar.append(barStart(bar, back), el("span", "bar-title", "Reading summary"), share);
+  bar.append(pageNav(back), el("span", "bar-title", "Reading summary"), share);
 
   // Two columns on a wide screen: the cards and the lens on the left,
   // the reading on the right. On a phone they stack.
@@ -2588,7 +2588,7 @@ function vanishWithMagic(sheet) {
 // card's place (with its name), the hint, and the buttons at the end.
 function tableParts() {
   const t = $("table");
-  return [...t.querySelectorAll(".bar > button"), ...$("slots").children, $("hint"), ...$("endActions").children]
+  return [...t.querySelectorAll(".bar > button, .bar > .page-nav"), ...$("slots").children, $("hint"), ...$("endActions").children]
     .filter((p) => p && p.getClientRects().length && (p.id !== "hint" || p.textContent.trim()));
 }
 

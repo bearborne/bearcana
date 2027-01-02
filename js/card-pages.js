@@ -913,9 +913,9 @@ function detailsBody({ card, reversed, label, question, reading }) {
 // the arcane portal ("later": built now, shown by sheet.appear; see
 // summonSummary), and back to the table by fire (vanishWithMagic).
 function openDetails(items, index = 0, magic = false) {
-  const sheet = el("div", "sheet details");
+  const sheet = el("div", `sheet details${items.length > 1 ? " sideways" : ""}`);   // (sideways: a slide turns to the next card)
   const bar = el("header", "bar");
-  const back = el("button", "link", "‹ Back");
+  const back = el("button");
   const count = el("span", "bar-title count");
   const nav = el("span", "bar-nav");
   // Drawn chevrons, so they sit exactly in the middle of the circle.
@@ -928,7 +928,7 @@ function openDetails(items, index = 0, magic = false) {
   next.setAttribute("aria-label", "Next card");
   nav.append(prev, next);
   nav.hidden = items.length < 2;
-  bar.append(barStart(bar, back), count, nav);
+  bar.append(pageNav(back), count, nav);
 
   let i = index;
   let body = detailsBody(items[i]);
@@ -968,7 +968,7 @@ function openDetails(items, index = 0, magic = false) {
   let start = null;
   sheet.addEventListener("touchstart", (e) => {
     const t = e.touches[0];
-    start = e.touches.length === 1 && !e.target.closest("textarea, .related-row")
+    start = e.touches.length === 1 && t.clientX > SLIDE.edge && !e.target.closest("textarea, .related-row")
       ? { x: t.clientX, y: t.clientY } : null;
   }, { passive: true });
   sheet.addEventListener("touchend", (e) => {
