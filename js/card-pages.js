@@ -705,7 +705,7 @@ function journeyBox(card) {
 
 // ── Your draws and your notes, on the card's page ───────
 
-// Right under Also in the picture, built the same way (partSection), so it
+// The last thing on the page, built like Also in the picture (partSection), so it
 // takes that section's width and type sizes on every screen: one row,
 // "Drawn / 4 times", "Reversed / 2 times", "Last / 2 days ago".
 function cardHistory(card) {
@@ -831,7 +831,7 @@ function detailsBody({ card, reversed, label, question, reading }) {
   side.append(correspondences(card));
 
   // The card's question, for the way the card is shown (see show() below):
-  // one line across the whole page, the last thing on it.
+  // one line across the whole page, near its end.
   const asks = el("div", "asks card-ask");
 
   // A one-card reading with a theme: the card read in its place, first.
@@ -847,11 +847,11 @@ function detailsBody({ card, reversed, label, question, reading }) {
   // Its symbols and gaze, as a reading's summary shows them (js/summary.js);
   // they follow the way the card is shown.
   const lore = el("div", "card-lore");
-  // Your draws sit right under Gaze, then the Journey, then the picture.
-  [cardHistory(card), journeyBox(card), lore].forEach((part) => part && main.append(part));
+  // The Journey sits right under Gaze, then the picture.
+  [journeyBox(card), lore].forEach((part) => part && main.append(part));
   const btns = sw ? [false, true].map((r) => {
     const b = el("button", "side-btn", r ? "Reversed" : "Upright");
-    b.addEventListener("click", () => { if (r !== shown) { show(r, true); requestAnimationFrame(fit); } });
+    b.addEventListener("click", () => { if (r !== shown) show(r, true); });
     sw.append(b);
     return b;
   }) : [];
@@ -884,28 +884,9 @@ function detailsBody({ card, reversed, label, question, reading }) {
     fillText(text, card.details, "");
     main.append(text);
   }
-  // The question comes last: it ends the page.
-  const notes = notesBox(card);
-  [relatedCards(card), notes, asks]
+  // The question, your note, then your draws of the card: they end the page.
+  [relatedCards(card), asks, notesBox(card), cardHistory(card)]
     .forEach((part) => part && main.append(part));
-  // Wide screens: the parts flow down two columns in order, so Notes would
-  // always end the right one. It moves to the end of the left one when
-  // that leaves the two columns more even.
-  const fit = () => {
-    if (!main.isConnected || notes.contains(document.activeElement)) return;
-    main.insertBefore(notes, asks);
-    const parts = () => [...main.children].filter((c) => c !== asks);
-    const x0 = main.getBoundingClientRect().left;
-    const right = parts().find((c) => c.getBoundingClientRect().left - x0 > 40);
-    if (!right || right === notes || notes.getBoundingClientRect().left - x0 < 40) return;
-    const tallest = () => Math.max(...parts().map((c) => c.getBoundingClientRect().bottom));
-    const before = tallest();
-    main.insertBefore(notes, right);
-    if (tallest() >= before) main.insertBefore(notes, asks);
-  };
-  requestAnimationFrame(fit);
-  document.fonts?.ready.then(fit);
-  window.addEventListener("resize", fit);
   return body;
 }
 
